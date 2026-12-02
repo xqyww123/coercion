@@ -2,4 +2,5 @@
 /prototype/before_*/
 /prototype/counts_t14a.txt
 /prototype/timing_guard.txt
+/prototype/timing_gates.txt
 /prototype/*.outcome

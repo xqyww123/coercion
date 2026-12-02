@@ -35,7 +35,7 @@ datatype variance = COVARIANT | CONTRAVARIANT | INVARIANT | INVARIANT_TO of typ;
 datatype coerce_arg = PERMIT | FORBID | LEAVE;
 
 type data =
- {coes: (term * (typ list * typ list)) Symreltab.table,  (*declared and derived coercions*)
+ {coes: (term * (typ list * typ list)) Symreltab.table,  (*the declared coercions*)
   graph: int Graph.T,  (*over type constructor names, transitively closed; node: its arity*)
   tmaps: (term * variance list) Symtab.table,
   coerce_args: coerce_arg list Symtab.table};
@@ -55,20 +55,8 @@ structure Data = Generic_Data
      coerce_args = Symtab.merge (K true) (coerce_args1, coerce_args2)};
 );
 
-(*the composite along the first irreducible path, as Subtyping.transitive_coercion*)
-fun transitive_coercion ctxt tab G (a, b) =
-  let
-    fun safe_app t (Abs (x, T', u)) =
-      let val t' = map_types Type_Infer.paramify_vars t
-      in singleton (Type_Infer_Context.infer_types ctxt) (Abs (x, T', t' $ u)) end;
-    val path = hd (Graph.irreducible_paths G (a, b));
-    val path' = fst (split_last path) ~~ tl path;
-    val coercions = map (fst o the o Symreltab.lookup tab) path';
-    val trans_co = singleton (Variable.polymorphic ctxt)
-      (fold safe_app coercions (Abs (Name.uu, dummyT, Bound 0)));
-    val (Ts, Us) = apply2 dest_Type_args (Term.dest_funT (type_of trans_co));
-  in (trans_co, (Ts, Us)) end;
-
+(*no composite is derived for the new edges of the closure, unlike Subtyping.add_coercion: F3 walks
+  a path one declared coercion at a time*)
 fun add_coercion raw_t context =
   let
     val ctxt = Context.proof_of context;
@@ -88,16 +76,10 @@ fun add_coercion raw_t context =
           handle Graph.CYCLES _ =>
             error (Syntax.string_of_typ ctxt T2 ^ " is already a subtype of " ^
               Syntax.string_of_typ ctxt T1);
-        val new_edges =
-          flat (Graph.dest G'' |> map (fn ((x, _), ys) => ys |> map_filter (fn y =>
-            if Graph.is_edge G' (x, y) then NONE else SOME (x, y))));
-        val G_and_new = Graph.add_edge (a, b) G';
-        val coes' =
-          fold (fn pair => fn tab =>
-              Symreltab.update (pair, transitive_coercion ctxt tab G_and_new pair) tab)
-            (filter (fn pair => pair <> (a, b)) new_edges)
-            (Symreltab.update ((a, b), (t, (Ts, Us))) coes);
-      in {coes = coes', graph = G'', tmaps = tmaps, coerce_args = coerce_args} end;
+      in
+        {coes = Symreltab.update ((a, b), (t, (Ts, Us))) coes, graph = G'', tmaps = tmaps,
+         coerce_args = coerce_args}
+      end;
   in Data.map update context end;
 
 (*as Subtyping.add_type_map*)
@@ -302,6 +284,8 @@ type counts =
   updates: int Unsynchronized.ref,  (*a counter, flag, property or mark changed*)
   heads: int Unsynchronized.ref,  (*a head looked at: in a head set, as a candidate*)
   cycle_steps: int Unsynchronized.ref,  (*a parameter or constraint the search of the order visits*)
+  against_order: int Unsynchronized.ref,  (*a constraint that enters against the order*)
+  order_updates: int Unsynchronized.ref,  (*a label of the order written*)
   merge_entries: int Unsynchronized.ref,  (*a constraint a merge puts back into the order*)
   touched: int Unsynchronized.ref,  (*a constraint or obligation touched by applying a log*)
   waiting_steps: int Unsynchronized.ref,  (*a parameter or constraint a sweep of a part visits*)
@@ -316,6 +300,8 @@ type env =
  {ctxt: Proof.context,
   data: data,
   closed: int Graph.T,  (*the transitive closure of the graph of the data*)
+  first_steps: string Symreltab.table Unsynchronized.ref,  (*the second head of the first
+    irreducible path of a pair of heads, once asked for*)
   fun_edges: bool,  (*some coercion leads into "fun"*)
   var_types: typ list,  (*the types of the free and schematic variables and the type slots*)
   limit: int,  (*on the parameters the solver may create*)
@@ -338,14 +324,21 @@ fun heads_above ({closed, ...}: env) a =
 fun heads_below ({closed, ...}: env) a =
   a :: (Graph.immediate_preds closed a handle Graph.UNDEF _ => []);
 
-(*the coercion from head a to head b: the entry of the table, or after a theory merge the
-  composite along the first irreducible path*)
-fun coercion_between ({ctxt, data, closed, ...}: env) (a, b) =
+(*the step F3 takes from head a towards head b, with the head it leads to: the coercion declared
+  for the pair, else the first one on the first irreducible path, which is a declared one*)
+fun coercion_step ({data, closed, first_steps, ...}: env) (a, b) =
   (case Symreltab.lookup (#coes data) (a, b) of
-    SOME entry => SOME entry
+    SOME entry => SOME (entry, b)
   | NONE =>
-      if Graph.is_edge closed (a, b)
-      then SOME (transitive_coercion ctxt (#coes data) (#graph data) (a, b))
+      if Graph.is_edge closed (a, b) then
+        let
+          val p =
+            (case Symreltab.lookup (! first_steps) (a, b) of
+              SOME p => p
+            | NONE =>
+                let val p = nth (hd (Graph.irreducible_paths closed (a, b))) 1
+                in Unsynchronized.change first_steps (Symreltab.update ((a, b), p)); p end);
+        in SOME (the (Symreltab.lookup (#coes data) (a, p)), p) end
       else NONE);
 fun edge_into env a = length (heads_below env a) > 1;
 fun edge_out_of env a = length (heads_above env a) > 1;
@@ -468,9 +461,9 @@ fun forced_step (env: env) unify (c as {lhs, rhs, origin = (m, path)}: cstr) (st
                 | INVARIANT_TO V => (cs, st |> unify (A, V) |> unify (B, V)));
             in SOME (fold_index arg (variances env a (length As) ~~ (As ~~ Bs)) ([], st)) end
           else
-            (case coercion_between env (a, b) of
+            (case coercion_step env (a, b) of
               NONE => clash 1 (no_coercion tye L R)
-            | SOME (co, (Ts, Us)) =>
+            | SOME ((co, (Ts, Us)), p) =>
                 let
                   val (inst, st') =
                     fold_map (fn (xi, S) => fn st =>
@@ -478,7 +471,7 @@ fun forced_step (env: env) unify (c as {lhs, rhs, origin = (m, path)}: cstr) (st
                       (Term.add_tvars co []) st;
                   val substT = Term.typ_subst_TVars inst;
                   val src = Type (a, map substT Ts);
-                  val tgt = Type (b, map substT Us);
+                  val tgt = Type (p, map substT Us);
                   val st'' =
                     map_recs (Origtab.update ((m, path), (Term.subst_TVars inst co, src, tgt))) st';
                 in
@@ -770,6 +763,13 @@ fun round (env: env) (ops: 'st ops) (chosen: chosen)
         end)
   end;
 
+(*under the trace: the step of a round and how many parameters it selects*)
+fun trace_round (env: env) n ({step, selected, ...}: selection) =
+  if Config.get (#ctxt env) trace then
+    tracing ("coercion prototype: round " ^ string_of_int (n + 1) ^ ", C" ^ string_of_int step ^
+      ", " ^ string_of_int (length selected) ^ " selected")
+  else ();
+
 (*the selection of a round by a sweep of G, from the definitions;
   NONE: no choice step selects a parameter*)
 fun sweep_selection (env: env) (st: state) : selection option =
@@ -859,7 +859,10 @@ fun solve (env: env) =
         else
           (case sweep_selection env st1 of
             SOME (sel as {step, selected, ...}) =>
-              let val st2 = round env (reference_ops env) chosen sel st1 in
+              let
+                val _ = trace_round env n sel;
+                val st2 = round env (reference_ops env) chosen sel st1;
+              in
                 count (#rounds (#counts env)) 1;
                 rounds (n + 1) (fold (fn x => Vartab.update (x, (n, step))) selected chosen) st2
               end
@@ -924,9 +927,11 @@ type fields =
   work: int list * int list,  (*the worklist of constraints: its front, and its back reversed*)
   queued: Inttab.set,
   owork: int list,  (*the worklist of obligations*)
-  pos: int Vartab.table,  (*the topological order of the parameters*)
-  low: int,
-  high: int,
+  labels: int Vartab.table,  (*the topological order of the parameters: see order_base*)
+  nexts: indexname Vartab.table,
+  prevs: indexname Vartab.table,
+  outs: Inttab.set Vartab.table,  (*a parameter: the constraints entered into the order from it*)
+  ins: Inttab.set Vartab.table,  (*to it; an entry of either may be out of date*)
   log: write list};
 
 type fstate = {fields: fields, data: maintained};
@@ -944,32 +949,36 @@ type machine =
   work: (int list * int list) Unsynchronized.ref,
   queued: Inttab.set Unsynchronized.ref,
   owork: int list Unsynchronized.ref,
-  pos: int Vartab.table Unsynchronized.ref,
-  low: int Unsynchronized.ref,
-  high: int Unsynchronized.ref,
+  labels: int Vartab.table Unsynchronized.ref,
+  nexts: indexname Vartab.table Unsynchronized.ref,
+  prevs: indexname Vartab.table Unsynchronized.ref,
+  outs: Inttab.set Vartab.table Unsynchronized.ref,
+  ins: Inttab.set Vartab.table Unsynchronized.ref,
   log: write list Unsynchronized.ref};
 
 (*a new state from an old one, which stays as it is*)
 fun edit ({fields, data}: fstate) (body: machine -> unit) : fstate =
   let
-    val {core, cstrs, next, obls, occ, oocc, nocc, sorts, work, queued, owork, pos, low, high,
-      log} = fields;
+    val {core, cstrs, next, obls, occ, oocc, nocc, sorts, work, queued, owork, labels, nexts,
+      prevs, outs, ins, log} = fields;
     val m: machine =
      {core = Unsynchronized.ref core, cstrs = Unsynchronized.ref cstrs,
       next = Unsynchronized.ref next, obls = Unsynchronized.ref obls,
       occ = Unsynchronized.ref occ, oocc = Unsynchronized.ref oocc,
       nocc = Unsynchronized.ref nocc, sorts = Unsynchronized.ref sorts,
       work = Unsynchronized.ref work, queued = Unsynchronized.ref queued,
-      owork = Unsynchronized.ref owork, pos = Unsynchronized.ref pos,
-      low = Unsynchronized.ref low, high = Unsynchronized.ref high,
+      owork = Unsynchronized.ref owork, labels = Unsynchronized.ref labels,
+      nexts = Unsynchronized.ref nexts, prevs = Unsynchronized.ref prevs,
+      outs = Unsynchronized.ref outs, ins = Unsynchronized.ref ins,
       log = Unsynchronized.ref log};
     val _ = body m;
   in
     {fields =
       {core = ! (#core m), cstrs = ! (#cstrs m), next = ! (#next m), obls = ! (#obls m),
        occ = ! (#occ m), oocc = ! (#oocc m), nocc = ! (#nocc m), sorts = ! (#sorts m),
-       work = ! (#work m), queued = ! (#queued m), owork = ! (#owork m), pos = ! (#pos m),
-       low = ! (#low m), high = ! (#high m), log = ! (#log m)},
+       work = ! (#work m), queued = ! (#queued m), owork = ! (#owork m),
+       labels = ! (#labels m), nexts = ! (#nexts m), prevs = ! (#prevs m), outs = ! (#outs m),
+       ins = ! (#ins m), log = ! (#log m)},
      data = data}
   end;
 
@@ -991,6 +1000,16 @@ fun is_param_typ (TVar (xi, _)) = Type_Infer.is_param xi
   | is_param_typ _ = false;
 
 fun occurrences tab xi = the_default Inttab.empty (Vartab.lookup tab xi);
+
+(*the topological order of the parameters is a circular list that starts after the element
+  order_base; the place of an element is its label minus the label of order_base, modulo
+  order_size (Dietz and Sleator)*)
+val order_base: indexname = ("", ~1);
+val order_size = 1152921504606846976;  (*2^60: above the square of the number of elements*)
+val order_step = 1073741824;  (*2^30: between a new first or last element and the next*)
+
+fun order_rank labels x =
+  (the (Vartab.lookup labels x) - the (Vartab.lookup labels order_base)) mod order_size;
 
 
 (* the occurrence index and the worklists *)
@@ -1062,6 +1081,50 @@ fun remove_obligation (env: env) (m: machine) id =
 fun unify (env: env) (m: machine) =
   unify_eq_by env (fn (xi, yi) => count_occ m xi <= count_occ m yi);
 
+(*y, which is not in the order, comes right after x.  Before, the labels of the elements after x
+  are spread evenly, as far as the first element whose label lies more than j * j after that of x,
+  where it is the j-th after x.  Then y takes the middle of the gap after x; a new first or last
+  element stays order_step away from its neighbour while the gap allows.*)
+fun insert_after (env: env) (m: machine) x y =
+  let
+    val {order_updates, ...} = #counts env;
+    val labels = #labels m;
+    fun label z = the (Vartab.lookup (! labels) z);
+    fun next z = the (Vartab.lookup (! (#nexts m)) z);
+    val l = label x;
+    fun gap z = if z = x then order_size else (label z - l) mod order_size;
+    fun span j z = if gap z > j * j then (j, gap z) else span (j + 1) (next z);
+    val (j, width) = span 1 (next x);
+    fun spread k z =
+      if k = j then ()
+      else
+        (count order_updates 1;
+         labels := Vartab.update (z, (l + k * width div j) mod order_size) (! labels);
+         spread (k + 1) (next z));
+    val _ = spread 1 (next x);
+    val x' = next x;
+    val place =
+      if (x = order_base) = (x' = order_base) orelse gap x' <= 2 * order_step then gap x' div 2
+      else if x = order_base then gap x' - order_step
+      else order_step;
+  in
+    count order_updates 1;
+    labels := Vartab.update (y, (l + place) mod order_size) (! labels);
+    #nexts m := (! (#nexts m) |> Vartab.update (x, y) |> Vartab.update (y, x'));
+    #prevs m := (! (#prevs m) |> Vartab.update (x', y) |> Vartab.update (y, x))
+  end;
+
+(*x leaves the order; the constraints entered at it stay*)
+fun unlink (m: machine) x =
+  (case Vartab.lookup (! (#nexts m)) x of
+    NONE => ()
+  | SOME n =>
+      let val p = the (Vartab.lookup (! (#prevs m)) x) in
+        #nexts m := (! (#nexts m) |> Vartab.delete x |> Vartab.update (p, n));
+        #prevs m := (! (#prevs m) |> Vartab.delete x |> Vartab.update (n, p));
+        #labels m := Vartab.delete x (! (#labels m))
+      end);
+
 (*after an operation on the core that may have assigned some of the candidates: the occurrence
   index, the worklists (7.5), the order, the log*)
 fun note_assigned (env: env) (m: machine) tye0 candidates =
@@ -1109,12 +1172,12 @@ fun note_assigned (env: env) (m: machine) tye0 candidates =
       place in the order of the one that occurs in more remaining constraints*)
     val inherited =
       fold (fn xi =>
-        (case (Vartab.lookup (! (#pos m)) xi, deref_param tye xi) of
-          (SOME p, TVar (n, _)) =>
-            if Vartab.defined (! (#pos m)) n then I
+        (case (Vartab.defined (! (#labels m)) xi, deref_param tye xi) of
+          (true, TVar (n, _)) =>
+            if Vartab.defined (! (#labels m)) n orelse not (Type_Infer.is_param n) then I
             else
-              Vartab.map_default (n, (count_occ m xi, p))
-                (fn (k, q) => if count_occ m xi > k then (count_occ m xi, p) else (k, q))
+              Vartab.map_default (n, (count_occ m xi, xi))
+                (fn (k, x) => if count_occ m xi > k then (count_occ m xi, xi) else (k, x))
         | _ => I)) assigned Vartab.empty;
 
     (*the constraints and obligations of xi now contain the parameters of its value*)
@@ -1132,9 +1195,11 @@ fun note_assigned (env: env) (m: machine) tye0 candidates =
   in
     List.app requeue assigned;
     List.app move assigned;
-    #pos m :=
-      Vartab.fold (fn (n, (_, p)) => Vartab.update (n, p)) inherited
-        (fold Vartab.delete_safe assigned (! (#pos m)));
+    Vartab.fold (fn (n, (_, x)) => fn () => insert_after env m x n) inherited ();
+    assigned |> List.app (fn xi =>
+      (unlink m xi;
+       #outs m := Vartab.delete_safe xi (! (#outs m));
+       #ins m := Vartab.delete_safe xi (! (#ins m))));
     #log m := fold (cons o Assigned) assigned (! (#log m))
   end;
 
@@ -1150,75 +1215,160 @@ fun on_core (env: env) (m: machine) Ts f =
 
 (* F6: the maintained topological order *)
 
-(*the parameters reached from x along constraints between parameters, forward or backward, whose
-  positions lie in [lb, ub]*)
-fun search (env: env) (m: machine) forward (lb, ub) x =
+(*the other end of the constraint id entered at x, read with the substitution; NONE: it is no
+  longer a constraint from x to a parameter (forward), or to x from a parameter, that has entered
+  the order*)
+fun other_end (m: machine) current forward x id =
+  if id = current orelse Inttab.defined (! (#queued m)) id then NONE
+  else
+    (case Inttab.lookup (! (#cstrs m)) id of
+      SOME {lhs, rhs, ...} =>
+        let val tye = #tye (! (#core m)) in
+          (case (Type_Infer.deref tye lhs, Type_Infer.deref tye rhs) of
+            (L as TVar (a, _), R as TVar (b, _)) =>
+              if a = b orelse not (is_param_typ L andalso is_param_typ R) then NONE
+              else if forward then (if a = x then SOME b else NONE)
+              else if b = x then SOME a
+              else NONE
+          | _ => NONE)
+        end
+    | NONE => NONE);
+
+datatype search =
+  Cycle of indexname list |
+  (*the parameters visited forward and backward, and the least forward one with a constraint left*)
+  Reached of indexname Vartab.table * indexname Vartab.table * indexname option;
+
+(*the two-way search of Haeupler, Kavitha, Mathew, Sen and Tarjan (their sections 3 and 6), for the
+  constraint current from v to w that enters against the order: forward from w and backward
+  from v.  A step traverses a constraint from the least forward parameter that has one left, and
+  one to the greatest backward parameter that has one left, while the former lies below the
+  latter.*)
+fun two_way_search (env: env) (m: machine) current (v, w) =
   let
     val {cycle_steps, ...} = #counts env;
-    val tye = #tye (! (#core m));
-    fun next p =
-      Inttab.fold (fn (id, ()) => fn qs =>
-        (count cycle_steps 1;
-          (case Inttab.lookup (! (#cstrs m)) id of
-            SOME {lhs, rhs, ...} =>
-              (case (Type_Infer.deref tye lhs, Type_Infer.deref tye rhs) of
-                (L as TVar (a, _), R as TVar (b, _)) =>
-                  if a = b orelse not (is_param_typ L andalso is_param_typ R) then qs
-                  else if forward andalso a = p then b :: qs
-                  else if not forward andalso b = p then a :: qs
-                  else qs
-              | _ => qs)
-          | NONE => qs))) (occurrences (! (#occ m)) p) [];
-    fun inside q =
-      (case Vartab.lookup (! (#pos m)) q of
-        SOME i => lb <= i andalso i <= ub
-      | NONE => false);
-    fun visit q seen =
-      if Vartab.defined seen q then seen
-      else
-        (count cycle_steps 1;
-          fold (fn r => if inside r then visit r else I) (next q) (Vartab.insert_set q seen));
-  in visit x Vartab.empty end;
+    val rank = order_rank (! (#labels m));
+    fun side forward (a, b) = if forward then a else b;
+    (*for each direction: the visited parameters, each with the one it was reached from; their
+      constraints not yet traversed; those with a constraint left, by rank*)
+    val visited = (Unsynchronized.ref Vartab.empty, Unsynchronized.ref Vartab.empty);
+    val rest = (Unsynchronized.ref Vartab.empty, Unsynchronized.ref Vartab.empty);
+    val live = (Unsynchronized.ref Inttab.empty, Unsynchronized.ref Inttab.empty);
+    fun entered forward = side forward (#outs m, #ins m);
 
-(*a constraint between two parameters enters the order: the two-way search bounded by the
-  positions of the two (Pearce and Kelly), and the reordering of what it reaches; a cycle is
-  unified*)
+    (*the next constraint of x to traverse; the entries out of date before it are dropped*)
+    fun peek forward x =
+      let
+        val r = side forward rest;
+        val ids = occurrences (! r) x;
+      in
+        (case Inttab.min ids of
+          NONE => NONE
+        | SOME (id, ()) =>
+            (case other_end m current forward x id of
+              SOME y => SOME (id, y)
+            | NONE =>
+                (count cycle_steps 1;
+                 r := Vartab.update (x, Inttab.delete id ids) (! r);
+                 entered forward := Vartab.map_entry x (Inttab.remove_set id) (! (entered forward));
+                 peek forward x)))
+      end;
+    fun set_live forward x =
+      let val l = side forward live in
+        l := (if is_some (peek forward x) then Inttab.update (rank x, x) else
+          Inttab.delete_safe (rank x)) (! l)
+      end;
+    fun visit forward from x =
+      (side forward visited := Vartab.update (x, from) (! (side forward visited));
+       side forward rest :=
+         Vartab.update (x, occurrences (! (entered forward)) x) (! (side forward rest));
+       set_live forward x);
+    fun traverse forward x =
+      let val (id, y) = the (peek forward x) in
+        count cycle_steps 1;
+        side forward rest := Vartab.map_entry x (Inttab.delete id) (! (side forward rest));
+        set_live forward x;
+        y
+      end;
+    fun seen forward = Vartab.defined (! (side forward visited));
+    (*from x to where the search of its direction started*)
+    fun path forward x =
+      let val from = the (Vartab.lookup (! (side forward visited)) x)
+      in if from = x then [x] else x :: path forward from end;
+
+    fun loop () =
+      (case (Inttab.min (! (#1 live)), Inttab.max (! (#2 live))) of
+        (SOME (i, u), SOME (j, z)) =>
+          if i < j then
+            let
+              val x = traverse true u;
+              val y = traverse false z;
+            in
+              if seen false x then Cycle (path true u @ path false x)
+              else if seen true y then Cycle (path true y @ path false z)
+              (*one step reaches a new parameter from both sides: figure 7 of the paper puts it
+                into both sets and goes on*)
+              else if x = y then Cycle (path true u @ [x] @ path false z)
+              else
+                (if seen true x then () else visit true u x;
+                 if seen false y then () else visit false z y;
+                 loop ())
+            end
+          else finish ()
+      | _ => finish ())
+    and finish () =
+      Reached (! (#1 visited), ! (#2 visited), Option.map #2 (Inttab.min (! (#1 live))));
+  in visit true w w; visit false v v; loop () end;
+
+(*after a search without a cycle.  t is the lower of v and the least forward parameter with a
+  constraint left.  For t = v the forward parameters below v come right after v; otherwise the
+  backward parameters above t, then the forward ones below t, come right before t.  Each group
+  keeps its order.*)
+fun reorder (env: env) (m: machine) v (forward, backward, least_live) =
+  let
+    val rank = order_rank (! (#labels m));
+    val t =
+      (case least_live of
+        SOME x => if rank x < rank v then x else v
+      | NONE => v);
+    fun group pred xs =
+      map #2 (sort (int_ord o apply2 #1)
+        (map_filter (fn x => if pred (rank x) then SOME (rank x, x) else NONE) (Vartab.keys xs)));
+    val below = group (fn i => i < rank t) forward;
+    val above = if t = v then [] else group (fn i => i > rank t) backward;
+    val moved = above @ below;
+    val _ = List.app (unlink m) moved;
+    val anchor = if t = v then v else the (Vartab.lookup (! (#prevs m)) t);
+  in ignore (fold (fn x => fn a => (insert_after env m a x; x)) moved anchor) end;
+
+(*a constraint between two parameters enters the order; the members of a cycle are unified*)
 fun enter_order (env: env) (m: machine) id =
   let
     val tye = #tye (! (#core m));
     val {lhs, rhs, ...} = the (Inttab.lookup (! (#cstrs m)) id);
   in
     (case (Type_Infer.deref tye lhs, Type_Infer.deref tye rhs) of
-      (TVar (xi, _), TVar (yi, _)) =>
+      (TVar (v, _), TVar (w, _)) =>
         let
-          val pos = #pos m;
-          fun position x = the (Vartab.lookup (! pos) x);
+          fun present x = Vartab.defined (! (#labels m)) x;
+          (*a parameter new to the order: below every other on the left, above on the right*)
+          val _ = if present v then () else insert_after env m order_base v;
           val _ =
-            if Vartab.defined (! pos) xi then ()
-            else (#low m := ! (#low m) - 1; pos := Vartab.update (xi, ! (#low m)) (! pos));
-          val _ =
-            if Vartab.defined (! pos) yi then ()
-            else (#high m := ! (#high m) + 1; pos := Vartab.update (yi, ! (#high m)) (! pos));
-          val window = (position yi, position xi);
+            if present w then ()
+            else insert_after env m (the (Vartab.lookup (! (#prevs m)) order_base)) w;
+          val rank = order_rank (! (#labels m));
+          fun enter () =
+            (#outs m := Vartab.map_default (v, Inttab.empty) (Inttab.insert_set id) (! (#outs m));
+             #ins m := Vartab.map_default (w, Inttab.empty) (Inttab.insert_set id) (! (#ins m)));
         in
-          if position xi < position yi then ()
+          if rank v < rank w then enter ()
           else
-            let
-              val forward = search env m true window yi;
-              val backward = search env m false window xi;
-            in
-              if Vartab.defined forward xi then
-                let
-                  val members = filter (Vartab.defined backward) (Vartab.keys forward);
-                  val Ts = map (fn x => TVar (x, the (Vartab.lookup (! (#sorts m)) x))) members;
-                in on_core env m Ts (fold (fn T => unify env m (hd Ts, T)) (tl Ts)) end
-              else
-                let
-                  fun by_position xs = sort (int_ord o apply2 position) (Vartab.keys xs);
-                  val moved = by_position backward @ by_position forward;
-                  val slots = sort int_ord (map position moved);
-                in pos := fold2 (fn x => fn p => Vartab.update (x, p)) moved slots (! pos) end
-            end
+            (count (#against_order (#counts env)) 1;
+             (case two_way_search env m id (v, w) of
+               Cycle members =>
+                 let val Ts = map (fn x => TVar (x, the (Vartab.lookup (! (#sorts m)) x))) members
+                 in on_core env m Ts (fold (fn T => unify env m (hd Ts, T)) (tl Ts)) end
+             | Reached reached => (reorder env m v reached; enter ())))
         end
     | _ => ())
   end;
@@ -1311,7 +1461,10 @@ fun start (env: env) vars (st: state) : fstate =
     val fields =
      {core = core, cstrs = Inttab.empty, next = 0, obls = Inttab.empty, occ = Vartab.empty,
       oocc = Vartab.empty, nocc = Vartab.empty, sorts = Vartab.empty, work = ([], []),
-      queued = Inttab.empty, owork = [], pos = Vartab.empty, low = 0, high = 0, log = []};
+      queued = Inttab.empty, owork = [], labels = Vartab.make [(order_base, 0)],
+      nexts = Vartab.make [(order_base, order_base)],
+      prevs = Vartab.make [(order_base, order_base)], outs = Vartab.empty, ins = Vartab.empty,
+      log = []};
     val data =
      {held = Inttab.empty, held_obls = Inttab.empty, succs = Vartab.empty, preds = Vartab.empty,
       lower = Vartab.empty, upper = Vartab.empty, counters = Vartab.empty,
@@ -1624,17 +1777,24 @@ fun check_maintained (env: env) ({fields, data}: fstate) =
                  end)
          end
        else ());
-    fun check_order ({lhs, rhs, ...}: cstr) =
+    (*a constraint between two parameters: they stand in this order, and it is entered at both*)
+    fun check_order (id, {lhs, rhs, ...}: cstr) =
       (case (Type_Infer.deref tye lhs, Type_Infer.deref tye rhs) of
         (TVar (x, _), TVar (y, _)) =>
-          (case (Vartab.lookup (#pos fields) x, Vartab.lookup (#pos fields) y) of
-            (SOME i, SOME j) =>
-              if i < j then ()
-              else differ "order" x (string_of_int i ^ " against " ^ Term.string_of_vname y ^
-                " at " ^ string_of_int j) "below"
-          | _ => differ "order" x "no position" "a position")
+          let
+            val labels = #labels fields;
+            fun entered tab z = Inttab.defined (occurrences (tab fields) z) id;
+          in
+            if not (Vartab.defined labels x andalso Vartab.defined labels y) then
+              differ "order" x "no place" "a place"
+            else if order_rank labels x >= order_rank labels y then
+              differ "order" x ("not below " ^ Term.string_of_vname y) "below"
+            else if not (entered #outs x andalso entered #ins y) then
+              differ "order" x "a constraint not entered" "entered"
+            else ()
+          end
       | _ => ());
-  in List.app check_param params; List.app check_order (#cs st) end;
+  in List.app check_param params; Inttab.fold (K o check_order) (#cstrs fields) () end;
 
 
 (* rounds from the maintained data *)
@@ -1644,7 +1804,7 @@ fun fast_selection (env: env) ({fields, data}: fstate) : selection option =
     val {core, cstrs, occ, sorts, ...} = fields;
     val tye = #tye core;
     val {held, succs, preds, head_sets, ready = (r1, r2, r3), ...} = data;
-    val {region_visits, heads, ...} = #counts env;
+    val {region_visits, heads, sweep_reads, ...} = #counts env;
     val le = le_head env;
     fun sort_of x = the_default [] (Vartab.lookup sorts x);
     fun param x = TVar (x, sort_of x);
@@ -1668,7 +1828,10 @@ fun fast_selection (env: env) ({fields, data}: fstate) : selection option =
         | NONE => I)) (occurrences occ x) []);
     (*an error reads the bounds and the parts from a sweep*)
     val swept = Lazy.lazy (fn () =>
-      let val st = reference_view fields in (bounds_graph st, parts_graph st) end);
+      let
+        val st = reference_view fields;
+        val _ = count sweep_reads (length (#cs st));
+      in (bounds_graph st, parts_graph st) end);
 
     fun selection step set =
       let
@@ -1713,7 +1876,7 @@ fun fast_selection (env: env) ({fields, data}: fstate) : selection option =
           bounds = fn x =>
             let val (G, _) = Lazy.force swept
             in if upward then typed_lows G x else typed_ups G x end,
-          part = part_of (#2 (Lazy.force swept))}
+          part = fn x => part_of (#2 (Lazy.force swept)) x}
       end;
   in
     if not (Vartab.is_empty r1) then selection 1 r1
@@ -1749,7 +1912,10 @@ fun solve_fast (env: env) (st: state) =
              else fast_selection env fst2)
            of
             SOME (sel as {step, selected, ...}) =>
-              let val fst3 = round env (fast_ops env) chosen sel fst2 in
+              let
+                val _ = trace_round env n sel;
+                val fst3 = round env (fast_ops env) chosen sel fst2;
+              in
                 count (#rounds (#counts env)) 1;
                 rounds (n + 1) (fold (fn x => Vartab.update (x, (n, step))) selected chosen) fst3
               end
@@ -2079,7 +2245,7 @@ fun make_env ctxt ts : env =
       fold (fn ((a, _), bs) => fold (fn b => Graph.add_edge_trans_acyclic (a, b)) bs)
         (Graph.dest graph) graph;
   in
-    {ctxt = ctxt, data = data, closed = closed,
+    {ctxt = ctxt, data = data, closed = closed, first_steps = Unsynchronized.ref Symreltab.empty,
      fun_edges = not (null (Graph.immediate_preds closed "fun" handle Graph.UNDEF _ => [])),
      var_types = var_types, limit = bound * (size + 1),
      solver = Config.get ctxt solver, check = Config.get ctxt check_mode,
@@ -2090,7 +2256,9 @@ fun make_env ctxt ts : env =
        looks = Unsynchronized.ref 0,
        trial_steps = Unsynchronized.ref 0,
        updates = Unsynchronized.ref 0, heads = Unsynchronized.ref 0,
-       cycle_steps = Unsynchronized.ref 0, merge_entries = Unsynchronized.ref 0,
+       cycle_steps = Unsynchronized.ref 0, against_order = Unsynchronized.ref 0,
+       order_updates = Unsynchronized.ref 0,
+       merge_entries = Unsynchronized.ref 0,
        touched = Unsynchronized.ref 0, waiting_steps = Unsynchronized.ref 0,
        sweep_reads = Unsynchronized.ref 0, in_trial = Unsynchronized.ref 0,
        smaller_head_set = Unsynchronized.ref NONE}}
@@ -2114,7 +2282,8 @@ fun infer_report report ctxt raw_ts =
           val {rounds, trials, region_visits, written_trials, steps, index_updates, looks,
             trial_steps,
             updates, heads,
-            cycle_steps, merge_entries, touched, waiting_steps, sweep_reads, ...} = #counts env;
+            cycle_steps, against_order, order_updates, merge_entries, touched, waiting_steps,
+            sweep_reads, ...} = #counts env;
           val generated = Unsynchronized.ref 0;
           fun counts created =
             report
@@ -2132,6 +2301,8 @@ fun infer_report report ctxt raw_ts =
                ("heads looked at", ! heads),
                ("parameters visited for condition 3", ! region_visits),
                ("steps of the search of the order", ! cycle_steps),
+               ("constraints that enter against the order", ! against_order),
+               ("labels of the order written", ! order_updates),
                ("constraints a merge enters into the order", ! merge_entries),
                ("constraints and obligations touched by applying a log", ! touched),
                ("steps of sweeps of waiting parts", ! waiting_steps),

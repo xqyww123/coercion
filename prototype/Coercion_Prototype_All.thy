@@ -14,6 +14,8 @@ theory Coercion_Prototype_All
     Coercion_Prototype_R5_Headset
     Coercion_Prototype_R5_Class
     Coercion_Prototype_Variables
+    Coercion_Prototype_Path
+    Coercion_Prototype_Order
     Coercion_Prototype_T14_Counts
     Coercion_Prototype_T14_Check
 begin

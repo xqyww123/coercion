@@ -1,18 +1,24 @@
 theory Coercion_Prototype_T14_Counts
-  imports Coercion_Prototype_Test2
+  imports Coercion_Prototype_Order
 begin
 
 text \<open>T14 (a) of the plan: the operation counts of the incremental solver per subtype constraint
-  do not grow with the size of the text.  For the families of 13.4 that need no deferred node and
-  whose text exists (family 8 needs nodes; family 12 has no text yet), the count per subtype
-  constraint generated at N = 1000 is at most 1.2 times the one at N = 100, for every count but
-  the two of family 11 that the plan's P11 excepts.  The
-  counts are written to \<open>counts_t14a.txt\<close>.  The terms are built in ML.  A text that takes longer
-  than a minute fails, and the families after it are not run.\<close>
+  do not grow with the size of the text.  For the families of 13.4 that need no deferred node
+  (family 8 needs nodes), the count per subtype constraint generated at N = 1000 is at most 1.2
+  times the one at N = 100, for every count but the two of family 11 that the plan's P11 excepts.
+  In family 12 at least N - 2 constraints enter against the order.  The counts are written to
+  \<open>counts_t14a.txt\<close>.  The terms are built in ML.  A text that takes longer than a minute
+  fails, and the families after it are not run.\<close>
 
 consts
   on_real :: "real \<Rightarrow> bool"
   rel :: "'a grp \<Rightarrow> 'a \<Rightarrow> bool"
+
+text \<open>Family 12 (on the stand-ins of \<open>Coercion_Prototype_Order\<close>): the type of each level
+  of the text goes through a parameter between two types of head \<open>vbox\<close>.  The first round
+  gives every such parameter the head; the two constraints that this yields at a level join the
+  parameters of the level below to those of the level above, and the second of them enters
+  against the order.\<close>
 
 text \<open>Family 7: two forests of views between heads with two type arguments, of 10 and of 100
   heads; head \<open>i > 0\<close> has the parent \<open>(i - 1) div 3\<close>, and its view keeps the arguments,
@@ -64,9 +70,13 @@ fun plus t u = const \<^const_name>\<open>plus\<close> $ t $ u;
 val real = \<^typ>\<open>real\<close> and nat = \<^typ>\<open>nat\<close>;
 fun upto1 n = 1 upto n;
 
-(*a term of family 7 on a forest of k heads: an application of a view at each conjunct; only the
-  leaves that the composite coercions of the data serve (some that the code copied from stock
-  derives have wrong types)*)
+(*family 12: the type of t goes through a parameter between two types of head vbox*)
+fun through_box t =
+  const \<^const_name>\<open>un_vbox\<close> $
+    (const \<^const_name>\<open>id\<close> $ (const \<^const_name>\<open>mk_vbox\<close> $ t));
+
+(*a term of family 7 on a forest of k heads: at each conjunct a variable whose head is a leaf,
+  under the constant of the root*)
 fun forest ctxt name k =
   let
     val thy = Proof_Context.theory_of ctxt;
@@ -74,10 +84,7 @@ fun forest ctxt name k =
       [\<^typ>\<open>nat\<close>, \<^typ>\<open>int\<close>]);
     val on_root = const (Sign.intern_const thy ("on_" ^ name));
     fun conjunct j i = on_root $ (const \<^const_name>\<open>id\<close> $ var "v" j (T i));
-    val leaves =
-      filter (fn i => 3 * i + 1 >= k andalso
-        can (Coercion_Prototype.infer (Config.put Coercion_Prototype.solver "reference" ctxt))
-          [conjunct 0 i]) (0 upto k - 1);
+    val leaves = filter (fn i => 3 * i + 1 >= k) (0 upto k - 1);
   in fn n => conjs (map (fn j => conjunct j (nth leaves (j mod length leaves))) (upto1 n)) end;
 
 fun families ctxt =
@@ -113,6 +120,17 @@ fun families ctxt =
         fun A k = var "A" k (Type (\<^type_name>\<open>mdl\<close>,
           [r, TFree (if k mod 2 = 0 then "'w" else "'v", \<^sort>\<open>type\<close>)]));
       in conjs (map (fn k => eq (Free ("M", dummyT)) (A k)) (upto1 n)) end),
+  ("12a a chain that the first round links, the outer link created first",
+    fn n => on_real $ fold (K through_box) (upto1 n) (Free ("n0", nat))),
+  ("12b a chain that the first round links, the inner link created first",
+    fn n =>
+      let
+        fun level k t =
+          if k > n then on_real $ t
+          else
+            const \<^const_name>\<open>feed\<close> $ through_box t $
+              Abs ("z", dummyT, level (k + 1) (Bound 0));
+      in level 1 (Free ("n0", nat)) end),
   ("13 one region shared along a chain",
     fn n => le (fold (fn _ => fn t => plus t (const \<^const_name>\<open>one_class.one\<close>)) (2 upto n)
       (const \<^const_name>\<open>one_class.one\<close>) |> (fn t => plus t (Free ("i", \<^typ>\<open>int\<close>))))
@@ -137,13 +155,23 @@ fun exempt family key =
   String.isPrefix "11 " family andalso
     member (op =) ["updates of the occurrence index", "constraints the worklist rule looks at"] key;
 
+val against_order = "constraints that enter against the order";
+
 (*the failures of one family*)
 fun compare name (Exn.Res small, Exn.Res large) =
       let
         fun get counts key = the (AList.lookup (op =) counts key);
         val (e, e') = (get small denominator, get large denominator);
+        val few =
+          if String.isPrefix "12" name then
+            [(100, small), (1000, large)] |> map_filter (fn (n, counts) =>
+              if get counts against_order >= n - 2 then NONE
+              else
+                SOME ("family " ^ name ^ ": " ^ string_of_int (get counts against_order) ^ " " ^
+                  against_order ^ " at N = " ^ string_of_int n))
+          else [];
       in
-        small |> map_filter (fn (key, k) =>
+        few @ (small |> map_filter (fn (key, k) =>
           let val k' = get large key in
             if key = denominator orelse exempt name key orelse 10 * k' * e <= 12 * k * e'
             then NONE
@@ -151,7 +179,7 @@ fun compare name (Exn.Res small, Exn.Res large) =
               SOME ("family " ^ name ^ ": " ^ key ^ " per constraint: " ^ string_of_int k ^
                 " / " ^ string_of_int e ^ " at N = 100, " ^ string_of_int k' ^ " / " ^
                 string_of_int e' ^ " at N = 1000")
-          end)
+          end))
       end
   | compare name results =
       ["family " ^ name ^ ": " ^
