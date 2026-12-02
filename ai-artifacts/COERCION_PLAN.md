@@ -1351,5 +1351,7 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
 - `round3/CONCEPT_D_REVIEW.md`：concept D 对第 11 节接口的评审。
 - `round4/`：对本文档的评审（任务书 `BRIEF.md`、三份评审、六份辩护、裁判的报告 `JUDGE.md`）。裁判报告的 Part E 列出原型要改的地方，Part F 是改完之后要跑的探针。
 - `round5/`：第四轮裁判要求的小范围复审（7.6「这些轮怎样计算」与 P11、`Cons` 规则、第四轮的改动是否如实写进本文档）：任务书 `BRIEF.md`、三份评审、五份辩护、裁判的报告 `JUDGE.md`。
+- `round6/`：原型快版本的代码评审（不是对本文档的评审）：任务书 `BRIEF.md`、三份评审、五份辩护、裁判的报告 `JUDGE.md`；F6 所依据的论文的全文在 `hkmst.txt`（Haeupler、Kavitha、Mathew、Sen、Tarjan，arXiv 1105.2397）。
 - 原型的实测读法：`contrib/coercion/prototype/readings_*.txt`。
+- 两道计时闸门的实测：`contrib/coercion/prototype/timing_gates.txt`（不进仓库；由 `Coercion_Prototype_Gates.thy` 重新生成）。
 - 更早的测量（concept D 做的）：`ai-artifacts/concept_D_view_insertion_probes/judge/RESULTS.md`。
