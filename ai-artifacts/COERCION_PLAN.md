@@ -78,6 +78,9 @@
    - 含义（提问时已向作者说明）：终态只有新引擎；今天读法会变的旧文本由本项目改写，把原来的读法写明；哪种读法合理由会话 coercion 决定并报告。
    - 仍归作者定：名字、每一次 build。
 7. **concept 继续用 Isabelle 的 coercion 机制**（2026-11-30，对会话 concept D）：「新的 agent "coercion" 正在修复 Isabelle 的 coercion 机制。你这边继续保留使用 Isabelle coercion 机制」。
+   - **登记不等新引擎**（2026-12-02 12:31 UTC，对会话 concept D；它问的是 major parent 的视图「第一版就登记」成 coercion，还是「等新引擎做好再登记」）：「第一版就登记」。
+   - 后果：引擎进补丁（10.5 的 TR1）之前，`Complex_Main` 上用 concept 的 theory 由原版读；4.2 里悄悄读成更弱命题的那几类文本，在这些 theory 里实际存在。
+   - 换成新引擎读时，这些文本的读法会变：变对，或变成报错。10.5 怎样对待这些 theory 还没定（第 3 节第 15 条）。
 8. **评审意见由会话处理**（2026-12-01，看过第四轮评审的意见之后）：「不需要跟我讨论的我交给你自决」。
 9. **原版的缺陷不报给 Isabelle 的开发者**（2026-12-02）：问「是否报给 Isabelle 的开发者」，答「不用」。
 10. **feature 仓库是否提交由会话决定**（2026-12-02）：「你可以自决是否要提交」。
@@ -158,6 +161,11 @@
 8. **dot_syntax 的会话**（它重建时）：11.8 的对应表；尤其是用追加 free 变量的办法记录 object 的类型。
 9. **concept D 尚未提出的一问**（等 concept 的方案里 zone C 的 instance 表定下来）：`Decide (t, P)` 里的 `t` 能否含有取自结构参数的子 term（如 `group.sub G H` 里的 `G`、`H`），引擎怎样对待 `t` 内部的类型。
    - 若可以，备忘（11.5）怎样保存这样的答案：它里面的 parameter 要按 key 的重命名映射回去。
+15. **TR1 之前写下的 concept theory 怎样过渡**（会话与 concept D 定；起因是第 1 节第 7 条的「第一版就登记」）。
+    - 10.5 的 TR1 把用 concept 的 theory 都当成「TR1 之前没有读法」的文本，让它们在头部写 `coercion_legacy = false`。
+    - concept 的第一版先于 TR1，所以 TR1 之前写下的 concept theory 已有原版的读法，上面的前提对它们不成立。
+    - 要定的：它们像 TR1 时已有的 session 那样先 census 再改写，还是在 TR1 直接改由新引擎读、逐段核对读法变了的文本。
+    - 前一种做法受一件事限制：concept 改用 node 接口（11.2）之后，原版读不了含 node 的 batch（第 2 节第 9 条），所以要先问清 concept 何时改用 node。
 
 尚未实测的：
 10. 「theory 头部的 `options` 只对本 theory 生效」在 Isa-REPL 下未测（在 Isabelle-MCP 下已实测成立）。过渡步骤 TR1 靠它，所以必须在 TR1 之前测。
@@ -871,6 +879,7 @@ fun coercion_check ts ctxt =
    - `subtyping.ML` 里保留：数据、attribute、`print_coercions`、以及引擎复用的东西（带 sort 的 unifier、`update_coerce_arg`、variance 的计算）。
 
 在 TR4 之前，用 `true` 读的 theory 里 concept 类型由原版读（4.2 的失败现象照旧）；在 `Complex_Main` 上用 concept 或点语法的 theory 必须用 `false` 读。
+TR1 之前写下的 concept theory 怎样对待还没定（第 3 节第 15 条）。
 
 ## 11. 给 dot_syntax 与 concept 记号的接口
 
