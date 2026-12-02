@@ -1,0 +1,12 @@
+vmul x1 y1 = vadd x1 y1   (strategy one)
+  on:  gmul x1 y1 = gadd x1 y1   [x1 :: 'b grp, y1 :: 'b grp]
+  off: gmul x1 y1 = gadd x1 y1   [x1 :: 'b grp, y1 :: 'b grp]
+vmul x1 y1 = vadd x1 y1   (strategy all)
+  on:  ERROR T11 kind var: the chosen terms conflict: gmul, radd: ?vmul, ?vadd1
+  off: ERROR T11 kind var: the chosen terms conflict: gmul, radd: ?vmul, ?vadd1
+vadd x1 y1 = vmul x1 y1   (strategy one)
+  on:  radd x1 y1 = rmul x1 y1   [x1 :: 'b rng, y1 :: 'b rng]
+  off: radd x1 y1 = rmul x1 y1   [x1 :: 'b rng, y1 :: 'b rng]
+vadd x1 y1 = vmul x1 y1   (strategy all)
+  on:  ERROR T11 kind var: the chosen terms conflict: radd, gmul: ?vadd, ?vmul1
+  off: ERROR T11 kind var: the chosen terms conflict: radd, gmul: ?vadd, ?vmul1

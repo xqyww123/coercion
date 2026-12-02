@@ -51,6 +51,7 @@ TESTS = {
         "Coercion_Prototype_Order",
         "Coercion_Prototype_T14_Counts",
         "Coercion_Prototype_T14_Check",
+        "Coercion_Prototype_T11",
     ],
     "Main": [
         "Coercion_Prototype_R4_Main",
@@ -289,7 +290,7 @@ SPECIAL = {"condition3_sorts_only": condition3_sorts_only,
 
 
 # outcomes of tests that are not compared with a readings file
-OTHER_OUTCOMES = ["counts_t14a.txt", "t14_check"]
+OTHER_OUTCOMES = ["counts_t14a.txt", "t14_check", "t11_r1"]
 
 # mutants of the incremental solver, in the same form as MUTANTS
 FAST_MUTANTS = [

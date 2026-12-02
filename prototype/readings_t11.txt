@@ -1,0 +1,75 @@
+on_real (dot_px p)
+  stock: ERROR T11 kind field: read by stock's inference; set coercion_prototype: dot_px
+  new:   on_real (real (px p))   [p :: pt]
+on_real (dot_px (dot_pq q))
+  stock: ERROR T11 kind field: read by stock's inference; set coercion_prototype: dot_px, dot_pq
+  new:   on_real (real (px (pq q)))   [q :: pt2]
+(\<lambda>t. ldot_xpos t) (mk k) + r
+  stock: ERROR T11 kind learn: read by stock's inference; set coercion_prototype: ldot_xpos
+  new:   real_of_int (xpos (mk k)) + r   [k :: int, r :: real]
+(\<lambda>t. ldot_xpos t) (mk k) < sqrt 2
+  stock: ERROR T11 kind learn: read by stock's inference; set coercion_prototype: ldot_xpos
+  new:   real_of_int (xpos (mk k)) < sqrt 2   [k :: int]
+(\<lambda>t. dot_ih t) ns
+  stock: ERROR T11 kind field: read by stock's inference; set coercion_prototype: dot_ih
+  new:   ERROR T11 kind field: not decided: dot_ih
+dot_mem xs r
+  stock: ERROR T11 kind field: read by stock's inference; set coercion_prototype: dot_mem
+  new:   mem (map real xs) r   [xs :: nat list, r :: real]
+sqrt (?vpick b) = r
+  stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vpick
+  new:   sqrt (real (pb b)) = r   [b :: bool, r :: real]
+prd (dot_f x) \<and> x = dot_g y \<and> is_mon x
+  stock: ERROR T11 kind field: read by stock's inference; set coercion_prototype: dot_f, dot_g
+  new:   prd (gf x) \<and> x = yg y \<and> is_mon (g2m x)   [x :: 'a grp, y :: 'a yt]
+vmul n r
+  stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vmul
+  new:   real n * r   [n :: nat, r :: real]
+vmul M G
+  stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vmul
+  new:   msub (g2m G) M   [G :: 'a grp, M :: 'a mon]
+filter (\<lambda>H. dot_parent H \<noteq> H) Hg
+  stock: ERROR T11 kind field: read by stock's inference; set coercion_prototype: dot_parent
+  new:   filter (\<lambda>H. parent H \<noteq> g2m H) Hg   [Hg :: 'a grp list, H :: 'a grp]
+map (\<lambda>p. dot_px p) ps = rs
+  stock: ERROR T11 kind field: read by stock's inference; set coercion_prototype: dot_px
+  new:   map real (map px ps) = rs   [ps :: pt list, rs :: real list, p :: pt]
+filter (\<lambda>H. p0 \<in> dot_carrier H \<and> p0 = q0) Hs
+  stock: ERROR T11 kind field: read by stock's inference; set coercion_prototype: dot_carrier
+  new:   filter (\<lambda>H. real p0 \<in> gcarrier H \<and> p0 = q0) Hs   [p0 :: nat, q0 :: nat, Hs :: real grp list, H :: real grp]
+filter (\<lambda>H. K \<in> dot_subs H \<and> K = G) Hg
+  stock: ERROR T11 kind field: read by stock's inference; set coercion_prototype: dot_subs
+  new:   filter (\<lambda>H. g2m K \<in> subs H \<and> K = G) Hg   [K :: 'a grp, G :: 'a grp, Hg :: 'a grp list, H :: 'a grp]
+vmul ((\<lambda>t. ldot_val t) (mk k)) y1
+  stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vmul
+  new:   pval (mk k) * y1   [k :: int, y1 :: real]
+vmul ((\<lambda>t. ldot_val t) (mk k)) y1 = r \<and> sqrt n = 0
+  stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vmul
+  new:   pval (mk k) * y1 = r \<and> sqrt (real n) = 0   [k :: int, y1 :: real, r :: real, n :: nat]
+on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot_xpos t) (mk j) + r2)
+  stock: ERROR T11 kind learn: read by stock's inference; set coercion_prototype: ldot_xpos, ldot_xpos
+  new:   on_real (real_of_int (xpos (mk k)) + r) \<and> on_real (real_of_int (xpos (mk j)) + r2)   [k :: int, r :: real, j :: int, r2 :: real]
+y1 = ?vpick x1 \<and> y1 = G \<and> y1 = R
+  stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vpick
+  new:   ERROR Type unification failed: the types chosen in one round conflict: "_" := "Coercion_Prototype_Test.grp", "_" := "Coercion_Prototype_Test.rng"
+tsel (str (dot_px p) n) r = r
+  stock: ERROR T11 kind term: read by stock's inference; set coercion_prototype: tsel
+  new:   sop (str (px p) (real n)) r = r   [p :: pt, n :: nat, r :: real]
+tsel0 (str (dot_px p) n) r = r
+  stock: ERROR T11 kind term: read by stock's inference; set coercion_prototype: tsel0
+  new:   sop (str (px p) (real n)) r = r   [p :: pt, n :: nat, r :: real]
+tsel (str2 (vmul a1 b1)) r = r \<and> sqrt k0 = 0
+  stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vmul
+  new:   ERROR Type unification failed: the last check of the deferred nodes rejects a decision
+?vone = Gn \<and> sqrt k0 = 0
+  stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vone
+  new:   one_ng = Gn \<and> sqrt (real k0) = 0   [Gn :: nat grp, k0 :: nat]
+dot_px p = n
+  stock: ERROR T11 kind field: read by stock's inference; set coercion_prototype: dot_px
+  new:   px p = n   [p :: pt, n :: nat]
+(\<lambda>t. ldot_xpos t) (mk k) = i
+  stock: ERROR T11 kind learn: read by stock's inference; set coercion_prototype: ldot_xpos
+  new:   xpos (mk k) = i   [k :: int, i :: int]
+vmul G K = G
+  stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vmul
+  new:   gmul G K = G   [G :: 'a grp, K :: 'a grp]

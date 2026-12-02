@@ -1,0 +1,3 @@
+on_real (ldot_xpos (dot_px p)) \<and> tsel ?vpick r = r, the kinds off
+  ERROR Unbound schematic variable: ?vpick
+  0 calls of recognize
