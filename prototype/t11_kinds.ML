@@ -40,6 +40,11 @@ val term_active = Attrib.setup_config_bool \<^binding>\<open>t11_term\<close> (K
   the first one only)*)
 val strategy = Attrib.setup_config_string \<^binding>\<open>t11_strategy\<close> (K "all");
 
+(*the examine_final of the learn kind makes its learning run on all its nodes, and decides each by
+  the type learnt (as dot_syntax's, 11.8), instead of only for the nodes their types leave
+  undecided*)
+val learn_always = Attrib.setup_config_bool \<^binding>\<open>t11_learn_always\<close> (K false);
+
 (*the context of a learning run*)
 structure Learning = Proof_Data (type T = bool; fun init _ = false);
 
@@ -160,7 +165,8 @@ fun field_kind name active learning heads fields : Node_Kinds.node_kind =
     examine = examine,
     examine_final = fn ctxt => fn {rigid, batch} => fn nodes =>
       let val by_type = map (examine ctxt {rigid = rigid}) nodes in
-        if not learning orelse not (exists is_wait by_type) then by_type
+        if learning andalso Config.get ctxt learn_always then learn ctxt fields heads batch nodes
+        else if not learning orelse not (exists is_wait by_type) then by_type
         else
           map2 (fn d => fn d' => if is_wait d then d' else d) by_type
             (learn ctxt fields heads batch nodes)

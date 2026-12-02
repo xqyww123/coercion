@@ -205,14 +205,14 @@ MUTANTS = [
      "remaining subtype constraint",
      "T11, (λt. dot_ih t) ns (decided ih on ?c list; at the final type nat list the last check "
      "rejects it: E7 instead of the kind's \"not decided\")",
-     "            not (Vartab.defined constrained xi orelse Vartab.defined waiting xi))",
-     "            not (Vartab.defined waiting xi))"),
+     "    fun blocked xi = Vartab.defined constrained xi orelse Vartab.defined waiting xi;",
+     "    fun blocked xi = Vartab.defined waiting xi;"),
     ("node_final_answers_to_copy",
      "the answers of a final round are applied to its solved copy, which replaces the state",
      "T11, (λt. ldot_xpos t) (mk k) + r (the copy has made the node's result real: E7 instead of "
      "real_of_int (xpos (mk k)) + r)",
-     "      apply (open_nodes st) st",
-     "      apply (open_nodes st) (map_nodes (K (#nodes st)) copy)"),
+     "      in final_round env ops batch copy st end}",
+     "      in final_round env ops batch copy (map_nodes (K (#nodes st)) copy) end}"),
     ("node_choose_with_decide", "a final round applies its Choose answers with its Decide answers",
      "T11, vmul ((λt. ldot_val t) (mk k)) y1 (gmul is applied with pval: E7 instead of "
      "pval (mk k) * y1)",
@@ -222,8 +222,8 @@ MUTANTS = [
      "T11, on_real ((λt. ldot_xpos t) (mk k) + r) ∧ on_real ((λt. ldot_xpos t) (mk j) + r2) "
      "(1 learning run; under the mutation one per node, and the stand-in's learning run for one "
      "node, with both heads of its kind in the batch, answers Wait: the kind's \"not decided\")",
-     "        ids' ~~ examine_final ctxt memo tye nodes (batch (#1 kind)) kind ids');",
-     "        ids' ~~ maps (fn i => examine_final ctxt memo tye nodes (batch (#1 kind)) kind [i]) ids');"),
+     "        ids' ~~ examine_final ctxt memo tye nodes (batch ids') kind ids');",
+     "        ids' ~~ maps (fn i => examine_final ctxt memo tye nodes (batch ids') kind [i]) ids');"),
     ("node_stage0_answers_one_by_one",
      "stage 0 applies the first answer of a final round and asks again",
      "T11, vmul x1 y1 = vadd x1 y1 and its swap, strategy all, coercions on and off (read as under "
@@ -234,27 +234,26 @@ MUTANTS = [
     ("node_no_marking", "no marking",
      "T11, tsel0 (str (dot_px p) n) r = r (counts: 2 solves and 1 final round instead of 1 solve "
      "and 0 final rounds)",
-     "            SOME (entry, Open (stamp, _)) => Inttab.update (j, (entry, Open (stamp, true))) nodes",
-     "            SOME (entry, Open (stamp, _)) => Inttab.update (j, (entry, Open (stamp, false))) nodes"),
+     "        SOME (entry, Open (stamp, _)) => Inttab.update (j, (entry, Open (stamp, true))) nodes'",
+     "        SOME (entry, Open (stamp, _)) => Inttab.update (j, (entry, Open (stamp, false))) nodes'"),
     ("node_args_without_inner_decisions", "args () does not write out the inner decided nodes",
      "T11, tsel (str (dot_px p) n) r = r (the term kind's key is str (px p) n; it sees "
      "str (dot_px p) n: \"not decided\")",
-     "    (write_batch nodes NONE (K (curry Term.list_comb)) (#args (#1 (the (Inttab.lookup nodes i)))));",
+     "    (write_batch nodes NONE (K false) (K (curry Term.list_comb))",
      "    (write_batch (Inttab.map (K (fn (entry, Done _) => (entry, Open (NONE, false)) | e => e)) nodes)\n"
-     "      NONE (K (curry Term.list_comb)) (#args (#1 (the (Inttab.lookup nodes i)))));"),
+     "      NONE (K false) (K (curry Term.list_comb))"),
     ("node_keeps_own_insertion_points", "a decided node keeps the insertion points of its own operands",
      "T11, vmul n r (real n * r, one coercion on n; the own insertion point of n adds a second one)",
-     "                ({args, ...}, Done (_, app)) => subst_args i (map write args) (write app)",
-     "                ({spine, ...}, Done (_, app)) =>\n"
-     "                  subst_args i (map write (#2 (dest_spine spine))) (write app)"),
+     "                  else subst_args i (map write args) (write app)",
+     "                  else subst_args i (map write (#2 (dest_spine spine))) (write app)"),
     ("node_var_head_to_learning_run",
      "batch () keeps the Var head of an undecided node of another kind",
      "T11, learning runs of vmul ((λt. ldot_val t) (mk k)) y1 and of "
      "vmul ((λt. ldot_val t) (mk k)) y1 = r ∧ sqrt n = 0 (0 calls of the var kind in learning runs; "
      "?vmul reaches the learning run: the var kind is called there, or \"Unbound schematic "
      "variable\")",
-     "      if #kind (#1 (the (Inttab.lookup nodes i))) = kind then Term.list_comb (h, args)",
-     "      if #kind (#1 (the (Inttab.lookup nodes i))) = kind orelse is_Var h then Term.list_comb (h, args)"),
+     "      if asked i then Term.list_comb (h, args)",
+     "      if asked i orelse is_Var h then Term.list_comb (h, args)"),
     ("node_no_memo", "no memo",
      "T11, (λt. ldot_xpos t) (mk k) + r (1 learning run; 2 under the mutation)",
      "    (case find_first remembered (! memo) of",
@@ -262,8 +261,8 @@ MUTANTS = [
     ("node_no_last_check", "no last check",
      "T11, tsel (str2 (vmul a1 b1)) r = r ∧ sqrt k0 = 0 (E7; under the mutation "
      "sop_d (str2 (gmul a1 b1)) r = r ∧ sqrt (real k0) = 0)",
-     "             else if with_nodes then solve_nodes env ts' #> tap (last_check env ts')",
-     "             else if with_nodes then solve_nodes env ts'"),
+     "\n            |> with_nodes ? tap (last_check env ts')",
+     ""),
     ("node_result_only_not_waiting",
      "the parameters only in the result part of an undecided node are no waiting roots",
      "T11, (λt. ldot_xpos t) (mk k) + r (the result is made real before the final round)",
@@ -272,8 +271,8 @@ MUTANTS = [
     ("node_examined_at_every_fixpoint",
      "a ready node is examined again at every fixpoint, whether or not its type changed",
      "T11, the counts of ?vone = Gn ∧ sqrt k0 = 0 (more examinations)",
-     "          (marked orelse stamp <> SOME (norm_typ tye headT)) andalso ready entry",
-     "          ready entry"),
+     "      (marked orelse stamp <> SOME (norm_typ tye headT)) andalso",
+     "      true andalso"),
     ("node_decided_term_not_instantiated",
      "a decided term is used at its own type, not at a new instance of it",
      "T11, dot_mem xs r and vmul n r",
@@ -286,7 +285,7 @@ MUTANTS = [
     ("node_batch_hides_own_nodes",
      "batch () also replaces the nodes of the kind that asks by free variables",
      "T11, (λt. ldot_xpos t) (mk k) + r (the learning run finds none of its heads)",
-     "      if #kind (#1 (the (Inttab.lookup nodes i))) = kind then Term.list_comb (h, args)",
+     "      if asked i then Term.list_comb (h, args)",
      "      if false then Term.list_comb (h, args)"),
 ]
 
@@ -373,7 +372,8 @@ def sweep_changed_constraints_only(text):
       |> Inttab.fold (fn (id, ()) =>
           fold Vartab.insert_set (roots_of (present obls resolved id))) changed_os
       |> fold (fn xi => fold (Vartab.insert_set o #1) (params_of env tye [TVar (xi, [])]))
-          assigned;""",
+          assigned
+      |> fold (fold Vartab.insert_set o node_params env tye o #2) (added_nodes @ closed_nodes);""",
          """          fold Vartab.insert_set (cstr_params (present cstrs removed id))) touched_cs;""")])
 
 
@@ -503,6 +503,46 @@ FAST_MUTANTS = [
      "        if Vartab.defined marks0 p orelse is_root p then sweep p else ()) touched_params ();",
      "        if Vartab.defined marks0 p orelse is_root p then sweep p else ())\n"
      "          (Vartab.merge (K true) (touched_params, marks0)) ();"),
+    ('fast_node_examination_log_not_applied', 'the log is not applied after the answers of an examination',
+     'T14 (b), on_real (dot_px (dot_pq q))',
+     '          SOME (true, fst3) => rounds n chosen fst3',
+     '          SOME (true, fst3) => rounds n chosen (drop_log fst3)'),
+    ('fast_node_final_round_log_not_applied', 'the log is not applied after a final round',
+     'T14 (b), filter (λH. dot_parent H ≠ H) Hg',
+     '                (SOME {final_round, ...}, _ :: _) => rounds n chosen (final_round fst2)',
+     '                (SOME {final_round, ...}, _ :: _) => rounds n chosen (drop_log (final_round fst2))'),
+    ('fast_node_refine_not_swept', 'waiting is not computed again after a Refine',
+     'T14 (b), ?vone = Gn ∧ sqrt k0 = 0',
+     '    on_core env m [#headT (node_entry (! (#core m)) i)] (refine_node env i U)),',
+     '    (on_core env m [#headT (node_entry (! (#core m)) i)] (refine_node env i U);\n     #log m := filter_out (fn Assigned _ => true | _ => false) (! (#log m)))),'),
+    ('fast_node_touched_misses_assigned', 'the nodes of an assigned parameter are not looked at again',
+     'T11, the counts of sqrt (?vpick b) = r',
+     '      |> fold (nodes_of nocc0) assigned\n',
+     ''),
+    ('fast_node_touched_misses_marked', 'a marked node is not looked at again',
+     'T11, the counts of tsel0 (str (dot_px p) n) r = r',
+     '      |> fold marked closed_nodes\n',
+     ''),
+    ('fast_node_touched_misses_touched_params', 'the nodes of a touched parameter that is not assigned are not looked at again',
+     'no text known when the entry was written',
+     '\n      |> Vartab.fold (nodes_of (! nocc) o #1) touched_params;',
+     ';'),
+    ('fast_node_index_not_moved', 'the index of the nodes of a parameter does not move with an assignment',
+     'T14 (b), on_real (dot_px (dot_pq q))',
+     '      assigned |> List.app (fn xi =>\n        (case Vartab.lookup (! nocc) xi of',
+     '      [] |> List.app (fn xi =>\n        (case Vartab.lookup (! nocc) xi of'),
+    ('fast_node_closed_stay_indexed', 'a decided node stays in the index of the nodes of a parameter',
+     'T14 (b), filter (λH. dot_parent H ≠ H) Hg',
+     '      closed_nodes |> List.app (fn (i, entry) =>',
+     '      [] |> List.app (fn (i, entry) =>'),
+    ('fast_node_roots_not_waiting', 'the maintained waiting marks ignore the parameters only in the result of an undecided node',
+     'T11, (λt. ldot_xpos t) (mk k) + r',
+     '         | NONE => false))) (occurrences oocc p) orelse\n',
+     '         | NONE => false))) (occurrences oocc p) orelse false andalso\n'),
+    ('fast_node_decide_not_noted', 'the assignments of the application of a decision are not noted',
+     'T14 (b), on_real (dot_px p)',
+     '      on_core env m (result :: argTs @ fold_types cons t []) (decide_node env i (t, P))',
+     '      on_core env m [] (decide_node env i (t, P))'),
 ]
 
 

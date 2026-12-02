@@ -8,8 +8,7 @@ with a maintained topological order, and serves the rounds from data it maintain
 
 Stage 0b: deferred nodes (section 11).  The registry of node kinds (structure Node_Kinds; in the
 patch it is part of Type_Infer_Context), the inference that handles nodes (11.3) as a check at
-stage -1, and the nodes inside the reference solver (11.4 to 11.6).  The incremental solver hands a
-batch with nodes to the reference one.
+stage -1, and the nodes inside both solvers (11.4 to 11.6).
 *)
 
 signature NODE_KINDS =
@@ -393,6 +392,8 @@ type counts =
   type_nodes: int Unsynchronized.ref,  (*a node of a type read with the substitution*)
   sweep_reads: int Unsynchronized.ref,  (*a constraint a sweep of G reads*)
   examinations: int Unsynchronized.ref,  (*a call of examine*)
+  node_looks: int Unsynchronized.ref,  (*a deferred node looked at: whether a fixpoint examines it,
+    whether it is undecided*)
   final_rounds: int Unsynchronized.ref,
   copies: int Unsynchronized.ref,  (*a copy solved for a final round*)
   in_trial: int Unsynchronized.ref,  (*the depth of trials*)
@@ -412,7 +413,8 @@ fun new_counts () : counts =
   touched = Unsynchronized.ref 0, waiting_steps = Unsynchronized.ref 0,
   obligation_steps = Unsynchronized.ref 0, type_nodes = Unsynchronized.ref 0,
   sweep_reads = Unsynchronized.ref 0, examinations = Unsynchronized.ref 0,
-  final_rounds = Unsynchronized.ref 0, copies = Unsynchronized.ref 0,
+  node_looks = Unsynchronized.ref 0, final_rounds = Unsynchronized.ref 0,
+  copies = Unsynchronized.ref 0,
   in_trial = Unsynchronized.ref 0, smaller_head_set = Unsynchronized.ref NONE};
 
 (*an answer of examine_final, with what it read (11.5): the arguments of the nodes at these
@@ -524,6 +526,34 @@ datatype node_status = Open of typ option * bool | Done of term * term;
 
 (*by walk order*)
 type nodes = (node_entry * node_status) Inttab.table;
+
+(*the nearest undecided node that contains node i in its arguments, past decided ones (11.4); the
+  path is compressed: node i and the decided nodes passed then point to where it ended*)
+fun open_parent i (nodes: nodes) =
+  let
+    fun up passed (p as SOME j) =
+          (case Inttab.lookup nodes j of
+            SOME ({parent, ...}, Done _) => up (j :: passed) parent
+          | _ => (p, passed))  (*NONE: the arguments of j are still being walked (11.3)*)
+      | up passed NONE = (NONE, passed);
+    val (p, passed) = up [i] (#parent (#1 (the (Inttab.lookup nodes i))));
+    fun point ({kind, head, spine, args, argTs, headT, doms, result, coerce, ...}: node_entry) =
+      {kind = kind, head = head, spine = spine, args = args, argTs = argTs, headT = headT,
+       doms = doms, result = result, parent = p, coerce = coerce};
+  in (p, fold (fn k => Inttab.map_entry k (apfst point)) passed nodes) end;
+
+(*the node that the decision of node i marks*)
+fun mark_parent i nodes =
+  (case open_parent i nodes of
+    (SOME j, nodes') =>
+      (case Inttab.lookup nodes' j of
+        SOME (entry, Open (stamp, _)) => Inttab.update (j, (entry, Open (stamp, true))) nodes'
+      | _ => nodes')
+  | (NONE, nodes') => nodes');
+
+(*the undecided nodes removed: the copy of a final round (11.5)*)
+fun drop_open (nodes: nodes) =
+  Inttab.fold (fn (i, (_, Open _)) => Inttab.delete i | _ => I) nodes nodes;
 
 type state =
  {tye: typ Vartab.table,
@@ -800,6 +830,39 @@ fun waiting_params env U (st: state) =
     val U' = fold (fn x => Pgraph.default_node (x, ())) roots U;
   in Vartab.make_set (Pgraph.all_succs U' roots) end;
 
+(*the parameters of the type of a node: of T, of the types its operands are expected at, of its
+  result*)
+fun node_params env tye ({headT, doms, result, ...}: node_entry) =
+  map #1 (params_of env tye (headT :: result :: doms));
+
+(*11.4: a fixpoint examines node i when it is undecided, it is marked or its type changed since its
+  last examination, and no parameter of its type but those only in its result part is blocked (in
+  a remaining subtype constraint or in a waiting part)*)
+fun examined env tye blocked (nodes: nodes) i =
+  (case Inttab.lookup nodes i of
+    SOME (entry as {headT, ...}, Open (stamp, marked)) =>
+      (marked orelse stamp <> SOME (norm_typ tye headT)) andalso
+        let val only = result_only env tye entry in
+          params_of env tye [headT] |> forall (fn (xi, _) =>
+            member (op =) only xi orelse not (blocked xi))
+        end
+  | _ => false);
+
+(*the nodes a fixpoint examines, by a sweep (D15)*)
+fun due_nodes (env: env) (st: state) =
+  let
+    val tye = #tye st;
+    val waiting = waiting_params env (parts_graph env st) st;
+    val constrained =
+      fold (fn {lhs, rhs, ...} => fold (Vartab.insert_set o #1) (params_of env tye [lhs, rhs]))
+        (#cs st) Vartab.empty;
+    fun blocked xi = Vartab.defined constrained xi orelse Vartab.defined waiting xi;
+    val ids = open_nodes st;
+  in
+    count (#node_looks (#counts env)) (length ids);
+    filter (examined env tye blocked (#nodes st)) ids
+  end;
+
 (*the typed bounds of a parameter in G, as their constraints state them*)
 fun typed_lows G x = #lows (Pgraph.get_node G x): typ list;
 fun typed_ups G x = maps (#ups o Pgraph.get_node G) (Pgraph.all_succs G [x]): typ list;
@@ -1054,14 +1117,23 @@ fun sweep_selection (env: env) (st: state) : selection option =
 fun reference_ops (env: env) : state ops =
   {tye = fn st: state => #tye st, assign = assign_head env, forced = forced env};
 
-(*nodes: what a batch with deferred nodes adds (11.4, 11.5): the examination at a fixpoint, and the
-  final round when no choice step selects a parameter*)
-fun solve_by (env: env) (nodes: {examination: state -> state, final_round: state -> state} option) =
+(*what a batch with deferred nodes adds to a solver (11.4, 11.5): the examination at a fixpoint
+  (true: it applied an answer, and the forced steps go on), and the final round when no choice
+  step selects a parameter*)
+type 'st node_steps = {examination: 'st -> bool * 'st, final_round: 'st -> 'st};
+
+fun solve_by (env: env) (nodes: state node_steps option) =
   let
+    fun fixpoint st =
+      let val st1 = forced env st in
+        (case Option.map (fn {examination, ...} => examination st1) nodes of
+          SOME (true, st2) => fixpoint st2
+        | SOME (false, st2) => st2
+        | NONE => st1)
+      end;
     fun rounds n chosen st =
       let
-        val st1 =
-          forced env st |> (case nodes of SOME {examination, ...} => examination | NONE => I);
+        val st1 = fixpoint st;
         val final_round =
           (case nodes of
             SOME {final_round, ...} => if null (open_nodes st1) then NONE else SOME final_round
@@ -1105,7 +1177,9 @@ datatype write =
   Removed of int * cstr |
   Assigned of indexname |
   Obligation_Added of int |
-  Obligation_Resolved of int * obligation;
+  Obligation_Resolved of int * obligation |
+  Node_Added of int |
+  Node_Closed of int * node_entry;  (*decided, or dropped from the copy of a final round*)
 
 type maintained =
  {held: (indexname * indexname) Inttab.table,
@@ -1120,11 +1194,16 @@ type maintained =
   marks: Vartab.set,  (*the parameters of waiting parts*)
   ready: Vartab.set * Vartab.set * Vartab.set,
   occ0: Inttab.set Vartab.table,  (*the occurrence indices at the last application*)
-  oocc0: Inttab.set Vartab.table};
+  oocc0: Inttab.set Vartab.table,
+  nocc: Inttab.set Vartab.table,  (*an unassigned parameter: the undecided nodes whose types it
+    occurs in*)
+  touched_nodes: Inttab.set};  (*the nodes the last application touched: the examination looks at
+    these only*)
 
 (*the constraints are never rewritten: their sides are read with the substitution*)
 type fields =
- {core: state,  (*substitution, records, counters; its constraints and obligations are unused*)
+ {core: state,  (*substitution, records, counters, nodes; its constraints and obligations are empty
+    (on_core)*)
   cstrs: cstr Inttab.table,
   next: int,
   obls: obligation Inttab.table,  (*the waiting obligations, by their markers*)
@@ -1404,14 +1483,20 @@ fun note_assigned (env: env) (m: machine) tye0 candidates =
     #log m := fold (cons o Assigned) assigned (! (#log m))
   end;
 
-(*an operation on the core that may assign parameters of the types Ts*)
+(*an operation on the core that may assign parameters of the types Ts; the constraints and
+  obligations it generates (the application of a decision, 11.4) enter the state*)
 fun on_core (env: env) (m: machine) Ts f =
   let
     val core0 = ! (#core m);
     val tye0 = #tye core0;
     val candidates = map #1 (params_of env tye0 Ts);
-    val _ = #core m := f core0;
-  in note_assigned env m tye0 candidates end;
+    val core1 = f core0;
+    val _ = #core m := map_cs (K []) (map_obls (K []) core1);
+  in
+    note_assigned env m tye0 candidates;
+    List.app (add_constraint env m) (rev (#cs core1));
+    List.app (add_obligation env m) (rev (#obls core1))
+  end;
 
 
 (* F6: the maintained topological order *)
@@ -1648,7 +1733,7 @@ fun forced_fast (env: env) (fst: fstate) =
         | NONE => if null (! (#owork m)) then () else (resolve_obligations env m; loop ()));
     in loop (); if #check env = "against_sweep" then check_forced env m else () end);
 
-(*the state of the generation: every constraint and obligation is added; vars: the variables'
+(*the state of the generation: every constraint, obligation and node is added; vars: the variables'
   parameters; the maintained data have no other initialization*)
 fun start (env: env) vars (st: state) : fstate =
   let
@@ -1667,10 +1752,11 @@ fun start (env: env) vars (st: state) : fstate =
       lower = Vartab.empty, upper = Vartab.empty, counters = Vartab.empty,
       head_sets = Vartab.empty, vars = vars, marks = Vartab.empty,
       ready = (Vartab.empty, Vartab.empty, Vartab.empty), occ0 = Vartab.empty,
-      oocc0 = Vartab.empty};
+      oocc0 = Vartab.empty, nocc = Vartab.empty, touched_nodes = Inttab.empty};
   in
     edit {fields = fields, data = data} (fn m =>
-      (List.app (add_constraint env m) (rev cs); List.app (add_obligation env m) (rev obls)))
+      (List.app (add_constraint env m) (rev cs); List.app (add_obligation env m) (rev obls);
+       #log m := fold_rev (cons o Node_Added) (open_nodes st) (! (#log m))))
   end;
 
 
@@ -1682,10 +1768,10 @@ fun apply_log (env: env) (fst as {fields, data}: fstate) : fstate =
   let
     val {core, cstrs, obls, occ, oocc, log, ...} = fields;
     val tye = #tye core;
-    val {updates, heads, touched, waiting_steps, ...} = #counts env;
+    val {updates, heads, touched, waiting_steps, index_updates, ...} = #counts env;
     val {held = held0, succs = succs0, preds = preds0, lower = lower0, upper = upper0,
       counters = counters0, head_sets = head_sets0, vars = vars0, marks = marks0,
-      ready = (r1_0, r2_0, r3_0), occ0, oocc0} = data;
+      ready = (r1_0, r2_0, r3_0), occ0, oocc0, nocc = nocc0, ...} = data;
     (*the writes, and the constraints and obligations they touch*)
     val removed = fold (fn Removed (id, c) => Inttab.update (id, c) | _ => I) log Inttab.empty;
     val resolved =
@@ -1702,6 +1788,28 @@ fun apply_log (env: env) (fst as {fields, data}: fstate) : fstate =
     val touched_cs = join occ0 changed_cs;
     val touched_os = join oocc0 changed_os;
     val _ = count touched (Inttab.size touched_cs + Inttab.size touched_os);
+
+    (*the index of the nodes takes in the assignments, then the new and the closed nodes*)
+    val added_nodes = fold (fn Node_Added i => cons (i, node_entry core i) | _ => I) log [];
+    val closed_nodes = fold (fn Node_Closed node => cons node | _ => I) log [];
+    val nocc = Unsynchronized.ref nocc0;
+    fun index f i p =
+      (count index_updates 1;
+       nocc := Vartab.map_default (p, Inttab.empty) (f i) (! nocc));
+    val _ =
+      assigned |> List.app (fn xi =>
+        (case Vartab.lookup (! nocc) xi of
+          NONE => ()
+        | SOME ids =>
+            (nocc := Vartab.delete xi (! nocc);
+             params_of env tye [TVar (xi, [])] |> List.app (fn (p, _) =>
+               Inttab.fold (fn (i, ()) => fn () => index Inttab.insert_set i p) ids ()))));
+    val _ =
+      added_nodes |> List.app (fn (i, entry) =>
+        List.app (index Inttab.insert_set i) (node_params env tye entry));
+    val _ =
+      closed_nodes |> List.app (fn (i, entry) =>
+        List.app (index Inttab.remove_set i) (node_params env tye entry));
 
     val held = Unsynchronized.ref held0;
     val succs = Unsynchronized.ref succs0;
@@ -1827,7 +1935,10 @@ fun apply_log (env: env) (fst as {fields, data}: fstate) : fstate =
         (count waiting_steps 1;
          (case Inttab.lookup obls id of
            SOME ob => member (op =) (roots_of ob) p
-         | NONE => false))) (occurrences oocc p);
+         | NONE => false))) (occurrences oocc p) orelse
+      Inttab.exists (fn (i, ()) =>
+        (count waiting_steps 1; member (op =) (result_only env tye (node_entry core i)) p))
+        (occurrences (! nocc) p);
     fun cstr_params ({lhs, rhs, ...}: cstr) = map #1 (params_of env tye [lhs, rhs]);
     fun present tab gone id =
       (case Inttab.lookup tab id of SOME x => x | NONE => the (Inttab.lookup gone id));
@@ -1838,7 +1949,8 @@ fun apply_log (env: env) (fst as {fields, data}: fstate) : fstate =
       |> Inttab.fold (fn (id, ()) =>
           fold Vartab.insert_set (roots_of (present obls resolved id))) changed_os
       |> fold (fn xi => fold (Vartab.insert_set o #1) (params_of env tye [TVar (xi, [])]))
-          assigned;
+          assigned
+      |> fold (fold Vartab.insert_set o node_params env tye o #2) (added_nodes @ closed_nodes);
     val swept = Unsynchronized.ref Vartab.empty;
     fun sweep p =
       if Vartab.defined (! swept) p then ()
@@ -1865,6 +1977,22 @@ fun apply_log (env: env) (fst as {fields, data}: fstate) : fstate =
       Vartab.fold (fn (p, ()) => fn () =>
         if Vartab.defined marks0 p orelse is_root p then sweep p else ()) touched_params ();
 
+    (*the nodes whose examination may now be due (11.4): the new ones, those whose types the log
+      assigned a parameter of, those decisions marked, and those of the touched parameters.  A
+      parameter that leaves a remaining constraint is touched; one that leaves a waiting part
+      without a constraint was a root, and is touched*)
+    fun nodes_of tab p = Inttab.fold (Inttab.insert_set o #1) (occurrences tab p);
+    fun marked (i, _) =
+      if Inttab.defined (#nodes core) i then
+        (case #1 (open_parent i (#nodes core)) of SOME j => Inttab.insert_set j | NONE => I)
+      else I;  (*dropped from the copy of a final round*)
+    val touched_nodes =
+      Inttab.empty
+      |> fold (Inttab.insert_set o #1) added_nodes
+      |> fold (nodes_of nocc0) assigned
+      |> fold marked closed_nodes
+      |> Vartab.fold (nodes_of (! nocc) o #1) touched_params;
+
     (*the ready sets*)
     fun judge x =
       let
@@ -1883,7 +2011,8 @@ fun apply_log (env: env) (fst as {fields, data}: fstate) : fstate =
      data =
       {held = ! held, succs = ! succs, preds = ! preds, lower = ! lower, upper = ! upper,
        counters = ! counters, head_sets = ! head_sets, vars = ! vars, marks = ! marks,
-       ready = (! r1, ! r2, ! r3), occ0 = occ, oocc0 = oocc}}
+       ready = (! r1, ! r2, ! r3), occ0 = occ, oocc0 = oocc, nocc = ! nocc,
+       touched_nodes = touched_nodes}}
   end;
 
 
@@ -1949,6 +2078,14 @@ fun check_maintained (env: env) ({fields, data}: fstate) =
                  end)
          end
        else ());
+    (*the index of the nodes: each undecided node at the parameters of its type*)
+    val swept_nocc =
+      Inttab.fold_rev (fn (i, (entry, Open _)) =>
+          fold (fn p => Vartab.map_default (p, []) (cons i)) (node_params (uncounted env) tye entry)
+        | _ => I) (#nodes st) Vartab.empty;
+    fun check_index p =
+      compare "undecided nodes" (commas o map string_of_int) p
+        (Inttab.keys (occurrences (#nocc data) p), the_default [] (Vartab.lookup swept_nocc p));
     val labels = #labels fields;
     (*a constraint between two parameters: they stand in this order, and it is entered at both*)
     fun check_order (id, {lhs, rhs, ...}: cstr) =
@@ -1979,7 +2116,8 @@ fun check_maintained (env: env) ({fields, data}: fstate) =
       end;
   in
     List.app check_param params; check_list order_base 1;
-    Inttab.fold (K o check_order) (#cstrs fields) ()
+    Inttab.fold (K o check_order) (#cstrs fields) ();
+    List.app check_index (distinct (op =) (Vartab.keys (#nocc data) @ Vartab.keys swept_nocc))
   end;
 
 
@@ -2096,7 +2234,35 @@ fun fast_ops (env: env) : fstate ops =
      edit fst (fn m => on_core env m [X] (assign_head env X h)),
    forced = forced_fast env};
 
-fun solve_fast (env: env) (st: state) =
+(*the nodes a fixpoint examines: of those the log touched, from the maintained data; under T14 (c)
+  by a sweep, and under T14 (b) compared with it*)
+fun examined_nodes (env: env) ({fields, data}: fstate) =
+  let
+    val {core, occ, ...} = fields;
+    val {marks, touched_nodes, ...} = data;
+    fun maintained () =
+      let
+        fun blocked xi = not (Inttab.is_empty (occurrences occ xi)) orelse Vartab.defined marks xi;
+        val ids = Inttab.keys touched_nodes;
+      in
+        count (#node_looks (#counts env)) (length ids);
+        filter (examined env (#tye core) blocked (#nodes core)) ids
+      end;
+    val ints = commas o map string_of_int;
+  in
+    (case #check env of
+      "rounds_by_sweep" => due_nodes env (reference_view fields)
+    | "against_sweep" =>
+        let val (ids, swept) = (maintained (), due_nodes (uncounted env) (reference_view fields)) in
+          if ids = swept then ids
+          else
+            check_failure ("the nodes a fixpoint examines: maintained " ^ ints ids ^ ", swept " ^
+              ints swept)
+        end
+    | _ => maintained ())
+  end;
+
+fun fast_rounds (env: env) (nodes: fstate node_steps option) =
   let
     val by_sweep = #check env = "rounds_by_sweep";
     val against_sweep = #check env = "against_sweep";
@@ -2106,9 +2272,23 @@ fun solve_fast (env: env) (st: state) =
         val fst2 = if by_sweep then drop_log fst1 else apply_log env fst1;
         val _ =
           if against_sweep then (check_maintained env fst2; check_candidates env fst2) else ();
-        val {cstrs, obls, ...} = #fields fst2;
       in
-        if Inttab.is_empty cstrs andalso Inttab.is_empty obls then core_of fst2
+        (case Option.map (fn {examination, ...} => examination fst2) nodes of
+          SOME (true, fst3) => rounds n chosen fst3
+        | SOME (false, fst3) => choose n chosen fst3
+        | NONE => choose n chosen fst2)
+      end
+    and choose n chosen fst2 =
+      let
+        val {cstrs, obls, ...} = #fields fst2;
+        (*a pass over the nodes: only at the end, and before a final round or a default*)
+        val undecided =
+          Lazy.lazy (fn () =>
+            (count (#node_looks (#counts env)) (Inttab.size (#nodes (core_of fst2)));
+             open_nodes (core_of fst2)));
+      in
+        if Inttab.is_empty cstrs andalso Inttab.is_empty obls andalso null (Lazy.force undecided)
+        then core_of fst2
         else
           (case
             (if by_sweep then sweep_selection env (reference_view (#fields fst2))
@@ -2123,20 +2303,26 @@ fun solve_fast (env: env) (st: state) =
                 rounds (n + 1) (fold (fn x => Vartab.update (x, (n, step))) selected chosen) fst3
               end
           | NONE =>
-              if not (Inttab.is_empty obls) then
-                (*the default of waiting operators: they are functions*)
-                rounds n chosen (edit fst2 (fn m =>
-                  Inttab.fold_rev (fn (id, {opT, dom, ran, ...}) => fn () =>
-                    (on_core env m [opT, dom, ran] (unify env m (opT, dom --> ran));
-                     #owork m := id :: ! (#owork m))) obls ()))
-              else
-                (*C4: no parameter has a typed bound*)
-                rounds n chosen (edit fst2 (fn m =>
-                  Inttab.fold_rev (fn (_, {lhs, rhs, ...}) => fn () =>
-                    on_core env m [lhs, rhs] (unify env m (lhs, rhs))) cstrs ())))
+              (case (nodes, Lazy.force undecided) of
+                (SOME {final_round, ...}, _ :: _) => rounds n chosen (final_round fst2)
+              | _ =>
+                  if not (Inttab.is_empty obls) then
+                    (*the default of waiting operators: they are functions*)
+                    rounds n chosen (edit fst2 (fn m =>
+                      Inttab.fold_rev (fn (id, {opT, dom, ran, ...}) => fn () =>
+                        (on_core env m [opT, dom, ran] (unify env m (opT, dom --> ran));
+                         #owork m := id :: ! (#owork m))) obls ()))
+                  else
+                    (*C4: no parameter has a typed bound*)
+                    rounds n chosen (edit fst2 (fn m =>
+                      Inttab.fold_rev (fn (_, {lhs, rhs, ...}) => fn () =>
+                        on_core env m [lhs, rhs] (unify env m (lhs, rhs))) cstrs ()))))
       end;
-    val vars = var_params env (#tye st);
-    val result = rounds 0 Vartab.empty (start env vars st);
+  in rounds 0 Vartab.empty end;
+
+fun solve_fast (env: env) nodes (st: state) =
+  let
+    val result = fast_rounds env nodes (start env (var_params env (#tye st)) st);
   in
     (case ! (#smaller_head_set (#counts env)) of
       SOME msg => error msg
@@ -2295,17 +2481,6 @@ fun subst_args i args =
       | subst _ u = u;
   in subst 0 end;
 
-(*the nearest undecided node that contains node i in its arguments is marked (11.4)*)
-fun mark_parent i (nodes: nodes) =
-  let
-    fun up NONE = nodes
-      | up (SOME j) =
-          (case Inttab.lookup nodes j of
-            SOME (entry, Open (stamp, _)) => Inttab.update (j, (entry, Open (stamp, true))) nodes
-          | SOME ({parent, ...}, Done _) => up parent
-          | NONE => nodes);  (*the arguments of j are still being walked*)
-  in up (#parent (#1 (the (Inttab.lookup nodes i)))) end;
-
 (*the terms and the types with every type variable that is no parameter replaced by a new
   parameter: a new instance (11.2, Decide and Refine)*)
 fun instance fresh (ts, Ts) st =
@@ -2342,9 +2517,10 @@ fun apply_coercion co u =
   | _ => co $ u);
 
 (*the batch without constraints; a marker becomes the coercion that build gives for it (none: the
-  identity), or nothing without build; a reference becomes its node: a decided one written out
-  (E(C)), an undecided one i with head h and arguments args as undecided i h args*)
-fun write_batch (nodes: nodes) build undecided =
+  identity), or nothing without build; a reference becomes its node: an undecided one, or a decided
+  one i that kept holds for, with head h and arguments args as node i h args; any other decided one
+  written out (E(C))*)
+fun write_batch (nodes: nodes) build kept node =
   let
     fun write (Const ("_type_constraint_", _) $ t) = write t
       | write (t as Free (x, Type ("fun", [S, T])) $ u) =
@@ -2361,9 +2537,12 @@ fun write_batch (nodes: nodes) build undecided =
             NONE => t
           | SOME i =>
               (case the (Inttab.lookup nodes i) of
-                ({args, ...}, Done (_, app)) => subst_args i (map write args) (write app)
-              | ({spine, ...}, Open _) => uncurry (undecided i) (Term.strip_comb (write spine))))
-      | write t = t;
+                ({args, spine, ...}, Done (_, app)) =>
+                  if kept i then as_node i spine
+                  else subst_args i (map write args) (write app)
+              | ({spine, ...}, Open _) => as_node i spine))
+      | write t = t
+    and as_node i spine = uncurry (node i) (Term.strip_comb (write spine));
   in map write end;
 
 
@@ -2376,7 +2555,8 @@ fun norm_term tye = Term.map_types (norm_typ tye);
 (*the arguments of node i as in E(C): no coercion, no marker, an inner undecided node as a node*)
 fun node_args tye (nodes: nodes) i =
   map (norm_term tye)
-    (write_batch nodes NONE (K (curry Term.list_comb)) (#args (#1 (the (Inttab.lookup nodes i)))));
+    (write_batch nodes NONE (K false) (K (curry Term.list_comb))
+      (#args (#1 (the (Inttab.lookup nodes i)))));
 
 fun node_view tye (nodes: nodes) i : Node_Kinds.node =
   let val ({head, headT, ...}, _) = the (Inttab.lookup nodes i)
@@ -2384,17 +2564,19 @@ fun node_view tye (nodes: nodes) i : Node_Kinds.node =
     {head = norm_term tye head, typ = norm_typ tye headT, args = fn () => node_args tye nodes i}
   end;
 
-(*batch () for kind: its own undecided nodes stay; the head of an undecided node of another kind
-  becomes a free variable named after its walk order, new to the batch and the context*)
-fun kind_batch ctxt tye (nodes: nodes) build ts kind =
+(*batch () for a call of examine_final on the nodes ids (all undecided nodes of its kind in a final
+  round, all its decided ones at the last check): they stay nodes; the head of any other undecided
+  node becomes a free variable named after its walk order, new to the batch and the context*)
+fun kind_batch ctxt tye (nodes: nodes) build ts ids =
   let
+    val asked = Inttab.defined (fold Inttab.insert_set ids Inttab.empty);
     val used = fold Term.declare_free_names ts (Variable.names_of ctxt);
-    fun undecided i h args =
-      if #kind (#1 (the (Inttab.lookup nodes i))) = kind then Term.list_comb (h, args)
+    fun node i h args =
+      if asked i then Term.list_comb (h, args)
       else
         Term.list_comb
           (Free (#1 (Name.variant ("node" ^ string_of_int i) used), fastype_of h), args);
-  in #2 (Type_Infer.finish ctxt tye ([], write_batch nodes build undecided ts)) end;
+  in #2 (Type_Infer.finish ctxt tye ([], write_batch nodes build asked node ts)) end;
 
 (*examine_final of a kind on its nodes ids, through the memo (11.5): a remembered answer is taken
   when the key of the remembered call is the key of this one, formed from what that call read*)
@@ -2443,15 +2625,15 @@ fun by_kind kinds (nodes: nodes) ids =
       ((name, the (AList.lookup (op =) kinds name)), filter (fn i => kind_of i = name) ids);
   in map group (distinct (op =) (map kind_of ids)) end;
 
-(*a final round on the undecided nodes ids (11.5) on the state the kinds see (tye, nodes, batch):
-  every Decide when there is one, else every Choose, is applied to st by apply, which raises CLASH
-  at a conflict; reporting: the kinds' report gives the text of an error*)
+(*a final round on the undecided nodes ids (11.5) on the state the kinds see (tye, nodes, batch for
+  the nodes asked about): every Decide when there is one, else every Choose, is applied to st by
+  apply, which raises CLASH at a conflict; reporting: the kinds' report gives the text of an error*)
 fun final_round_by ctxt kinds memo reporting tye nodes batch apply ids st =
   let
     val calls = by_kind kinds nodes ids;
     val answers =
       calls |> maps (fn (kind, ids') =>
-        ids' ~~ examine_final ctxt memo tye nodes (batch (#1 kind)) kind ids');
+        ids' ~~ examine_final ctxt memo tye nodes (batch ids') kind ids');
     val decides =
       map_filter (fn (i, Node_Kinds.Decide tP) => SOME (i, tP) | _ => NONE) answers;
     val chooses =
@@ -2589,13 +2771,13 @@ fun infer_nodes ctxt kinds memo reporting (ts, idx) =
         [] => ()
       | ids =>
          (final_round_by ctxt kinds memo reporting (tye ()) (! nodes)
-            (fn kind => fn () => kind_batch ctxt (tye ()) (! nodes) NONE ts' kind)
+            (fn ids' => fn () => kind_batch ctxt (tye ()) (! nodes) NONE ts' ids')
             (fn chosen => fn () => List.app (uncurry decide) chosen) ids ();
           settle ();
           final_rounds ()));
     val _ = final_rounds ();
   in
-    (tye (), write_batch (! nodes) NONE (fn _ => raise Fail "infer_nodes") ts',
+    (tye (), write_batch (! nodes) NONE (K false) (fn _ => raise Fail "infer_nodes") ts',
      Inttab.fold_rev (fn (i, (_, Done (t, _))) => cons (i, t) | _ => I) (! nodes) [])
   end;
 
@@ -2735,7 +2917,7 @@ fun generate_by (env: env) detect coerce =
 fun generate env = generate_by env (not (null (#kinds env))) true;
 
 
-(** deferred nodes in the reference solver (11.4 to 11.6) **)
+(** deferred nodes in the two solvers (11.4 to 11.6) **)
 
 (*Decide (t, P) (11.4): the application of t to the node's arguments generates what it would in
   E(C), t of a new instance of its type P; the node's own operand constraints stay, without their
@@ -2755,44 +2937,57 @@ fun refine_node (env: env) i U (st: state) =
   let val ((_, [U']), st1) = instance fresh_walk ([], [U]) st
   in unify_eq env (#headT (node_entry st i), U') st1 end;
 
-(*at a fixpoint: every undecided node whose type changed since its last examination or that is
-  marked, and whose type has no parameter but those only in its result part that occurs in a
-  remaining subtype constraint or in a waiting part (D15); their decisions are applied together*)
-fun examination (env: env) (st: state) =
-  let
-    val tye = #tye st;
-    val waiting = waiting_params env (parts_graph env st) st;
-    val constrained =
-      fold (fn {lhs, rhs, ...} => fold (Vartab.insert_set o #1) (params_of env tye [lhs, rhs]))
-        (#cs st) Vartab.empty;
-    fun ready (entry as {headT, ...}) =
-      let val only = result_only env tye entry in
-        params_of env tye [headT] |> forall (fn (xi, _) =>
-          member (op =) only xi orelse
-            not (Vartab.defined constrained xi orelse Vartab.defined waiting xi))
-      end;
-    fun due i =
-      (case the (Inttab.lookup (#nodes st) i) of
-        (entry as {headT, ...}, Open (stamp, marked)) =>
-          (marked orelse stamp <> SOME (norm_typ tye headT)) andalso ready entry
-      | _ => false);
-    val ids = filter due (open_nodes st);
-    fun examine i =
-      let val {kind, ...} = node_entry st i in
-        count (#examinations (#counts env)) 1;
-        #examine (the (AList.lookup (op =) (#kinds env) kind)) (#ctxt env) {rigid = rigid}
-          (node_view tye (#nodes st) i)
-      end;
-    val answers = map (fn i => (i, examine i)) ids;
-    val st1 =
-      st |> map_nodes (fold (fn i =>
+(*the operations on the state of either solver that the nodes need*)
+type 'st node_ops =
+ {core: 'st -> state,  (*its substitution and nodes*)
+  map_nodes: (nodes -> nodes) -> 'st -> 'st,
+  decide: int -> term * typ -> 'st -> 'st,
+  refine: int -> typ -> 'st -> 'st,
+  forced: 'st -> 'st};
+
+fun reference_node_ops (env: env) : state node_ops =
+ {core = I, map_nodes = map_nodes, decide = decide_node env, refine = refine_node env,
+  forced = forced env};
+
+(*node i leaves the undecided nodes of the incremental state: decided, or dropped from a copy*)
+fun close_node (m: machine) i =
+  #log m := Node_Closed (i, node_entry (! (#core m)) i) :: ! (#log m);
+
+(*the incremental solver: every operation goes through its machine, so that the occurrence index,
+  the worklists, the order and the log see it*)
+fun fast_node_ops (env: env) : fstate node_ops =
+ {core = core_of,
+  map_nodes = fn f => fn fst => edit fst (fn m => on_core env m [] (map_nodes f)),
+  decide = fn i => fn (t, P) => fn fst => edit fst (fn m =>
+    let val {argTs, result, ...} = node_entry (! (#core m)) i in
+      close_node m i;
+      on_core env m (result :: argTs @ fold_types cons t []) (decide_node env i (t, P))
+    end),
+  refine = fn i => fn U => fn fst => edit fst (fn m =>
+    on_core env m [#headT (node_entry (! (#core m)) i)] (refine_node env i U)),
+  forced = forced_fast env};
+
+(*the examination of the nodes ids at a fixpoint (11.4): each is stamped with its type, and the
+  Decide and Refine answers are applied together; true: one was applied*)
+fun examine_nodes (env: env) (ops: 'st node_ops) ids st =
+  if null ids then (false, st)
+  else
+    let
+      val {tye, nodes, ...} = #core ops st;
+      fun examine i =
+        let val {kind, ...} = #1 (the (Inttab.lookup nodes i)) in
+          count (#examinations (#counts env)) 1;
+          #examine (the (AList.lookup (op =) (#kinds env) kind)) (#ctxt env) {rigid = rigid}
+            (node_view tye nodes i)
+        end;
+      val answers = map (fn i => (i, examine i)) ids;
+      fun stamp i =
         Inttab.map_entry i (fn (entry as {headT, ...}, _) =>
-          (entry, Open (SOME (norm_typ tye headT), false)))) ids);
-    fun apply (i, Node_Kinds.Decide tP) (_, st) = (true, decide_node env i tP st)
-      | apply (i, Node_Kinds.Refine U) (_, st) = (true, refine_node env i U st)
-      | apply _ result = result;
-    val (applied, st2) = fold apply answers (false, st1);
-  in if applied then examination env (forced env st2) else st2 end;
+          (entry, Open (SOME (norm_typ tye headT), false)));
+      fun apply (i, Node_Kinds.Decide tP) (_, st) = (true, #decide ops i tP st)
+        | apply (i, Node_Kinds.Refine U) (_, st) = (true, #refine ops i U st)
+        | apply _ result = result;
+    in fold apply answers (false, #map_nodes ops (fold stamp ids) st) end;
 
 (*the coercions of the insertion points: a function of the marker and its two types*)
 fun coercion_builder (env: env) (st: state) =
@@ -2841,50 +3036,71 @@ fun coercion_builder (env: env) (st: state) =
             | _ => raise Fail "Coercion_Prototype: no coercion recorded at an insertion point"));
   in fn (m, S, T) => build (m, []) (norm S, norm T) end;
 
-(*11.5 at -100: the kinds see a copy of the state solved to the end, the undecided nodes' results
-  as plain parameters (an error of the copy is the error of the batch), and its batch with the
-  coercions inserted; the answers apply to the state itself.  batch: the working batch*)
-fun final_round (env: env) batch (st: state) =
+(*11.5 at -100: the kinds see copy, the state st solved to the end with the undecided nodes'
+  results as plain parameters (an error of the copy is the error of the batch), and its batch with
+  the coercions inserted; the answers apply to st itself.  batch: the working batch*)
+fun final_round (env: env) (ops: 'st node_ops) batch (copy: state) st =
   let
-    val copy =
-      solve env (st |> map_nodes (fn nodes =>
-        Inttab.fold (fn (i, (_, Open _)) => Inttab.delete i | _ => I) nodes nodes));
-    val _ = count (#copies (#counts env)) 1;
-    val _ = count (#final_rounds (#counts env)) 1;
+    val {nodes, ...} = #core ops st;
+    val {node_looks, copies, final_rounds, ...} = #counts env;
     val build = coercion_builder env copy;
-    fun the_batch kind () =
-      kind_batch (#ctxt env) (#tye copy) (#nodes st) (SOME build) batch kind;
-    fun apply chosen st = forced env (fold (uncurry (decide_node env)) chosen st);
+    fun the_batch ids () = kind_batch (#ctxt env) (#tye copy) nodes (SOME build) batch ids;
+    fun apply chosen st = #forced ops (fold (uncurry (#decide ops)) chosen st);
   in
-    final_round_by (#ctxt env) (#kinds env) (#memo env) true (#tye copy) (#nodes st) the_batch
-      apply (open_nodes st) st
+    count copies 1; count final_rounds 1; count node_looks (Inttab.size nodes);
+    final_round_by (#ctxt env) (#kinds env) (#memo env) true (#tye copy) nodes the_batch apply
+      (open_nodes (#core ops st)) st
   end;
 
-fun solve_nodes env batch =
-  solve_by env (SOME {examination = examination env, final_round = final_round env batch});
+(*the reference solver: the nodes a fixpoint examines by a sweep*)
+fun reference_nodes (env: env) batch : state node_steps =
+  let val ops = reference_node_ops env in
+   {examination = fn st => examine_nodes env ops (due_nodes env st) st,
+    final_round = fn st =>
+      let val copy = solve env (map_nodes drop_open st)
+      in final_round env ops batch copy st end}
+  end;
+
+(*the incremental solver: the copy of a final round is an incremental state, solved by it*)
+fun fast_nodes (env: env) batch : fstate node_steps =
+  let val ops = fast_node_ops env in
+   {examination = fn fst => examine_nodes env ops (examined_nodes env fst) fst,
+    final_round = fn fst =>
+      let
+        val copy =
+          fast_rounds env NONE (edit fst (fn m =>
+            let val core = ! (#core m) in
+              count (#node_looks (#counts env)) (Inttab.size (#nodes core));
+              List.app (close_node m) (open_nodes core);
+              on_core env m [] (map_nodes drop_open)
+            end));
+      in final_round env ops batch copy fst end}
+  end;
 
 (*11.6: every kind, on all its decided nodes at their final types, answers the term it decided*)
 fun last_check (env: env) batch (st: state) =
   let
-    val decided = Inttab.fold_rev (fn (i, (_, Done (t, _))) => cons (i, t) | _ => I) (#nodes st) [];
+    val decided =
+      Inttab.fold (fn (i, (_, Done (t, _))) => Inttab.update (i, t) | _ => I) (#nodes st)
+        Inttab.empty;
     val build = coercion_builder env st;
-    fun the_batch kind () = kind_batch (#ctxt env) (#tye st) (#nodes st) (SOME build) batch kind;
-    fun confirmed (i, Node_Kinds.Decide (t, _)) = t aconv the (AList.lookup (op =) decided i)
-      | confirmed (i, Node_Kinds.Choose (t, _)) = t aconv the (AList.lookup (op =) decided i)
+    fun the_batch ids () = kind_batch (#ctxt env) (#tye st) (#nodes st) (SOME build) batch ids;
+    fun confirmed (i, Node_Kinds.Decide (t, _)) = t aconv the (Inttab.lookup decided i)
+      | confirmed (i, Node_Kinds.Choose (t, _)) = t aconv the (Inttab.lookup decided i)
       | confirmed _ = false;
     fun check (kind, ids) =
       if forall confirmed
-        (ids ~~ examine_final (#ctxt env) (#memo env) (#tye st) (#nodes st) (the_batch (#1 kind))
+        (ids ~~ examine_final (#ctxt env) (#memo env) (#tye st) (#nodes st) (the_batch ids)
           kind ids)
       then ()
       else clash 7 (K "the last check of the deferred nodes rejects a decision");
-  in List.app check (by_kind (#kinds env) (#nodes st) (map #1 decided)) end;
+  in List.app check (by_kind (#kinds env) (#nodes st) (Inttab.keys decided)) end;
 
 
 (** insertion **)
 
 fun insert_coercions (env: env) (st: state) =
-  write_batch (#nodes st) (SOME (coercion_builder env st))
+  write_batch (#nodes st) (SOME (coercion_builder env st)) (K false)
     (fn _ => raise Fail "Coercion_Prototype: an undecided node at the insertion");
 
 
@@ -2944,7 +3160,7 @@ fun infer_decisions report ctxt raw_ts =
           val {rounds, trials, region_visits, written_trials, steps, index_updates, looks,
             trial_steps, updates, heads, cycle_steps, against_order, order_updates, merge_entries,
             touched, waiting_steps, obligation_steps, type_nodes, sweep_reads, examinations,
-            final_rounds, copies, ...} = #counts env;
+            node_looks, final_rounds, copies, ...} = #counts env;
           val generated = Unsynchronized.ref 0;
           fun counts created =
             report
@@ -2973,10 +3189,12 @@ fun infer_decisions report ctxt raw_ts =
                ("steps of sweeps of waiting parts", ! waiting_steps),
                ("obligation steps", ! obligation_steps),
                ("type nodes normalized", ! type_nodes),
-               ("constraints read by a sweep of G", ! sweep_reads)]);
-          (*stage 0b: the incremental solver hands a batch with deferred nodes to the reference
-            one*)
-          val fast = #solver env = "fast" andalso not with_nodes;
+               ("constraints read by a sweep of G", ! sweep_reads)] @
+              (if with_nodes then
+                [("copies solved for final rounds", ! copies), ("final rounds", ! final_rounds),
+                 ("examinations", ! examinations), ("deferred nodes looked at", ! node_looks)]
+               else []));
+          val fast = #solver env = "fast";
           val st1 =
             written_types env
               (if fast then core_of o forced_fast env o start env Vartab.empty else forced env)
@@ -2985,9 +3203,9 @@ fun infer_decisions report ctxt raw_ts =
             in (t', st') end) ts st1;
           val _ = generated := length (#cs st2);
           val st3 =
-            (if fast then solve_fast env
-             else if with_nodes then solve_nodes env ts' #> tap (last_check env ts')
-             else solve env) st2
+            (if fast then solve_fast env (if with_nodes then SOME (fast_nodes env ts') else NONE)
+             else solve_by env (if with_nodes then SOME (reference_nodes env ts') else NONE)) st2
+            |> with_nodes ? tap (last_check env ts')
             handle exn as CLASH _ => (counts NONE; Exn.reraise exn);
           val ts'' = insert_coercions env st3 ts';
           val _ = counts (SOME (#created st3));

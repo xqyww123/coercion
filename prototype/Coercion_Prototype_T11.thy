@@ -174,18 +174,32 @@ fun result ctxt (Exn.Res t) = Prototype_Readings.show ctxt t
 
 fun read ctxt src = Exn.result (fn () => Syntax.read_term ctxt (Syntax.implode_input src)) ();
 
-(*the solver's counts on the batch of a text (none: the attempt of 7.1 reads it)*)
+(*the solver's counts on the batch of a text (none: the attempt of 7.1 reads it), recorded for the
+  reference version; the solver of the context counts the same, but for the parameters visited for
+  condition 3, which the two versions count differently (13.3)*)
 fun counts ctxt srcs =
   let
     val ctxt' = Config.put Coercion_Prototype.enabled true ctxt;
-    fun line src =
-      [Input.string_of src,
-       "  " ^ commas (map (fn (name, n) => string_of_int n ^ " " ^ name)
-        (Coercion_Prototype.infer_counts ctxt' (#2 (batch ctxt' src))))];
-  in Prototype_Readings.check_lines ctxt "readings_t11_counts.txt" (maps line srcs) end;
+    val reference = Config.put Coercion_Prototype.solver "reference" ctxt';
+    fun get ctxt'' src = Coercion_Prototype.infer_counts ctxt'' (#2 (batch ctxt'' src));
+    fun show cs = "  " ^ commas (map (fn (name, n) => string_of_int n ^ " " ^ name) cs);
+    val shared = filter_out (equal "parameters visited for condition 3" o #1);
+    fun differs src =
+      let val (cs, cs') = (get reference src, get ctxt' src) in
+        if shared cs = shared cs' then NONE
+        else SOME (Input.string_of src ^ ": the solver of the context counts" ^ show cs')
+      end;
+    val name = "readings_t11_counts.txt";
+  in
+    (case map_filter differs srcs of
+      [] =>
+        Prototype_Readings.check_lines ctxt name
+          (maps (fn src => [Input.string_of src, show (get reference src)]) srcs)
+    | failures => Prototype_Readings.conclude ctxt name failures)
+  end;
 
 (*the learning runs of one reading, and the calls of the var kind inside them*)
-fun learning ctxt srcs =
+fun learning ctxt name srcs =
   let
     val ctxt' = Config.put Coercion_Prototype.enabled true ctxt;
     fun line src =
@@ -197,7 +211,7 @@ fun learning ctxt srcs =
          "  " ^ string_of_int (! learning_runs) ^ " learning runs, " ^
           string_of_int (! examined_in_learning) ^ " calls of the var kind in learning runs"]
       end;
-  in Prototype_Readings.check_lines ctxt "readings_t11_learning.txt" (maps line srcs) end;
+  in Prototype_Readings.check_lines ctxt name (maps line srcs) end;
 
 (*texts that depend on the strategy of the var kind: each strategy, with the coercions on and off*)
 fun strategies ctxt srcs =
@@ -309,13 +323,25 @@ text \<open>Learning runs (D14): the attempt of 7.1 makes one, which the memo se
   variable", and the var kind is not asked there.\<close>
 
 ML_val \<open>
-T11_Setup.learning \<^context>
+T11_Setup.learning \<^context> "readings_t11_learning.txt"
  [\<open>(\<lambda>t. ldot_xpos t) (mk k) + r\<close>,
   \<open>(\<lambda>t. ldot_xpos t) (mk k) < sqrt 2\<close>,
   \<open>on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot_xpos t) (mk j) + r2)\<close>,
   \<open>vmul ((\<lambda>t. ldot_val t) (mk k)) y1\<close>,
   \<open>vmul ((\<lambda>t. ldot_val t) (mk k)) y1 = r \<and> sqrt n = 0\<close>,
   \<open>(\<lambda>t. ldot_xpos t) (mk k) = i\<close>]
+\<close>
+
+text \<open>The last check (11.6) asks each kind about its decided nodes, and in its \<open>batch ()\<close> they
+  stay nodes (11.2), so that a kind that makes its learning run there too finds its heads.  Here
+  the learn kind makes its learning run on all its nodes before it decides, as the
+  \<open>examine_final\<close> of dot_syntax (11.8); the last check's run is the second.\<close>
+
+ML_val \<open>
+T11_Setup.learning (Config.put T11_Kinds.learn_always true \<^context>)
+  "readings_t11_last_check.txt"
+ [\<open>(\<lambda>t. ldot_xpos t) (mk k) + r\<close>,
+  \<open>on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot_xpos t) (mk j) + r2)\<close>]
 \<close>
 
 text \<open>A final round with \<open>Choose\<close> only.  Strategy \<open>one\<close> answers for the first node in walk

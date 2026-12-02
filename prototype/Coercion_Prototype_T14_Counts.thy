@@ -1,16 +1,22 @@
 theory Coercion_Prototype_T14_Counts
-  imports Coercion_Prototype_Order
+  imports Coercion_Prototype_Order Coercion_Prototype_T11
 begin
 
 text \<open>T14 (a) of the plan: the operation counts of the incremental solver per subtype constraint
-  do not grow with the size of the text.  For the families of 13.4 that need no deferred node
-  (family 8 needs nodes), the count per subtype constraint generated at N = 1000 is at most 1.2
-  times the one at N = 100, for every count but the two of family 11 that the plan's P11 excepts.
-  Some families must reach a count, so that they do the work they are there for: family 12 at
-  least N - 2 constraints that enter against the order, family 14 at least N constraints that a
-  merge enters into the order, family 15 at least N steps of sweeps of waiting parts.  The counts
-  are written to \<open>counts_t14a.txt\<close>.  The terms are built in ML.  A text that takes longer
-  than a minute fails, and the families after it are not run.\<close>
+  do not grow with the size of the text.  For the families of 13.4, the count per subtype
+  constraint generated at N = 1000 is at most 1.2 times the one at N = 100, for every count but the
+  two of family 11 that the plan's P11 excepts.  Some families must reach a count, so that they do
+  the work they are there for: family 12 at least N - 2 constraints that enter against the order,
+  family 14 at least N constraints that a merge enters into the order, family 15 at least N steps
+  of sweeps of waiting parts.  Family 8 (deferred nodes, with the stand-in kinds of
+  \<open>Coercion_Prototype_T11\<close>) also counts the learning runs, and must have the copies, final
+  rounds and learning runs that 13.4 names.  The counts are written to \<open>counts_t14a.txt\<close>.  The
+  terms are built in ML.  A text that takes longer than a minute fails, and the families after it
+  are not run.\<close>
+
+text \<open>The node kinds are active only for family 8.\<close>
+
+declare [[t11_field = false, t11_learn = false, t11_var = false, t11_term = false]]
 
 text \<open>Family 14: \<open>ibox\<close> has no map function and no coercion, so that a parameter below
   \<open>?a ibox\<close> gets this head by a forced step, and the arguments are merged.\<close>
@@ -18,8 +24,32 @@ text \<open>Family 14: \<open>ibox\<close> has no map function and no coercion, 
 typedecl 'a ibox
 
 consts
-  on_real :: "real \<Rightarrow> bool"
   rel :: "'a ibox \<Rightarrow> 'a \<Rightarrow> bool"
+
+text \<open>Family 8a: a chain of field accesses on \<open>'a lnk\<close>, with a kind of its own:
+  \<open>x1 = q.nxt \<and> x2 = x1.nxt \<and> \<dots> \<and> on_real xN.lval\<close>.  Each link is a conjunct of its own, so
+  that its constraints are not inside the object of a carrier, which forbids coercions in all of
+  it (11.4).  No coercion leads into or out of \<open>lnk\<close>, so that forced steps type each object
+  once the link before it is decided, and each link is decided at a fixpoint.\<close>
+
+typedecl 'a lnk
+
+consts
+  nxt :: "'a lnk \<Rightarrow> 'a lnk"
+  lval :: "'a lnk \<Rightarrow> 'a"
+  dot_nxt :: "'a \<Rightarrow> 'b"
+  dot_lval :: "'a \<Rightarrow> 'b"
+
+declare [[xcoercion_args dot_nxt -]] [[xcoercion_args dot_lval -]]
+
+setup \<open>fn thy =>
+  let fun const c = Const (c, Sign.the_const_type thy c) in
+    Context.theory_map
+      (Node_Kinds.add_node_kind "chain"
+        (T11_Kinds.field_kind "chain" T11_Kinds.field_active false
+          [(\<^const_name>\<open>dot_nxt\<close>, "nxt"), (\<^const_name>\<open>dot_lval\<close>, "lval")]
+          [("nxt", const \<^const_name>\<open>nxt\<close>), ("lval", const \<^const_name>\<open>lval\<close>)])) thy
+  end\<close>
 
 text \<open>Family 12 (on the stand-ins of \<open>Coercion_Prototype_Order\<close>): the type of each level
   of the text goes through a parameter between two types of head \<open>vbox\<close>.  The first round
@@ -152,12 +182,61 @@ fun families ctxt =
   ("15 waiting operators",
     fn n => conjs (map (fn k => on_real $ (var "f" k dummyT $ var "n" k nat)) (upto1 n) @ [sum n]))];
 
+(*family 8: deferred nodes*)
+fun node_families ctxt =
+  let
+    val int = \<^typ>\<open>int\<close>;
+    (*the D14 form (\<lambda>t. t.xpos) (mk k)*)
+    fun d14 k =
+      Abs ("t", dummyT, const \<^const_name>\<open>ldot_xpos\<close> $ Bound 0) $
+        (const \<^const_name>\<open>mk\<close> $ var "k" k int);
+    fun placeholders t =
+      (case T11_Kinds.placeholders T11_Setup.placeholder_names [t] ctxt of
+        SOME ([t'], _) => t'
+      | _ => t);
+    val grp = Type (\<^type_name>\<open>grp\<close>, [TFree ("'a", \<^sort>\<open>type\<close>)]);
+  in
+   [("8a a chain of depth N",
+      fn n =>
+        let
+          fun x k =
+            if k = 0 then Free ("q", Type (\<^type_name>\<open>lnk\<close>, [nat])) else var "x" k dummyT;
+          fun link k = eq (x k) (const \<^const_name>\<open>dot_nxt\<close> $ x (k - 1));
+        in conjs (map link (upto1 n) @ [on_real $ (const \<^const_name>\<open>dot_lval\<close> $ x n)]) end),
+    ("8b N independent groups, each needing a Choose",
+      fn n => placeholders (conjs (map (fn k =>
+          eq (const \<^const_name>\<open>vmul\<close> $ var "x" k dummyT $ var "y" k dummyT) (var "w" k dummyT))
+        (upto1 n) @ [on_real $ Free ("n0", nat)]))),
+    ("8c N unrelated D14 forms, coercions elsewhere",
+      fn n => conjs (map (fn k => on_real $ plus (d14 k) (var "n" k nat)) (upto1 n))),
+    ("8d N field accesses whose object is in the part of their result",
+      fn n => conjs (map (fn k =>
+        const \<^const_name>\<open>Ball\<close> $ var "S" k (HOLogic.mk_setT grp) $
+          Abs ("H", dummyT, HOLogic.mk_not
+            (eq (const \<^const_name>\<open>dot_parent\<close> $ Bound 0) (Bound 0)))) (upto1 n))),
+    ("8e N D14 forms that need no coercion",
+      fn n => conjs (map (fn k => eq (d14 k) (var "i" k int)) (upto1 n))),
+    ("8f N D14 forms whose only coercions come from the learnt decisions",
+      fn n => conjs (map (fn k => on_real $ plus (d14 k) (var "r" k real)) (upto1 n)))]
+  end;
+
 (*the counts of the incremental solver on a text; a text that takes longer than the limit fails*)
 val limit = Time.fromSeconds 60;
 fun counts ctxt t =
   Exn.result (Timeout.apply limit (Coercion_Prototype.infer_operation_counts
     (ctxt |> Config.put Coercion_Prototype.solver "fast"
       |> Config.put Coercion_Prototype.check_mode "none"))) [t];
+
+(*the same, the node kinds active, with the learning runs (none when the solver does not run)*)
+fun node_counts ctxt t =
+  let
+    val learnt as {learning_runs, ...} = T11_Kinds.new_counts ();
+    val ctxt' =
+      ctxt |> T11_Kinds.Counts.put (SOME learnt)
+      |> fold (fn c => Config.put c true)
+        [T11_Kinds.field_active, T11_Kinds.learn_active, T11_Kinds.var_active,
+         T11_Kinds.term_active];
+  in Exn.map_res (fn cs => cs @ [("learning runs", ! learning_runs)]) (counts ctxt' t) end;
 
 val denominator = "subtype constraints generated";
 
@@ -176,31 +255,54 @@ val minimums =
   ("14", "constraints a merge enters into the order", I),
   ("15", "steps of sweeps of waiting parts", I)];
 
+(*family 8: the counts that 13.4 names (NONE: none, the solver does not run)*)
+val exactly =
+ [("8a", "final rounds", SOME 0),
+  ("8b", "copies solved for final rounds", SOME 1),
+  ("8c", "final rounds", SOME 1), ("8c", "learning runs", SOME 1),
+  ("8d", "final rounds", SOME 1),
+  ("8e", denominator, NONE), ("8e", "learning runs", SOME 1),
+  ("8f", "final rounds", SOME 1), ("8f", "learning runs", SOME 1)];
+
 (*the failures of one family*)
 fun compare name (Exn.Res small, Exn.Res large) =
       let
-        fun get counts key = the (AList.lookup (op =) counts key);
-        val (e, e') = (get small denominator, get large denominator);
+        val lookup = AList.lookup (op =);
+        fun get counts key = the (lookup counts key);
+        val sizes = [(100, small), (1000, large)];
         val few =
           minimums |> maps (fn (prefix, key, least) =>
             if String.isPrefix prefix name then
-              [(100, small), (1000, large)] |> map_filter (fn (n, counts) =>
+              sizes |> map_filter (fn (n, counts) =>
                 if get counts key >= least n then NONE
                 else
                   SOME ("family " ^ name ^ ": " ^ string_of_int (get counts key) ^ " " ^ key ^
                     " at N = " ^ string_of_int n))
             else []);
-      in
-        few @ (small |> map_filter (fn (key, k) =>
-          let val k' = get large key in
-            if key = denominator orelse exempt name key orelse 10 * k' * e <= 12 * k * e'
-            then NONE
-            else
-              SOME ("family " ^ name ^ ": " ^ key ^ " per constraint: " ^ string_of_int k ^
-                " / " ^ string_of_int e ^ " at N = 100, " ^ string_of_int k' ^ " / " ^
-                string_of_int e' ^ " at N = 1000")
-          end))
-      end
+        fun shown k = (case k of SOME k => string_of_int k | NONE => "none");
+        val other =
+          exactly |> maps (fn (prefix, key, expected) =>
+            if String.isPrefix prefix name then
+              sizes |> map_filter (fn (n, counts) =>
+                if lookup counts key = expected then NONE
+                else
+                  SOME ("family " ^ name ^ ": " ^ key ^ " at N = " ^ string_of_int n ^ ": " ^
+                    shown (lookup counts key) ^ ", not " ^ shown expected))
+            else []);
+        val growing =
+          (case (lookup small denominator, lookup large denominator) of
+            (SOME e, SOME e') =>
+              small |> map_filter (fn (key, k) =>
+                let val k' = get large key in
+                  if key = denominator orelse exempt name key orelse 10 * k' * e <= 12 * k * e'
+                  then NONE
+                  else
+                    SOME ("family " ^ name ^ ": " ^ key ^ " per constraint: " ^ string_of_int k ^
+                      " / " ^ string_of_int e ^ " at N = 100, " ^ string_of_int k' ^ " / " ^
+                      string_of_int e' ^ " at N = 1000")
+                end)
+          | _ => []);
+      in few @ other @ growing end
   | compare name results =
       ["family " ^ name ^ ": " ^
         commas (map (fn Exn.Exn exn => Runtime.exn_message exn | Exn.Res _ => "counted")
@@ -210,14 +312,15 @@ fun test ctxt name =
   let
     (*after a text that exceeds the limit, the later families are not run*)
     fun run [] = []
-      | run ((family, term) :: rest) =
-          let val results = (counts ctxt (term 100), counts ctxt (term 1000)) in
+      | run (((family, term), count) :: rest) =
+          let val results = (count ctxt (term 100), count ctxt (term 1000)) in
             (family, results) ::
               (case results of
                 (Exn.Res _, Exn.Res _) => run rest
               | _ => [])
           end;
-    val results = run (families ctxt);
+    val results =
+      run (map (rpair counts) (families ctxt) @ map (rpair node_counts) (node_families ctxt));
     fun show (family, (Exn.Res small, Exn.Res large)) =
           ("family " ^ family) ::
             map (fn ((key, k), (_, k')) =>
