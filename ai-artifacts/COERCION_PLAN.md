@@ -360,7 +360,12 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 - `?y` 上的 operator obligation 和 deferred node。
 - 这里「`?y` 的 constraint」指 `?y` 是其一侧的 constraint（那一侧按当前的 substitution 读出来就是 `?y`）。`?y` 只出现在某一侧的类型内部时，给它赋值不会使任何 forced step 变得适用，这样的 constraint 不放回。
 - 决定放回哪些，要把 `?y` 的每条 constraint 看一眼（另一侧现在是什么）；放回去的才再走 forced step。「看一眼」的花费与 `?y` 的 constraint 条数成正比，见 P11。
-- 应用的先后不改变到达的状态，但会改变先碰到哪一个冲突、从而改变报错的文本；类别相同（13.5 的 T14 (c)）。
+- 应用的先后不改变到达的状态，但会改变先碰到哪一个冲突，从而改变报错的文本。
+  - forced step 碰到不止一处冲突时，报错的类别也会随之改变（P4 没有承诺几个错误里报哪一个）。所以 T14 (c) 的两种模式共用 forced step 的代码。
+  - 例（实测，stand-in `on_natgrp :: nat grp ⇒ bool`、`on_real :: real ⇒ bool`、`on_realmon :: real mon ⇒ bool`，`y` 没写类型）：`on_natgrp y ∧ on_real y ∧ on_realmon y`。
+    - `y` 取 `nat grp` 之后有两处冲突：到 `real` 没有 coercion（E1）；经 `g2m` 到 `real mon` 时 `nat` 与 `real` 冲突（E0）。
+    - 原型的参考版本报 E0，快版本报 E1；把后两个合取项对调，两个版本报的类别也对调。
+  - fit trial 里的冲突只决定 fit 与否；一轮 choice step 的报错类别按 7.6 定，不依赖这个先后。
 
 各条：
 - **F1** `T <: T`：去掉。
@@ -384,7 +389,10 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
       - 没有环时按论文第 3 节重排：只移动搜索访问过的 parameter 的一部分，各组内部保持原来的先后。
       - 发现环时，把找到的那条环上的各 parameter unify；同一个强连通分量里别的 parameter，由合并造成的重新进入逐个查出。
     - 拓扑序本身是一张可以在任意位置插入的有序表（Dietz 与 Sleator 的标号法）：比较两个 parameter 的先后是比较两个整数标号；标号用完时把相邻的一段重新分配。
-  - 带 sort 的 unification 为两个被合并的 parameter 新建一个 parameter 时，它在拓扑序里取两者中出现在更多剩余 constraint 里的那个的位置。
+  - 一个在拓扑序里有位置的 parameter 被赋成一个没有位置的 parameter 时（合并，或带 sort 的 unification 新建的那个），后者取前者的位置。
+    - 有好几个 parameter 同时被赋成它时，取其中出现在更多剩余 constraint 里的那个的位置。
+    - 所以一条已经进入拓扑序的 constraint，两端按当前的 substitution 读出来若仍是 parameter，就都有位置。
+  - 发现环时，环上其余的 parameter 都直接赋成其中出现在最多剩余 constraint 里的那个（7.6「合并的方向」），不一个接一个地连成链。
   - F6 在 fit trial 里也运行，因为试探的结论按全部 forced step 定义。
 - **F7** operator obligation 的 `type(t)` 不再是 parameter 时：
   - head 是 `fun`：与 `?d ⇒ ?r` unify；
@@ -549,7 +557,8 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 - 读成 `0 < sqrt (real (n - 1)) ∧ P_int n`，与 `fixes n :: int` 后相同（原版声明后的读法实测也是它）。
 - 假如 `?one` 与 `?n` 一起赋值，它会经 `?m` 得到 `real`，减法就落在 `real` 上，P6 不成立。
 
-**例 4，公共的上层类型**。`G = M`，`G :: 'a grp`，`M :: 'a mon`：C1 给 `=` 的实例取 `grp` 与 `mon` 之上最小的 head `mon`；forced step 插入 `g2m`：`g2m G = M`。原版报错（实测）。
+**例 4，公共的上层类型**。`(n::nat) = (i::int)`：`=` 的实例 `?e` 有两个直接的带类型下界 `nat` 与 `int`；两者都有 coercion 出去，F5 不适用。C1 取两者之上最小的 head `int`；forced step 插入 `int`：`int n = i`（实测：一轮，一次 fit trial；两种顺序相同）。
+- `G = M`（`G :: 'a grp`，`M :: 'a mon`）读成 `g2m G = M`，但不经过 C1：没有 coercion 从 `mon` 出去，F5 在第一个不动点就给 `?e` 取 head `mon`，一轮 choice step 也不做（实测）。原版报错（实测）。
 
 **例 5，写在没声明变量上的类型**。`(x::real) = 2 ∧ x ≤ card A`，`x`、`A` 没声明。
 - 步骤 2b：`x` 有一个所写的类型 `real`，`?x = real`。
@@ -623,6 +632,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
   - 普通类型推断读得出的 batch：prepare 加一遍 walk；第二次调用立刻返回。
   - 需要 coercion 的 batch：prepare 一次；尝试走到第一次冲突为止（不构造报错文本）；生成；forced step 与 choice step；插入与 finish；第二次调用立刻返回。（有 node 时另见 11.8。）
   - **求解器，每个 part，已提交的步骤**：O(H · (V + E + S)) 次 head 上的操作（表操作带一个对数因子）。V 是 parameter 的个数，E 是 subtype constraint 的个数，S 是求解器创建的类型的总大小。
+    - 例外：从一个选中的 parameter 的候选里挑出最小（最大）的那些，最多 O(H²) 次 head 的比较（计在「看过的 head」里）。
   - 维护数据的花费：每次改动在做它的那一步里花 O(1)；应用一份日志，每个被碰到的 constraint 或 obligation 花一步，另加传播。
     - 一个 parameter 只被赋成带 head 的类型一次，所以这些「碰到」总共 O(E + S)，另加合并造成的重新进入（见下）。
   - 可能超过这个上界的项，各有各的条件：
@@ -637,12 +647,17 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
       - 有序表的标号重新分配：每次插入均摊 O(log n) 次（Dietz 与 Sleator）。新的最低或最高元素与相邻元素保持固定的间隔，所以只往两端加时不重新分配（族 12 实测：每层 5 次标号写入，与 N 无关）。
     - 合并：合并时被赋值的是出现在较少 constraint 里的那个 parameter（7.6），所以合并放回 7.5 的 worklist 的、重新进入拓扑序的、应用日志时碰到的 constraint，总共 O(E log E)；这里 E 把求解过程中存在过的每条 constraint 都算上。
       - 带 sort 的 unification 新建的 parameter 严格扩大一个 sort（P8），一个 parameter 的 sort 最多扩大「theory 里 class 的个数」那么多次，所以求 sort 的交最多再乘上这个因子。
-      - 若按另一个方向合并，`rel G x1 ∧ … ∧ rel G xN ∧ P_real n0`（13.4 的族 14）在第一个不动点就要 Θ(N²)。
+      - 若按另一个方向合并，`rel G (id x1) ∧ … ∧ rel G (id xN) ∧ on_real n0`（13.4 的族 14）在第一个不动点就要 Θ(N²)。
     - substitution 里的链：parameter 一个接一个地被赋成另一个 parameter 时连成链，读一个 parameter 的值要走完整条链。
-      - 求解阶段的合并按 7.6 的方向赋值（出现得少的那个被赋值），链因此通常很短；生成阶段的 unification（`Cons` 规则、binder 规则）还不知道哪个 parameter 出现得多，按原版的方向赋值。
+      - 求解阶段的合并按 7.6 的方向赋值（出现得少的那个被赋值），链因此通常很短；F6 把一个环上的 k 个 parameter 都直接赋成同一个（7.5），不连成长为 k − 1 的链。
+      - 生成阶段的 unification（`Cons` 规则、binder 规则）还不知道哪个 parameter 出现得多，按原版的方向赋值。
       - N 个元素的 list 字面量因此花 Θ(N²) 的时间（13.4 族 4 实测：N = 1000 时 1.3 秒；计数看不见它）。普通类型推断有同样的行为。
+    - 整个类型的读取：为了维护「哪个 parameter 出现在哪些 constraint 里」的索引（7.6），一个 forced step 要按当前的 substitution 把它那条 constraint 的两侧完整读一遍，应用日志时对碰到的每条 constraint 和 obligation 也一样（带 head 的类型的内部也读）。
+      - 每次读取花的是这些类型的大小，不是一次 head 上的操作。
+      - 在把两个深度为 d 的类型逐层拆开的 F2 上（`xs = ys`，`xs :: nat list … list`，`ys :: real list … list`），这是 Θ(d²)，步数是 Θ(d)。
+      - T14 (a) 数它（「读过的类型节点」）；13.4 各族的类型深度有界，它随 constraint 的条数增长。
     - 等待：第一个不动点扫一遍；此后把 7.6 要重新扫的每个 part 扫一遍（都是等待的或刚开始等待的 part）。它超过上界，只在许多不在同一轮的事件碰到同一个大 part 的时候；这需要一串类型是 parameter 的 operator 共用一个没写类型的变量（有到 `fun` 的 coercion 时的 `h y y … y`：Θ(N²)）。
-  - 以上是论证。原型的快版本在 13.4 除族 8 之外的十三个族上数过操作（T14 (a)，`counts_t14a.txt`）：除上面说的族 11 的两项外，每条 constraint 的计数从 N = 100 到 N = 1000 都不增长。计时的闸门（13.4）还没做。
+  - 以上是论证。原型的快版本在 13.4 除族 8 之外的十四个族上数过操作（T14 (a)，`counts_t14a.txt`）：除上面说的族 11 的两项外，每条 constraint 的计数从 N = 100 到 N = 1000 都不增长。计时的闸门的实测在 13.4。
     - 计数只看得见被数的操作。族 12 的计数全是线性的，耗时却随 N 平方增长（N = 300 时 2.2 秒）：快版本每一轮都把全部 constraint 扫一遍来算 part（只有报错才用得上），而这次扫描没有被数。修正后 N = 1000 是 0.3 秒，这种扫描也进了计数。所以计时的闸门不能省，轮数随 N 增长的族（族 12：3N 或 5N 轮）要在其中。
 
 ## 9. 各段文本读成什么
@@ -1123,17 +1138,22 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
        - `Coercion_Prototype_Timing.thy` 不是测试：它把以个数防护告终的几段文本的时间与计数写进 `timing_guard.txt`。
        - `Coercion_Prototype_Gates.thy` 也不是测试：它量 13.4 的两道计时闸门，每量一项就往 `timing_gates.txt` 写一行；有比值超过上限时以报错结束。
        - **快版本**（同一个文件里的第二个求解器，`coercion_prototype_solver = "fast"`；默认仍是参考版本）：7.5 的 worklist、7.6 的日志与维护的数据、合并的方向、ready set、waiting part 的标记都已做。
-         - 它是一个只读了本文档与参考版本的 agent 写的，用来检验本文档能否单凭文字实现；它交回的缺口已写进 7.5、7.6、13.5。它的代码还没有评审。
+         - 它是一个只读了本文档与参考版本的 agent 写的，用来检验本文档能否单凭文字实现；它交回的缺口已写进 7.5、7.6、13.5。
+         - 它的代码经过第 6 轮评审（`round6/JUDGE.md`）：没有发现读错的文本，F6 对照论文无误；测试与代码形状上的意见已照裁定改完。
+           - 留给补丁的一条：求解状态的类型按「生成阶段」与「求解阶段」拆开（原型里两个阶段共用一个记录，求解器不用其中的 constraint 与 obligation 两个字段）。
          - T14 (b) 是 `coercion_prototype_check = "against_sweep"`，T14 (c) 是 `"rounds_by_sweep"`。全部 40 个测试在「快版本」「快版本加 (b)」「(c)」三种设置下的结果都与参考版本相同（`mutants.py` 的三个变体）。
-         - 针对快版本的 21 个变异体全部被抓到（13.5）。
-         - T14 (a)：`Coercion_Prototype_T14_Counts.thy`，族 1 到 7、9 到 14，计数写在 `counts_t14a.txt`；全部通过（族 11 的两项按 P11 的例外放行）。族 8 要 node。
+           - 这比 T14 (c) 要求的强：每种设置都与参考版本记录下的读法和报错的第一行比较。
+           - forced step 碰到不止一处冲突的文本上，两个版本可以报不同类别的错误（7.5）；同一个版本在 P4 检查调换过的文本上也可以，而那项检查比较的是报错的类别。所以这样的文本不放进记录文件。
+         - 针对快版本的 26 个变异体全部被抓到（13.5）。
+         - T14 (a)：`Coercion_Prototype_T14_Counts.thy`，族 1 到 7、9 到 15，计数写在 `counts_t14a.txt`；全部通过（族 11 的两项按 P11 的例外放行）。族 8 要 node。
          - F6 照 7.5 做了：论文第 3 节的双向搜索，加一张有序表。`Coercion_Prototype_Order.thy` 的文本分别走到搜索结束的每一种方式（两种重排、三种发现环的地方）。
          - 与本文档不同的三处：
            - 第一个 choice step 之前不跑 Tarjan 算法：从一开始每条 constraint 就经增量检查进入拓扑序。
            - head set 存成 list，没有存成一个 head。
            - 条件 3 的测试没有按 context 缓存。
          - 报错里各项的次序还取自 parameter 的编号，不是文本位置（第 12 节）。
-       - 未做：T11（阶段 0b）、T13；第 12 节的报错文本（现在只有粗略的文本，没有指明用户的 term）；`coercion_trace`（原型的 trace 只打印每一轮的 step 与选中的个数、以及计数）；闭包按 context 的缓存。
+       - coercion graph 的闭包、有没有到 `fun` 的 coercion、个数防护里与 batch 无关的那一项，随 context 的数据缓存：数据每变一次（声明、theory merge）最多算一次，不是每次推断都算。
+       - 未做：T11（阶段 0b）、T13；第 12 节的报错文本（现在只有粗略的文本，没有指明用户的 term）；`coercion_trace`（原型的 trace 只打印每一轮的 step 与选中的个数、以及计数）。
    - **0b，deferred node**：登记表和能处理 node 的推断作为 stage −1 的检查；11.4 到 11.6 做进 −101 的原型；用 stand-in 的 kind。
 1. **引擎进补丁**，默认 `true`，带测试；只有为新引擎写的 theory 和 session 设 `false`（TR1）。需要在私有树里 build `HOL` 与 `HOL-ex`（作者下令）。
 2. **census 的选项与那个提交**，然后 census 第一次运行（作者下令）。
@@ -1167,7 +1187,14 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
     - 第一轮（C1）给每个 `id` 的 parameter 赋 `vbox ?n`；每层由此得到的两条 constraint 把下一层与上一层的 parameter 接起来，其中第二条不与拓扑序一致。N 层共 N − 2（12a）或 N − 1（12b）条这样的新增（实测）。
     - 实测：论文的双向搜索在每条这样的新增上走 2 步（12a）或 4 步（12b），与 N 无关；只在两个位置之间搜的做法（Pearce 与 Kelly）在这里每条走 Θ(N) 步（12a 在 N = 300 时共 269094 步，前者 596 步）。
 13. `1 + 1 + … + 1 + i ≤ r`（N 个数字，`i :: int`，`r :: real`，都已声明）：C3 的一轮，它的 N 个 region 共用一条链。
-14. 只用于 T14 (a)：`rel G x1 ∧ … ∧ rel G xN ∧ P_real n0`（stand-in；`rel :: 'a grp ⇒ 'a ⇒ bool`，`xi :: real` 已声明，`G` 没写类型）：第一个不动点上同一个类的 N 次合并。
+14. 只用于 T14 (a)：`rel G (id x1) ∧ … ∧ rel G (id xN) ∧ on_real n0`（stand-in；`rel :: 'a ibox ⇒ 'a ⇒ bool`，`xi :: real`、`n0 :: nat` 已声明，`G` 没写类型）：第一个不动点上同一个类的 N 次合并。
+    - `'a ibox` 是专为这一族声明的 stand-in：没有 map function，也没有 coercion，所以 F5 对 `?G <: ?a ibox` 适用，各个 `?a` 被 F2 合并。
+    - 每次合并把「`id` 的实例的 parameter 到被合并的 parameter」那条 constraint 重新放进拓扑序：共 N 条（实测；两轮）。
+    - 在 `'a grp` 上不行：测试里有 coercion 指向 `grp`（`o2g`），F5 不适用，一次合并也不发生。
+15. 只用于 T14 (a)：`on_real (f1 n1) ∧ … ∧ on_real (fN nN) ∧ on_real (a1 + … + aN + r)`（`fi` 没写类型，`ni :: nat`；最后一项是族 3 的和；context 里有到 `fun` 的 coercion）：N 个等待中的 operator obligation。
+    - 族 3 的那个和要 N 轮 C1；这 N 轮里 2N 个 waiting part 一直带着标记，而每轮碰到的都是别的 part，所以它们不被重新扫。
+    - 然后一轮 C2 给每个 `?fi` 取 head `fun`，F7 解决各个 obligation。
+    - 没有那个和，普通类型推断就读得出这段文本，引擎不运行。
 
 **怎样计时**：term 事先解析好；机器空闲；预热一次后取 5 个样本的中位数；每个样本重复调用直到至少过去 20 ms。一个比值两边的样本交替着取，让两边碰到同样的负载。
 
@@ -1232,16 +1259,21 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
 - **T12 终止**：`f f`、`f (f, f)`、`x = [x]`（没声明）以 E6 告终；一个 `sets` 那样的 coercion 加循环约束以 E6 告终而不是死循环；`x = {x} ∧ g x` 的两种顺序（也进 T3）；在随机 coercion graph 上的小型随机测试。
 - **T13 census**（阶段 2）。
 - **T14 开销，确定性的**：
-  - (a) 求解器数它的基本操作（constraint 的步数、计数器与性质的更新、head 的查找、region 遍历访问的 parameter 数、试探的步数、环检查的步数、等待扫描的步数、应用日志时碰到的 constraint 与 obligation 数、合并造成的进入拓扑序的次数）；对 13.4 的每个族，N = 1000 时每条 subtype constraint 的计数不超过 N = 100 时的 1.2 倍。对族 12 还要断言「不与拓扑序一致的新增」至少有 N − 2 次。
+  - (a) 求解器数它的基本操作（constraint 的步数、计数器与性质的更新、head 的查找、region 遍历访问的 parameter 数、试探的步数、环检查的步数、等待扫描的步数、应用日志时碰到的 constraint 与 obligation 数、合并造成的进入拓扑序的次数、F7 试过的 obligation 数、按 substitution 读过的类型节点数）；对 13.4 的每个族，N = 1000 时每条 subtype constraint 的计数不超过 N = 100 时的 1.2 倍。
+    - 有的族还要断言某项计数达到一个数，以保证它确实做了设它来做的工作：族 12「不与拓扑序一致的新增」至少 N − 2 次；族 14「合并造成的进入拓扑序」至少 N 次；族 15「等待扫描的步数」至少 N 步。
   - (b) 在一个仅测试用的选项下（名字见第 3 节第 1 条），求解器同时运行参考版本的代码（它被带进 `coercion_inference.ML`）。
     - 在它到达的每个不动点（fit trial、步骤 2b 的试探、final round 的副本里的也算），把 forced step 完整地过一遍、再跑一次 Tarjan 算法，都找不到可做的事。
     - 在每次选择之前的不动点，对 G 扫一遍算出的 waiting part、标志、计数器、以及正在处理的那一步的 ready set，与维护的相同；剩余的每条两个 parameter 之间的 constraint 都与维护的拓扑序一致。
       - 维护的 head set 包含于扫出来的；在以读法告终的一次运行里，只要某个不动点上两者不同，测试就失败。
       - 这一遍按 constraint 计数，平行的 constraint 各算一条（G 的每条边是一条 constraint）。
+      - 这一轮选中的每个 parameter 的 sort 与候选（按条件 1 到 3），与按定义扫一遍算出的相同。此前若已发现某个维护的 head set 比扫出来的小（上面一条），候选可以少。
+      - 维护的有序表从头走一遍：标号严格递增，每个有标号的 parameter 恰好走到一次，每个元素记下的前一个元素就是刚走过的那个。
+      - 对照用的「扫一遍」就是参考版本算每一轮所用的那个函数，不另写一份；它在检查里做的工作不进 (a) 的计数。
   - (c) 同一个选项设成「每一轮（等待、选择、候选、条件 3、fit trial）都由参考版本来算，不用维护的数据」时，两种模式用同一份 forced step 的代码；T1 到 T12 的每段文本和 T12 的每段随机文本，读成相同的 term（`aconv`，类型相同），或以相同类别的错误告终。
     - (b) 发现某个 head set 比扫出来的小的文本，两种模式都以报错告终即可。
   - (a) 的算法：「每条 subtype constraint」指生成阶段产生的 constraint 的条数；每一种计数各自断言；N = 100 时是 0 的计数，N = 1000 时也必须是 0。
     - 除了 (a) 列出的操作，还数两项：「哪个 parameter 出现在哪些 constraint 里」的索引的更新次数；7.5 的 worklist 规则看过的 constraint 条数。
+      - worklist 规则看过的 obligation 与 constraint 计在一起。为判断一个被碰到的 parameter 是不是 waiting root 而读的 obligation，计在等待扫描的步数里。
     - 这两项在族 11 上不受这个界限制：那是 P11 明说的例外（一轮冲突的各次单个试探经由一个没写类型的变量的 parameter 重复工作）。族 11 的其余计数照常断言。
 - **每个测试都做变异检查**（在内存里把代码改错，测试必须失败）。下面每个变异都写明杀掉它的测试和文本；没有写明文本的还不算一项变异检查。
   - 其中能在参考版本上做的，已做成 26 个变异体在原型上跑过，每个都被断言抓到（13.3）；汇总只记下每个测试文件里第一段不同的文本，所以写了两段文本的行，只确认了其中先出现的那一段。
@@ -1274,7 +1306,15 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
   - 计数器数 parameter 的个数而不是 constraint 的条数：T14 (b)，`pr_real (x + x) ∧ pr_int x`（`x` 没写类型；两条平行的 constraint。实测；别的测试文本都杀不掉它）。
   - 应用日志时不碰被赋值的 parameter 所持有的 constraint，合并时改成取标志的「或」、并把新置的标志沿合并后 parameter 的全部 constraint 传播：T14 (b) 与 (c)，`on_r (id (unbx (id (mkbx2 (id n0) (λv. on_r (id v))))))`。
   - 合并时不让被赋值的 parameter 的 constraint 进入拓扑序：T14 (b) 与 (c)，`sqrt (fx (λu. g2 (fcx u) (unbx (id (cbx u)))))`（这个变异下是 E0，而不是 `u :: real`）。
-  - 合并时赋值的是出现在较多 constraint 里的那个 parameter：T14 (a)，族 14。
+  - 合并时赋值的是出现在较多 constraint 里的那个 parameter：T14 (a)，族 14（实测，N = 100 与 N = 1000：索引的更新 10703 与 1007003 次，worklist 规则看过的 10299 与 1002999 条，合并造成的进入拓扑序 4950 与 499500 次；constraint 条数是 602 与 6002）。
+  - 快版本的 C1 只读第一个直接的带类型下界：T14 (b)，`(n::nat) = (i::int)`（实测：维护的候选是 `nat`、`int`、`real`、`complex`，扫出来的是后三个）。
+    - 读法不变（仍是 `int n = i`），只是多做了 fit trial，所以记录读法的文件看不出它。
+  - 快版本的条件 3 只走到直接邻居：T14 (b)，带 `t2s` 的 `id w = c ∧ on_other w`（实测：候选与扫出来的不同）。
+  - 快版本把每个选中的 parameter 都当成 sort 为空：T14 (b)，`(x1::real) = 2 ∧ x1 ≤ card A`（实测）。
+  - 从有序表里取出一个元素时不改它后一个元素记下的「前一个」：T14 (b)，`∀n::nat. sqrt n ≤ n - 1`（实测：从头走一遍走不回来）。
+  - 每次应用日志都把所有带标记的 part 重新扫一遍：T14 (a)，族 15（实测：等待扫描的步数，N = 100 时 61200，N = 1000 时 6012000；constraint 条数是 802 与 8002）。
+  - 「T14 (b) 对照的是参考版本自己的选择规则」的检验（不是一项变异，做过一次）：把那条共用的规则改成 C2 与 C3 一起选，快版本加 (b) 就在每段有 C2 的文本上报「C2 的 ready set 不同」（实测）。
+  - 「检查做的工作不进计数」的检验（同上，做过一次）：让候选的对照用求解器自己的计数器，`undefined x0 y0 = k0 ∧ P_real n0` 的「条件 3 访问的 parameter 数」就从 1 变成 3（实测）。
   - 日志逐项应用、每条 constraint 按它入日志时的 substitution 读：T14 (b)，`f x ∧ gnb f ∧ P_real n0`（第 2 轮之前的不动点上，`?d` 必须有 lower 标志）。
   - 应用了一个 examination 的答案之后、或一个 final round 之后不应用日志：T14 (b)，阶段 0b。
   - 单个的 fit trial 按创建次序停在第一个失败的 parameter：T9，`z < 1 ∧ fcz z ∧ fpa x ∧ fpb x`（这个顺序下这个变异报 E4）。

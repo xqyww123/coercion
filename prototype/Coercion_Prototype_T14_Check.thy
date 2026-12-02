@@ -5,9 +5,11 @@ begin
 text \<open>T14 (b) and (c) on texts that no recorded test has.  Each is read by the reference version
   and by the incremental one, once checked against a sweep at every fixpoint and once with every
   round by the sweep; the three results must be the same reading or errors of the same class.
-  The text has two constraints between the same two parameters at its first fixpoint (the
+  The first text has two constraints between the same two parameters at its first fixpoint (the
   parameter of \<open>x\<close> below the instance of \<open>+\<close>; \<open>int\<close> has a coercion into it, so
-  F5 does not give \<open>x\<close> a type): the counters count constraints, not parameters.\<close>
+  F5 does not give \<open>x\<close> a type): the counters count constraints, not parameters.
+  In the second text C1 selects a parameter with two direct typed lower bounds, the first of them
+  the lower one: the candidates of a round are those of a sweep.\<close>
 
 consts
   pr_real :: "real \<Rightarrow> bool"
@@ -34,7 +36,7 @@ let
         end)
     end;
 in
-  Prototype_Readings.conclude ctxt "t14_check" (maps failures [\<open>pr_real (x + x) \<and> pr_int x\<close>])
+  Prototype_Readings.conclude ctxt "t14_check" (maps failures [\<open>pr_real (x + x) \<and> pr_int x\<close>, \<open>(n::nat) = (i::int)\<close>])
 end
 \<close>
 

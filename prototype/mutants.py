@@ -95,18 +95,19 @@ MUTANTS = [
           | _ => unify_eq env (P, W) st)"""),
     ("variables_from_prepared_types", "a variable's parameters are read from the prepared types",
      "0 < sqrt (hd ns - 1) ∧ P_int (hd ns)",
-     "      Vartab.make_set (maps (map #1 o params_of o norm_typ (#tye st)) (#var_types env));",
-     "      Vartab.make_set (maps (map #1 o params_of) (#var_types env));"),
+     "fun var_params (env: env) tye = Vartab.make_set (map #1 (params_of env tye (#var_types env)));",
+     "fun var_params (env: env) _ =\n"
+     "  Vartab.make_set (map #1 (params_of env Vartab.empty (#var_types env)));"),
     ("term_binding_as_variable", "a term binding counts as a variable",
      "0 < sqrt (n - ?x) ∧ P_int n under let ?x = 1",
      """        SOME (Type ("_polymorphic_", _)) => I""",
      """        SOME (Type ("_polymorphic_", _)) => cons T"""),
     ("c2_with_c3", "C2 and C3 assign together",
      "0 < sqrt (n div 2) ∧ P_int n",
-     "      (case filter (fn x => is_var x andalso has_up x andalso not (exists is_var (below x))) keys of",
-     """      (case filter (fn x =>
-          is_var x andalso has_up x andalso not (exists is_var (below x)) orelse
-          has_up x andalso null (Pgraph.immediate_preds G x)) keys of"""),
+     "        | 2 => is_var x andalso has_up x andalso not (exists is_var (below G x))",
+     """        | 2 =>
+            is_var x andalso has_up x andalso not (exists is_var (below G x)) orelse
+            has_up x andalso null (Pgraph.immediate_preds G x)"""),
     ("one_at_a_time", "the selected parameters are assigned one at a time",
      "x = q ∧ x = r, both orders",
      "    val choices = map (fn x => (x, candidates x)) selected;",
@@ -131,7 +132,7 @@ MUTANTS = [
           forall (leaves_room h) (filter (not o null o sort_of) region))"""),
     ("region_direct_only", "the region of C1 is only the direct neighbours",
      "id y = c ∧ on_other y with t2s",
-     "        val region = below x;",
+     "        val region = below G x;",
      "        val region = Pgraph.immediate_preds G x;"),
     ("obligation_at_once", "an obligation whose operator type is a parameter is resolved at once",
      "M A = 0 ∧ M ∈ Ms (example 6)",
@@ -156,8 +157,8 @@ MUTANTS = [
         handle CLASH _ => NONE;"""),
     ("no_waiting", "no waiting parts",
      "∀M∈Ms. M A = n",
-     "    val keys = filter_out (Vartab.defined waiting) (Pgraph.keys G);",
-     "    val keys = (waiting; Pgraph.keys G);"),
+     "      not (Vartab.defined waiting x) andalso",
+     "      true andalso"),
     ("no_chosen_conflict", "no rule that reports an E2 or E3 as E4",
      "fc x ∧ fe y ∧ x = y with tc2u, te2u; x = a ∧ x = b",
      "        (case chosen_conflict upward bounds of",
@@ -185,7 +186,8 @@ MUTANTS = [
      "                  val (inside, outside) = (part; (rest, []));"),
     ("c2_before_c1", "C2 comes before C1",
      "∀H∈S. units H = {} ⟶ H = K; sqrt y = 2 ∧ y ≤ card A",
-     None, None),
+     "  in first [1, 2, 3] end;",
+     "  in first [2, 1, 3] end;"),
     ("path_step_reaches_target",
      "the first coercion of a path is taken to lead to the head on the right of the constraint",
      "on0 x with x :: (nat, int) t2, v2 :: ('a, 'b) t2 ⇒ ('a, nat) t1, v1 :: ('a, 'b) t1 ⇒ (nat, 'b) t0",
@@ -201,27 +203,6 @@ def condition3_sorts_only(text):
                .replace(old + "')", "admits env g (sort_of p))")
 
 
-def c2_before_c1(text):
-    old = """    if not (null c1) then step_of 1 c1 c1_candidates
-    else
-      (case filter (fn x => is_var x andalso has_up x andalso not (exists is_var (below x))) keys of
-        c2 as _ :: _ => step_of 2 c2 c23_candidates
-      | [] =>
-          (case filter (fn x => has_up x andalso null (Pgraph.immediate_preds G x)) keys of
-            c3 as _ :: _ => step_of 3 c3 c23_candidates
-          | [] => NONE))"""
-    new = """    (case filter (fn x => is_var x andalso has_up x andalso not (exists is_var (below x))) keys of
-      c2 as _ :: _ => step_of 2 c2 c23_candidates
-    | [] =>
-        if not (null c1) then step_of 1 c1 c1_candidates
-        else
-          (case filter (fn x => has_up x andalso null (Pgraph.immediate_preds G x)) keys of
-            c3 as _ :: _ => step_of 3 c3 c23_candidates
-          | [] => NONE))"""
-    assert text.count(old) == 1, "c2_before_c1"
-    return text.replace(old, new)
-
-
 def replace_all(name, text, pairs):
     for old, new in pairs:
         assert text.count(old) == 1, f"{name}: {old[:60]}"
@@ -231,16 +212,16 @@ def replace_all(name, text, pairs):
 
 def counters_count_parameters(text):
     return replace_all("counters_count_parameters", text, [
-        ("""            map_counter y (fn (c1, c2, c3) => (if has lower x then c1 + 1 else c1, c2, c3 + 1));
-            if c2_property x then c2_change y 1 else ();""",
-         """            if exists (fn id' => id' <> id andalso
-                Inttab.lookup (! held) id' = SOME (Between (x, y))) (ends succs x) then ()
-            else
-              (map_counter y (fn (c1, c2, c3) => (if has lower x then c1 + 1 else c1, c2, c3 + 1));
-               if c2_property x then c2_change y 1 else ());"""),
+        ("""           map_counter y (fn (c1, c2, c3) => (if has lower x then c1 + 1 else c1, c2, c3 + 1));
+           if c2_property x then c2_change y 1 else ();""",
+         """           if exists (fn id' => id' <> id andalso
+               Inttab.lookup (! held) id' = SOME (x, y)) (ends succs x) then ()
+           else
+             (map_counter y (fn (c1, c2, c3) => (if has lower x then c1 + 1 else c1, c2, c3 + 1));
+              if c2_property x then c2_change y 1 else ());"""),
         ("""           map_counter y (fn (c1, c2, c3) => (if has lower x then c1 - 1 else c1, c2, c3 - 1));
            if c2_property x then c2_change y ~1 else ())""",
-         """           if exists (fn id' => Inttab.lookup (! held) id' = SOME (Between (x, y)))
+         """           if exists (fn id' => Inttab.lookup (! held) id' = SOME (x, y))
                (ends succs x) then ()
            else
              (map_counter y (fn (c1, c2, c3) => (if has lower x then c1 - 1 else c1, c2, c3 - 1));
@@ -271,13 +252,24 @@ def log_entry_by_entry(text):
         ("    #log m := Added id :: ! (#log m);", "    #log m := Added (id, #tye (! (#core m))) :: ! (#log m);"),
         ("      fold (fn Added id => Inttab.insert_set id | Removed",
          "      fold (fn Added (id, _) => Inttab.insert_set id | Removed"),
-        ("          SOME c => enter id (form_of tye c)",
-         """          SOME c =>
-            enter id
-              (case get_first (fn Added (id', tye') => if id' = id then SOME tye' else NONE
-                  | _ => NONE) log of
-                SOME tye' => (form_of tye' c handle Fail _ => form_of tye c)
-              | NONE => form_of tye c)""")])
+        ("""      (case (Type_Infer.deref tye lhs, Type_Infer.deref tye rhs) of
+        (TVar (x, _), TVar (y, _)) =>
+          (held := Inttab.update (id, (x, y)) (! held);""",
+         """      (case
+        let
+          fun sides tye' = (Type_Infer.deref tye' lhs, Type_Infer.deref tye' rhs);
+          val written =
+            get_first (fn Added (id', tye') => if id' = id then SOME tye' else NONE | _ => NONE)
+              log;
+        in
+          (case Option.map sides written of
+            NONE => sides tye
+          | SOME (Type _, Type _) => sides tye
+          | SOME read => read)
+        end
+       of
+        (TVar (x, _), TVar (y, _)) =>
+          (held := Inttab.update (id, (x, y)) (! held);""")])
 
 
 def sweep_changed_constraints_only(text):
@@ -285,11 +277,12 @@ def sweep_changed_constraints_only(text):
         ("""          fold Vartab.insert_set (cstr_params (present cstrs removed id))) touched_cs
       |> Inttab.fold (fn (id, ()) =>
           fold Vartab.insert_set (roots_of (present obls resolved id))) changed_os
-      |> fold (fn xi => fold (Vartab.insert_set o #1) (tvars_in tye [TVar (xi, [])])) assigned;""",
+      |> fold (fn xi => fold (Vartab.insert_set o #1) (params_of env tye [TVar (xi, [])]))
+          assigned;""",
          """          fold Vartab.insert_set (cstr_params (present cstrs removed id))) touched_cs;""")])
 
 
-SPECIAL = {"condition3_sorts_only": condition3_sorts_only, "c2_before_c1": c2_before_c1,
+SPECIAL = {"condition3_sorts_only": condition3_sorts_only,
            "counters_count_parameters": counters_count_parameters,
            "merge_ors_flags": merge_ors_flags, "log_entry_by_entry": log_entry_by_entry,
            "sweep_changed_constraints_only": sweep_changed_constraints_only}
@@ -308,7 +301,9 @@ FAST_MUTANTS = [
     ("merge_skips_order", "the constraints of a merged parameter do not enter the order again",
      "sqrt (fx (λu. g2 (fcx u) (unbx (id (cbx u))))) (E0 instead of u :: real)",
      "                    | _ => true);",
-     "                    | _ => not (is_param_typ T andalso is_param_typ other) orelse T = other);"),
+     "                    | _ =>\n"
+     "                        not (Type_Infer.is_paramT T andalso Type_Infer.is_paramT other) orelse\n"
+     "                        T = other);"),
     ("log_entry_by_entry",
      "the log is applied entry by entry: a constraint read with the substitution of its write",
      "T14 (b), f x ∧ gnb f ∧ P_real n0", None, None),
@@ -321,24 +316,24 @@ FAST_MUTANTS = [
     ("head_set_ignores_head_above",
      "no head-set update when a parameter above gets a head",
      "y3 = m ∧ y3 = id t (T8 and T14 (b))",
-     "       | To_Head (x, a) => (set_upper x; restrict x (SOME (heads_below env a)))));",
-     """       | To_Head (x, a) =>
-           (set_upper x;
-            if Inttab.defined changed_cs id then restrict x (SOME (heads_below env a)) else ())));"""),
+     "      | (TVar (x, _), Type (a, _)) => (set_upper x; restrict x (SOME (heads_below env a)))",
+     """      | (TVar (x, _), Type (a, _)) =>
+          (set_upper x;
+           if Inttab.defined changed_cs id then restrict x (SOME (heads_below env a)) else ())"""),
     ("counters_skip_added",
      "a constraint that a forced step adds after the first fixpoint does not update the counters",
      "T14 (b)",
-     "            map_counter y (fn (c1, c2, c3) => (if has lower x then c1 + 1 else c1, c2, c3 + 1));",
-     """            if Inttab.defined changed_cs id andalso not (Inttab.is_empty held0) then ()
-            else map_counter y (fn (c1, c2, c3) => (if has lower x then c1 + 1 else c1, c2, c3 + 1));"""),
+     "           map_counter y (fn (c1, c2, c3) => (if has lower x then c1 + 1 else c1, c2, c3 + 1));",
+     """           if Inttab.defined changed_cs id andalso not (Inttab.is_empty held0) then ()
+           else map_counter y (fn (c1, c2, c3) => (if has lower x then c1 + 1 else c1, c2, c3 + 1));"""),
     ("head_set_skips_added",
      "a typed upper bound that a forced step adds after the first fixpoint does not update the head set",
      "T14 (b); the plan's text is still to be constructed",
-     "       | To_Head (x, a) => (set_upper x; restrict x (SOME (heads_below env a)))));",
-     """       | To_Head (x, a) =>
-           (set_upper x;
-            if Inttab.defined changed_cs id andalso not (Inttab.is_empty held0) then ()
-            else restrict x (SOME (heads_below env a)))));"""),
+     "      | (TVar (x, _), Type (a, _)) => (set_upper x; restrict x (SOME (heads_below env a)))",
+     """      | (TVar (x, _), Type (a, _)) =>
+          (set_upper x;
+           if Inttab.defined changed_cs id andalso not (Inttab.is_empty held0) then ()
+           else restrict x (SOME (heads_below env a)))"""),
     ("requeue_skips_lower", "?q <: ?y is not put back on the worklist when ?y is assigned",
      "T14 (b), example 1 (∀n::nat. sqrt n ≤ n - 1)",
      "                        not (if left then edge_out_of env a else edge_into env a)",
@@ -355,7 +350,7 @@ FAST_MUTANTS = [
      "after a parameter gets a head, the worklist takes back all its constraints",
      "T14 (a), families 9 and 11",
      """                      Type (a, _) =>
-                        not (is_param_typ other) orelse
+                        not (Type_Infer.is_paramT other) orelse
                         not (if left then edge_out_of env a else edge_into env a)""",
      "                      Type _ => true"),
     ("selection_by_sweep", "every round computes the selection by a sweep",
@@ -363,7 +358,8 @@ FAST_MUTANTS = [
      "            (if by_sweep then sweep_selection env (reference_view (#fields fst2))",
      "            (if true then sweep_selection env (reference_view (#fields fst2))"),
     ("merge_wrong_direction", "a merge assigns the parameter that occurs in more constraints",
-     "T14 (a), family 14",
+     "T14 (a), family 14 (constraints a merge enters into the order, updates of the occurrence "
+     "index, constraints and obligations the worklist rule looks at)",
      "  unify_eq_by env (fn (xi, yi) => count_occ m xi <= count_occ m yi);",
      "  unify_eq_by env (fn (xi, yi) => count_occ m xi >= count_occ m yi);"),
     ("no_forward_cycle", "the forward step of the search of the order reports no cycle",
@@ -391,6 +387,27 @@ FAST_MUTANTS = [
      "T14 (a), family 12 (labels of the order written)",
      "      if (x = order_base) = (x' = order_base) orelse gap x' <= 2 * order_step then gap x' div 2",
      "      if true then gap x' div 2"),
+    ("fast_condition1_first_bound", "C1 reads only the first direct typed lower bound",
+     "T14 (b), (n::nat) = (i::int)",
+     "                let val ls = map (head_of tye) (lows x)",
+     "                let val ls = [head_of tye (hd (lows x))]"),
+    ("fast_region_direct_only", "the region walk of condition 3 stops at the direct neighbours",
+     "T14 (b), id w = c ∧ on_other w with t2s",
+     "                    union (op =) (pairs y)",
+     "                    I"),
+    ("fast_sorts_ignored", "a round reads every selected parameter with the empty sort",
+     "T14 (b), (x1::real) = 2 ∧ x1 ≤ card A",
+     "    fun sort_of x = the_default [] (Vartab.lookup sorts x);",
+     "    fun sort_of _ = [];"),
+    ("unlink_keeps_prev", "unlink leaves the successor's predecessor at the removed element",
+     "T14 (b), ∀n::nat. sqrt n ≤ n - 1",
+     "        #prevs m := (! (#prevs m) |> Vartab.delete x |> Vartab.update (n, p));",
+     "        #prevs m := Vartab.delete x (! (#prevs m));"),
+    ("sweep_all_marked", "every application of the log sweeps every marked part",
+     "T14 (a), family 15",
+     "        if Vartab.defined marks0 p orelse is_root p then sweep p else ()) touched_params ();",
+     "        if Vartab.defined marks0 p orelse is_root p then sweep p else ())\n"
+     "          (Vartab.merge (K true) (touched_params, marks0)) ();"),
 ]
 
 

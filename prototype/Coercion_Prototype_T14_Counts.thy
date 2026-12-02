@@ -6,13 +6,20 @@ text \<open>T14 (a) of the plan: the operation counts of the incremental solver 
   do not grow with the size of the text.  For the families of 13.4 that need no deferred node
   (family 8 needs nodes), the count per subtype constraint generated at N = 1000 is at most 1.2
   times the one at N = 100, for every count but the two of family 11 that the plan's P11 excepts.
-  In family 12 at least N - 2 constraints enter against the order.  The counts are written to
-  \<open>counts_t14a.txt\<close>.  The terms are built in ML.  A text that takes longer than a minute
-  fails, and the families after it are not run.\<close>
+  Some families must reach a count, so that they do the work they are there for: family 12 at
+  least N - 2 constraints that enter against the order, family 14 at least N constraints that a
+  merge enters into the order, family 15 at least N steps of sweeps of waiting parts.  The counts
+  are written to \<open>counts_t14a.txt\<close>.  The terms are built in ML.  A text that takes longer
+  than a minute fails, and the families after it are not run.\<close>
+
+text \<open>Family 14: \<open>ibox\<close> has no map function and no coercion, so that a parameter below
+  \<open>?a ibox\<close> gets this head by a forced step, and the arguments are merged.\<close>
+
+typedecl 'a ibox
 
 consts
   on_real :: "real \<Rightarrow> bool"
-  rel :: "'a grp \<Rightarrow> 'a \<Rightarrow> bool"
+  rel :: "'a ibox \<Rightarrow> 'a \<Rightarrow> bool"
 
 text \<open>Family 12 (on the stand-ins of \<open>Coercion_Prototype_Order\<close>): the type of each level
   of the text goes through a parameter between two types of head \<open>vbox\<close>.  The first round
@@ -87,14 +94,17 @@ fun forest ctxt name k =
     val leaves = filter (fn i => 3 * i + 1 >= k) (0 upto k - 1);
   in fn n => conjs (map (fn j => conjunct j (nth leaves (j mod length leaves))) (upto1 n)) end;
 
+(*family 3's term; also the end of family 15*)
+fun sum n =
+  on_real $
+    plus (fold (fn k => fn t => plus t (var "a" k (nat_int k))) (2 upto n) (var "a" 1 nat))
+      (Free ("r", real));
+
 fun families ctxt =
  [("1 unrelated conjuncts", fn n => conjs (map (fn k => on_real $ var "n" k nat) (upto1 n))),
   ("2 one undeclared variable shared",
     fn n => conjs (map (fn k => on_real $ plus (Free ("x", dummyT)) (var "n" k nat)) (upto1 n))),
-  ("3 a left-associated sum, the largest type last",
-    fn n => on_real $
-      plus (fold (fn k => fn t => plus t (var "a" k (nat_int k))) (2 upto n) (var "a" 1 nat))
-        (Free ("r", real))),
+  ("3 a left-associated sum, the largest type last", sum),
   ("4 a list literal",
     fn n => fold_rev (fn k => fn t => const \<^const_name>\<open>Cons\<close> $ var "a" k (mixed k) $ t)
       (upto1 n) (const \<^const_name>\<open>Nil\<close>)),
@@ -136,8 +146,11 @@ fun families ctxt =
       (const \<^const_name>\<open>one_class.one\<close>) |> (fn t => plus t (Free ("i", \<^typ>\<open>int\<close>))))
       (Free ("r", real))),
   ("14 merges into one class",
-    fn n => conjs (map (fn k => const \<^const_name>\<open>rel\<close> $ Free ("G", dummyT) $ var "x" k real)
-      (upto1 n) @ [on_real $ Free ("n0", nat)]))];
+    fn n => conjs (map (fn k => const \<^const_name>\<open>rel\<close> $ Free ("G", dummyT) $
+        (const \<^const_name>\<open>id\<close> $ var "x" k real)) (upto1 n) @
+      [on_real $ Free ("n0", nat)])),
+  ("15 waiting operators",
+    fn n => conjs (map (fn k => on_real $ (var "f" k dummyT $ var "n" k nat)) (upto1 n) @ [sum n]))];
 
 (*the counts of the incremental solver on a text; a text that takes longer than the limit fails*)
 val limit = Time.fromSeconds 60;
@@ -153,9 +166,15 @@ val denominator = "subtype constraints generated";
   each of its constraints*)
 fun exempt family key =
   String.isPrefix "11 " family andalso
-    member (op =) ["updates of the occurrence index", "constraints the worklist rule looks at"] key;
+    member (op =)
+      ["updates of the occurrence index", "constraints and obligations the worklist rule looks at"]
+      key;
 
-val against_order = "constraints that enter against the order";
+(*a count that a family must reach, so that it does the work it is there for*)
+val minimums =
+ [("12", "constraints that enter against the order", fn n => n - 2),
+  ("14", "constraints a merge enters into the order", I),
+  ("15", "steps of sweeps of waiting parts", I)];
 
 (*the failures of one family*)
 fun compare name (Exn.Res small, Exn.Res large) =
@@ -163,13 +182,14 @@ fun compare name (Exn.Res small, Exn.Res large) =
         fun get counts key = the (AList.lookup (op =) counts key);
         val (e, e') = (get small denominator, get large denominator);
         val few =
-          if String.isPrefix "12" name then
-            [(100, small), (1000, large)] |> map_filter (fn (n, counts) =>
-              if get counts against_order >= n - 2 then NONE
-              else
-                SOME ("family " ^ name ^ ": " ^ string_of_int (get counts against_order) ^ " " ^
-                  against_order ^ " at N = " ^ string_of_int n))
-          else [];
+          minimums |> maps (fn (prefix, key, least) =>
+            if String.isPrefix prefix name then
+              [(100, small), (1000, large)] |> map_filter (fn (n, counts) =>
+                if get counts key >= least n then NONE
+                else
+                  SOME ("family " ^ name ^ ": " ^ string_of_int (get counts key) ^ " " ^ key ^
+                    " at N = " ^ string_of_int n))
+            else []);
       in
         few @ (small |> map_filter (fn (key, k) =>
           let val k' = get large key in
