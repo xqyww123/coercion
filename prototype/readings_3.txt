@@ -1,0 +1,54 @@
+w = c \<and> on_other w
+  stock: ERROR Type unification failed: Clash of types "small" and "other"
+  new:   m2b w = s2b c \<and> on_other (m2o w)   [w :: mid, c :: small]
+(if b then p else q2) = r2
+  stock: ERROR Type unification failed: Clash of types "l2" and "l1"
+  new:   (if b then l1m2 p else l2m2 q2) = kkm2 r2   [b :: bool, p :: l1, q2 :: l2, r2 :: kk]
+on_s (Q x)
+  stock: on_s (k2s (Q x))   [x :: tk]
+  new:   on_s (k2s (Q x))   [x :: tk]
+A1 = A2
+  stock: ERROR Type unification failed
+  new:   mg A1 = mg A2   [A1 :: ('r, 'v) mdl, A2 :: ('r, 'w) mdl]
+[G0, A1, A2]
+  stock: ERROR Type unification failed
+  new:   [G0, mg A1, mg A2]   [G0 :: 'r grpx, A1 :: ('r, 'v) mdl, A2 :: ('r, 'w) mdl]
+[A1, A2, G0]
+  stock: ERROR Type unification failed: Clash of types "_ grpx" and "(_, _) mdl"
+  new:   [mg A1, mg A2, G0]   [A1 :: ('r, 'v) mdl, A2 :: ('r, 'w) mdl, G0 :: 'r grpx]
+M = A1 \<and> M = A2
+  stock: ERROR Type unification failed
+  new:   ERROR Type unification failed: the types chosen in one round conflict: "_" := "Coercion_Prototype_Test2.mdl", "_" := "Coercion_Prototype_Test2.mdl"
+M0 = A1 \<and> M0 = A2
+  stock: M0 = mg A1 \<and> M0 = mg A2   [M0 :: 'r grpx, A1 :: ('r, 'v) mdl, A2 :: ('r, 'w) mdl]
+  new:   M0 = mg A1 \<and> M0 = mg A2   [M0 :: 'r grpx, A1 :: ('r, 'v) mdl, A2 :: ('r, 'w) mdl]
+H = K \<and> H = R
+  stock: ERROR Type unification failed: Clash of types "_ rng" and "_ grp"
+  new:   ERROR Type unification failed: the types chosen in one round conflict: "_" := "Coercion_Prototype_Test.grp", "_" := "Coercion_Prototype_Test.rng"
+map g ns
+  stock: map g (map real ns)   [g :: real \<Rightarrow> real, ns :: nat list]
+  new:   map (\<lambda>x. g (real x)) ns   [g :: real \<Rightarrow> real, ns :: nat list, x :: nat]
+(y::int)^2 mod (p1::nat) = 0 \<Longrightarrow> even (p1::int) \<Longrightarrow> y < p1
+  stock: y\<^sup>2 mod int p1 = 0 \<Longrightarrow> even (int p1) \<Longrightarrow> y < int p1   [y :: int, p1 :: nat]
+  new:   y\<^sup>2 mod int p1 = 0 \<Longrightarrow> even (int p1) \<Longrightarrow> y < int p1   [y :: int, p1 :: nat]
+even (p1::int) \<Longrightarrow> (y::int)^2 mod (p1::nat) = 0 \<Longrightarrow> y < p1
+  stock: even (int p1) \<Longrightarrow> y\<^sup>2 mod int p1 = 0 \<Longrightarrow> y < int p1   [p1 :: nat, y :: int]
+  new:   even (int p1) \<Longrightarrow> y\<^sup>2 mod int p1 = 0 \<Longrightarrow> y < int p1   [p1 :: nat, y :: int]
+let H = K in units H = {} \<longrightarrow> H = K
+  stock: let x = K in units (g2m x) = {} \<longrightarrow> g2m x = g2m K   [K :: 'a grp, x :: 'a grp]
+  new:   let H = K in units (g2m H) = {} \<longrightarrow> H = K   [K :: 'a grp, H :: 'a grp]
+map (\<lambda>H. units H = {} \<longrightarrow> H = K) Gs
+  stock: map (\<lambda>H. units H = {} \<longrightarrow> H = g2m K) (map g2m Gs)   [K :: 'a grp, Gs :: 'a grp list, H :: 'a mon, uu :: 'a grp]
+  new:   map (\<lambda>H. units (g2m H) = {} \<longrightarrow> H = K) Gs   [K :: 'a grp, Gs :: 'a grp list, H :: 'a grp]
+(\<lambda>H. units H = {} \<longrightarrow> H = K) K
+  stock: units (g2m K) = {} \<longrightarrow> g2m K = g2m K   [K :: 'a grp]
+  new:   units (g2m K) = {} \<longrightarrow> K = K   [K :: 'a grp]
+case ns of [] \<Rightarrow> (0::real) | n # _ \<Rightarrow> n
+  stock: case ns of [] \<Rightarrow> 0 | n # x \<Rightarrow> real n   [ns :: nat list, n :: nat, x :: nat list]
+  new:   case ns of [] \<Rightarrow> 0 | n # x \<Rightarrow> real n   [ns :: nat list, n :: nat, x :: nat list]
+\<forall>H\<in>S. units (H :: 'a mon) = {}
+  stock: \<forall>H\<in>S. units H = {}   [S :: 'a mon set, H :: 'a mon]
+  new:   \<forall>H\<in>S. units H = {}   [S :: 'a mon set, H :: 'a mon]
+units (H :: 'a mon) = {} \<and> is_grp H
+  stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
+  new:   ERROR Type unification failed: no coercion from "'a mon" to "_ grp"

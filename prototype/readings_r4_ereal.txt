@@ -1,0 +1,6 @@
+fx x0 \<and> fy y0 \<and> x0 = y0
+  stock: ERROR Type unification failed: Clash of types "ereal" and "complex"
+  new:   ERROR Type unification failed: the types chosen in one round conflict: "_" := "Complex.complex", "_" := "Extended_Real.ereal"
+fx x0 \<and> fy y0 \<and> (x0::real) = y0
+  stock: fx (complex_of_real x0) \<and> fy (ereal y0) \<and> x0 = y0   [x0 :: real, y0 :: real]
+  new:   fx (complex_of_real x0) \<and> fy (ereal y0) \<and> x0 = y0   [x0 :: real, y0 :: real]

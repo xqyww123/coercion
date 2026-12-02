@@ -1,0 +1,527 @@
+#!/usr/bin/env python3
+"""Mutation checks of the prototype's tests.
+
+Each copy of this directory has every theory renamed with a prefix, so that all copies load side
+by side in one prover session.  A copy is one of:
+
+  the control   no change: its tests must pass;
+  a variant     only the defaults of the solver's configs changed: its tests must pass;
+  a mutant      coercion_prototype.ML changed in one place (a mutant of the incremental solver also
+                takes the defaults of the variant fast_check); it is caught when a test fails, and
+                the plan's section 13.5 names the text that must catch it.
+
+  mutants.py check               every mutation applies to the source exactly once
+  mutants.py make DIR [NAME...]  write the copies (or only those named), and DIR/Mutants_CM.thy and
+                                 DIR/Mutants_Main.thy, which import the two groups of tests of each
+  mutants.py report DIR          after both theories were evaluated: what each copy's tests concluded
+
+In a copy every test writes its outcome to a file (coercion_prototype_outcomes).  When the tests of
+a copy wrote no outcome it did not load, which is no catch.
+"""
+
+import re
+import shutil
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SOURCE = "coercion_prototype.ML"
+LOAD = "ML_file \\<open>prototype_readings.ML\\<close>\n"
+
+# The test theories (each compares readings with its recorded files), in two groups: stock cannot
+# merge the theories on Complex_Main with Coercion_Prototype_R4_Examples, which declares another
+# map function of fun.
+TESTS = {
+    "CM": [
+        "Coercion_Prototype_Test",
+        "Coercion_Prototype_Test2",
+        "Coercion_Prototype_Check",
+        "Coercion_Prototype_R4_CM",
+        "Coercion_Prototype_R4_Fun",
+        "Coercion_Prototype_R4_Pattern",
+        "Coercion_Prototype_R4_Precheck",
+        "Coercion_Prototype_Merge",
+        "Coercion_Prototype_R4_Ereal",
+        "Coercion_Prototype_R5_Waiting",
+        "Coercion_Prototype_R5_Merge_Cycle",
+        "Coercion_Prototype_R5_Headset",
+        "Coercion_Prototype_R5_Class",
+        "Coercion_Prototype_Variables",
+        "Coercion_Prototype_T14_Counts",
+        "Coercion_Prototype_T14_Check",
+    ],
+    "Main": [
+        "Coercion_Prototype_R4_Main",
+        "Coercion_Prototype_R4_Examples",
+    ],
+}
+
+# (name, what the mutant does, the text of the plan that must catch it, old, new)
+MUTANTS = [
+    ("control", "no change", "nothing: every test passes", "", ""),
+    ("no_binder_rule", "no binder rule",
+     "on Main, (λH. H) :: 'a grp ⇒ 'a mon (on Complex_Main no text catches it)",
+     "                (case (A, dest_abs_under u) of",
+     "                (case (A, NONE: (term list * term) option) of"),
+    ("binder_ignores_constraints", "the binder rule ignores the constraints in between",
+     "the types at the positions of a typed binder",
+     """                        val st3 =
+                          fold (fn Const (_, Type ("fun", [P, _])) => unify_eq env (P, A)
+                            | _ => I) cs st2;""",
+     "                        val st3 = st2;"),
+    ("no_written_types", "no step 2b",
+     "n < length xs ∧ (n::real) / 2 < 1",
+     """          val st1 =
+            written_types env
+              (if fast then core_of o forced_fast env o start env Vartab.empty else forced env)
+              ts st0;""",
+     "          val st1 = st0;"),
+    ("first_written_type", "step 2b takes the first written type of the walk",
+     "(y::int)^2 mod (p::nat) = 0 ⟹ even (p::int) ⟹ y < p, both orders",
+     """      (case Ws of
+        [W] => unify_eq env (P, W) st
+      | _ =>""",
+     """      (case Ws of
+        _ :: _ => unify_eq env (P, List.last Ws) st
+      | _ =>"""),
+    ("written_head_only", "step 2b takes the head of the written type with new parameters",
+     "(xs :: real list) ≠ [] ∧ hd xs ≤ card A",
+     "        [W] => unify_eq env (P, W) st",
+     """        [W] =>
+          (case (P, W) of
+            (TVar _, Type (a, _)) => assign_head env P a st
+          | _ => unify_eq env (P, W) st)"""),
+    ("variables_from_prepared_types", "a variable's parameters are read from the prepared types",
+     "0 < sqrt (hd ns - 1) ∧ P_int (hd ns)",
+     "      Vartab.make_set (maps (map #1 o params_of o norm_typ (#tye st)) (#var_types env));",
+     "      Vartab.make_set (maps (map #1 o params_of) (#var_types env));"),
+    ("term_binding_as_variable", "a term binding counts as a variable",
+     "0 < sqrt (n - ?x) ∧ P_int n under let ?x = 1",
+     """        SOME (Type ("_polymorphic_", _)) => I""",
+     """        SOME (Type ("_polymorphic_", _)) => cons T"""),
+    ("c2_with_c3", "C2 and C3 assign together",
+     "0 < sqrt (n div 2) ∧ P_int n",
+     "      (case filter (fn x => is_var x andalso has_up x andalso not (exists is_var (below x))) keys of",
+     """      (case filter (fn x =>
+          is_var x andalso has_up x andalso not (exists is_var (below x)) orelse
+          has_up x andalso null (Pgraph.immediate_preds G x)) keys of"""),
+    ("one_at_a_time", "the selected parameters are assigned one at a time",
+     "x = q ∧ x = r, both orders",
+     "    val choices = map (fn x => (x, candidates x)) selected;",
+     "    val choices = map (fn x => (x, candidates x)) [hd selected];"),
+    ("no_trial_for_plain_heads", "no fit trial for a head without type arguments",
+     "(if b then p else q) = r (example 10)",
+     "                else if is_some (attempt [(x, h)]) then h :: found",
+     """                else if Graph.get_node (#closed env) h = 0 orelse
+                  is_some (attempt [(x, h)]) then h :: found"""),
+    ("no_fit", "no fit condition",
+     "(if b then p else q) = r (example 10); M1 = M2",
+     "                else if is_some (attempt [(x, h)]) then h :: found",
+     "                else if true then h :: found"),
+    ("condition3_sorts_only", "condition 3 looks at sorts only, not at head sets",
+     "on_s (Q x); p = c ∧ p = m ∧ on_other p",
+     None, None),
+    ("condition3_skips_empty_sorts", "condition 3 of C1 skips parameters of the empty sort",
+     "y = c ∧ on_other y with t2s; id y = c ∧ on_other y with t2s",
+     """          forall (fn l => le (l, h)) lows andalso admits env h (sort_of x) andalso
+          forall (leaves_room h) region)""",
+     """          forall (fn l => le (l, h)) lows andalso admits env h (sort_of x) andalso
+          forall (leaves_room h) (filter (not o null o sort_of) region))"""),
+    ("region_direct_only", "the region of C1 is only the direct neighbours",
+     "id y = c ∧ on_other y with t2s",
+     "        val region = below x;",
+     "        val region = Pgraph.immediate_preds G x;"),
+    ("obligation_at_once", "an obligation whose operator type is a parameter is resolved at once",
+     "M A = 0 ∧ M ∈ Ms (example 6)",
+     "      if Type_Infer.is_param xi then NONE",
+     "      if false then NONE"),
+    ("no_cons_rule", "no Cons-tail rule",
+     "[r, i, y], both orders",
+     "        val (u'', st6) = expect (coerce' andalso not literal_tail) (U, d) u' st5;",
+     "        val (u'', st6) = expect coerce' (U, d) u' st5;"),
+    ("cons_rule_misses_constraints", "the Cons-tail rule does not look under position constraints",
+     "Cons r (Cons i (Cons y Nil)) and r # i # y # [], both orders",
+     """fun strip_param_spine t =
+  (case strip_param_constraints t of
+    f $ u => strip_param_spine f $ u
+  | t' => t');""",
+     "val strip_param_spine = strip_param_constraints;"),
+    ("guard_is_no_fit", "a fit trial takes the count guard for \"no fit\"",
+     "f f must end in E6",
+     """      (count trials 1; SOME (in_trial env (assign_all values) st))
+        handle CLASH (code, msg) => if code = 6 then clash code msg else NONE;""",
+     """      (count trials 1; SOME (in_trial env (assign_all values) st))
+        handle CLASH _ => NONE;"""),
+    ("no_waiting", "no waiting parts",
+     "∀M∈Ms. M A = n",
+     "    val keys = filter_out (Vartab.defined waiting) (Pgraph.keys G);",
+     "    val keys = (waiting; Pgraph.keys G);"),
+    ("no_chosen_conflict", "no rule that reports an E2 or E3 as E4",
+     "fc x ∧ fe y ∧ x = y with tc2u, te2u; x = a ∧ x = b",
+     "        (case chosen_conflict upward bounds of",
+     "        (case (chosen_conflict upward bounds; NONE) of"),
+    ("no_closure", "the coercion graph is not closed after a theory merge",
+     "a = c with a2b and b2c declared in two parents",
+     """    val closed =
+      fold (fn ((a, _), bs) => fold (fn b => Graph.add_edge_trans_acyclic (a, b)) bs)
+        (Graph.dest graph) graph;""",
+     "    val closed = graph;"),
+    ("first_failure_in_order", "a failing round reports its first failing parameter",
+     "z < 1 ∧ fcz z ∧ fpa x ∧ fpb x (E4 in this order under the mutation)",
+     """                  (fn SOME (least as (code', _)) =>
+                      SOME (if code < code' then failure else least)""",
+     """                  (fn SOME (least as (_: int, _)) =>
+                      SOME (if code < 0 then failure else least)"""),
+    ("root_without_constraint_does_not_wait",
+     "a waiting root that occurs in no constraint does not wait",
+     "undefined x0 y0 = k0 ∧ P_real n0 (2 rounds instead of 4)",
+     "    val U' = fold (fn x => Pgraph.default_node (x, ())) roots U;",
+     "    val U' = (roots; U); val roots = filter (Pgraph.defined U) roots;"),
+    ("conflict_names_whole_round", "the conflict of a round names every value of the round",
+     "x = q ∧ x = r read in a batch with a term that shares nothing with it",
+     "                  val (inside, outside) = List.partition (Vartab.defined part o #1) rest;",
+     "                  val (inside, outside) = (part; (rest, []));"),
+    ("c2_before_c1", "C2 comes before C1",
+     "∀H∈S. units H = {} ⟶ H = K; sqrt y = 2 ∧ y ≤ card A",
+     None, None),
+]
+
+
+def condition3_sorts_only(text):
+    old = "admits env g (sort_of p) andalso forall (fn u => le (g, u)) ups"
+    assert text.count(old + ")") == 1 and text.count(old + "')") == 1, "condition3_sorts_only"
+    return text.replace(old + ")", "admits env g (sort_of p))") \
+               .replace(old + "')", "admits env g (sort_of p))")
+
+
+def c2_before_c1(text):
+    old = """    if not (null c1) then step_of 1 c1 c1_candidates
+    else
+      (case filter (fn x => is_var x andalso has_up x andalso not (exists is_var (below x))) keys of
+        c2 as _ :: _ => step_of 2 c2 c23_candidates
+      | [] =>
+          (case filter (fn x => has_up x andalso null (Pgraph.immediate_preds G x)) keys of
+            c3 as _ :: _ => step_of 3 c3 c23_candidates
+          | [] => NONE))"""
+    new = """    (case filter (fn x => is_var x andalso has_up x andalso not (exists is_var (below x))) keys of
+      c2 as _ :: _ => step_of 2 c2 c23_candidates
+    | [] =>
+        if not (null c1) then step_of 1 c1 c1_candidates
+        else
+          (case filter (fn x => has_up x andalso null (Pgraph.immediate_preds G x)) keys of
+            c3 as _ :: _ => step_of 3 c3 c23_candidates
+          | [] => NONE))"""
+    assert text.count(old) == 1, "c2_before_c1"
+    return text.replace(old, new)
+
+
+def replace_all(name, text, pairs):
+    for old, new in pairs:
+        assert text.count(old) == 1, f"{name}: {old[:60]}"
+        text = text.replace(old, new)
+    return text
+
+
+def counters_count_parameters(text):
+    return replace_all("counters_count_parameters", text, [
+        ("""            map_counter y (fn (c1, c2, c3) => (if has lower x then c1 + 1 else c1, c2, c3 + 1));
+            if c2_property x then c2_change y 1 else ();""",
+         """            if exists (fn id' => id' <> id andalso
+                Inttab.lookup (! held) id' = SOME (Between (x, y))) (ends succs x) then ()
+            else
+              (map_counter y (fn (c1, c2, c3) => (if has lower x then c1 + 1 else c1, c2, c3 + 1));
+               if c2_property x then c2_change y 1 else ());"""),
+        ("""           map_counter y (fn (c1, c2, c3) => (if has lower x then c1 - 1 else c1, c2, c3 - 1));
+           if c2_property x then c2_change y ~1 else ())""",
+         """           if exists (fn id' => Inttab.lookup (! held) id' = SOME (Between (x, y)))
+               (ends succs x) then ()
+           else
+             (map_counter y (fn (c1, c2, c3) => (if has lower x then c1 - 1 else c1, c2, c3 - 1));
+              if c2_property x then c2_change y ~1 else ()))""")])
+
+
+def merge_ors_flags(text):
+    return replace_all("merge_ors_flags", text, [
+        ("""    val touched_cs = join occ0 changed_cs;
+    val touched_os = join oocc0 changed_os;""",
+         """    val touched_cs = changed_cs;
+    val touched_os = changed_os;"""),
+        ("""    (*waiting: the parts that contain a touched parameter that was marked or is a root*)""",
+         """    val _ =
+      assigned |> List.app (fn xi =>
+        (case deref_param tye xi of
+          TVar (y, _) =>
+            (if has lower xi then set_lower y else ();
+             if has upper xi then set_upper y else ();
+             restrict y (Vartab.lookup (! head_sets) xi))
+        | _ => ()));
+    (*waiting: the parts that contain a touched parameter that was marked or is a root*)""")])
+
+
+def log_entry_by_entry(text):
+    return replace_all("log_entry_by_entry", text, [
+        ("  Added of int |", "  Added of int * typ Vartab.table |"),
+        ("    #log m := Added id :: ! (#log m);", "    #log m := Added (id, #tye (! (#core m))) :: ! (#log m);"),
+        ("      fold (fn Added id => Inttab.insert_set id | Removed",
+         "      fold (fn Added (id, _) => Inttab.insert_set id | Removed"),
+        ("          SOME c => enter id (form_of tye c)",
+         """          SOME c =>
+            enter id
+              (case get_first (fn Added (id', tye') => if id' = id then SOME tye' else NONE
+                  | _ => NONE) log of
+                SOME tye' => (form_of tye' c handle Fail _ => form_of tye c)
+              | NONE => form_of tye c)""")])
+
+
+def sweep_changed_constraints_only(text):
+    return replace_all("sweep_changed_constraints_only", text, [
+        ("""          fold Vartab.insert_set (cstr_params (present cstrs removed id))) touched_cs
+      |> Inttab.fold (fn (id, ()) =>
+          fold Vartab.insert_set (roots_of (present obls resolved id))) changed_os
+      |> fold (fn xi => fold (Vartab.insert_set o #1) (tvars_in tye [TVar (xi, [])])) assigned;""",
+         """          fold Vartab.insert_set (cstr_params (present cstrs removed id))) touched_cs;""")])
+
+
+SPECIAL = {"condition3_sorts_only": condition3_sorts_only, "c2_before_c1": c2_before_c1,
+           "counters_count_parameters": counters_count_parameters,
+           "merge_ors_flags": merge_ors_flags, "log_entry_by_entry": log_entry_by_entry,
+           "sweep_changed_constraints_only": sweep_changed_constraints_only}
+
+
+# outcomes of tests that are not compared with a readings file
+OTHER_OUTCOMES = ["counts_t14a.txt", "t14_check"]
+
+# mutants of the incremental solver, in the same form as MUTANTS
+FAST_MUTANTS = [
+    ("counters_count_parameters", "the counters count parameters, not constraints",
+     "T14 (b): a text with parallel constraints", None, None),
+    ("merge_ors_flags",
+     "the log does not touch the constraints of an assigned parameter; a merge ORs the flags",
+     "T14 (b) and (c), on_r (id (unbx (id (mkbx2 (id n0) (λv. on_r (id v))))))", None, None),
+    ("merge_skips_order", "the constraints of a merged parameter do not enter the order again",
+     "sqrt (fx (λu. g2 (fcx u) (unbx (id (cbx u))))) (E0 instead of u :: real)",
+     "                    | _ => true);",
+     "                    | _ => not (is_param_typ T andalso is_param_typ other) orelse T = other);"),
+    ("log_entry_by_entry",
+     "the log is applied entry by entry: a constraint read with the substitution of its write",
+     "T14 (b), f x ∧ gnb f ∧ P_real n0", None, None),
+    ("sweep_changed_constraints_only", "after an event only the parts whose constraints changed are swept",
+     "f n + k = r (E0 under the mutation)", None, None),
+    ("no_waiting_fast", "the ready sets ignore waiting",
+     "∀M∈Ms. M A = n",
+     "        val free = not (Vartab.defined tye x) andalso not (has marks x);",
+     "        val free = not (Vartab.defined tye x);"),
+    ("head_set_ignores_head_above",
+     "no head-set update when a parameter above gets a head",
+     "y3 = m ∧ y3 = id t (T8 and T14 (b))",
+     "       | To_Head (x, a) => (set_upper x; restrict x (SOME (heads_below env a)))));",
+     """       | To_Head (x, a) =>
+           (set_upper x;
+            if Inttab.defined changed_cs id then restrict x (SOME (heads_below env a)) else ())));"""),
+    ("counters_skip_added",
+     "a constraint that a forced step adds after the first fixpoint does not update the counters",
+     "T14 (b)",
+     "            map_counter y (fn (c1, c2, c3) => (if has lower x then c1 + 1 else c1, c2, c3 + 1));",
+     """            if Inttab.defined changed_cs id andalso not (Inttab.is_empty held0) then ()
+            else map_counter y (fn (c1, c2, c3) => (if has lower x then c1 + 1 else c1, c2, c3 + 1));"""),
+    ("head_set_skips_added",
+     "a typed upper bound that a forced step adds after the first fixpoint does not update the head set",
+     "T14 (b); the plan's text is still to be constructed",
+     "       | To_Head (x, a) => (set_upper x; restrict x (SOME (heads_below env a)))));",
+     """       | To_Head (x, a) =>
+           (set_upper x;
+            if Inttab.defined changed_cs id andalso not (Inttab.is_empty held0) then ()
+            else restrict x (SOME (heads_below env a)))));"""),
+    ("requeue_skips_lower", "?q <: ?y is not put back on the worklist when ?y is assigned",
+     "T14 (b), example 1 (∀n::nat. sqrt n ≤ n - 1)",
+     "                        not (if left then edge_out_of env a else edge_into env a)",
+     "                        (if left then not (edge_out_of env a) else false)"),
+    ("trial_skips_order", "no check against the order for a constraint added in a trial",
+     "T14 (b); the plan's text is a random one of T12, which does not exist",
+     "          NONE => enter_order env m id",
+     "          NONE => if ! (#in_trial (#counts env)) > 0 then () else enter_order env m id"),
+    ("trials_apply_log", "trials update the maintained data",
+     "T14 (a), families 9 and 11",
+     "   forced = forced_fast env};",
+     "   forced = apply_log env o forced_fast env};"),
+    ("requeue_all_after_head",
+     "after a parameter gets a head, the worklist takes back all its constraints",
+     "T14 (a), families 9 and 11",
+     """                      Type (a, _) =>
+                        not (is_param_typ other) orelse
+                        not (if left then edge_out_of env a else edge_into env a)""",
+     "                      Type _ => true"),
+    ("selection_by_sweep", "every round computes the selection by a sweep",
+     "T14 (a), families 3 and 4",
+     "            (if by_sweep then sweep_selection env (reference_view (#fields fst2))",
+     "            (if true then sweep_selection env (reference_view (#fields fst2))"),
+    ("merge_wrong_direction", "a merge assigns the parameter that occurs in more constraints",
+     "T14 (a), family 14",
+     "  unify_eq_by env (fn (xi, yi) => count_occ m xi <= count_occ m yi);",
+     "  unify_eq_by env (fn (xi, yi) => count_occ m xi >= count_occ m yi);"),
+]
+
+
+# the defaults of the configs of the solver (coercion_prototype_solver, coercion_prototype_check)
+DEFAULTS = ("\\<^binding>\\<open>coercion_prototype_solver\\<close> (K \"reference\")",
+            "\\<^binding>\\<open>coercion_prototype_check\\<close> (K \"none\")")
+
+# (name, what the variant is, solver, check)
+VARIANTS = [
+    ("fast", "the incremental solver", "fast", "none"),
+    ("fast_check", "the incremental solver, checked against a sweep at every fixpoint (T14 (b))",
+     "fast", "against_sweep"),
+    ("rounds_by_sweep",
+     "the incremental solver's forced steps, every round by the reference's sweep (T14 (c))",
+     "fast", "rounds_by_sweep"),
+]
+
+FAST_VARIANT = "fast_check"
+
+
+def with_defaults(text, solver, check):
+    solver_old, check_old = DEFAULTS
+    assert text.count(solver_old) == 1 and text.count(check_old) == 1, "the defaults"
+    return text.replace(solver_old, solver_old.replace('"reference"', f'"{solver}"')) \
+               .replace(check_old, check_old.replace('"none"', f'"{check}"'))
+
+
+def mutate(name, old, new, text):
+    if old is None:
+        return SPECIAL[name](text)
+    if old == "":
+        return text
+    assert text.count(old) == 1, f"{name}: the text to replace occurs {text.count(old)} times"
+    return text.replace(old, new)
+
+
+def copies():
+    """(directory, theory prefix, kind, name, what, the plan's text, source)"""
+    source = (HERE / SOURCE).read_text(encoding="utf-8")
+    result = []
+    for k, (name, what, text, old, new) in enumerate(MUTANTS):
+        kind = "control" if name == "control" else "mutant"
+        result.append((f"m{k:02d}_{name}", f"M{k:02d}_", kind, name, what, text,
+                       mutate(name, old, new, source)))
+    for k, (name, what, solver, check) in enumerate(VARIANTS, 1):
+        result.append((f"v{k}_{name}", f"V{k}_", "variant", name, what, "every test passes",
+                       with_defaults(source, solver, check)))
+    _, _, solver, check = next(v for v in VARIANTS if v[0] == FAST_VARIANT)
+    for k, (name, what, text, old, new) in enumerate(FAST_MUTANTS, 1):
+        result.append((f"f{k:02d}_{name}", f"F{k:02d}_", "mutant", name, what, text,
+                       with_defaults(mutate(name, old, new, source), solver, check)))
+    return result
+
+
+def rename(text, prefix):
+    """prefix the theory names in the header (the part before `begin`)"""
+    head, sep, rest = text.partition("\nbegin")
+    head = re.sub(r"\bCoercion_Prototype", prefix + "Coercion_Prototype", head)
+    # a copy lies elsewhere: no checked references to files outside it
+    rest = rest.replace("\\<^file>", "")
+    return head + sep + rest
+
+
+def make(out, names):
+    out.mkdir(parents=True, exist_ok=True)
+    imports = {group: [] for group in TESTS}
+    made = 0
+    for d_name, prefix, _, name, what, text, source in copies():
+        if names and name not in names and d_name not in names:
+            continue
+        made += 1
+        d = out / d_name
+        if d.exists():
+            shutil.rmtree(d)
+        d.mkdir()
+        for f in HERE.iterdir():
+            if f.suffix == ".thy" and f.stem.startswith("Coercion_Prototype"):
+                text_ = rename(f.read_text(encoding="utf-8"), prefix)
+                if LOAD in text_:
+                    text_ = text_.replace(LOAD, LOAD + "\ndeclare [[coercion_prototype_outcomes]]\n")
+                (d / (prefix + f.name)).write_text(text_, encoding="utf-8")
+            elif f.suffix == ".ML" or (f.suffix == ".txt" and f.name.startswith("readings")):
+                shutil.copy(f, d / f.name)
+        (d / SOURCE).write_text(source, encoding="utf-8")
+        for group, theories in TESTS.items():
+            tests = " ".join(prefix + t for t in theories)
+            (d / f"{prefix}All_{group}.thy").write_text(
+                f"theory {prefix}All_{group}\n  imports {tests}\nbegin\n\n"
+                f"text \\<open>{what}; to be caught by: {text}\\<close>\n\nend\n", encoding="utf-8")
+            imports[group].append(f'"{d.name}/{prefix}All_{group}"')
+    for group in TESTS:
+        (out / f"Mutants_{group}.thy").write_text(
+            f"theory Mutants_{group}\n  imports\n    " + "\n    ".join(imports[group]) +
+            "\nbegin\n\nend\n", encoding="utf-8")
+    print(f"{made} copies in {out}")
+
+
+def report(out):
+    """a test of a copy fails when its outcome is not that of the control (where the control has one;
+    the control's own failures are listed with it)"""
+    expected = sorted([f.name for f in HERE.glob("readings*.txt")] + OTHER_OUTCOMES)
+    tally = {"caught": 0, "SURVIVED": 0, "DID NOT RUN": 0}
+    control_dir = out / f"m00_{MUTANTS[0][0]}"
+    control = {f: (control_dir / (f + ".outcome")).read_text(encoding="utf-8")
+               for f in expected if (control_dir / (f + ".outcome")).exists()}
+    for d_name, _, kind, name, what, text, _ in copies():
+        d = out / d_name
+        if not d.exists():
+            continue
+        outcome = {f: (d / (f + ".outcome")) for f in expected}
+        ran = [f for f in expected if outcome[f].exists()]
+
+        def fails(f):
+            result = outcome[f].read_text(encoding="utf-8")
+            if kind == "control" or f not in control:
+                return result.startswith("failed")
+            return result != control[f]
+        failed = [f for f in ran if fails(f)]
+        missing = len(expected) - len(ran)
+        if kind != "mutant":
+            state = "passes" if not failed and not missing else "FAILS"
+        elif failed:
+            state = "caught"
+        elif missing:
+            state = "DID NOT RUN"
+        else:
+            state = "SURVIVED"
+        tally[state] = tally.get(state, 0) + 1
+        note = f" ({missing} of {len(expected)} tests wrote no outcome)" if missing else ""
+        def first_failure(f):
+            lines = outcome[f].read_text(encoding="utf-8").splitlines()[1:]
+            shown = [line.strip() for line in lines
+                     if not line.startswith("The readings differ")
+                     and not line.strip().startswith(("recorded:", "now:"))]
+            return f"{f}: " + " | ".join(shown)[:160]
+        if state in ("passes", "caught") and not note:
+            by = f"; by {first_failure(failed[0])}" if state == "caught" else ""
+            print(f"{d_name}: {state}{by}")
+        else:
+            print(f"{d_name}: {state}{note}")
+            print(f"      {what}; the plan's text: {text}")
+            for f in failed:
+                print(f"      {first_failure(f)}")
+    print(", ".join(f"{n} {s}" for s, n in tally.items() if n))
+
+
+def check():
+    source = (HERE / SOURCE).read_text(encoding="utf-8")
+    n = 0
+    for _, _, kind, name, _, _, mutated in copies():
+        if kind == "mutant":
+            assert mutated != with_defaults(source, *next(
+                (v[2], v[3]) for v in VARIANTS if v[0] == FAST_VARIANT)) and mutated != source, name
+            n += 1
+    print(f"{n} mutations and {len(VARIANTS)} variants apply")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["check"]:
+        check()
+    elif len(sys.argv) >= 3 and sys.argv[1] == "make":
+        make(Path(sys.argv[2]).resolve(), sys.argv[3:])
+    elif len(sys.argv) == 3 and sys.argv[1] == "report":
+        report(Path(sys.argv[2]).resolve())
+    else:
+        sys.exit(__doc__)

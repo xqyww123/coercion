@@ -1,0 +1,6 @@
+\<forall>H. units (id H) = {} \<longrightarrow> H = K
+  stock: \<forall>H. units (id H) = {} \<longrightarrow> H = g2m K   [K :: 'a grp, H :: 'a mon]
+  new:   \<forall>H. units (g2m (id H)) = {} \<longrightarrow> H = K   [K :: 'a grp, H :: 'a grp]
+\<forall>H. H = K \<longrightarrow> units (id H) = {}
+  stock: \<forall>H. H = K \<longrightarrow> units (g2m (id H)) = {}   [K :: 'a grp, H :: 'a grp]
+  new:   \<forall>H. H = K \<longrightarrow> units (g2m (id H)) = {}   [K :: 'a grp, H :: 'a grp]

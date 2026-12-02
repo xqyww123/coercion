@@ -1,0 +1,66 @@
+\<forall>H :: 'a grp. x \<in> units H \<and> is_grp H
+  stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
+  new:   \<forall>H. x \<in> units (g2m H) \<and> is_grp H   [x :: 'a, H :: 'a grp]
+\<lambda>H :: 'a grp. units H
+  stock: \<lambda>x. units (g2m x)   [x :: 'a grp]
+  new:   \<lambda>H. units (g2m H)   [H :: 'a grp]
+\<forall>H :: 'a grp. units H = {} \<longrightarrow> H = G
+  stock: \<forall>x. units (g2m x) = {} \<longrightarrow> g2m x = g2m G   [G :: 'a grp, x :: 'a grp]
+  new:   \<forall>H. units (g2m H) = {} \<longrightarrow> H = G   [G :: 'a grp, H :: 'a grp]
+\<forall>n::nat. sqrt n \<le> n - 1
+  stock: \<forall>x. sqrt (real x) \<le> real x - 1   [x :: nat]
+  new:   \<forall>n. sqrt (real n) \<le> real (n - 1)   [n :: nat]
+\<forall>H. x \<in> units H \<and> is_grp H
+  stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
+  new:   \<forall>H. x \<in> units (g2m H) \<and> is_grp H   [x :: 'a, H :: 'a grp]
+x \<in> units G' \<and> is_grp G'
+  stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
+  new:   x \<in> units (g2m G') \<and> is_grp G'   [x :: 'a, G' :: 'a grp]
+M = G
+  stock: M = g2m G   [M :: 'a mon, G :: 'a grp]
+  new:   M = g2m G   [M :: 'a mon, G :: 'a grp]
+G = M
+  stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
+  new:   g2m G = M   [G :: 'a grp, M :: 'a mon]
+if b then M else G
+  stock: if b then M else g2m G   [b :: bool, M :: 'a mon, G :: 'a grp]
+  new:   if b then M else g2m G   [b :: bool, M :: 'a mon, G :: 'a grp]
+if b then G else M
+  stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
+  new:   if b then g2m G else M   [b :: bool, G :: 'a grp, M :: 'a mon]
+M = id G
+  stock: M = g2m (id G)   [M :: 'a mon, G :: 'a grp]
+  new:   M = g2m (id G)   [M :: 'a mon, G :: 'a grp]
+id G = M
+  stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
+  new:   g2m (id G) = M   [G :: 'a grp, M :: 'a mon]
+units (if b then G else M)
+  stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
+  new:   units (if b then g2m G else M)   [b :: bool, G :: 'a grp, M :: 'a mon]
+[M, G]
+  stock: M # map g2m [G]   [M :: 'a mon, G :: 'a grp, uu :: 'a grp]
+  new:   [M, g2m G]   [M :: 'a mon, G :: 'a grp]
+[G, M]
+  stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
+  new:   [g2m G, M]   [G :: 'a grp, M :: 'a mon]
+{M, G}
+  stock: ERROR Type unification failed: Clash of types "_ grp" and "_ mon"
+  new:   {M, g2m G}   [M :: 'a mon, G :: 'a grp]
+map units [G]
+  stock: map units (map g2m [G])   [G :: 'a grp, uu :: 'a grp]
+  new:   map (\<lambda>x. units (g2m x)) [G]   [G :: 'a grp, x :: 'a grp]
+units ` {G}
+  stock: ERROR Type unification failed: Clash of types "_ grp" and "_ mon"
+  new:   (\<lambda>x. units (g2m x)) ` {G}   [G :: 'a grp, x :: 'a grp]
+\<forall>H\<in>S. units H = {} \<longrightarrow> H = K
+  stock: \<forall>x\<in>S. units (g2m x) = {} \<longrightarrow> g2m x = g2m K   [S :: 'a grp set, K :: 'a grp, x :: 'a grp]
+  new:   \<forall>H\<in>S. units (g2m H) = {} \<longrightarrow> H = K   [S :: 'a grp set, K :: 'a grp, H :: 'a grp]
+\<forall>H. units (id H) = {} \<longrightarrow> H = K
+  stock: \<forall>H. units (id H) = {} \<longrightarrow> H = g2m K   [K :: 'a grp, H :: 'a mon]
+  new:   \<forall>H. units (g2m (id H)) = {} \<longrightarrow> H = K   [K :: 'a grp, H :: 'a grp]
+\<forall>H. H = K \<longrightarrow> units (id H) = {}
+  stock: \<forall>H. H = K \<longrightarrow> units (g2m (id H)) = {}   [K :: 'a grp, H :: 'a grp]
+  new:   \<forall>H. H = K \<longrightarrow> units (g2m (id H)) = {}   [K :: 'a grp, H :: 'a grp]
+is_grp R
+  stock: ERROR Type unification failed: Clash of types "_ rng" and "_ grp"
+  new:   ERROR Type unification failed: no coercion from "'a rng" to "_ grp"

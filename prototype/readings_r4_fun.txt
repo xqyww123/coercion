@@ -1,0 +1,21 @@
+\<forall>M\<in>Ms. M A = n0
+  stock: ERROR Type unification failed: Clash of types "_ \<Rightarrow> _" and "_ msr"
+  new:   \<forall>M\<in>Ms. em M A = real n0   [Ms :: 'a msr set, A :: 'a set, n0 :: nat, M :: 'a msr]
+f1 (f1, f1)
+  stock: ERROR Type unification failed: Occurs check!
+  new:   ERROR Type unification failed: Coercion inference stopped: these constraints require types of unbounded depth
+f1 f1
+  stock: ERROR Type unification failed: Occurs check!
+  new:   ERROR Type unification failed: Coercion inference stopped: these constraints require types of unbounded depth
+x3 = [x3]
+  stock: ERROR Type unification failed: Occurs check!
+  new:   ERROR Type unification failed: Coercion inference stopped: these constraints require types of unbounded depth
+x7 = [x7]
+  stock: ERROR Type unification failed
+  new:   ERROR Type unification failed: Clash of types "'a" and "_ list"
+[G0, A1, A2]
+  stock: ERROR Type unification failed
+  new:   [G0, mg A1, mg A2]   [G0 :: 'r grpx, A1 :: ('r, 'v) mdl, A2 :: ('r, 'w) mdl]
+[A1, A2, G0]
+  stock: ERROR Type unification failed: Clash of types "_ grpx" and "(_, _) mdl"
+  new:   [mg A1, mg A2, G0]   [A1 :: ('r, 'v) mdl, A2 :: ('r, 'w) mdl, G0 :: 'r grpx]

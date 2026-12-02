@@ -1,0 +1,2 @@
+f_stock ?x = ?x + real c0
+f_new ?x = ?x + real c0

@@ -1,0 +1,3 @@
+case_cons (case_abs (\<lambda>n. case_abs (\<lambda>is. case_elem (((n::nat),(is::int list))) (n#is)))) case_nil
+  stock: Coercion_Prototype_R4_Examples.case_cons (Coercion_Prototype_R4_Examples.case_abs (\<lambda>n. Coercion_Prototype_R4_Examples.case_abs (\<lambda>is. Coercion_Prototype_R4_Examples.case_elem (n, is) (((\<lambda>uu. uu) \<circ> (#) \<circ> int) n is)))) Coercion_Prototype_R4_Examples.case_nil   [n :: nat, is :: int list, uu :: int list \<Rightarrow> int list]
+  new:   Coercion_Prototype_R4_Examples.case_cons (Coercion_Prototype_R4_Examples.case_abs (\<lambda>n. Coercion_Prototype_R4_Examples.case_abs (\<lambda>is. Coercion_Prototype_R4_Examples.case_elem (n, is) (int n # is)))) Coercion_Prototype_R4_Examples.case_nil   [n :: nat, is :: int list]

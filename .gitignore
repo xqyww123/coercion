@@ -1,0 +1,5 @@
+# Written by the prototype's tests and tools; copies kept while it was changed.
+/prototype/before_*/
+/prototype/counts_t14a.txt
+/prototype/timing_guard.txt
+/prototype/*.outcome

@@ -1,0 +1,10 @@
+[submodule "worktrees/Isabelle2026-coercion"]
+	path = worktrees/Isabelle2026-coercion
+	url = https://github.com/xqyww123/isabelle-patched.git
+	branch = Isabelle2026/coercion
+	base = Isabelle2026/global_form
+	ignore = all
+[submodule "worktrees/Isabelle2026-coercion-stock"]
+	path = worktrees/Isabelle2026-coercion-stock
+	url = https://github.com/xqyww123/isabelle-patched.git
+	ignore = all

@@ -1,0 +1,3 @@
+0 < sqrt (n3 - ?x) \<and> P_int n3
+  stock: 0 < sqrt (real_of_int (n3 - 1)) \<and> P_int n3   [n3__ :: int, P_int__ :: int \<Rightarrow> bool]
+  new:   0 < sqrt (real_of_int (n3 - 1)) \<and> P_int n3   [n3__ :: int, P_int__ :: int \<Rightarrow> bool]

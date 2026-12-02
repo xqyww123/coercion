@@ -1,0 +1,12 @@
+x1 = {x1} \<and> gp x1
+  stock: ERROR Type unification failed: Occurs check!
+  new:   pt x1 = {x1} \<and> gp x1   [x1 :: point]
+gp x1 \<and> x1 = {x1}
+  stock: ERROR Type unification failed: Clash of types "_ set" and "point"
+  new:   gp x1 \<and> pt x1 = {x1}   [x1 :: point]
+x2 = [x2] \<and> fC x2
+  stock: ERROR Type unification failed: Occurs check!
+  new:   cl x2 = [x2] \<and> fC x2   [x2 :: nat C]
+fC x2 \<and> x2 = [x2]
+  stock: ERROR Type unification failed: Clash of types "_ list" and "_ C"
+  new:   fC x2 \<and> cl x2 = [x2]   [x2 :: nat C]
