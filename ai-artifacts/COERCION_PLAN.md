@@ -149,6 +149,7 @@
       - 它的类型是 head 的类型（prepare 之后）的实例；它里面没有任何活动 kind 认得的 head；它里面没有带 `coercion_args` 条目的常量；作用于 node 的参数之后不以 `Cons` 或 `Nil` 为头，也没有参数落在它里面某个 `Cons` 的尾部。
       - 每个参数恰好用一次；例外：一个 free 或 schematic 变量作参数，而它在 batch 里的每次出现都是「所选的 term 不用的参数」时，可以不用（dot_syntax 的 payload 是这种）。
       - 给 dot_syntax：carrier 要在 payload 和 object 上都带 `-`。给 concept：所选的 term 要用到它抄进 node 前几个参数里的每个结构 term。
+      - **「恰好用一次」与「里面没有活动 kind 认得的 head」两句对 concept 的记号不够用，重新打开**（concept D 当天的答复；第 3 节第 16 条）。在那一条定下之前，不把这两句当作 concept 的 kind 满足的前提，也不写进 11.2。
     - `Decide` 与 `Choose` 只带 term，不再带类型：`Decide of term | Refine of typ | Choose of term | Wait`。stage 0 把 term 的类型的新实例与 `T` unify。
 
 ## 3. 待定事项
@@ -189,6 +190,16 @@
     - concept 的第一版先于 TR1，所以 TR1 之前写下的 concept theory 已有原版的读法，上面的前提对它们不成立。
     - 要定的：它们像 TR1 时已有的 session 那样先 census 再改写，还是在 TR1 直接改由新引擎读、逐段核对读法变了的文本。
     - 前一种做法受一件事限制：concept 改用 node 接口（11.2）之后，原版读不了含 node 的 batch（第 2 节第 9 条），所以要先问清 concept 何时改用 node。
+16. **所选的 term 的条件怎样容下 concept 的记号**（concept D 2026-12-02 提出；会话与它定，定之前第 2 节第 19 条里相关的两句不生效）。它说常见情形合得上：不带下标的 `x * y`，候选是闭的项（如 `monoid.mult (group.monoid G)`），结构项写在候选里面，node 的参数只有 `x`、`y`。合不上的：
+    - (A) 候选里带 loose `Bound`：`∀M. group M ⟦structure⟧ ⟶ x * y = y * x` 的候选是 `monoid.mult (group.monoid M)`，`M` 由 node 外面的 binder 绑定。
+      - 会话的答复：允许。引擎要为此记下 node 所在处各 binder 的类型（11.4 原有这一句，阶段 0b 第一步时因为「没有用到」删掉了；现在放回）。原型还不支持，要补上并加测试。
+    - (B) 结构项作 node 的参数、而来源不止一个时（`?p K1 K2 x y`），每个候选只用自己那个来源的结构项，不论选哪个都有参数没用到；这些结构项在 batch 别处也出现，不属于现有的例外。
+      - 会话的初步想法（未定）：把例外放宽成「没用到的参数是 E(C) 里本来就有的 term 的一份拷贝（同样的 binder 之下、同样的 coercion 许可的位置）」，这样它生成的约束 E(C) 里已经有。要先核对「同样的许可」是否总成立，以及拷贝里多态常量的新实例会不会改变共享变量的类型。
+      - concept D 的另一个提议：kind 在 `Decide`、`Choose` 时说明哪些参数被丢掉，由引擎撤掉它们的约束。裁判的看法是引擎没有「每条约束来自哪里」的记录，撤不掉（`round7/JUDGE.md` B.1）。
+    - (C) 结构项里自己含未决的 placeholder：第二个标记的结构项是 `quotient N`，`quotient` 是由第一个标记读的名字，−200 定不下来时是 node `?q N`；`*` 的一个候选 `comm_group.mult (?q N)` 里就有活动 kind 认得的 head。
+      - 要定的：候选里出现「batch 里已有 node 的同一个 head 的一份拷贝」算不算违反；若算，kind 就得等里面那个 node 定下再交出候选，而它要通过参数才看得到已决定的项，于是又落到 (B)。
+      - 现状：原型生成所选的 term 的应用时不在其中找 node，所以候选里的 `?q N` 会原样留在结果里；这种情形现在不支持。
+    - 另一个小的：带下标的 `k⇘r⇙` 而 `k` 的表项不提结构时，所选的 term 不用参数 `r`。concept D 说它可以在 −200 就定掉而不建 node（`r` 的 concept 那时已知时）。
 
 尚未实测的：
 10. 「theory 头部的 `options` 只对本 theory 生效」在 Isa-REPL 下未测（在 Isabelle-MCP 下已实测成立）。过渡步骤 TR1 靠它，所以必须在 TR1 之前测。
@@ -1011,7 +1022,8 @@ val add_node_kind: string -> node_kind -> Context.generic -> Context.generic;
 
 ### 11.4 在 −100：新引擎内部的 node
 
-- **生成**：被认出的 head 得到它 prepare 后的类型 `T`；它的应用照常生成（7.3），head 的 coercion 许可决定每个 operand 处是 subtype constraint 还是等式。引擎记下这个 node、它的 walk 序号、以及参数里包含它的最近的那个 node。
+- **生成**：被认出的 head 得到它 prepare 后的类型 `T`；它的应用照常生成（7.3），head 的 coercion 许可决定每个 operand 处是 subtype constraint 还是等式。引擎记下这个 node、作用域里 binder 的类型、它的 walk 序号、以及参数里包含它的最近的那个 node。
+  - binder 的类型是给「所选的 term 里带 loose `Bound`」用的（第 3 节第 16 条 (A)）：生成它的应用时要知道这些 `Bound` 的类型。原型还没有记它。
   - head 的条目里的 `-` 按 7.3 传进整个 operand：operand 内部没有自带 `+` 的位置都不许插 coercion。
     - 所以 carrier 带 `-` 时，object 里面需要的 coercion 插不了，而 E(C) 读得出（原型实测：`tsel` 的第一个参数带 `-` 时，`tsel (str (dot_px p) n) r = r` 是 E0；不带时读成 `sop (str (px p) (real n)) r = r`）。
     - 这是报错，不是另一种读法；要不要改见第 3 节第 8 条。
