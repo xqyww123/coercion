@@ -1,6 +1,6 @@
 # Isabelle 的 coercion 系统：设计文档
 
-状态（2026-12-02 17:11 UTC）：阶段 0a 的原型有参考版本和快版本，带断言测试与变异检查；两个版本在全部测试上结果相同，第 9 节的每一格都已实测。快版本的代码经过评审（第 6 轮），意见已改完。阶段 0b（deferred node）在两个版本上都已做出，带测试与变异检查；它的代码评审（第 7 轮）没有通过，裁定的改动正在做（13.3）。针对小尺寸的改动已在一份拷贝上做出并量过，还没有搬进正式文件（第 2 节第 18 条）。进补丁之前的开销条件（闸门 2：整个检查对原版；T14 (a)：操作计数不随长度增长）都已通过；闸门 1 改成按语料加权、census 之后判定，「引擎对普通类型推断」的倍数只记录（第 1 节第 11 条、第 2 节第 10 条）。feature 仓库有本地提交，还没有推送，也还没有在 MLML 里登记。
+状态（2026-12-02 18:16 UTC）：阶段 0a 的原型有参考版本和快版本，带断言测试与变异检查；两个版本在全部测试上结果相同，第 9 节的每一格都已实测。快版本的代码经过评审（第 6 轮），意见已改完。阶段 0b（deferred node）在两个版本上都已做出，带测试与变异检查；它的代码评审（第 7 轮）没有通过，裁定的改动已全部做完并经会话重跑全部测试核实（13.3）。针对小尺寸的求解方式（小的 batch 先按扫描的方式解）已在正式文件里，带交接的测试；13.4 的小尺寸数据还是在拷贝上量的（第 2 节第 18 条）。进补丁之前的开销条件（闸门 2：整个检查对原版；T14 (a)：操作计数不随长度增长）都已通过；闸门 1 改成按语料加权、census 之后判定，「引擎对普通类型推断」的倍数只记录（第 1 节第 11 条、第 2 节第 10 条）。feature 仓库有本地提交，还没有推送，也还没有在 MLML 里登记。
 本文档只写当前的设计、作者的决定、待定事项。讨论与评审的文件列在第 16 节。
 
 本质：新引擎不再边读边决定在哪里插 coercion。
@@ -136,14 +136,19 @@
     - 修正只把今天的报错变成读得出：有的声明今天本身就失败，有的文本因为推导出的 coercion 的源类型被压窄而读不出。
 18. **小的 batch 先按扫描的方式求解**（2026-12-02；作者问「小尺寸上你可以针对性地再优化一下吗？」之后所定；数据在 13.4）。
     - 生成的 subtype constraint 不超过 64 条的 batch，先由「每一轮按定义扫一遍」的求解器（原型的参考版本）来解；它读过的量超过「4 × 生成的条数 + 128」时，从它最近的一个不动点把状态交给增量的求解器接着解。超过 64 条的 batch 一开始就用增量的求解器。
-      - 读过的量 = forced step 每一遍读的 constraint 条数 + 每次扫描读的 constraint 条数与在 G 上走到的 parameter 数。
+      - 读过的量 = forced step 每一遍读的 constraint 条数 + 每次扫描读的 constraint 条数、变量的类型的个数、在 G 上走到的 parameter 数。
       - 交接带上轮数和「此前各轮选中的 parameter」（第 12 节「改报成 E4」要用）。两种求解器的状态本来就能互相转换（快版本从一个生成好的状态起步）。
+      - 最近一个不动点之后扫描已经做了的那一段（做到一半的一轮，或做到一半的 final round）被丢掉，由增量的求解器重做；它的大小不超过上限。kind 的 `examine_final` 不会因此多跑：答案在备忘里（11.5）。
+      - 原型的操作计数在交接时退回到那个不动点的值，只留下读过的量：这样无论在哪里交接，计数都与参考版本的相同，测试可以逐项比较（13.5 的 T14 (d)）。
     - 理由（实测）：N = 1 到 5 时扫描的方式比增量的快约一倍，因为不必建那二十多张表；轮数随长度增长的文本上它是平方的，所以要有上限和交接。
     - 代价：中等大小（N = 10 到 20）、轮数多的文本会扫到一半才交接，比只用增量的慢，实测最多 1.66 倍。
     - 只把参考版本限制在小 batch 上的原因：它还有读过的量看不见的平方开销（合并在 substitution 里连成的长链等）；64 条以内这些都有界。
-    - 两条求解路径都成为正式路径，所以交接要有测试：几组「强制在不同位置交接」的设置，全部测试的读法不变。
+    - 两条求解路径都成为正式路径，所以交接要有测试：13.5 的 T14 (d)。
     - 同时改掉的一处：unifier 的报错文字（要打印类型）改成用到时才生成；原来每次推断在「尝试」的第一处冲突都白拼一次，`admits` 的判断在失败时也一样。
-    - 现状：在原型的一份拷贝上做出并量过（改动 `small_sizes/small_sizes.diff`，数据 `small_sizes/solvers.txt`）；等第 7 轮评审的改动进了正式文件之后搬过去，再加上交接的测试、重跑全部测试与变异体、重量 13.4。
+    - 现状：已在原型的正式文件里（求解器的取值 `"auto"`；原型的默认仍是参考版本，补丁里的引擎用 `"auto"`）。
+      - 原样、快版本的三种设置、`"auto"` 的两种设置（默认的界限；每个 batch 读过 24 之后交接、加 T14 (b) 的对照）下全部测试通过。
+      - 针对交接的三个变异体：两个被抓到；「交接之后轮数从 0 重新编号」还没有文本抓到（13.5）。
+      - 还没有做：在正式文件上重量 13.4（那里的数是在拷贝上量的）；重跑全部变异体。
 19. **第 7 轮评审里裁判留给作者的两条，会话按授权定了**（2026-12-02，依据第 1 节第 8 条与当天的「不需要跟我讨论的你自决」；作者可以推翻）。
     - 所选的 term 要满足的条件（11.2 的保证，kind 可信、引擎不检查）：取裁判的 (b)。
       - 它的类型是 head 的类型（prepare 之后）的实例；它里面没有任何活动 kind 认得的 head；它里面没有带 `coercion_args` 条目的常量；作用于 node 的参数之后不以 `Cons` 或 `Nil` 为头，也没有参数落在它里面某个 `Cons` 的尾部。
@@ -171,6 +176,7 @@
 别的会话已确认的（concept D，2026-11-30；是它的技术意见，不是作者的决定）：
 4. `args` 足够 concept 的带下标形式；它的 `examine_final` 不打算用 `batch`。
    - 前提是 concept 自己在 stage −200 把要比较的结构 term 抄进 node 的前几个参数里。这一部分 concept 还没有代码，也还没写到那个细度；若情况有变，它会在原型做 node 之前告知。
+   - 所选的 term 要不要用到抄进来的每个结构 term，以及结构 term 还作不作参数：第 16 条。
 5. concept 的 kind 的 `Choose` 策略（concept D 按作者给它的授权所定，2026-12-01，已向作者报告）：一次回答全部未决的 node。
    - 该状态的类型能唯一确定的 node 都答 `Decide`；一个都没有时，对**每个**未决的 node 都答 `Choose`，各取它的类型在该状态下仍容许的第一个候选（同一个 placeholder 的各个副本给相同的答案）；它们互相冲突时报错，要求写下标或类型。
    - 所以用到 `Choose` 的 concept 文本不依赖记号出现的先后、`=` 的左右、不带标记的合取项的顺序。
@@ -180,11 +186,15 @@
 
 要别的会话确认的：
 8. **dot_syntax 的会话**（它重建时）：11.8 的对应表；尤其是用追加 free 变量的办法记录 object 的类型。
-   - carrier 要不要带 `-`：带的话 object 内部不能插 coercion（11.4）。dot_syntax 今天的 carrier `dot_access` 没有 `coercion_args` 声明（它的方案 `DOT_SYNTAX_PLAN.md` 里「`update_coerce_arg` 读到的头部是没有声明的 `dot_access`」一句）。
-   - 会话的提议（未定）：node 的 head 的 `-` 只管 operand 本身那一处，operand 内部按 node 所在位置的许可生成；它与 E(C) 的差别只在所选 term 的 head 自己带 `coercion_args` 条目时。
+   - carrier 的 `coercion_args` 要写成 `- -`：object 带 `-`，payload 也带 `-`。dot_syntax 今天的 carrier `dot_access` 没有 `coercion_args` 声明（它的方案 `DOT_SYNTAX_PLAN.md` 里「`update_coerce_arg` 读到的头部是没有声明的 `dot_access`」一句）。
+     - object 带 `-` 只使 object 那一处是等式，object 内部照样能插 coercion（11.4）。
+     - payload 是 node 的第一个参数，所选的 term 不用它。它不带 `-` 时，它那里的 subtype constraint 使 node 在每个不动点都不够条件检查，每个字段访问都要等到 final round。
+     - 原型实测（stand-in 的 `pdot pl p`）：`- -` 时 `on_real (pdot pl p)` 读成 `on_real (real (px p))`，1 次求解、0 个 final round；payload 不带 `-` 时读法相同，2 次求解、1 个 final round。
+     - 「所选的 term 可以不用 payload」靠的是第 2 节第 19 条里「恰好用一次」的那个例外；那一句还没定下（第 16 条），对 dot_syntax 的 payload 没有人提出异议。
    - last check 的开销：kind 的 `examine_final` 若每次都跑 learning run（11.8 的对应表是这样写 dot_syntax 的），last check 就要再跑一次（11.6 的例子：两次而不是一次），11.1 已批的倍数要按这个重算。它若先按类型决定、只对类型定不了的 node 跑 learning run，last check 在最终类型上不需要 learning run（原型的 stand-in 是这样，实测一次）。
-9. **concept D 尚未提出的一问**（等 concept 的方案里 zone C 的 instance 表定下来）：`Decide (t, P)` 里的 `t` 能否含有取自结构参数的子 term（如 `group.sub G H` 里的 `G`、`H`），引擎怎样对待 `t` 内部的类型。
+9. **concept D 尚未提出的一问**（等 concept 的方案里 zone C 的 instance 表定下来）：`Decide t` 里的 `t` 能否含有取自结构参数的子 term（如 `group.sub G H` 里的 `G`、`H`），引擎怎样对待 `t` 内部的类型。
    - 若可以，备忘（11.5）怎样保存这样的答案：它里面的 parameter 要按 key 的重命名映射回去。
+   - 取来的子 term 里含未决的 placeholder 时（`args ()` 把内部未决的 node 写成它的 head 作用于它的参数）：第 16 条 (C)。
 15. **TR1 之前写下的 concept theory 怎样过渡**（会话与 concept D 定；起因是第 1 节第 7 条的「第一版就登记」）。
     - 10.5 的 TR1 把用 concept 的 theory 都当成「TR1 之前没有读法」的文本，让它们在头部写 `coercion_legacy = false`。
     - concept 的第一版先于 TR1，所以 TR1 之前写下的 concept theory 已有原版的读法，上面的前提对它们不成立。
@@ -725,6 +735,10 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
       - 每个 final round 解一个副本，花整个状态的大小。final round 的次数由 kind 的策略定：一次回答全部未决的 node 时是 1；每轮只回答一个时，k 个要 `Choose` 的组就是 k 个副本，Θ(k · 状态的大小)。
       - 没有量过的一项：判断一个 parameter 是不是 waiting root，要读类型里含它的各个未决 node。一个 parameter 出现在许多 node 的 operand 类型里、它所在的 part 又被许多次事件重新扫时，这一项可能超过线性。
       - 一个决定所生成的应用，按生成阶段的方向 unify（同 `Cons` 规则、binder 规则），不按 7.6 的合并方向。
+      - 在 11.3 的推断里（它也是 7.1 的尝试）：有 node 在等的期间，每次 unification 另把它的两个类型按 substitution 读一遍，花的是 unification 自己要读的大小；一个 node 在它进入时、被标记时、它等的某个 parameter 被绑定时被看一次；每个 final round 把 node 的表过一遍。
+      - 每个决定沿记录下的包含关系往上走到它要标记的 node，中间越过已决定的 node（11.4）；带路径压缩，这些步数合起来接近线性（13.4 的族 8g）。它们计入「看过的 deferred node」。
+      - kind 调用 `args ()` 的一次检查或 final round，花的是 node 的参数连同里面每个 node 写出来之后的大小。N 层嵌套的 node、每层的 kind 都读 `args ()` 时（concept 带下标的形式），各检查一次合起来是 Θ(N²)，一个把它们全读一遍的 final round 也是 Θ(N²)。它计入「读过的类型节点」；没有哪个族量它。
+      - 备忘的一次查找，要与同一个 kind、同样 node 个数的每个被记住的答案比较。一个 kind 在 k 个 final round 里都被问到同样个数的 node 时（另一个 kind 每轮只回答一部分），它有至多 k 个被记住的答案，查找合起来是 Θ(k²) 次 key 的比较；这只随 final round 的次数增长，与副本一样。
   - 以上是论证。原型的快版本在 13.4 的十四个不带 node 的族和族 8 上数过操作（T14 (a)，`counts_t14a.txt`）：除上面说的族 11 的两项外，每条 constraint 的计数从 N = 100 到 N = 1000 都不增长。计时的闸门的实测在 13.4。
     - 计数只看得见被数的操作。族 12 的计数全是线性的，耗时却随 N 平方增长（N = 300 时 2.2 秒）：快版本每一轮都把全部 constraint 扫一遍来算 part（只有报错才用得上），而这次扫描没有被数。修正后 N = 1000 是 0.3 秒，这种扫描也进了计数。所以计时的闸门不能省，轮数随 N 增长的族（族 12：3N 或 5N 轮）要在其中。
 
@@ -976,9 +990,9 @@ dot_syntax 的所有者已批准的开销：常见形式约 0.95 到 1.2 倍；�
 
 ```ML
 datatype decision =
-  Decide of term * typ   (*node 变成这个 term（类型是这个类型的一个实例）作用于它的参数*)
-| Refine of typ          (*把 node 的类型与这个类型的一个新实例 unify，不决定*)
-| Choose of term * typ   (*同 Decide，但是按 kind 自己的次序选的；只用于 final round*)
+  Decide of term         (*node 变成这个 term 作用于它的参数*)
+| Refine of typ          (*把这个类型的一个新实例 unify 进 node 的类型，不决定*)
+| Choose of term         (*同 Decide，但是按 kind 自己的次序选的；只用于 final round*)
 | Wait;
 
 type node = {head: term, typ: typ, args: unit -> term list};
@@ -1003,7 +1017,8 @@ val add_node_kind: string -> node_kind -> Context.generic -> Context.generic;
 - `examine`：在不动点调用，答 `Decide`、`Refine` 或 `Wait`。
 - `examine_final`：一次拿到该 kind 全部未决的 node（按 walk order），每个 node 一个答案：`Decide`、`Choose` 或 `Wait`。
 - `report`：抛出该 kind 的报错；`reason` 说明是哪一种情形。（`reason` 在代码里声明在 `node_kind` 之前。）
-- `Decide (t, P)`：node `h $ a1 $ … $ an` 变成 `Term.betapplys (t, [a1, …, an])`，`t` 的类型是 `P`。`rigid` 说明哪些类型变量是固定的、不是 parameter。
+- `Decide t`：node `h $ a1 $ … $ an` 变成 `Term.betapplys (t, [a1, …, an])`。要在比 `t` 声明的类型更特殊的类型上决定，就把那个类型写进 `t` 本身：两个引擎读的都是 `t` 的类型。
+- `rigid` 说明哪些类型变量是固定的、不是 parameter。
 
 **引擎给什么**（按构造）：
 - `typ` 是 node 当前的完整类型 `T`（final round 里是在解出的副本上的；last check 里是最终的）。
@@ -1017,11 +1032,19 @@ val add_node_kind: string -> node_kind -> Context.generic -> Context.generic;
 
 **kind 保证什么**（引擎不检查；ML 接口的使用者是可信的）：
 - `examine` 没有状态。在类型 `T`、参数 `as` 上给出的决定，在 `T` 的每个实例上、在 `as` 的每一种「内部有更多 node 已决定」的形式上都相同，只要文本仍有读法。`Decide` 与 `Refine` 只添加在每一种仍然可能的读法里都成立的东西。
-- `examine_final` 没有状态。它可以在 `batch ()` 上跑检查（learning run）。`Decide` 表示类型把这个 term 唯一确定了；`Choose` 表示是 kind 自己的次序选的。在最终类型上（last check）它对每个已决定的 node 返回与当初的决定 `aconv` 的 term。
-- 决定出的 term 把 node 的每个参数最多用一次。
+- `examine_final` 没有状态。它可以在 `batch ()` 上跑检查（learning run）。`Decide` 表示类型把这个 term 唯一确定了；`Choose` 表示是 kind 自己的次序选的。
+- 所选的 term `t`（`Decide`、`Choose` 给出的）要满足下面的条件；它们是 11.8 第 1 点（R1 的论证）的前提：
+  - `t` 的类型是 head 的类型（prepare 之后）的实例。
+  - `t` 里面没有带 `coercion_args` 条目的常量。
+  - `Term.betapplys (t, [v1, …, vn])`（`vi` 是代替 node 各参数的新 free 变量）不以 `Cons` 或 `Nil` 为头，也没有哪个 `vi` 落在它里面某个 `Cons` 的尾部。
+  - 它把 node 的每个参数最多用一次。
+  - 还有两句没有定下：「每个参数恰好用一次」（连同它的例外）与「`t` 里面没有活动 kind 认得的 head」。第 2 节第 19 条取了它们，但它们容不下 concept 的记号，重新打开了（第 3 节第 16 条）。
 - 两种答案都不依赖 `coercion_enabled`。
 - 把参数里的 parameter 重命名，`examine_final` 的答案不变。
 - 依赖 node 参数之外的 term 的决定，只由 `examine_final` 作出（它看得到 batch）。
+
+引擎检查的只有一条保证，而且只在 −100：在最终类型上，`examine_final` 对每个已决定的 node 答一个与当初的决定 `aconv` 的 term（last check，11.6）。
+- 这一条成立与否，还取决于 final round 之后引擎怎样解原状态：在副本上作出的 `Choose`，它遇到的最终类型在 waiting part 里可以与副本的不同。
 
 没有 kind 是 `active` 时，本节的东西一概不运行，生成阶段也不查任何 head。
 
@@ -1030,8 +1053,10 @@ val add_node_kind: string -> node_kind -> Context.generic -> Context.generic;
 - `Type_Infer_Context.infer_types` 仍是原来的函数，不检查任何 node。检查之外的调用者（concept 在 −200 的那一步等）继续调用它。
 - 能处理 node 的推断是 `type_infer_context.ML` 里另一个函数（名字待作者定）。stage 0 的标准检查调用它；没有活动的 kind 时它调用 `infer_types`，与今天完全一样。
 - 它是普通类型推断的那一遍 walk；被认出的 node 在它的参数推断完之后检查。
-- 答 `Wait` 时，node 按它类型 `T` 里的 parameter 放进一个 waiting index（按 parameter 查「哪些 node 在等它」的表）；其中一个 parameter 被绑定时再检查，或者它因为参数内部的 node 被决定而被标记时再检查。
-- `Decide`、`Refine`、`Choose` 都是把 `T` 与 `P` 或 `U` 的新实例 unify；在普通 unification 下这正是 E(C) 生成的约束。
+- 一次检查之后仍未决的 node（答的是 `Wait` 或 `Refine`），按它在这次检查时的类型 `T` 里的 parameter 放进一个 waiting index（按 parameter 查「哪些 node 在等它」的表）。
+  - 其中一个 parameter 被绑定时（它自己的 `Refine` 绑定的也算），或者它因为参数内部的 node 被决定而被标记时，再看它一次；只有它被标记了、或 `T` 变了，才再检查（11.4）。
+  - 有 node 在等的期间，每次 unification 之前要把它的两个类型按 substitution 读一遍，才知道哪些 parameter 会被绑定（P11）。
+- `Decide`、`Choose`、`Refine` 都是把一个新实例 unify 进 `T`，新实例在前：`Decide`、`Choose` 是 `t` 的类型的新实例，`Refine` 是 `U` 的新实例。在普通 unification 下这正是 E(C) 生成的约束。
 - walk 结束时还有未决的 node，就按 11.5 的规则做 final round，直接在当前 substitution 上（普通类型推断没有 choice step，不需要副本）。
 - 某个 final round 里每个答案都是 `Wait` 之后仍未决的 node 交给 `report`；作为 −100 的尝试时算失败。
 - 它放在本 feature 里、在 Pure 里，因为记号在关着 coercion 时也要决定（`Concept.thy` 在 `Main` 上）。
@@ -1040,9 +1065,10 @@ val add_node_kind: string -> node_kind -> Context.generic -> Context.generic;
 
 - **生成**：被认出的 head 得到它 prepare 后的类型 `T`；它的应用照常生成（7.3），head 的 coercion 许可决定每个 operand 处是 subtype constraint 还是等式。引擎记下这个 node、作用域里 binder 的类型、它的 walk 序号、以及参数里包含它的最近的那个 node。
   - binder 的类型是给「所选的 term 里带 loose `Bound`」用的（第 3 节第 16 条 (A)）：生成它的应用时要知道这些 `Bound` 的类型。原型还没有记它。
-  - head 的条目里的 `-` 按 7.3 传进整个 operand：operand 内部没有自带 `+` 的位置都不许插 coercion。
-    - 所以 carrier 带 `-` 时，object 里面需要的 coercion 插不了，而 E(C) 读得出（原型实测：`tsel` 的第一个参数带 `-` 时，`tsel (str (dot_px p) n) r = r` 是 E0；不带时读成 `sop (str (px p) (real n)) r = r`）。
-    - 这是报错，不是另一种读法；要不要改见第 3 节第 8 条。
+  - node 的 head 的条目只管每个 operand 本身那一处（carrier 的 `-` 使它的 object 那里是等式）；operand 内部按 node 自己所在位置的许可生成。
+    - 这与 E(C) 一致：在 E(C) 里 operand 位于所选的 term 之下，而所选的 term 里没有带 `coercion_args` 条目的常量（11.2）。
+    - 这是对 7.3 的例外（7.3 把 head 的条目传进整个 operand），只对 node 的 head 成立。
+    - 例（原型实测）：`dot_f` 的 object 带 `-`，`prd (dot_f (if b then G else M))`（`G :: 'a grp`，`M :: 'a mon`）读成 `prd (mf (if b then g2m G else M))`，coercion 插在 object 里面。若 `-` 传进整个 operand，这段文本是 E0，而它的 E(C) 读得出。
   - **同一个 head 可以有好几个 node**：concept 会把含未决 placeholder 的结构 term 抄一份，于是同一个 placeholder `Var`（同一个 indexname，prepare 后同一个类型）是几个应用的 head。node 按「应用」计，不按 head 计；walk 序号、备忘、标记都不得假设一个 head 只有一个 node。
 - **等待**：只出现在 `T` 的结果部分的 parameter，在 node 未决期间使它们所在的 part 等待。
   - 「只出现在结果部分」相对 node 自己的类型而言：出现在这个应用的类型里、而不出现在它任何一个 operand 被期待的类型里的 parameter。node 的结果在别处被用到，不妨碍它是 waiting root。
@@ -1054,14 +1080,17 @@ val add_node_kind: string -> node_kind -> Context.generic -> Context.generic;
   - 标记：一个 node 被决定时，引擎沿记录下的包含关系（越过已决定的 node，带路径压缩）找到参数里包含它的最近的未决 node，标记那一个。
   - 一个不动点上的各个决定一起应用。
   - 只在求解器自己的不动点检查：fit trial、步骤 2b 的试探、final round 的副本里都不检查（副本不带未决的 node，11.5）。
-- **`Decide (t, P)`**：node 换成 `Term.betapplys (t, args)`，参数不带这个 node 自己的 operand marker；引擎在它的位置上生成这个显式应用按 7.3 会生成的约束：`t` 的类型是 `P` 的一个新实例，每个 operand 得到 `t` 的 head 的许可所允许的 constraint（带新 marker）；应用的类型与 node 的结果相等。
+- **`Decide t`**：node 换成 `Term.betapplys (t, args)`，参数不带这个 node 自己的 operand marker；引擎在它的位置上生成这个显式应用按 7.3 会生成的约束：`t` 取一个新实例，每个 operand 得到 `t` 的 head 的许可所允许的 constraint（带新 marker）；应用的类型与 node 的结果相等。
   - node 自己的 operand constraint 留着，只去掉它们的 insertion point，所以没有 operand 会被转换两次。
   - 参数不重新生成（它们已经生成过，带着自己的 marker 和内部的 node）：生成的是 `t'` 作用于各参数的占位，每个占位是一个类型为该参数已生成类型的 free 变量；写出 batch 时再把参数放回去。
+    - 写出 batch 时先把参数放回去，再把 marker 变成 coercion，这样 7.7 作用在参数本身上。
+    - 例（原型实测）：`dot_mem fs (λn::nat. n)`（`fs :: (nat ⇒ real) list`）读成 `mem fs (λn. real n)`，与它的 E(C) 是同一个 term。次序反过来时得到 `mem fs (λx. real ((λn. n) x))`：多一个 redex，bound 变量的名字也丢了。
   - `t'` 是 `t` 把每个不是 parameter 的类型变量换成新 parameter 的结果（这就是「新实例」）；这些 parameter 不计入 7.4 的个数防护（决定的次数不超过 node 的个数）。应用所在位置的 coercion 许可是 node 的。
-  - 引擎在 −100 不直接用 `P`（`t` 的类型就是 `P`）；stage 0 把 `T` 与 `P` 的新实例 unify。
+    - 例（原型实测）：`bsel (dot_mem xs r)`，`bsel` 的参数带 `-`，`xs :: nat list`，`r :: real`。node 所在位置不许插 coercion，所以所选的 `mem` 的应用里也不许：E0，与它的 E(C) `bsel (mem xs r)` 相同。
   - 「应用了 `Decide` 之后冲突」（11.5 第 3 步）指：生成这些应用时、或紧接着的 forced step 里的任何冲突；E6 原样通过。
-  - 为什么生成约束而不是把 `T` 与 `P` unify：`x.mem r`（`x :: nat list`，`r :: real`，`mem :: 'a list ⇒ 'a ⇒ bool`）读成 `mem (map real x) r`，与 E(C) 相同；unify 会强迫 `'a = nat` 而失败。
-- **`Refine U`**：把 `T` 与 `U` 的一个新实例 unify。
+  - 为什么生成约束而不是把 `T` 与 `t` 的类型 unify：`x.mem r`（`x :: nat list`，`r :: real`，`mem :: 'a list ⇒ 'a ⇒ bool`）读成 `mem (map real x) r`，与 E(C) 相同；unify 会强迫 `'a = nat` 而失败。
+- **`Refine U`**：把 `U` 的一个新实例 unify 进 `T`，新实例在前。
+  - `T` 已经是 `U` 的实例时，`T` 的 parameter 一个也不被赋值，node 不因此再被检查。次序反过来时，`T` 的 parameter 被改名成新实例的，kind 每次都答同一个 `Refine` 的 node 就会被无休止地再检查（原型实测：改之前这样的 kind 不终止）。
 - 然后 forced step 再跑，求解继续。链 `p.f.g` 是一次求解。
 
 ### 11.5 final round
@@ -1079,7 +1108,8 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 - 每个 final round 至少决定一个 node，所以 final round 的次数不超过 node 的个数。
 - 一轮里回答多少个 node 是 kind 自己的策略：dot_syntax 用一次 learning run 回答它全部的 D14 node；concept 的 kind 在副本的类型能唯一确定候选时答 `Decide`，否则对每个未决的 node 都按它的候选次序答 `Choose`（第 3 节第 5 条）。
 - **备忘**：在 −100 的一次检查内（含 7.1 的尝试），引擎记住 `examine_final` 的每个答案及其 key：kind；各 node 的 head 与类型；该次调用实际取用了的每个惰性参数的值。
-  - key 先化成同一种形式：对各 node 的类型、head 和取用了的值调用一次 `Type_Infer.finish`，它代入 substitution、去掉 `_type_constraint_`、并把 parameter 按第一次出现的次序重命名。
+  - key 先化成同一种形式：对各 node 的类型、head 和取用了的 `args ()` 的值调用一次 `Type_Infer.finish`，它代入 substitution、去掉 `_type_constraint_`、并把 parameter 按第一次出现的次序重命名。
+  - `batch ()` 的值本来就是这种形式（11.2），所以它原样记进条目，不再经 `finish`；只在 key 的其余部分相等时才拿它来比较。
   - 之后的一次调用，只取用「被记住的那次调用取用过的」惰性参数来形成它的 key；它的 key 与记住的 key 相等（`op =`）时，直接取记住的答案。
   - key 里还有 node 的个数；head 带着按 substitution 读出的类型；`examine_final` 的每次调用都经过备忘，last check 的也是。
   - 它不改变任何读法。它的用处：尝试里做过的 learning run，求解器不必再做一次。
@@ -1098,7 +1128,8 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 - 结果是引擎在自己最终状态上的插入（7.7），然后 `Type_Infer.finish`。没有第二次推断。
 - **last check**：对每个 kind 调用一次 `examine_final`，给它全部已决定的 node（在最终类型上）。每个答案必须是带相同 term（`aconv`）的 `Decide` 或 `Choose`，否则 E7。
   - 在副本上作出的 `Choose`，如果原状态后来把 waiting part 解成了别的样子，可能通不过：那是 E7，一个报错，从不是另一种读法。
-    - 守约的 kind 上还没有找到这样的文本：按类型 unify 来决定的 kind，在副本上作出的 `Choose` 被应用到原状态之后，最终类型总是所选候选的类型的实例。T11 的「一次 last check 的拒绝」因此用一个故意违背 11.2 保证的 stand-in kind。
+    - last check 恰好在 11.2 里「引擎检查的那一条保证」不成立时拒绝（保留 last check 的决定：第 2 节第 8 条）。
+    - 遵守 11.2 其余保证的 kind 上，还没有找到使它不成立的文本：按类型 unify 来决定的 kind，在副本上作出的 `Choose` 被应用到原状态之后，最终类型总是所选候选的类型的实例。T11 的「一次 last check 的拒绝」因此用一个故意违背 11.2 保证的 stand-in kind。
   - last check 只在 −100 的求解器里做；11.3 的推断和 7.1 的尝试没有副本，不做。
     - 所以一个违背 11.2 保证的 kind，可以让同一段文本单独时读得出（由尝试读），与一段不相干的、需要 coercion 的 term 同批时却报 E7（原型实测，用上面那个 stand-in kind）。kind 是可信的，引擎不为此多做一次检查。
   - last check 里的 `batch ()`：这次调用问到的 node（这个 kind 已决定的全部 node）仍写成 node，即它的 head 作用于它的参数，node 自己各 operand 处的 coercion 照插；别的 kind 已决定的 node 写成它们的决定。
@@ -1114,6 +1145,11 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 
 **R1 是论证出来的，不是按构造成立**。论证的要点：
 1. 全部决定作出之后，状态里的约束就是 E(C) 的约束，外加各 node 自己的约束，后者不增加任何东西。
+   - 这一点靠 11.2 对所选的 term 的保证。
+   - 每个参数只生成一次，而且在决定之前，所以它在 E(C) 里要恰好出现一次：bound 变量恰好出现一次的 redex，生成的约束与它 β 收缩之后的相同；一次都不用的参数不在 E(C) 里，它的约束却留在状态里。「恰好一次」及其例外还没定下（第 3 节第 16 条）。
+   - 所选的 term 里没有带 `coercion_args` 条目的常量、`Cons` 的尾部规则也看不到参数的形状时，参数才是按 E(C) 给它的许可和 operand 规则生成的。
+   - 所选的 term 的类型是 head 的类型的实例，所以每个 node 自己的约束在 E(C) 的每个解上都能满足。
+   - 所选的 term 里没有 node 时，E(C) 里才没有「被引擎当作普通 term 的 node」。这一句也还没定下（同上）。
 2. forced step 是汇合的（7.5）。
 3. 对不动点处的决定：在决定之前做的 choice step 是在 waiting part 之外做的；它没看到的约束是已决定的 term 的 operand constraint，每一条都是在 object 已选定的值之上的上界，这样的上界不改变已取的最小值或最大值（条件同 P6）。
 4. 对 final round 的每个答案（不用 kind 的保证，所以学到的决定和 `Choose` 都覆盖）：final round 只在 C1 到 C3 在 waiting part 之外什么都选不出时开始，所以答案所约束的每个 parameter 都在一个还没做过任何 choice step 的 waiting part 里，或在一个没有 typed bound 的 part 里。
@@ -1132,7 +1168,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 |---|---|
 | functor `Coercion_Inference(val observed val learning)` 及其三个实例 | 没有了：只有一个引擎 |
 | hook `observe` | 最终的 substitution（11.6） |
-| hook `carrier` | 没有了：carrier 就是 kind 认出的 head，一个带 `coercion_args` `-` 的普通多态常量 |
+| hook `carrier` | 没有了：carrier 就是 kind 认出的 head，一个带 `coercion_args` `- -`（payload 与 object 都带 `-`）的普通多态常量 |
 | hook `tolerate_weak`、`learn`；第二算法里的 learning run；等待的字段；`REDECIDE`；推迟的重跑 | waiting part 与不动点处的 examination（11.4）；final round（11.5） |
 | hook `explain` | 求解的报错指明用户的 term；kind 的 `report` 给出规则的文本 |
 | D13（一个 node 要等另一个可能改变它的 object 的 node）、D15（一个 node 在不含它的字段解出的类型上决定） | 由等待规则和检查条件对每个 kind 统一保证 |
@@ -1247,17 +1283,20 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
        - 未做：T13；第 12 节的报错文本（现在只有粗略的文本，没有指明用户的 term）；`coercion_trace`（原型的 trace 只打印每一轮的 step 与选中的个数、以及计数）。
    - **0b，deferred node**：登记表和能处理 node 的推断作为 stage −1 的检查；11.4 到 11.6 做进 −101 的原型；用 stand-in 的 kind。
      - **现状（2026-12-02）**：两步都做完，各由一个只读了本文档与原型的 agent 写成；它们交回的缺口已写进 7.5、7.6、第 11 节、P11、13.4、13.5（报告在 `stage0b/REPORT_step1.md`、`REPORT_step2.md`）。
-       - 第一步，参考版本：登记表（原型里是 structure `Node_Kinds`）、11.3 的推断（stage −1 的检查）、11.4 到 11.6、stand-in kind（`t11_kinds.ML`）与 T11 的测试（`Coercion_Prototype_T11.thy`：26 段文本，R1 的审计全部 `aconv`）。
+       - 第一步，参考版本：登记表（原型里是 structure `Node_Kinds`）、11.3 的推断（stage −1 的检查）、11.4 到 11.6、stand-in kind（`t11_kinds.ML`）与 T11 的测试（`Coercion_Prototype_T11.thy`：`readings_t11.txt` 里 31 段文本，R1 的审计全部 `aconv`）。
        - 第二步，快版本：它在自己的状态上处理 node（7.6 的 node 索引）；T14 (b)、(c) 扩展到 node；族 8 进了 T14 (a)。
        - 原样与快版本的三种设置下全部测试通过；不带 node 的 15 个族的计数与加入 node 之前逐字节相同。
-       - 针对 node 代码的 27 个变异体（参考版本 17 个，快版本 10 个）全部被 T11 的测试抓到（13.5）。
-       - 这部分代码经过第 7 轮评审（`round7/JUDGE.md`，2026-12-02）：五条标准都没有通过，裁判说照它的 Part C、D、E 改完、Part F 的探针与预测相符，就不需要再评。
-         - 查出两处会读错或不终止的：所选的 term 的参数是 abstraction 而又要经 `fun` 的 map function 转换时，写出来带一个 redex、bound 变量丢了名字；kind 在 `T` 已经满足的情形下重复答同一个 `Refine` 时，三种推断都不停地重新检查这个 node。
-         - 没有做的一块：11.3 的 waiting index（现在每次 unification 之后把全部 node 过一遍）。
-         - 裁判否定了「head 的 `-` 传进整个 operand」（11.4 现在的写法）：改成只管 operand 本身那一处。
-         - Part C 的两条已定（第 2 节第 19 条）。Part D（代码）与 Part E 里测试的部分正在改（任务书 `round7/BRIEF_apply.md`）。
-         - **还没有写进本文档**：Part E 的 E.1 到 E.5（第 11 节、第 3 节、P11、13.4 族 8、13.5 的文字，裁判给了英文句子）。代码改完、探针跑完之后由会话手工写入。
-       - 还没有做：加入 node 之后把全部变异体重跑一遍；11.1 已批倍数的计时（13.4 族 8；要等 11.3 的 waiting index 做好）。
+       - 这部分代码经过第 7 轮评审（`round7/JUDGE.md`，2026-12-02）：五条标准都没有通过。裁定的改动（Part C、D、E）已全部做完，Part F 的探针都跑过（报告 `round7/REPORT_apply.md`）；会话随后自己重跑了全部测试，原样与快版本的三种设置都通过。裁判说这样就不需要再评。
+         - 改掉的两处会读错或不终止的：所选的 term 的参数是 abstraction 而又要经 `fun` 的 map function 转换时，写出来带一个 redex、bound 变量丢了名字；kind 在 `T` 已经满足的情形下重复答同一个 `Refine` 时，三种推断都不停地重新检查这个 node。
+         - 11.3 的推断有了 waiting index；node 的 head 的 `-` 只管 operand 本身那一处；`Decide`、`Choose` 只带 term（都在第 11 节）。
+         - Part C 的两条已定（第 2 节第 19 条）；其中两句因 concept 的记号重新打开（第 3 节第 16 条）。
+         - 探针与裁定不符的三处，都按探针写进了本文档：
+           - 族 8i 是 2 个 final round，不是 1 个（尝试的与求解器的一起算，13.4）。
+           - 族 8a 多一条 constraint：`q :: nat lnk` 外面的类型标注在 operand 内部，按 node 自己的许可生成。
+           - 族 8e 关着 coercion 的计时（N = 125 到 1000，单次计时，机器当时不空闲）：改之后，开着 kind 与关着 kind 的耗时之比保持在 2.3 到 2.8（改之前随 N 从 3.8 升到 13）；两者都是 N 每翻一倍约 3 到 3.5 倍，不是裁定预计的 2 倍，关着 kind 的普通类型推断自己就这样增长。
+         - 要补的一处：R1 的审计函数在「读 E(C) 本身报错」时让错误漏出去，测试的结论文件没有写出；批量跑变异体时这会被记成「没有运行」而不是「被抓到」。
+       - 针对 node 代码的变异体共 36 个（参考版本 26 个，快版本 10 个）。第 7 轮加的九个各自单独跑过，都被所写的文本抓到（13.5）；其余 27 个在第 7 轮的改动之前全部被抓到，改动之后还没有重跑。
+       - 还没有做：把全部变异体重跑一遍；11.1 已批倍数的计时（13.4 族 8）；所选的 term 带 loose `Bound`（第 3 节第 16 条 (A)）。
 1. **引擎进补丁**，默认 `true`，带测试；只有为新引擎写的 theory 和 session 设 `false`（TR1）。需要在私有树里 build `HOL` 与 `HOL-ex`（作者下令）。
 2. **census 的选项与那个提交**，然后 census 第一次运行（作者下令）。
 3. **报错、`coercion_trace`、`print_coercions`、手册、`NEWS`**。
@@ -1279,16 +1318,29 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
 6. N 个没声明的变量连成的链。
 7. stand-in 的 concept 类型：10 个 head 的森林和 100 个 head 的森林，view 有保留、实例化、丢掉类型参数的，每个应用处都有 view。
    - 原型里的构造：每个 head 最多三个孩子的树；view 或保留两个类型参数，或把第一个换成 `nat`，或把第二个换成 `nat`。每个合取项是根上的常量作用在一个 head 为叶子的变量上，F3 沿路径逐步走到根。
-8. N 个 stand-in kind 的 deferred node，分子族：(8a) 深度为 d 的链；(8b) k 个各需要一次 `Choose` 的独立组，数副本求解的次数；(8c) N 个互不相干的 D14 形 node，数 learning run 的次数（每个 final round 一次）；(8d) object 在自己结果所在 part 里的字段访问（`∀H∈Hs. H.parent ≠ H`）；(8e) 不需要 coercion 的 D14 形；(8f) 唯一的 coercion 来自学到的决定的 D14 形，数 learning run 的次数（一次）。
+8. N 个 stand-in kind 的 deferred node，分子族：
+   - (8a) 深度为 d 的链；
+   - (8b) k 个各需要一次 `Choose` 的独立组，数副本求解的次数；
+   - (8c) N 个互不相干的 D14 形 node，数 learning run 的次数（每个 final round 一次）；
+   - (8d) object 在自己结果所在 part 里的字段访问（`∀H∈Hs. H.parent ≠ H`）；
+   - (8e) 不需要 coercion 的 D14 形；
+   - (8f) 唯一的 coercion 来自学到的决定的 D14 形，数 learning run 的次数（一次）；
+   - (8g) N 层嵌套的字段访问，在第一个不动点上从外到里全部决定；
+   - (8h)、(8i) 是 (8c)、(8f) 换成「每次调用都跑 learning run」的 kind。
    - (8c)、(8e)、(8f) 和 dot_syntax 的常见形式对照 11.1 的已批数字来量；超过的报给作者（第 3 节第 11 条）。这几项计时还没有做。
+     - (8c) 与 (8f) 的两种 kind 都要量（连同 (8h)、(8i)），直到第 3 节第 8 条的「last check 的开销」定下。
    - 原型里的构造与 T14 (a) 的实测（快版本，N = 100 与 N = 1000；全部计数在 `counts_t14a.txt`）：没有一项计数随 N 增长，每条 constraint 的计数之比最大 1.003。
-     - (8a) 写成合取的链 `x1 = q.nxt ∧ x2 = x1.nxt ∧ … ∧ on_real xN.lval`：N 个环节，4N + 1 条 constraint，每个环节在一个不动点上决定，没有 final round（examination 101 与 1001 次）。
-       - 不写成嵌套的 `q.nxt.nxt…`：里层的环节都在 carrier 的 object 里面，`-` 禁止整个 operand 里的 coercion（11.4），整条链只生成 1 条 subtype constraint，没有「每条 constraint 的计数」可比。
-       - 所以没有哪个族走到很长的「包含它的 node」的路径（11.4 的标记与路径压缩）。
+     - examination 与 final round 的个数都把尝试（7.1）的算在内。
+     - (8a) 写成合取的链 `x1 = q.nxt ∧ x2 = x1.nxt ∧ … ∧ on_real xN.lval`：N 个环节，4N + 2 条 constraint，每个环节在一个不动点上决定，没有 final round（examination 202 与 2002 次）。
+       - 不写成嵌套的 `q.nxt.nxt…`：嵌套的链里每个 object 都是 carrier 的 operand，那里是等式，整条链几乎不生成 subtype constraint，没有「每条 constraint 的计数」可比。
+       - 很长的「包含它的 node」的路径由 (8g) 来走。
      - (8b) 用「一次回答全部」的策略（第 3 节第 5 条）：k 个组在一个 final round 里答完，解 1 个副本。
        - 若用「每轮只回答一个」的策略，就是 k 个 final round，各解一个整个状态的副本：Θ(k · N)。
-     - (8c)：1 个 final round、1 次 learning run。(8d)：1 个 final round。(8f)：1 个 final round、1 次 learning run。
-     - (8e) 不需要 coercion，由尝试读完，求解器不运行，所以没有求解器的计数；测试断言这一点和「1 次 learning run」。
+     - (8c)：1 个 final round、1 次 learning run。(8d)：1 个 final round。
+     - (8e) 不需要 coercion，由尝试读完，求解器不运行。测试断言：1 次 learning run、尝试的 1 个 final round，每个合取项的 examination 数与看过的 node 数从 N = 100 到 N = 1000 不增长（300 与 3000 次 examination）。
+     - (8f)：2 个 final round（尝试的一个；求解器的一个，由备忘回答）、1 次 learning run。
+     - (8g)：`dot_lval (wrap (dot_lval (wrap …)))`，`wrap :: 'a ⇒ nat lnk` 使每个 object 的类型一开始就定了；另加 N 个各需要一次 coercion 的合取项。0 个 final round；看过的 node 是 799 与 7999，线性。去掉路径压缩时这一项是 10600 与 1006000（13.5 的变异）。
+     - (8h)：1 个 final round、2 次 learning run（第二次在 last check，11.6）。(8i)：2 个 final round、2 次 learning run。
 9. `y = c1 ∧ … ∧ y = cN ∧ on_other y`（例 7 的声明；一个 region 被 N 个选中的 parameter 共用）。
 10. `(x::real) ≤ n1 ∧ … ∧ (x::real) ≤ nN`（`x` 没声明；步骤 2b 遇到 N 个相同的所写类型）。
 11. 只用于 T14 (a) 的报错文本：`M = A1 ∧ … ∧ M = AN`，丢参数的 view，`M` 没声明，`Ak` 在 `('r, 'v) module` 与 `('r, 'w) module` 之间交替（一轮冲突，N 次单个试探）。
@@ -1388,6 +1440,15 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
   - `x * y = x + y` 的两种顺序，在「每轮一个」和「一次全部」两种策略下；`(λt. t.val) (mk k) * y`；两个互不相干的 D14 形 node 只做一次 learning run；
   - 两个 kind 在同一个 batch 里，default 模式：没有「Unbound schematic variable」，`Var` kind 的 `examine` 在 learning run 里一次都不被调用（计数）；
   - 一个没定下来的 node（`report`）；副本求解失败的 batch 报求解的错误，而不是 kind 的 `report`；一次 last check 的拒绝；只应用了 `Choose` 的一轮之后冲突，由 kind 的 `report` 报；开着与关着 coercion，每段不需要 coercion 的 node 文本读成相同的 term（`op =`）；原版推断下遇到 node；不活动的 kind 不引起任何查找。
+  - 第 7 轮评审加的：
+    - 已决定的 node 的参数是一个 abstraction，它要经 `fun` 的 map function 转换（`dot_mem fs (λn::nat. n)`：bound 变量的名字保留，没有 redex）；
+    - 在不许插 coercion 的位置上的 node，它所选的应用需要一个 coercion（`bsel (dot_mem xs r)`：报错，与它的 E(C) 一样）；
+    - object 内部需要 coercion 的字段访问（`prd (dot_f (if b then G else M))`）；
+    - 三层嵌套的 node，一个决定的标记要越过一个已决定的 node（`tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r ∧ at_mon H w ∧ sqrt k0 = 0`，计数：1 次求解、0 个 final round）；
+    - 11.3 的 walk 里再检查一次的 node（`(λt. dot_px t) p = n`，计数：0 个 final round）；
+    - node 的类型已经满足的 `Refine`，kind 每次都答它，在时间限制下读出（`readings_t11_refine.txt`）；
+    - 带 payload 参数的 stand-in kind（`on_real (pdot pl p)`，第 3 节第 8 条）；
+    - 「不活动的 kind 不引起任何查找」另加一读：kind 活动而 batch 里没有 node 时，生成阶段也不查 head（`recognize` 的调用次数）。
   - 标了「计数」的文本要在别处带一个需要 coercion 的地方，否则尝试就读完了，求解器不运行（0 次求解）。原型里的文本与读法在 `Coercion_Prototype_T11.thy` 与 `readings_t11*.txt`。
 - **T12 终止**：`f f`、`f (f, f)`、`x = [x]`（没声明）以 E6 告终；一个 `sets` 那样的 coercion 加循环约束以 E6 告终而不是死循环；`x = {x} ∧ g x` 的两种顺序（也进 T3）；在随机 coercion graph 上的小型随机测试。
 - **T13 census**（阶段 2）。
@@ -1405,6 +1466,11 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
       - 对照用的「扫一遍」就是参考版本算每一轮所用的那个函数，不另写一份；它在检查里做的工作不进 (a) 的计数。
   - (c) 同一个选项设成「每一轮（等待、选择、候选、条件 3、fit trial）都由参考版本来算，不用维护的数据」时，两种模式用同一份 forced step 的代码；T1 到 T12 的每段文本和 T12 的每段随机文本，读成相同的 term（`aconv`，类型相同），或以相同类别的错误告终。
     - (b) 发现某个 head set 比扫出来的小的文本，两种模式都以报错告终即可。
+  - (d) 小的 batch 先按扫描的方式求解、读过的量超过上限就交给增量的求解器（第 2 节第 18 条）：在哪里交接都不改变读法。
+    - 测试把「小」的界限设成无穷大、上限设成固定的读数 k，使每个 batch 都先扫描、读过 k 之后交接；k 取 0、6、12、24、48、96、192、384。
+    - T1 到 T11 里带性质检查的每段文本，在每个 k 下读成与 context 的求解器相同的 term，或以相同类别的错误告终。
+    - T11 里标了「计数」的文本，在每个 k 下的计数（求解次数、final round、轮数、fit trial 等）与参考版本的相同：交接时被丢掉重做的那一段工作只计一次。
+    - 原型里另有两种设置把全部测试整个跑一遍：默认的界限；以及 k = 24 再加 (b) 的对照。
   - (a) 的算法：「每条 subtype constraint」指生成阶段产生的 constraint 的条数；每一种计数各自断言；N = 100 时是 0 的计数，N = 1000 时也必须是 0。
     - 除了 (a) 列出的操作，还数两项：「哪个 parameter 出现在哪些 constraint 里」的索引的更新次数；7.5 的 worklist 规则看过的 constraint 条数。
       - worklist 规则看过的 obligation 与 constraint 计在一起。为判断一个被碰到的 parameter 是不是 waiting root 而读的 obligation，计在等待扫描的步数里。
@@ -1512,6 +1578,20 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
   - 每个不动点都重新检查每个可检查的 node，不管它的类型变没变：T11，`?vone = Gn ∧ sqrt k0 = 0` 的 examination 计数（实测）。
   - 所选的 term 按它自己的类型用，不取新实例：T11，`dot_mem xs r`（实测）。
   - 不活动的 kind 也被查：T11，各 kind 都关掉时 `recognize` 的调用次数（实测）。
+  - 第 7 轮评审加的九项（每个单独做成副本跑过，都被所写的文本抓到）：
+    - 一个决定的应用按「允许插 coercion」生成，不按 node 所在位置的许可：T11，`bsel (dot_mem xs r)`（这个变异下读成 `bsel (mem (map real xs) r)`）。
+    - 标记停在已决定的 node 上，不越过去：T11 的计数，`tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r ∧ at_mon H w ∧ sqrt k0 = 0`（这个变异下是 2 次求解、1 个 final round）。
+    - 去掉路径压缩：T14 (a)，族 8g（看过的 node 从线性变成平方）。
+    - 11.3 的推断不去看「等的 parameter 被绑定了」的 node：T11 的计数，`(λt. dot_px t) p = n`（这个变异下多一个 final round）。
+    - `Refine` 把 `T` 放在前面 unify（−100 处一项，stage 0 处一项）：T11，`readings_t11_refine.txt` 的两段文本在时间限制内读不出。
+    - 已决定的 node 的参数在 marker 写成 coercion 之后才放回去：T11 的 R1 审计，`dot_mem fs (λn::nat. n)`。
+    - node 的 operand 内部继承 head 的条目：T11，`prd (dot_f (if b then G else M))`（这个变异下是 E0）。
+    - batch 里没有 node 时生成阶段也查 head：T11，`readings_t11_inactive.txt`（`recognize` 的调用是 200 次而不是 140 次）。
+  - 针对「扫描的求解器把状态交给增量的求解器」（T14 (d)）的三项：
+    - 交接时不带「此前各轮选中的 parameter」：T14 (d)，`fc x8 ∧ fe y8 ∧ x8 = y8`（实测：这个变异下在某个上限处报 E2「no common supertype」而不是 E4）。
+    - 交接时操作计数不退回到最近的不动点：T11 的计数（实测：八段文本各在某个上限处多算，如 `filter (λH. dot_parent H ≠ H) Hg` 读过 48 之后交接时是 4 轮、5 次 fit trial，而不是 3 轮、3 次）。
+    - 交接之后轮数从 0 重新编号：还没有文本抓到（实测：全部测试通过）。
+      - 要的文本：一个变量的两个上界没有公共的子类型，它们分别由交接之前和之后的一轮在 C1 选出。参考版本报 E3；这个变异下两轮的编号相同，按第 12 节「改报成 E4」的规则会报成 E4。
   - `batch ()` 把调用方 kind 自己的 node 也换成 free 变量：T11，`(λt. ldot_xpos t) (mk k) + r`（实测）。
 
 ## 14. 方案有意不做的事
@@ -1563,8 +1643,8 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
 - `round4/`：对本文档的评审（任务书 `BRIEF.md`、三份评审、六份辩护、裁判的报告 `JUDGE.md`）。裁判报告的 Part E 列出原型要改的地方，Part F 是改完之后要跑的探针。
 - `round5/`：第四轮裁判要求的小范围复审（7.6「这些轮怎样计算」与 P11、`Cons` 规则、第四轮的改动是否如实写进本文档）：任务书 `BRIEF.md`、三份评审、五份辩护、裁判的报告 `JUDGE.md`。
 - `round6/`：原型快版本的代码评审（不是对本文档的评审）：任务书 `BRIEF.md`、三份评审、五份辩护、裁判的报告 `JUDGE.md`；F6 所依据的论文的全文在 `hkmst.txt`（Haeupler、Kavitha、Mathew、Sen、Tarjan，arXiv 1105.2397）。
-- `round7/`：deferred node 的代码评审：任务书 `BRIEF.md`、三份评审、六份辩护、裁判的报告 `JUDGE.md`（Part C 留给作者的两条、Part D 代码、Part E 文字与测试、Part F 探针）；应用裁定的任务书 `BRIEF_apply.md`。
-- `small_sizes/`：针对小尺寸的改动（第 2 节第 18 条）：对原型的改动 `small_sizes.diff`（相对提交 `7a48017` 的 `coercion_prototype.ML`）、测量用的 theory `Prof1.thy`、数据 `solvers.txt`（改动之后）与 `small_n_before.txt`（之前）。
+- `round7/`：deferred node 的代码评审：任务书 `BRIEF.md`、三份评审、六份辩护、裁判的报告 `JUDGE.md`（Part C 留给作者的两条、Part D 代码、Part E 文字与测试、Part F 探针）；应用裁定的任务书 `BRIEF_apply.md` 与报告 `REPORT_apply.md`（逐条的做法、每个探针的结果、与裁定不符的几处）。
+- `small_sizes/`：针对小尺寸的改动（第 2 节第 18 条）在拷贝上的第一版：对原型的改动 `small_sizes.diff`（相对提交 `7a48017` 的 `coercion_prototype.ML`）、测量用的 theory `Prof1.thy`、数据 `solvers.txt`（改动之后）与 `small_n_before.txt`（之前）。正式文件里的是提交 `257a4d4`。
 - `stage0b/`：阶段 0b（deferred node 的原型）：两步的任务书 `BRIEF.md`、`BRIEF_step2.md`；第一步的报告 `REPORT_step1.md`（第 3 节是它交回的 22 处缺口）；node 代码的变异检查结果 `mutants_nodes_report.txt`；启动 prover 后降它优先级的脚本 `nice_prover.sh`。
 - `afp_sizes/`：AFP 里命题字符串大小的静态统计（第 3 节第 14 条）：脚本 `scan.py`、`hist.py`，直方图 `hist_afp.txt`（每行是「词数 个数」）。
 - 原型的实测读法：`contrib/coercion/prototype/readings_*.txt`。
