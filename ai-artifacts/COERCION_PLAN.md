@@ -200,6 +200,16 @@
       - 要定的：候选里出现「batch 里已有 node 的同一个 head 的一份拷贝」算不算违反；若算，kind 就得等里面那个 node 定下再交出候选，而它要通过参数才看得到已决定的项，于是又落到 (B)。
       - 现状：原型生成所选的 term 的应用时不在其中找 node，所以候选里的 `?q N` 会原样留在结果里；这种情形现在不支持。
     - 另一个小的：带下标的 `k⇘r⇙` 而 `k` 的表项不提结构时，所选的 term 不用参数 `r`。concept D 说它可以在 −200 就定掉而不建 node（`r` 的 concept 那时已知时）。
+    - **concept D 随后提出的解法**（2026-12-02，设计层面，没有代码）：引擎在 `examine` 与 `examine_final` 里给 kind 一个按 head 查的入口：「这个 head 的 node 已经定成了哪个 term，没有就是 NONE」。
+      - 它的 kind 就可以：候选里含未决的 head 时答 `Wait`；查到已定，把候选里那个 head 换成已定的 term（再 beta 收缩）之后交出。交出的候选里没有活动 kind 认得的 head。
+      - 加上 (A)，concept 的 node 不再需要把结构项作参数：结构项（带下标时的 `r` 也是）都写在候选里，node 的参数只剩运算数，每个候选恰好各用一次。(B) 和那个小情形对 concept 就不出现，第 2 节第 19 条的两句可以照原样留着。
+      - final round 里里面那个还没定时，它的 kind 把里面的 head 换成它自己最先的候选再交出（它自己的事）。
+      - 它要引擎保证的一点：一个 node 定下之后，在等它的 node 会再被检查。
+    - 会话还没有定。要先想清的：
+      - 再检查由什么触发：现在的标记只给「参数里包含刚决定的 node」的 node（11.4）；按 head 查的 node 不在此列。一种做法是把「哪个未决 node 查过哪个 head」记下来，那个 head 的 node 定下时标记它们。
+      - 所选的 term 带 loose `Bound` 时（(A)），它的 `Bound` 是相对那个 node 所在位置的；换到 binder 层数不同的另一个 node 处就不对。kind 不知道各 node 的 binder 层数。
+      - 「同一个 head 的各个 node 答案相同」是 kind 的保证；只有一部分已定时入口返回什么。
+      - 这是对 11.2 接口的扩充（已评审过的设计），dot_syntax 是否也用得上。
 
 尚未实测的：
 10. 「theory 头部的 `options` 只对本 theory 生效」在 Isa-REPL 下未测（在 Isabelle-MCP 下已实测成立）。过渡步骤 TR1 靠它，所以必须在 TR1 之前测。
