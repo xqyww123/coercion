@@ -76,3 +76,18 @@ vmul G K = G
 at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0
   stock: ERROR T11 kind field: read by stock's inference; set coercion_prototype: dot_f
   new:   at_mon H w \<and> prd (gf H) \<and> sqrt (real k0) = 0   [H :: 'b grp, w :: 'b mon, k0 :: nat]
+dot_mem fs (\<lambda>n::nat. n)
+  stock: ERROR T11 kind field: read by stock's inference; set coercion_prototype: dot_mem
+  new:   mem fs real   [fs :: (nat \<Rightarrow> real) list, n :: nat]
+bsel (dot_mem xs r)
+  stock: ERROR T11 kind field: read by stock's inference; set coercion_prototype: dot_mem
+  new:   ERROR Type unification failed: Clash of types "real" and "nat"
+prd (dot_f (if b then G else M))
+  stock: ERROR T11 kind field: read by stock's inference; set coercion_prototype: dot_f
+  new:   prd (mf (if b then g2m G else M))   [b :: bool, G :: 'a grp, M :: 'a mon]
+tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r \<and> at_mon H w \<and> sqrt k0 = 0
+  stock: ERROR T11 kind term: read by stock's inference; set coercion_prototype: tsel0, tsel1
+  new:   sop2 (str2 (sop1 (str3 (px p)) (gf H))) r = r \<and> at_mon H w \<and> sqrt (real k0) = 0   [p :: pt, H :: nat grp, r :: real, w :: nat mon, k0 :: nat]
+on_real (pdot pl p)
+  stock: ERROR T11 kind payload: read by stock's inference; set coercion_prototype: pdot
+  new:   on_real (real (px p))   [p :: pt]

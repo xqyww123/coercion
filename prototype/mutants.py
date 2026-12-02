@@ -222,20 +222,21 @@ MUTANTS = [
      "T11, on_real ((λt. ldot_xpos t) (mk k) + r) ∧ on_real ((λt. ldot_xpos t) (mk j) + r2) "
      "(1 learning run; under the mutation one per node, and the stand-in's learning run for one "
      "node, with both heads of its kind in the batch, answers Wait: the kind's \"not decided\")",
-     "        ids' ~~ examine_final ctxt memo tye nodes (batch ids') kind ids');",
-     "        ids' ~~ maps (fn i => examine_final ctxt memo tye nodes (batch ids') kind [i]) ids');"),
+     "        ids' ~~ examine_final ctxt memo counts tye nodes (batch ids') kind ids');",
+     "        ids' ~~ maps (fn i => examine_final ctxt memo counts tye nodes (batch ids') kind [i]) "
+     "ids');"),
     ("node_stage0_answers_one_by_one",
      "stage 0 applies the first answer of a final round and asks again",
      "T11, vmul x1 y1 = vadd x1 y1 and its swap, strategy all, coercions on and off (read as under "
      "strategy one instead of the kind's Clash report; on changes too: the attempt at -101 is the "
      "same inference)",
-     "            (fn chosen => fn () => List.app (uncurry decide) chosen) ids ();",
-     "            (fn chosen => fn () => uncurry decide (hd chosen)) ids ();"),
+     "             (fn chosen => fn () => List.app (uncurry decide) chosen) ids ();",
+     "             (fn chosen => fn () => uncurry decide (hd chosen)) ids ();"),
     ("node_no_marking", "no marking",
      "T11, tsel0 (str (dot_px p) n) r = r (counts: 2 solves and 1 final round instead of 1 solve "
      "and 0 final rounds)",
-     "        SOME (entry, Open (stamp, _)) => Inttab.update (j, (entry, Open (stamp, true))) nodes'",
-     "        SOME (entry, Open (stamp, _)) => Inttab.update (j, (entry, Open (stamp, false))) nodes'"),
+     "          (SOME j, Inttab.update (j, (entry, Open (stamp, true))) nodes')",
+     "          (SOME j, Inttab.update (j, (entry, Open (stamp, false))) nodes')"),
     ("node_args_without_inner_decisions", "args () does not write out the inner decided nodes",
      "T11, tsel (str (dot_px p) n) r = r (the term kind's key is str (px p) n; it sees "
      "str (dot_px p) n: \"not decided\")",
@@ -244,8 +245,8 @@ MUTANTS = [
      "      NONE (K false) (K (curry Term.list_comb))"),
     ("node_keeps_own_insertion_points", "a decided node keeps the insertion points of its own operands",
      "T11, vmul n r (real n * r, one coercion on n; the own insertion point of n adds a second one)",
-     "                  else subst_args i (map write args) (write app)",
-     "                  else subst_args i (map write (#2 (dest_spine spine))) (write app)"),
+     "                  else write (subst_args i args app)",
+     "                  else write (subst_args i (#2 (dest_spine spine)) app)"),
     ("node_var_head_to_learning_run",
      "batch () keeps the Var head of an undecided node of another kind",
      "T11, learning runs of vmul ((λt. ldot_val t) (mk k)) y1 and of "
@@ -266,13 +267,13 @@ MUTANTS = [
     ("node_result_only_not_waiting",
      "the parameters only in the result part of an undecided node are no waiting roots",
      "T11, (λt. ldot_xpos t) (mk k) + r (the result is made real before the final round)",
-     "      maps (result_only env (#tye st) o node_entry st) (open_nodes st);",
+     "      maps (result_only env (#tye st) o node_entry st) (open_nodes (#nodes st));",
      "      [];"),
     ("node_examined_at_every_fixpoint",
      "a ready node is examined again at every fixpoint, whether or not its type changed",
      "T11, the counts of ?vone = Gn ∧ sqrt k0 = 0 (more examinations)",
-     "      (marked orelse stamp <> SOME (norm_typ tye headT)) andalso",
-     "      true andalso"),
+     "      marked orelse stamp <> SOME (norm_typ tye headT)",
+     "      true"),
     ("node_decided_term_not_instantiated",
      "a decided term is used at its own type, not at a new instance of it",
      "T11, dot_mem xs r and vmul n r",
@@ -287,6 +288,49 @@ MUTANTS = [
      "T11, (λt. ldot_xpos t) (mk k) + r (the learning run finds none of its heads)",
      "      if asked i then Term.list_comb (h, args)",
      "      if false then Term.list_comb (h, args)"),
+    ("node_decision_permission", "the application of a decision is generated with coercions permitted",
+     "T11, bsel (dot_mem xs r) (an error, as its E(C); under the mutation bsel (mem (map real xs) r))",
+     "      generate_by env false coerce (Term.betapplys (t', map_index (arg_placeholder i) argTs)) st1;",
+     "      generate_by env false true (Term.betapplys (t', map_index (arg_placeholder i) argTs)) st1;"),
+    ("node_marking_stops_at_decided", "the marking stops at a decided node",
+     "T11, the counts of tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r ∧ at_mon H w ∧ sqrt k0 = 0 "
+     "(1 solve and 0 final rounds; under the mutation 2 solves and 1 final round)",
+     "            SOME ({parent, ...}, Done _) => up (j :: passed) parent",
+     "            SOME (_, Done _) => (NONE, passed)"),
+    ("node_no_path_compression", "no path compression",
+     "T14 (a), family 8g (deferred nodes looked at per constraint)",
+     "  in (p, fold (fn k => Inttab.map_entry k (apfst point)) passed nodes) end;",
+     "  in (p, nodes) end;"),
+    ("node_stage0_no_wake", "the inference of 11.3 does not look at the nodes of a bound parameter",
+     "T11, the counts of (λt. dot_px t) p = n (read by the attempt; 0 final rounds, 1 under the "
+     "mutation)",
+     "          if Vartab.is_empty (! waiting) then []",
+     "          if true then []"),
+    ("node_refine_renames_type",
+     "a Refine unifies the type of the node first: one it already satisfies renames its parameters",
+     "T11, readings_t11_refine.txt, ?vone = Gn ∧ sqrt k0 = 0 with t11_refine_again (the solver "
+     "examines ?vone without end: the time limit instead of one_ng = Gn ∧ sqrt (real k0) = 0)",
+     "  in unify_eq env (U', #headT (node_entry st i)) st1 end;",
+     "  in unify_eq env (#headT (node_entry st i), U') st1 end;"),
+    ("node_stage0_refine_renames_type", "stage 0 unifies the type of the node first at a Refine",
+     "T11, readings_t11_refine.txt, ?vone = Gn with t11_refine_again, coercions on and off (the time "
+     "limit instead of one_ng = Gn)",
+     "      in unify (U', #headT (#1 (the (Inttab.lookup (! nodes) i)))) end;",
+     "      in unify (#headT (#1 (the (Inttab.lookup (! nodes) i))), U') end;"),
+    ("node_arguments_after_coercions",
+     "the arguments of a decided node are put back after its markers are written",
+     "T11 R1, dot_mem fs (λn::nat. n) (mem fs (λx. real ((λn. n) x)) against E(C)'s "
+     "mem fs (λn. real n))",
+     "                  else write (subst_args i args app)",
+     "                  else subst_args i (map write args) (write app)"),
+    ("node_operand_inherits_head_entry", "inside a node's operand the head's entry is inherited",
+     "T11, prd (dot_f (if b then G else M)) (an error instead of prd (mf (if b then g2m G else M)))",
+     "        val (u', U, st2) = gen bs (if of_node then coerce else coerce') parent u st1;",
+     "        val (u', U, st2) = gen bs coerce' parent u st1;"),
+    ("node_generation_looks_up_without_nodes", "the generation looks up heads in a batch without a node",
+     "T11, readings_t11_inactive.txt (the calls of recognize on on_real (pn n), the kinds on)",
+     "          val env = make_env ctxt (if with_nodes then kinds else []) memo counts ts;",
+     "          val env = make_env ctxt kinds memo counts ts;"),
 ]
 
 
@@ -542,8 +586,8 @@ FAST_MUTANTS = [
      '         | NONE => false))) (occurrences oocc p) orelse false andalso\n'),
     ('fast_node_decide_not_noted', 'the assignments of the application of a decision are not noted',
      'T14 (b), on_real (dot_px p)',
-     '      on_core env m (result :: argTs @ fold_types cons t []) (decide_node env i (t, P))',
-     '      on_core env m [] (decide_node env i (t, P))'),
+     '      on_core env m (result :: argTs @ fold_types cons t []) (decide_node env i t)',
+     '      on_core env m [] (decide_node env i t)'),
 ]
 
 

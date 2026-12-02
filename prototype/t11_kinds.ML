@@ -4,6 +4,7 @@ Stand-in node kinds for the tests T11 of ai-artifacts/COERCION_PLAN.md (section 
 Coercion_Prototype_T11.thy after its constants:
   - "field": the field access of dot_syntax, decided by the head of the type of its argument;
   - "learn": the same, with a learning run in its examine_final (the D14 form of dot_syntax);
+  - "payload": the field kind on dot_syntax's carrier, whose first argument is the payload;
   - "var": the notation of concept, on placeholder Vars, with Refine and Choose;
   - "term": decided by the term of its first argument.
 The test theory says which stand-in is which text.
@@ -44,6 +45,10 @@ val strategy = Attrib.setup_config_string \<^binding>\<open>t11_strategy\<close>
   the type learnt (as dot_syntax's, 11.8), instead of only for the nodes their types leave
   undecided*)
 val learn_always = Attrib.setup_config_bool \<^binding>\<open>t11_learn_always\<close> (K false);
+
+(*the var kind answers Refine also when T is already an instance of the generalization, as an
+  examine by anti-unification may (11.8)*)
+val refine_again = Attrib.setup_config_bool \<^binding>\<open>t11_refine_again\<close> (K false);
 
 (*the context of a learning run*)
 structure Learning = Proof_Data (type T = bool; fun init _ = false);
@@ -111,7 +116,7 @@ fun field_decide ctxt fields field T =
       (case filter (fn (f, t) => f = field andalso
           (case domain_type (fastype_of t) of Type (b, _) => a = b | _ => false)) fields of
         [(_, t)] =>
-          if fits ctxt O (domain_type (fastype_of t)) then Node_Kinds.Decide (t, fastype_of t)
+          if fits ctxt O (domain_type (fastype_of t)) then Node_Kinds.Decide t
           else Node_Kinds.Wait
       | _ => Node_Kinds.Wait)
   | _ => Node_Kinds.Wait);
@@ -174,6 +179,26 @@ fun field_kind name active learning heads fields : Node_Kinds.node_kind =
     report = report_by name}
   end;
 
+(*dot_syntax's carrier with its payload (11.8): pdot pl x stands for x.f; the decided term does
+  not use the payload (11.2)*)
+fun payload_kind name fields field : Node_Kinds.node_kind =
+  let
+    fun decide ctxt T =
+      (case T of
+        Type ("fun", [_, T']) =>
+          (case field_decide ctxt fields field T' of
+            Node_Kinds.Decide t => Node_Kinds.Decide (Abs ("pl", TVar (("'n", 0), []), t))
+          | d => d)
+      | _ => Node_Kinds.Wait);
+  in
+   {active = fn ctxt => Config.get ctxt field_active,
+    recognize = fn ctxt => fn t =>
+      (count #recognized ctxt; (case t of Const (c, _) => c = name | _ => false)),
+    examine = fn ctxt => fn _ => fn {typ, ...} => decide ctxt typ,
+    examine_final = fn ctxt => fn _ => map (fn {typ, ...} => decide ctxt typ),
+    report = report_by "payload"}
+  end;
+
 
 (* the var kind: a placeholder Var stands for a notation; the table gives its candidates in their
    order *)
@@ -184,14 +209,16 @@ fun var_candidates table (Var ((x, _), _)) = AList.lookup (op =) table x
 fun var_count ctxt = if Learning.get ctxt then count #examined_in_learning ctxt else ();
 
 (*Decide: one candidate fits; Refine: several fit, and T is no instance of the generalization of
-  their types; else Wait*)
+  their types (always, under t11_refine_again); else Wait*)
 fun var_decide ctxt cands T =
   (case filter (fn c => fits ctxt T (fastype_of c)) cands of
-    [c] => Node_Kinds.Decide (c, fastype_of c)
+    [c] => Node_Kinds.Decide c
   | [] => Node_Kinds.Wait
   | cs =>
       let val P = lgg (map fastype_of cs) in
-        if Sign.typ_instance (Proof_Context.theory_of ctxt) (T, P) then Node_Kinds.Wait
+        if not (Config.get ctxt refine_again) andalso
+          Sign.typ_instance (Proof_Context.theory_of ctxt) (T, P)
+        then Node_Kinds.Wait
         else Node_Kinds.Refine P
       end);
 
@@ -202,7 +229,7 @@ fun var_kind table : Node_Kinds.node_kind =
       | decide_only _ = Node_Kinds.Wait;
     fun first ctxt ({head, typ, ...}: Node_Kinds.node) =
       (case find_first (fn c => fits ctxt typ (fastype_of c)) (cands head) of
-        SOME c => Node_Kinds.Choose (c, fastype_of c)
+        SOME c => Node_Kinds.Choose c
       | NONE => Node_Kinds.Wait);
   in
    {active = fn ctxt => Config.get ctxt var_active,
@@ -256,7 +283,7 @@ fun term_kind heads keys default : Node_Kinds.node_kind =
       (case args () of
         a :: _ =>
           (case find_first (fn (k, _) => same_term (k, a)) keys of
-            SOME (_, c) => SOME (Node_Kinds.Decide (c, fastype_of c))
+            SOME (_, c) => SOME (Node_Kinds.Decide c)
           | NONE => if Term.exists_subterm is_Var a then NONE else SOME Node_Kinds.Wait)
       | [] => SOME Node_Kinds.Wait);
   in
@@ -265,7 +292,7 @@ fun term_kind heads keys default : Node_Kinds.node_kind =
       (count #recognized ctxt; (case t of Const (c, _) => member (op =) heads c | _ => false)),
     examine = fn _ => fn _ => fn node => the_default Node_Kinds.Wait (by_term node),
     examine_final = fn _ => fn _ =>
-      map (fn node => the_default (Node_Kinds.Choose (default, fastype_of default)) (by_term node)),
+      map (fn node => the_default (Node_Kinds.Choose default) (by_term node)),
     report = report_by "term"}
   end;
 

@@ -11,7 +11,10 @@ text \<open>T11 of the plan (13.5): deferred nodes, with stand-in kinds (\<^file
     stage -200 (as concept's step) makes each occurrence a placeholder \<open>Var\<close> of type
     \<open>?t \<Rightarrow> ?t \<Rightarrow> ?t\<close> (kind \<open>var\<close>, with \<open>Refine\<close> and \<open>Choose\<close>); \<open>?vpick\<close> and \<open>?vone\<close>, written as
     schematic variables, are placeholders of type \<open>?a\<close>.
-  \<^item> \<open>tsel s x\<close> and \<open>tsel0 s x\<close> are decided by the term of their first argument \<open>s\<close> (kind \<open>term\<close>).\<close>
+  \<^item> \<open>tsel s x\<close>, \<open>tsel0 s x\<close> and \<open>tsel1 s x\<close> are decided by the term of their first argument
+    \<open>s\<close> (kind \<open>term\<close>).
+  \<^item> \<open>pdot pl x\<close> stands for \<open>x.px\<close> written with dot_syntax's carrier and its payload \<open>pl\<close>
+    (kind \<open>payload\<close>).\<close>
 
 typedecl pt
 typedecl pt2
@@ -67,6 +70,12 @@ consts
   is_mon :: "'a mon \<Rightarrow> bool"
   on_real :: "real \<Rightarrow> bool"
   at_mon :: "'a grp \<Rightarrow> 'a mon \<Rightarrow> bool"
+  bsel :: "'a \<Rightarrow> bool"
+  tsel1 :: "sx \<Rightarrow> nat set \<Rightarrow> real"
+  str3 :: "nat \<Rightarrow> sx"
+  sop1 :: "sx \<Rightarrow> nat set \<Rightarrow> real"
+  sop2 :: "sx \<Rightarrow> real \<Rightarrow> real"
+  pdot :: "'n \<Rightarrow> 'a \<Rightarrow> 'b"
 
 adhoc_overloading mk \<rightleftharpoons> mkP
 
@@ -75,12 +84,20 @@ text \<open>\<open>at_mon G m\<close>: the type of \<open>G\<close> is an equati
 
 declare [[xcoercion_args at_mon -]]
 
+text \<open>A node under \<open>bsel\<close> is in a position that forbids coercions.\<close>
+
+declare [[xcoercion_args bsel -]]
+
 text \<open>A carrier of a field access forbids a coercion on its object (11.8).\<close>
 
 declare [[xcoercion_args dot_px -]] [[xcoercion_args dot_pq -]] [[xcoercion_args dot_ih -]]
   [[xcoercion_args dot_mem -]] [[xcoercion_args dot_parent -]] [[xcoercion_args dot_carrier -]]
   [[xcoercion_args dot_subs -]] [[xcoercion_args dot_f -]] [[xcoercion_args dot_g -]]
   [[xcoercion_args ldot_xpos -]] [[xcoercion_args ldot_val -]]
+
+text \<open>The carrier of dot_syntax with its payload (11.8): the payload and the object are equations.\<close>
+
+declare [[xcoercion_args pdot - -]]
 
 ML_file \<open>t11_kinds.ML\<close>
 
@@ -129,7 +146,13 @@ val term_keys =
    [(const \<^const_name>\<open>str\<close> $ (const \<^const_name>\<open>px\<close> $ free "p") $ free "n",
       const \<^const_name>\<open>sop\<close>),
     (const \<^const_name>\<open>str2\<close> $ (const \<^const_name>\<open>gmul\<close> $ free "a1" $ free "b1"),
-      const \<^const_name>\<open>sop_g\<close>)]
+      const \<^const_name>\<open>sop_g\<close>),
+    (const \<^const_name>\<open>str3\<close> $ (const \<^const_name>\<open>px\<close> $ free "p"),
+      const \<^const_name>\<open>sop1\<close>),
+    (const \<^const_name>\<open>str2\<close> $
+      (const \<^const_name>\<open>sop1\<close> $ (const \<^const_name>\<open>str3\<close> $ (const \<^const_name>\<open>px\<close> $ free "p")) $
+        (const \<^const_name>\<open>gf\<close> $ free "H")),
+      const \<^const_name>\<open>sop2\<close>)]
   end;
 
 val _ =
@@ -140,8 +163,9 @@ val _ =
       (T11_Kinds.field_kind "learn" T11_Kinds.learn_active true learn_heads fields) #>
     Node_Kinds.add_node_kind "var" (T11_Kinds.var_kind var_table) #>
     Node_Kinds.add_node_kind "term"
-      (T11_Kinds.term_kind [\<^const_name>\<open>tsel\<close>, \<^const_name>\<open>tsel0\<close>] term_keys
-        (const \<^const_name>\<open>sop_d\<close>)) #>
+      (T11_Kinds.term_kind [\<^const_name>\<open>tsel\<close>, \<^const_name>\<open>tsel0\<close>, \<^const_name>\<open>tsel1\<close>]
+        term_keys (const \<^const_name>\<open>sop_d\<close>)) #>
+    Node_Kinds.add_node_kind "payload" (T11_Kinds.payload_kind \<^const_name>\<open>pdot\<close> fields "px") #>
     Syntax_Phases.term_check' ~200 "t11_placeholders" (T11_Kinds.placeholders placeholder_names)));
 
 (*the batch of a text as the check at stage -101 sees it*)
@@ -180,9 +204,9 @@ fun result ctxt (Exn.Res t) = Prototype_Readings.show ctxt t
 
 fun read ctxt src = Exn.result (fn () => Syntax.read_term ctxt (Syntax.implode_input src)) ();
 
-(*the solver's counts on the batch of a text (none: the attempt of 7.1 reads it), recorded for the
-  reference version; the solver of the context counts the same, but for the parameters visited for
-  condition 3, which the two versions count differently (13.3)*)
+(*the solver's counts on the batch of a text (of the attempt when it reads the text), recorded for
+  the reference version; the solver of the context counts the same, but for the parameters visited
+  for condition 3, which the two versions count differently (13.3)*)
 fun counts ctxt srcs =
   let
     val ctxt' = Config.put Coercion_Prototype.enabled true ctxt;
@@ -238,7 +262,7 @@ context
   fixes p :: pt and q :: pt2 and r r2 :: real and ns xs :: "nat list" and n k0 :: nat
     and b :: bool and G K :: "'a grp" and M :: "'a mon" and R :: "'a rng" and y :: "'a yt"
     and Hs :: "real grp list" and Hg :: "'a grp list" and p0 q0 :: nat and ps :: "pt list"
-    and rs :: "real list" and Gn :: "nat grp" and i :: int
+    and rs :: "real list" and Gn :: "nat grp" and i :: int and fs :: "(nat \<Rightarrow> real) list"
 begin
 
 text \<open>The readings, with stock's (a node under stock's inference is the kind's error, 11.7) and
@@ -272,7 +296,12 @@ Prototype_Readings.compare_all \<^context> "readings_t11.txt"
   \<open>dot_px p = n\<close>,
   \<open>(\<lambda>t. ldot_xpos t) (mk k) = i\<close>,
   \<open>vmul G K = G\<close>,
-  \<open>at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0\<close>]
+  \<open>at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0\<close>,
+  \<open>dot_mem fs (\<lambda>n::nat. n)\<close>,
+  \<open>bsel (dot_mem xs r)\<close>,
+  \<open>prd (dot_f (if b then G else M))\<close>,
+  \<open>tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r \<and> at_mon H w \<and> sqrt k0 = 0\<close>,
+  \<open>on_real (pdot pl p)\<close>]
 \<close>
 
 text \<open>R1 (11.8): every text above that has a reading is read as its E(C), every node written
@@ -301,17 +330,25 @@ T11_Setup.r1 \<^context>
   \<open>?vone = Gn \<and> sqrt k0 = 0\<close>,
   \<open>dot_px p = n\<close>,
   \<open>(\<lambda>t. ldot_xpos t) (mk k) = i\<close>,
-  \<open>vmul G K = G\<close>]
+  \<open>vmul G K = G\<close>,
+  \<open>dot_mem fs (\<lambda>n::nat. n)\<close>,
+  \<open>prd (dot_f (if b then G else M))\<close>,
+  \<open>tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r \<and> at_mon H w \<and> sqrt k0 = 0\<close>,
+  \<open>on_real (pdot pl p)\<close>]
 \<close>
 
 text \<open>The solves: one, and a copy solved for each final round.  \<open>tsel0\<close> has a type without
   parameters: the inner node is decided at the first fixpoint and marks it, so it is decided at the
   next one, without a final round.  \<open>?vpick\<close> is decided once the forced steps give its argument a
   type.  The object of \<open>H.parent\<close> is in the part of its result, which waits: a final round.
-  In the last text the object of \<open>H.f\<close> has the type \<open>?a grp\<close>, and \<open>?a\<close> is in one constraint,
-  \<open>?w <: ?a mon\<close>.  The first round (C2) gives \<open>w\<close> the head \<open>mon\<close>, and the forced steps remove
-  the constraint without assigning \<open>?a\<close>: the node is examined at the next fixpoint, and decided
-  there.\<close>
+  In \<open>at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0\<close> the object of \<open>H.f\<close> has the type
+  \<open>?a grp\<close>, and \<open>?a\<close> is in one constraint, \<open>?w <: ?a mon\<close>.  The first round (C2) gives \<open>w\<close>
+  the head \<open>mon\<close>, and the forced steps remove the constraint without assigning \<open>?a\<close>: the node
+  is examined at the next fixpoint, and decided there.  In the \<open>tsel1\<close> text the same happens to
+  \<open>H.f\<close> after \<open>tsel1\<close> was decided and \<open>tsel0\<close> examined again: the decision of \<open>H.f\<close> marks
+  \<open>tsel0\<close> past the decided \<open>tsel1\<close> (11.4).  The attempt reads \<open>(\<lambda>t. dot_px t) p = n\<close>: the
+  node waits on the type of \<open>t\<close> and is examined again when it is bound (11.3), without a final
+  round.  The payload of \<open>pdot\<close> is an equation: no final round.\<close>
 
 ML_val \<open>
 T11_Setup.counts \<^context>
@@ -326,7 +363,32 @@ T11_Setup.counts \<^context>
   \<open>tsel0 (str (dot_px p) n) r = r\<close>,
   \<open>?vone = Gn \<and> sqrt k0 = 0\<close>,
   \<open>vmul ((\<lambda>t. ldot_val t) (mk k)) y1 = r \<and> sqrt n = 0\<close>,
-  \<open>at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0\<close>]
+  \<open>at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0\<close>,
+  \<open>tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r \<and> at_mon H w \<and> sqrt k0 = 0\<close>,
+  \<open>(\<lambda>t. dot_px t) p = n\<close>,
+  \<open>on_real (pdot pl p)\<close>]
+\<close>
+
+text \<open>A \<open>Refine\<close> that the type of the node already satisfies leaves the type as it is
+  (11.4): with \<open>t11_refine_again\<close> the var kind answers \<open>Refine\<close> again on \<open>?c grp\<close>, and the
+  node is not examined again.  Read under a time limit: an engine that renames the type examines
+  the node without end.\<close>
+
+ML_val \<open>
+let
+  val ctxt =
+    \<^context> |> Config.put Coercion_Prototype.enabled true |> Config.put T11_Kinds.refine_again true;
+  fun rd ctxt' src =
+    Exn.result (Timeout.apply (Time.fromSeconds 10) (Syntax.read_term ctxt'))
+      (Syntax.implode_input src);
+  fun lines src =
+    [Input.string_of src,
+     "  on:  " ^ T11_Setup.result ctxt (rd ctxt src),
+     "  off: " ^ T11_Setup.result ctxt (rd (Config.put Subtyping.coercion_enabled false ctxt) src)];
+in
+  Prototype_Readings.check_lines ctxt "readings_t11_refine.txt"
+    (maps lines [\<open>?vone = Gn\<close>, \<open>?vone = Gn \<and> sqrt k0 = 0\<close>])
+end
 \<close>
 
 text \<open>Learning runs (D14): the attempt of 7.1 makes one, which the memo serves to the solver's
@@ -366,24 +428,28 @@ T11_Setup.strategies \<^context> [\<open>vmul x1 y1 = vadd x1 y1\<close>, \<open
 \<close>
 
 text \<open>A kind that is not active looks at no head (11.2): the four kinds off, a text with the
-  heads of all of them.\<close>
+  heads of all of them.  With the kinds on, a batch without a node is looked at only by the search
+  for a node: the generation looks up no head.\<close>
 
 ML_val \<open>
 let
-  val ctxt =
-    \<^context> |> Config.put Coercion_Prototype.enabled true
-    |> fold (fn c => Config.put c false)
+  val on = Config.put Coercion_Prototype.enabled true \<^context>;
+  val off =
+    on |> fold (fn c => Config.put c false)
       [T11_Kinds.field_active, T11_Kinds.learn_active, T11_Kinds.var_active,
        T11_Kinds.term_active];
-  val counts as {recognized, ...} = T11_Kinds.new_counts ();
-  val t =
-    T11_Setup.read (T11_Kinds.Counts.put (SOME counts) ctxt)
-      \<open>on_real (ldot_xpos (dot_px p)) \<and> tsel ?vpick r = r\<close>;
+  fun lines ctxt kinds src =
+    let
+      val counts as {recognized, ...} = T11_Kinds.new_counts ();
+      val t = T11_Setup.read (T11_Kinds.Counts.put (SOME counts) ctxt) src;
+    in
+      [Input.string_of src ^ ", the kinds " ^ kinds, "  " ^ T11_Setup.result \<^context> t,
+       "  " ^ string_of_int (! recognized) ^ " calls of recognize"]
+    end;
 in
   Prototype_Readings.check_lines \<^context> "readings_t11_inactive.txt"
-   ["on_real (ldot_xpos (dot_px p)) \<and> tsel ?vpick r = r, the kinds off",
-    "  " ^ T11_Setup.result \<^context> t,
-    "  " ^ string_of_int (! recognized) ^ " calls of recognize"]
+    (lines off "off" \<open>on_real (ldot_xpos (dot_px p)) \<and> tsel ?vpick r = r\<close> @
+      lines on "on" \<open>on_real (pn n)\<close>)
 end
 \<close>
 

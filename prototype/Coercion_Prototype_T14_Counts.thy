@@ -27,10 +27,13 @@ consts
   rel :: "'a ibox \<Rightarrow> 'a \<Rightarrow> bool"
 
 text \<open>Family 8a: a chain of field accesses on \<open>'a lnk\<close>, with a kind of its own:
-  \<open>x1 = q.nxt \<and> x2 = x1.nxt \<and> \<dots> \<and> on_real xN.lval\<close>.  Each link is a conjunct of its own, so
-  that its constraints are not inside the object of a carrier, which forbids coercions in all of
-  it (11.4).  No coercion leads into or out of \<open>lnk\<close>, so that forced steps type each object
-  once the link before it is decided, and each link is decided at a fixpoint.\<close>
+  \<open>x1 = q.nxt \<and> x2 = x1.nxt \<and> \<dots> \<and> on_real xN.lval\<close>.  Each link is a conjunct of its own: in a
+  nested chain every object is the operand of a carrier, an equation, so the chain would generate
+  almost no subtype constraint.  No coercion leads into or out of \<open>lnk\<close>, so that forced steps
+  type each object once the link before it is decided, and each link is decided at a fixpoint.
+  Family 8g nests: \<open>wrap\<close> gives every object the type \<open>nat lnk\<close>, so that all its nodes are
+  decided at the first fixpoint, outer first, and each decision's marking passes the decided nodes
+  around it (11.4).\<close>
 
 typedecl 'a lnk
 
@@ -39,6 +42,7 @@ consts
   lval :: "'a lnk \<Rightarrow> 'a"
   dot_nxt :: "'a \<Rightarrow> 'b"
   dot_lval :: "'a \<Rightarrow> 'b"
+  wrap :: "'a \<Rightarrow> nat lnk"
 
 declare [[xcoercion_args dot_nxt -]] [[xcoercion_args dot_lval -]]
 
@@ -217,7 +221,23 @@ fun node_families ctxt =
     ("8e N D14 forms that need no coercion",
       fn n => conjs (map (fn k => eq (d14 k) (var "i" k int)) (upto1 n))),
     ("8f N D14 forms whose only coercions come from the learnt decisions",
-      fn n => conjs (map (fn k => on_real $ plus (d14 k) (var "r" k real)) (upto1 n)))]
+      fn n => conjs (map (fn k => on_real $ plus (d14 k) (var "r" k real)) (upto1 n))),
+    ("8g N nested field accesses, all decided at the first fixpoint, outer first",
+      fn n =>
+        let fun level t = const \<^const_name>\<open>dot_lval\<close> $ (const \<^const_name>\<open>wrap\<close> $ t) in
+          conjs ((on_real $ fold (K level) (upto1 n) (Free ("n0", nat))) ::
+            map (fn k => on_real $ var "n" k nat) (upto1 n))
+        end)]
+  end;
+
+(*8c and 8f with the learn kind making its learning run every time, as dot_syntax's
+  examine_final (11.8)*)
+fun learning_variants ctxt =
+  let val family = the o AList.lookup (op =) (node_families ctxt) in
+   [("8h = 8c, the learn kind learning every time",
+      family "8c N unrelated D14 forms, coercions elsewhere"),
+    ("8i = 8f, the learn kind learning every time",
+      family "8f N D14 forms whose only coercions come from the learnt decisions")]
   end;
 
 (*the counts of the incremental solver on a text; a text that takes longer than the limit fails*)
@@ -261,8 +281,11 @@ val exactly =
   ("8b", "copies solved for final rounds", SOME 1),
   ("8c", "final rounds", SOME 1), ("8c", "learning runs", SOME 1),
   ("8d", "final rounds", SOME 1),
-  ("8e", denominator, NONE), ("8e", "learning runs", SOME 1),
-  ("8f", "final rounds", SOME 1), ("8f", "learning runs", SOME 1)];
+  ("8e", denominator, NONE), ("8e", "final rounds", SOME 1), ("8e", "learning runs", SOME 1),
+  ("8f", "final rounds", SOME 2), ("8f", "learning runs", SOME 1),
+  ("8g", "final rounds", SOME 0),
+  ("8h", "final rounds", SOME 1), ("8h", "learning runs", SOME 2),
+  ("8i", "final rounds", SOME 2), ("8i", "learning runs", SOME 2)];
 
 (*the failures of one family*)
 fun compare name (Exn.Res small, Exn.Res large) =
@@ -289,9 +312,15 @@ fun compare name (Exn.Res small, Exn.Res large) =
                   SOME ("family " ^ name ^ ": " ^ key ^ " at N = " ^ string_of_int n ^ ": " ^
                     shown (lookup counts key) ^ ", not " ^ shown expected))
             else []);
-        val growing =
+        (*a family read by the attempt has no constraints: its counts are per conjunct*)
+        val per =
           (case (lookup small denominator, lookup large denominator) of
-            (SOME e, SOME e') =>
+            (SOME e, SOME e') => SOME (e, e')
+          | (NONE, NONE) => SOME (100, 1000)
+          | _ => NONE);
+        val growing =
+          (case per of
+            SOME (e, e') =>
               small |> map_filter (fn (key, k) =>
                 let val k' = get large key in
                   if key = denominator orelse exempt name key orelse 10 * k' * e <= 12 * k * e'
@@ -320,7 +349,9 @@ fun test ctxt name =
               | _ => [])
           end;
     val results =
-      run (map (rpair counts) (families ctxt) @ map (rpair node_counts) (node_families ctxt));
+      run (map (rpair counts) (families ctxt) @ map (rpair node_counts) (node_families ctxt) @
+        map (rpair (node_counts o Config.put T11_Kinds.learn_always true))
+          (learning_variants ctxt));
     fun show (family, (Exn.Res small, Exn.Res large)) =
           ("family " ^ family) ::
             map (fn ((key, k), (_, k')) =>
