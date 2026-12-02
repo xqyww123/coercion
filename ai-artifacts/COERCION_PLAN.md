@@ -210,6 +210,12 @@
       - 所选的 term 带 loose `Bound` 时（(A)），它的 `Bound` 是相对那个 node 所在位置的；换到 binder 层数不同的另一个 node 处就不对。kind 不知道各 node 的 binder 层数。
       - 「同一个 head 的各个 node 答案相同」是 kind 的保证；只有一部分已定时入口返回什么。
       - 这是对 11.2 接口的扩充（已评审过的设计），dot_syntax 是否也用得上。
+    - concept D 对其中两点的答复（2026-12-02，设计层面，没有跑过）：
+      - loose `Bound`：里面那个记号的候选会带（`group.quotient (Bound k)`）；两个 node 不总在同样的 binder 之下，谁深谁浅都可能（例：`∀N. (∀w. comm_group (quotient N) ⟦structure⟧ ⟶ P w) ∧ x * y = y * x`，`*` 的 node 在一层 binder 之下，`?q N` 的在两层之下）。
+        - 它保证：它会代入的那个已定的 term 里，每个 loose `Bound` 指的都是同时包住两个 node 的 binder（一个标记的范围是它的结构项提到的 bound 变量里最靠里的那个 binder 的体）。
+        - 所以按层数差平移 `Bound` 总有意义。两种做法：引擎按查询方的位置调好再返回（每个 loose `Bound i` 改成 `Bound (i + 查询方的层数 − 决定处的层数)`，只做算术，不验证；它倾向这种）；或引擎返回 term 与决定处的层数，并把查询方 node 的层数告诉 kind。
+        - 它那边还缺一条规则（它的待办）：结构项里含 −200 定不下来的 placeholder 时，标记的范围按各候选提到的 bound 变量里最靠里的那个定。
+      - 各份拷贝同答：成立。候选列表属于 head、只记一份；它的 kind 在 `examine` 与 `examine_final` 里都先查自己这个 head，已有决定就照它答（请把这一条写进 kind 的约定）；各份拷贝的类型由同一个 parameter 绑在一起。
 
 尚未实测的：
 10. 「theory 头部的 `options` 只对本 theory 生效」在 Isa-REPL 下未测（在 Isabelle-MCP 下已实测成立）。过渡步骤 TR1 靠它，所以必须在 TR1 之前测。
