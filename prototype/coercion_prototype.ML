@@ -76,6 +76,9 @@ sig
   val enabled: bool Config.T
   val trace: bool Config.T
   val solver: string Config.T
+  val small: int Config.T
+  val sweeps: int Config.T
+  val sweeps0: int Config.T
   val check_mode: string Config.T
   val add_coercion: term -> Context.generic -> Context.generic
   val add_type_map: term -> Context.generic -> Context.generic
@@ -240,8 +243,13 @@ val _ =
 val enabled = Attrib.setup_config_bool \<^binding>\<open>coercion_prototype\<close> (K false);
 val trace = Attrib.setup_config_bool \<^binding>\<open>coercion_prototype_trace\<close> (K false);
 
-(*"reference" or "fast" (the incremental version)*)
+(*"reference", "fast" (the incremental version) or "auto"*)
 val solver = Attrib.setup_config_string \<^binding>\<open>coercion_prototype_solver\<close> (K "reference");
+(*auto: a batch of at most small generated constraints is solved by sweeps, as long as they read
+  at most sweeps times the generated constraints plus sweeps0*)
+val small = Attrib.setup_config_int \<^binding>\<open>coercion_prototype_small\<close> (K 64);
+val sweeps = Attrib.setup_config_int \<^binding>\<open>coercion_prototype_sweeps\<close> (K 4);
+val sweeps0 = Attrib.setup_config_int \<^binding>\<open>coercion_prototype_sweeps0\<close> (K 128);
 
 (*for tests (T14) of the incremental version: "none"; "against_sweep": it checks its forced steps
   and maintained data against a sweep at every fixpoint; "rounds_by_sweep": it computes every round
@@ -277,21 +285,24 @@ structure Origtab =
 
 (* unification with sorts: a copy of Type_Infer_Context.unify, which is not exported *)
 
-exception NO_UNIFIER of string;
+(*the text of the failure is made only when it is shown: making it prints types*)
+exception NO_UNIFIER of unit -> string;
 
 (*assign_first (xi, yi): of two parameters, xi is the one assigned (stock: always)*)
 fun strong_unify_by ctxt assign_first =
   let
     val thy = Proof_Context.theory_of ctxt;
-    val arity_sorts = Proof_Context.arity_sorts ctxt;
+    fun mg_domain a S =
+      Sorts.mg_domain (Sign.classes_of thy) a S
+        handle Sorts.CLASS_ERROR e =>
+          raise NO_UNIFIER (fn () => Sorts.class_error (Context.Proof ctxt) e);
 
-    fun not_of_sort x S' S =
+    fun not_of_sort x S' S () =
       "Variable " ^ x ^ "::" ^ Syntax.string_of_sort ctxt S' ^ " not of sort " ^
         Syntax.string_of_sort ctxt S;
 
     fun meet (_, []) tye_idx = tye_idx
-      | meet (Type (a, Ts), S) tye_idx =
-          meets (Ts, arity_sorts a S handle ERROR msg => raise NO_UNIFIER msg) tye_idx
+      | meet (Type (a, Ts), S) tye_idx = meets (Ts, mg_domain a S) tye_idx
       | meet (TFree (x, S'), S) tye_idx =
           if Sign.subsort thy (S', S) then tye_idx
           else raise NO_UNIFIER (not_of_sort x S' S)
@@ -306,7 +317,7 @@ fun strong_unify_by ctxt assign_first =
       | meets _ tye_idx = tye_idx;
 
     fun occurs_check tye xi (TVar (xi', _)) =
-          if xi = xi' then raise NO_UNIFIER "Occurs check!"
+          if xi = xi' then raise NO_UNIFIER (K "Occurs check!")
           else
             (case Vartab.lookup tye xi' of
               NONE => ()
@@ -331,10 +342,10 @@ fun strong_unify_by ctxt assign_first =
       | ((_, T), (true, TVar (xi, S))) => assign xi T S env
       | ((_, Type (a, Ts)), (_, Type (b, Us))) =>
           if a <> b then
-            raise NO_UNIFIER
-              ("Clash of types " ^ show_tycon (a, Ts) ^ " and " ^ show_tycon (b, Us))
+            raise NO_UNIFIER (fn () =>
+              "Clash of types " ^ show_tycon (a, Ts) ^ " and " ^ show_tycon (b, Us))
           else fold unif (Ts ~~ Us) env
-      | ((_, T), (_, U)) => if T = U then env else raise NO_UNIFIER "");
+      | ((_, T), (_, U)) => if T = U then env else raise NO_UNIFIER (K ""));
   in unif end;
 
 fun strong_unify ctxt = strong_unify_by ctxt (K true);
@@ -390,7 +401,11 @@ type counts =
     an obligation read to find a waiting root*)
   obligation_steps: int Unsynchronized.ref,  (*an obligation F7 is tried on*)
   type_nodes: int Unsynchronized.ref,  (*a node of a type read with the substitution*)
-  sweep_reads: int Unsynchronized.ref,  (*a constraint a sweep of G reads*)
+  sweep_reads: int Unsynchronized.ref,  (*a constraint a sweep of G reads, a parameter a walk of
+    G reaches*)
+  pass_reads: int Unsynchronized.ref,  (*a constraint a pass of the reference's forced steps reads*)
+  budget: int Unsynchronized.ref,  (*the reads the reference solver may make before the incremental
+    one takes over; negative: no bound*)
   examinations: int Unsynchronized.ref,  (*a call of examine*)
   node_looks: int Unsynchronized.ref,  (*a deferred node looked at: whether a fixpoint examines it,
     whether it is undecided, on the way to the node a decision marks*)
@@ -402,6 +417,28 @@ type counts =
 
 fun count (r: int Unsynchronized.ref) n = r := ! r + n;
 
+(*the sweeps have read more than their bound*)
+exception OVER_BUDGET;
+
+fun count_reads ({sweep_reads, pass_reads, budget, ...}: counts) sel n =
+  (count (sel (sweep_reads, pass_reads)) n;
+   if ! budget >= 0 andalso ! sweep_reads + ! pass_reads > ! budget then raise OVER_BUDGET else ());
+
+(*the counts of the work as they are now, to be put back: what is done again from this point is
+  counted once; the reads stay*)
+fun saved_counts (counts: counts) =
+  let
+    val {rounds, trials, region_visits, written_trials, steps, index_updates, looks, trial_steps,
+      updates, heads, cycle_steps, against_order, order_updates, merge_entries, touched,
+      waiting_steps, obligation_steps, type_nodes, examinations, node_looks, final_rounds, copies,
+      ...} = counts;
+    val refs =
+      [rounds, trials, region_visits, written_trials, steps, index_updates, looks, trial_steps,
+       updates, heads, cycle_steps, against_order, order_updates, merge_entries, touched,
+       waiting_steps, obligation_steps, type_nodes, examinations, node_looks, final_rounds, copies];
+    val values = map ! refs;
+  in fn () => ListPair.app (op :=) (refs, values) end;
+
 fun new_counts () : counts =
  {rounds = Unsynchronized.ref 0, trials = Unsynchronized.ref 0,
   region_visits = Unsynchronized.ref 0, written_trials = Unsynchronized.ref 0,
@@ -412,7 +449,8 @@ fun new_counts () : counts =
   order_updates = Unsynchronized.ref 0, merge_entries = Unsynchronized.ref 0,
   touched = Unsynchronized.ref 0, waiting_steps = Unsynchronized.ref 0,
   obligation_steps = Unsynchronized.ref 0, type_nodes = Unsynchronized.ref 0,
-  sweep_reads = Unsynchronized.ref 0, examinations = Unsynchronized.ref 0,
+  sweep_reads = Unsynchronized.ref 0, pass_reads = Unsynchronized.ref 0,
+  budget = Unsynchronized.ref ~1, examinations = Unsynchronized.ref 0,
   node_looks = Unsynchronized.ref 0, final_rounds = Unsynchronized.ref 0,
   copies = Unsynchronized.ref 0,
   in_trial = Unsynchronized.ref 0, smaller_head_set = Unsynchronized.ref NONE};
@@ -494,7 +532,11 @@ fun edge_into ({closed, ...}: env) a =
 fun edge_out_of ({closed, ...}: env) a =
   not (Graph.is_maximal closed a) handle Graph.UNDEF _ => false;
 
-fun admits ({ctxt, ...}: env) h S = can (Proof_Context.arity_sorts ctxt h) S;
+(*without the text that Proof_Context.arity_sorts makes for a missing arity*)
+fun admits ({ctxt, ...}: env) h S =
+  null S orelse
+    (Sorts.mg_domain (Sign.classes_of (Proof_Context.theory_of ctxt)) h S; true)
+      handle Sorts.CLASS_ERROR _ => false;
 
 fun typ_string ({ctxt, ...}: env) tye T =
   let
@@ -601,8 +643,11 @@ fun unify_eq_by (env: env) assign_first (T, U) (st: state) =
   map_tye_idx (strong_unify_by (#ctxt env) assign_first (T, U)) st
     handle NO_UNIFIER msg =>
       clash 0 (fn () =>
-        if msg <> "" then msg
-        else "Clash of types " ^ typ_string env (#tye st) T ^ " and " ^ typ_string env (#tye st) U);
+        (case msg () of
+          "" =>
+            "Clash of types " ^ typ_string env (#tye st) T ^ " and " ^
+              typ_string env (#tye st) U
+        | text => text));
 
 fun unify_eq env = unify_eq_by env (K true);
 
@@ -745,6 +790,7 @@ fun forced (env: env) : state -> state =
 
     fun pass (st: state) =
       let
+        val _ = count_reads (#counts env) #2 (length (#cs st));
         fun go [] acc = acc
           | go (c :: cs) (kept, st, changed) =
               (case forced_step env unify c st of
@@ -1053,19 +1099,23 @@ fun sweep (env: env) (st: state) : sweep =
     val G = bounds_graph st;
     val U = parts_graph env st;
     val waiting = waiting_params env U st;
+    (*what a walk of G reaches is read, and so are the types of the variables*)
+    fun reached xs = (count_reads (#counts env) #1 (length xs); xs);
+    val _ = reached (#var_types env);
     val is_var = Vartab.defined (var_params env tye);
-    fun has_low x = exists (not o null o typed_lows G) (Pgraph.all_preds G [x]);
-    fun has_up x = exists (not o null o #ups o Pgraph.get_node G) (Pgraph.all_succs G [x]);
+    fun has_low x = exists (not o null o typed_lows G) (reached (Pgraph.all_preds G [x]));
+    fun has_up x =
+      exists (not o null o #ups o Pgraph.get_node G) (reached (Pgraph.all_succs G [x]));
     fun selects step x =
       not (Vartab.defined waiting x) andalso
         (case step of
           1 =>
             not (null (typed_lows G x)) andalso
               not (exists has_low (Pgraph.immediate_preds G x))
-        | 2 => is_var x andalso has_up x andalso not (exists is_var (below G x))
+        | 2 => is_var x andalso has_up x andalso not (exists is_var (reached (below G x)))
         | _ => has_up x andalso null (Pgraph.immediate_preds G x));
     fun head_set x =
-      let val ups = map (head_of tye) (typed_ups G x)
+      let val ups = map (head_of tye) (reached (typed_ups G x))
       in filter (fn h => forall (fn u => le_head env (h, u)) ups) (heads_below env (hd ups)) end;
   in
     {G = G, U = U, waiting = waiting, is_var = is_var, has_low = has_low, has_up = has_up,
@@ -1076,19 +1126,20 @@ fun sweep (env: env) (st: state) : sweep =
   NONE: no choice step selects a parameter*)
 fun sweep_selection (env: env) (st: state) : selection option =
   let
-    val {region_visits, sweep_reads, ...} = #counts env;
-    val _ = count sweep_reads (length (#cs st));
+    val {region_visits, ...} = #counts env;
+    fun reached xs = (count_reads (#counts env) #1 (length xs); xs);
+    val _ = reached (#cs st);
     val {G, U, selects, head_set, ...} = sweep env st;
     val tye = #tye st;
     val info = Pgraph.get_node G;
     fun sort_of x = (case #T (info x) of TVar (_, S) => S | _ => []);
-    val all_ups = map (head_of tye) o typed_ups G;
+    val all_ups = map (head_of tye) o reached o typed_ups G;
     val le = le_head env;
 
     fun c1_candidates x =
       let
         val lows = map (head_of tye) (typed_lows G x);
-        val region = below G x;
+        val region = reached (below G x);
         val _ = count region_visits (length region);
         fun leaves_room h p =
           let val ups = all_ups p in
@@ -1103,7 +1154,7 @@ fun sweep_selection (env: env) (st: state) : selection option =
 
     fun c23_candidates x =
       let
-        val region = above G x;
+        val region = reached (above G x);
         val _ = count region_visits (length region);
         fun leaves_room h p =
           let val ups' = all_ups p in
@@ -1136,7 +1187,9 @@ fun reference_ops (env: env) : state ops =
   step selects a parameter*)
 type 'st node_steps = {examination: 'st -> bool * 'st, final_round: 'st -> 'st};
 
-fun solve_by (env: env) (nodes: state node_steps option) =
+(*at: called at each fixpoint from which another solver can go on, with the round, the parameters
+  chosen so far and the state*)
+fun solve_by (env: env) (nodes: state node_steps option) at =
   let
     fun fixpoint st =
       let val st1 = forced env st in
@@ -1148,6 +1201,7 @@ fun solve_by (env: env) (nodes: state node_steps option) =
     fun rounds n chosen st =
       let
         val st1 = fixpoint st;
+        val _ = at (n, chosen, st1);
         val final_round =
           (case nodes of
             SOME {final_round, ...} =>
@@ -1179,7 +1233,7 @@ fun solve_by (env: env) (nodes: state node_steps option) =
       end;
   in rounds 0 Vartab.empty end;
 
-fun solve env = solve_by env NONE;
+fun solve env = solve_by env NONE (K ());
 
 
 (** the incremental solver (7.5; 7.6 "how these rounds are computed") **)
@@ -2335,11 +2389,12 @@ fun fast_rounds (env: env) (nodes: fstate node_steps option) =
                       Inttab.fold_rev (fn (_, {lhs, rhs, ...}) => fn () =>
                         on_core env m [lhs, rhs] (unify env m (lhs, rhs))) cstrs ()))))
       end;
-  in rounds 0 Vartab.empty end;
+  in rounds end;
 
-fun solve_fast (env: env) nodes (st: state) =
+(*from round n with the parameters chosen so far*)
+fun solve_fast (env: env) nodes (n, chosen, st: state) =
   let
-    val result = fast_rounds env nodes (start env (var_params env (#tye st)) st);
+    val result = fast_rounds env nodes n chosen (start env (var_params env (#tye st)) st);
   in
     (case ! (#smaller_head_set (#counts env)) of
       SOME msg => error msg
@@ -2721,7 +2776,7 @@ fun infer_nodes ctxt kinds memo (counts as {node_looks, final_rounds = rounds, .
           else Term.add_tvarsT (norm_typ (tye ()) (T --> U)) [];
       in
         Unsynchronized.change tye_idx (strong_unify ctxt (T, U))
-          handle NO_UNIFIER msg => clash 0 (K msg);
+          handle NO_UNIFIER msg => clash 0 msg;
         candidates |> List.app (fn (xi, _) =>
           (case Vartab.lookup (! waiting) xi of
             SOME ids =>
@@ -3124,7 +3179,7 @@ fun fast_nodes (env: env) batch : fstate node_steps =
     final_round = fn fst =>
       let
         val copy =
-          fast_rounds env NONE (edit fst (fn m =>
+          fast_rounds env NONE 0 Vartab.empty (edit fst (fn m =>
             let val core = ! (#core m) in
               count (#node_looks (#counts env)) (Inttab.size (#nodes core));
               List.app (close_node m) (open_nodes (#nodes core));
@@ -3225,8 +3280,8 @@ fun infer_decisions report ctxt raw_ts =
              markers = 0, created = 0, nodes = Inttab.empty};
           val {rounds, trials, region_visits, written_trials, steps, index_updates, looks,
             trial_steps, updates, heads, cycle_steps, against_order, order_updates, merge_entries,
-            touched, waiting_steps, obligation_steps, type_nodes, sweep_reads, examinations,
-            node_looks, final_rounds, copies, ...} = #counts env;
+            touched, waiting_steps, obligation_steps, type_nodes, sweep_reads, pass_reads,
+            budget, examinations, node_looks, final_rounds, copies, ...} = #counts env;
           val generated = Unsynchronized.ref 0;
           fun counts created =
             report
@@ -3255,7 +3310,8 @@ fun infer_decisions report ctxt raw_ts =
                ("steps of sweeps of waiting parts", ! waiting_steps),
                ("obligation steps", ! obligation_steps),
                ("type nodes normalized", ! type_nodes),
-               ("constraints read by a sweep of G", ! sweep_reads)] @
+               ("constraints and parameters read by a sweep of G", ! sweep_reads),
+               ("constraints read by passes of the forced steps", ! pass_reads)] @
               (if with_nodes then
                 [("copies solved for final rounds", ! copies), ("final rounds", ! final_rounds),
                  ("examinations", ! examinations), ("deferred nodes looked at", ! node_looks)]
@@ -3268,9 +3324,31 @@ fun infer_decisions report ctxt raw_ts =
           val (ts', st2) = fold_map (fn t => fn st => let val (t', _, st') = generate env t st
             in (t', st') end) ts st1;
           val _ = generated := length (#cs st2);
+          fun nodes_of steps = if with_nodes then SOME (steps env ts') else NONE;
+          (*auto: a small batch by the sweeps of the reference solver, while they have read at
+            most a bound proportional to its constraints; then, and for a batch that is not small,
+            the incremental solver, which goes on from the last fixpoint of the sweeps*)
+          fun solve_auto st =
+            let
+              val n = length (#cs st);
+              (*the last fixpoint of the sweeps, and the counts at it*)
+              fun at p = (p, saved_counts (#counts env));
+              val point = Unsynchronized.ref (at (0, Vartab.empty: chosen, st));
+              fun incremental () = solve_fast env (nodes_of fast_nodes) (#1 (! point));
+            in
+              if n > Config.get ctxt small then incremental ()
+              else
+                (budget :=
+                  ! sweep_reads + ! pass_reads + Config.get ctxt sweeps * n +
+                    Config.get ctxt sweeps0;
+                 solve_by env (nodes_of reference_nodes) (fn p => point := at p) st
+                   handle OVER_BUDGET => (budget := ~1; #2 (! point) (); incremental ()))
+            end;
           val st3 =
-            (if fast then solve_fast env (if with_nodes then SOME (fast_nodes env ts') else NONE)
-             else solve_by env (if with_nodes then SOME (reference_nodes env ts') else NONE)) st2
+            (case #solver env of
+              "fast" => solve_fast env (nodes_of fast_nodes) (0, Vartab.empty, st2)
+            | "auto" => solve_auto st2
+            | _ => solve_by env (nodes_of reference_nodes) (K ()) st2)
             |> with_nodes ? tap (last_check env ts')
             handle exn as CLASH _ => (counts NONE; Exn.reraise exn);
           val ts'' = insert_coercions env st3 ts';

@@ -105,9 +105,9 @@ MUTANTS = [
      """        SOME (Type ("_polymorphic_", _)) => cons T"""),
     ("c2_with_c3", "C2 and C3 assign together",
      "0 < sqrt (n div 2) ∧ P_int n",
-     "        | 2 => is_var x andalso has_up x andalso not (exists is_var (below G x))",
+     "        | 2 => is_var x andalso has_up x andalso not (exists is_var (reached (below G x)))",
      """        | 2 =>
-            is_var x andalso has_up x andalso not (exists is_var (below G x)) orelse
+            is_var x andalso has_up x andalso not (exists is_var (reached (below G x))) orelse
             has_up x andalso null (Pgraph.immediate_preds G x)"""),
     ("one_at_a_time", "the selected parameters are assigned one at a time",
      "x = q ∧ x = r, both orders",
@@ -133,8 +133,8 @@ MUTANTS = [
           forall (leaves_room h) (filter (not o null o sort_of) region))"""),
     ("region_direct_only", "the region of C1 is only the direct neighbours",
      "id y = c ∧ on_other y with t2s",
-     "        val region = below G x;",
-     "        val region = Pgraph.immediate_preds G x;"),
+     "        val region = reached (below G x);",
+     "        val region = reached (Pgraph.immediate_preds G x);"),
     ("obligation_at_once", "an obligation whose operator type is a parameter is resolved at once",
      "M A = 0 ∧ M ∈ Ms (example 6)",
      "      if Type_Infer.is_param xi then NONE",
@@ -331,6 +331,22 @@ MUTANTS = [
      "T11, readings_t11_inactive.txt (the calls of recognize on on_real (pn n), the kinds on)",
      "          val env = make_env ctxt (if with_nodes then kinds else []) memo counts ts;",
      "          val env = make_env ctxt kinds memo counts ts;"),
+    ("auto_forgets_chosen",
+     "the incremental solver takes over without the parameters that the sweeps chose",
+     "T14 (d): the text is still to be found",
+     "                 solve_by env (nodes_of reference_nodes) (fn p => point := at p) st",
+     "                 solve_by env (nodes_of reference_nodes)\n"
+     "                   (fn (n, _, st) => point := at (n, Vartab.empty, st)) st"),
+    ("auto_restarts_rounds", "the incremental solver takes over at round 0",
+     "T14 (d): the text is still to be found",
+     "                 solve_by env (nodes_of reference_nodes) (fn p => point := at p) st",
+     "                 solve_by env (nodes_of reference_nodes)\n"
+     "                   (fn (_, chosen, st) => point := at (0, chosen, st)) st"),
+    ("auto_counts_twice",
+     "the counts are not put back when the incremental solver takes over",
+     "T11, the counts of vmul ((λt. ldot_val t) (mk k)) y1 = r ∧ sqrt n = 0",
+     "                   handle OVER_BUDGET => (budget := ~1; #2 (! point) (); incremental ()))",
+     "                   handle OVER_BUDGET => (budget := ~1; incremental ()))"),
 ]
 
 
@@ -519,7 +535,7 @@ FAST_MUTANTS = [
      "    val above = if t = v then [] else group (fn i => i > rank t) backward;",
      "    val above = (backward; []: indexname list);"),
     ("selection_sweeps_parts", "every round reads the parts from a sweep of the constraints",
-     "T14 (a), family 12 (constraints read by a sweep of G)",
+     "T14 (a), family 12 (constraints and parameters read by a sweep of G)",
      "          part = fn x => part_of (#2 (Lazy.force swept)) x}",
      "          part = part_of (#2 (Lazy.force swept))}"),
     ("ends_take_middle", "a new first or last element of the order takes the middle of the gap",
@@ -595,24 +611,38 @@ FAST_MUTANTS = [
 DEFAULTS = ("\\<^binding>\\<open>coercion_prototype_solver\\<close> (K \"reference\")",
             "\\<^binding>\\<open>coercion_prototype_check\\<close> (K \"none\")")
 
-# (name, what the variant is, solver, check)
+# the defaults of the configs of the solver "auto": name, default
+BOUNDS = {"small": 64, "sweeps": 4, "sweeps0": 128}
+
+# (name, what the variant is, solver, check, the bounds of "auto" that differ)
 VARIANTS = [
-    ("fast", "the incremental solver", "fast", "none"),
+    ("fast", "the incremental solver", "fast", "none", {}),
     ("fast_check", "the incremental solver, checked against a sweep at every fixpoint (T14 (b))",
-     "fast", "against_sweep"),
+     "fast", "against_sweep", {}),
     ("rounds_by_sweep",
      "the incremental solver's forced steps, every round by the reference's sweep (T14 (c))",
-     "fast", "rounds_by_sweep"),
+     "fast", "rounds_by_sweep", {}),
+    ("auto", "sweeps on a small batch within their bound, then the incremental solver",
+     "auto", "none", {}),
+    ("auto_takes_over",
+     "sweeps on every batch until they have read 24 constraints or parameters, then the "
+     "incremental solver, checked against a sweep at every fixpoint",
+     "auto", "against_sweep", {"small": 1000000, "sweeps": 0, "sweeps0": 24}),
 ]
 
 FAST_VARIANT = "fast_check"
 
 
-def with_defaults(text, solver, check):
+def with_defaults(text, solver, check, bounds={}):
     solver_old, check_old = DEFAULTS
     assert text.count(solver_old) == 1 and text.count(check_old) == 1, "the defaults"
-    return text.replace(solver_old, solver_old.replace('"reference"', f'"{solver}"')) \
+    text = text.replace(solver_old, solver_old.replace('"reference"', f'"{solver}"')) \
                .replace(check_old, check_old.replace('"none"', f'"{check}"'))
+    for name, value in bounds.items():
+        old = f"\\<^binding>\\<open>coercion_prototype_{name}\\<close> (K {BOUNDS[name]})"
+        assert text.count(old) == 1, f"the default of {name}"
+        text = text.replace(old, old.replace(f"(K {BOUNDS[name]})", f"(K {value})"))
+    return text
 
 
 def mutate(name, old, new, text):
@@ -632,10 +662,10 @@ def copies():
         kind = "control" if name == "control" else "mutant"
         result.append((f"m{k:02d}_{name}", f"M{k:02d}_", kind, name, what, text,
                        mutate(name, old, new, source)))
-    for k, (name, what, solver, check) in enumerate(VARIANTS, 1):
+    for k, (name, what, solver, check, bounds) in enumerate(VARIANTS, 1):
         result.append((f"v{k}_{name}", f"V{k}_", "variant", name, what, "every test passes",
-                       with_defaults(source, solver, check)))
-    _, _, solver, check = next(v for v in VARIANTS if v[0] == FAST_VARIANT)
+                       with_defaults(source, solver, check, bounds)))
+    _, _, solver, check, _ = next(v for v in VARIANTS if v[0] == FAST_VARIANT)
     for k, (name, what, text, old, new) in enumerate(FAST_MUTANTS, 1):
         result.append((f"f{k:02d}_{name}", f"F{k:02d}_", "mutant", name, what, text,
                        with_defaults(mutate(name, old, new, source), solver, check)))

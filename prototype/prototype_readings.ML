@@ -1,8 +1,9 @@
 (*  Title:      contrib/coercion/prototype/prototype_readings.ML
 
 Tests of the prototype.  Each text is read under stock and under the prototype; the readings are
-compared with a recorded file next to the theory, and properties P2, P4, P5, P6 and P10 of
-ai-artifacts/COERCION_PLAN.md are checked on the prototype's reading.  A difference is an error.
+compared with a recorded file next to the theory, and properties P2, P4, P5, P6 and P10 and
+T14 (d) of ai-artifacts/COERCION_PLAN.md are checked on the prototype's reading.  A difference is
+an error.
 
 A text is an Input.source with its position, so that it is read as a text of a theory is: the
 parser puts a position constraint around a constant written with mixfix syntax only where the
@@ -18,6 +19,8 @@ sig
   val conclude: Proof.context -> string -> string list -> unit
   val check_lines: Proof.context -> string -> string list -> unit
   val same_result: Proof.context -> term Exn.result * term Exn.result -> bool
+  val auto_takes_over: int -> Proof.context -> Proof.context
+  val takeover_bounds: int list
   val check_properties: Proof.context -> string option -> Input.source list -> unit
   val compare_all: Proof.context -> string -> Input.source list -> unit
   val compare_pattern_all: Proof.context -> string -> Input.source list -> unit
@@ -61,6 +64,14 @@ fun string_of_result pr (Exn.Res x) = pr x
 
 fun engine new = Config.put Coercion_Prototype.enabled new;
 fun pattern_mode ctxt = Proof_Context.set_mode Proof_Context.mode_pattern ctxt;
+
+(*the solver "auto" with the sweeps of the reference solver on every batch, until they have read
+  k constraints or parameters*)
+fun auto_takes_over k =
+  Config.put Coercion_Prototype.solver "auto" #> Config.put Coercion_Prototype.small 1000000 #>
+  Config.put Coercion_Prototype.sweeps 0 #> Config.put Coercion_Prototype.sweeps0 k;
+
+val takeover_bounds = [0, 6, 12, 24, 48, 96, 192, 384];
 
 val text = Syntax.implode_input;
 fun read ctxt src = Exn.result (fn () => Syntax.read_term ctxt (text src)) ();
@@ -270,6 +281,12 @@ fun failed_properties ctxt extra src =
           in if null frees then NONE else differ (reading, read new' src) end
       | _ => NONE);
 
+    (*T14 (d): the solver "auto" reads the text the same wherever its sweeps stop and the
+      incremental solver takes over*)
+    fun takes_over () =
+      takeover_bounds |> get_first (fn k =>
+        differ (reading, read (auto_takes_over k new) src));
+
     fun failed (name, property) =
       (case Exn.result property () of
         Exn.Res NONE => NONE
@@ -281,7 +298,9 @@ fun failed_properties ctxt extra src =
     map_filter failed
       (("P2", plain) ::
         (if guard then []
-         else [("P10", stable), ("P4", order), ("P5", batch), ("P6", declared)]))
+         else
+          [("P10", stable), ("P4", order), ("P5", batch), ("P6", declared),
+           ("T14 (d)", takes_over)]))
   end;
 
 fun check_properties ctxt extra texts =

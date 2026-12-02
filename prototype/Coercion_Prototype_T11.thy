@@ -205,8 +205,9 @@ fun result ctxt (Exn.Res t) = Prototype_Readings.show ctxt t
 fun read ctxt src = Exn.result (fn () => Syntax.read_term ctxt (Syntax.implode_input src)) ();
 
 (*the solver's counts on the batch of a text (of the attempt when it reads the text), recorded for
-  the reference version; the solver of the context counts the same, but for the parameters visited
-  for condition 3, which the two versions count differently (13.3)*)
+  the reference version; the solver of the context counts the same, and so does the solver "auto"
+  wherever its incremental solver takes over (T14 (d)), but for the parameters visited for
+  condition 3, which the two versions count differently (13.3)*)
 fun counts ctxt srcs =
   let
     val ctxt' = Config.put Coercion_Prototype.enabled true ctxt;
@@ -214,10 +215,19 @@ fun counts ctxt srcs =
     fun get ctxt'' src = Coercion_Prototype.infer_counts ctxt'' (#2 (batch ctxt'' src));
     fun show cs = "  " ^ commas (map (fn (name, n) => string_of_int n ^ " " ^ name) cs);
     val shared = filter_out (equal "parameters visited for condition 3" o #1);
+    val solvers =
+      ("the solver of the context", ctxt') ::
+        map (fn k =>
+            ("the solver \"auto\" taking over after " ^ string_of_int k ^ " reads",
+              Prototype_Readings.auto_takes_over k ctxt'))
+          Prototype_Readings.takeover_bounds;
     fun differs src =
-      let val (cs, cs') = (get reference src, get ctxt' src) in
-        if shared cs = shared cs' then NONE
-        else SOME (Input.string_of src ^ ": the solver of the context counts" ^ show cs')
+      let val cs = get reference src in
+        solvers |> get_first (fn (name, ctxt'') =>
+          let val cs' = get ctxt'' src in
+            if shared cs = shared cs' then NONE
+            else SOME (Input.string_of src ^ ": " ^ name ^ " counts" ^ show cs')
+          end)
       end;
     val name = "readings_t11_counts.txt";
   in
