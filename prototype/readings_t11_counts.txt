@@ -20,3 +20,5 @@ tsel0 (str (dot_px p) n) r = r
   1 parameters created, 2886 is the limit on created parameters, 4 rounds, 4 fit trials, 1 parameters visited for condition 3, 0 trial constraints of step 2b, 2 solves, 1 final rounds, 2 examinations
 vmul ((\<lambda>t. ldot_val t) (mk k)) y1 = r \<and> sqrt n = 0
   0 parameters created, 5018 is the limit on created parameters, 9 rounds, 9 fit trials, 7 parameters visited for condition 3, 0 trial constraints of step 2b, 2 solves, 1 final rounds, 0 examinations
+at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0
+  2 parameters created, 4160 is the limit on created parameters, 3 rounds, 3 fit trials, 1 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 1 examinations

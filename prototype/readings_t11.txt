@@ -73,3 +73,6 @@ dot_px p = n
 vmul G K = G
   stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vmul
   new:   gmul G K = G   [G :: 'a grp, K :: 'a grp]
+at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0
+  stock: ERROR T11 kind field: read by stock's inference; set coercion_prototype: dot_f
+  new:   at_mon H w \<and> prd (gf H) \<and> sqrt (real k0) = 0   [H :: 'b grp, w :: 'b mon, k0 :: nat]

@@ -1,6 +1,6 @@
 # Isabelle 的 coercion 系统：设计文档
 
-状态（2026-12-02 13:25 UTC）：阶段 0a 的原型有参考版本和快版本，带断言测试与变异检查；两个版本在全部测试上结果相同，第 9 节的每一格都已实测。快版本的代码经过评审（第 6 轮），意见已改完。两道计时的开销闸门已量：闸门 2（整个检查对原版）通过，闸门 1（引擎对普通类型推断）没有通过，会话建议不再把它作为条件，待作者定（第 3 节第 14 条）。阶段 0b（deferred node）还没开始。feature 仓库有本地提交，还没有推送，也还没有在 MLML 里登记。
+状态（2026-12-02 15:50 UTC）：阶段 0a 的原型有参考版本和快版本，带断言测试与变异检查；两个版本在全部测试上结果相同，第 9 节的每一格都已实测。快版本的代码经过评审（第 6 轮），意见已改完。阶段 0b（deferred node）在两个版本上都已做出，带测试与变异检查，代码还没有评审。两道计时的开销闸门已量：闸门 2（整个检查对原版）通过，闸门 1（引擎对普通类型推断）没有通过；作者提出把闸门 1 改成按语料里的频率加权，定义待他确认（第 3 节第 14 条）。feature 仓库有本地提交，还没有推送，也还没有在 MLML 里登记。
 本文档只写当前的设计、作者的决定、待定事项。讨论与评审的文件列在第 16 节。
 
 本质：新引擎不再边读边决定在哪里插 coercion。
@@ -152,6 +152,12 @@
       - 用户感受到的是整个检查：对原版不变慢；对「把 coercion 手写出来」，十来个 coercion 的命题多花不到 3 ms。
       - (a) 要把状态换成可变的结构，并自己实现「退回到试探之前」（函数式的表白送这一点），等于重写求解器的状态。它不改变任何读法，以后有真实的文本嫌慢时再做，届时有 T14 (b)、(c) 护着。
       - (c) 只是换一个数，没有依据说新的数该是多少。
+    - **作者的意见**（2026-12-02，看过上面的数字和 AFP 的大小分布之后）：「我建议你把闸门 1 改成一个根据频率相对合理的曲线，例如按频率加权平均后耗时在 1.2 倍以内」。
+      - AFP（2026-10-26）里 221 万个双引号字符串的大小：一半不超过 5 个词，90% 不超过 17 个，99% 不超过 47 个，平均 8.6 个；2000 个词以上的只有 13 个，在 6 个文件里。这是静态统计，给出的是「最多容得下多少 coercion」的上界（脚本与直方图在 `afp_sizes/`，第 16 节）。
+      - 倍数不随 N 变，所以只按大小的频率加权，结果就是小 N 那一档的倍数（只算推断是 2.3 到 16.8，整个检查是 1.4 到 6.6），到不了 1.2。N 小于 10 的还没有量。
+      - 会话提议的定义（已报作者，待他确认「频率」是否把不需要 coercion 的命题也算在内）：在典型语料上（AFP 里开着 coercion 的 theory），全部类型检查的总耗时，新引擎不超过「coercion 都已写明、只用普通类型推断」的 1.2 倍；命题的大小与需要 coercion 的比例都取语料里的实际频率。
+        - 设语料里需要 coercion 的命题占比为 p、这些命题上的倍数为 r，加权平均是 1 + p × (r − 1)。p 要靠 census 量（作者下令）。
+        - 进补丁之前先记录「p 最高到多少仍能通过」的临界值；census 之后正式判定。
 
 别的会话已确认的（concept D，2026-11-30；是它的技术意见，不是作者的决定）：
 4. `args` 足够 concept 的带下标形式；它的 `examine_final` 不打算用 `batch`。
@@ -167,6 +173,7 @@
 8. **dot_syntax 的会话**（它重建时）：11.8 的对应表；尤其是用追加 free 变量的办法记录 object 的类型。
    - carrier 要不要带 `-`：带的话 object 内部不能插 coercion（11.4）。dot_syntax 今天的 carrier `dot_access` 没有 `coercion_args` 声明（它的方案 `DOT_SYNTAX_PLAN.md` 里「`update_coerce_arg` 读到的头部是没有声明的 `dot_access`」一句）。
    - 会话的提议（未定）：node 的 head 的 `-` 只管 operand 本身那一处，operand 内部按 node 所在位置的许可生成；它与 E(C) 的差别只在所选 term 的 head 自己带 `coercion_args` 条目时。
+   - last check 的开销：kind 的 `examine_final` 若每次都跑 learning run（11.8 的对应表是这样写 dot_syntax 的），last check 就要再跑一次（11.6 的例子：两次而不是一次），11.1 已批的倍数要按这个重算。它若先按类型决定、只对类型定不了的 node 跑 learning run，last check 在最终类型上不需要 learning run（原型的 stand-in 是这样，实测一次）。
 9. **concept D 尚未提出的一问**（等 concept 的方案里 zone C 的 instance 表定下来）：`Decide (t, P)` 里的 `t` 能否含有取自结构参数的子 term（如 `group.sub G H` 里的 `G`、`H`），引擎怎样对待 `t` 内部的类型。
    - 若可以，备忘（11.5）怎样保存这样的答案：它里面的 parameter 要按 key 的重命名映射回去。
 15. **TR1 之前写下的 concept theory 怎样过渡**（会话与 concept D 定；起因是第 1 节第 7 条的「第一版就登记」）。
@@ -365,7 +372,8 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 - `?y` 的 constraint 里另一侧带 head 或是固定类型变量的；
 - 到另一个 parameter 的 constraint，只在 F5 可能触发的方向上（没有边指向 `T` 的 head 时的 `?q <: ?y`；没有边从它出去时的 `?y <: ?p`）；
 - `T` 是固定类型变量或 parameter 时，`?y` 的全部 constraint；
-- `?y` 上的 operator obligation 和 deferred node。
+- `?y` 上的 operator obligation。
+- deferred node 不在 worklist 上：给 `?y` 赋值的那一项日志，使类型里含 `?y` 的 node 在下一个不动点被拿来检查（7.6、11.4）。
 - 这里「`?y` 的 constraint」指 `?y` 是其一侧的 constraint（那一侧按当前的 substitution 读出来就是 `?y`）。`?y` 只出现在某一侧的类型内部时，给它赋值不会使任何 forced step 变得适用，这样的 constraint 不放回。
 - 决定放回哪些，要把 `?y` 的每条 constraint 看一眼（另一侧现在是什么）；放回去的才再走 forced step。「看一眼」的花费与 `?y` 的 constraint 条数成正比，见 P11。
 - 应用的先后不改变到达的状态，但会改变先碰到哪一个冲突，从而改变报错的文本。
@@ -524,6 +532,19 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
   - C4 不改变等待：走到它时已经没有 waiting root。
   - 第一个不动点上没有 waiting root 时，那一遍什么都不标。
 - 一个 parameter 在 C1 里被选中时，它 below 所有有 typed lower bound 的 parameter 都已赋值，所以它的 typed lower bound 恰好是它直接的带 head 的前驱，条件 1 的取值不需要走图。
+- **要检查的 node 靠一张索引找到**，不在每个不动点把全部 node 过一遍（检查的条件在 11.4）：
+  - 维护的数据里有一张索引：一个未赋值的 parameter 出现在哪些未决 node 的类型里。
+    - 它在应用日志时更新：被赋值的 parameter 的条目移到它的值里的 parameter 上；新的 node 进入；已决定的 node 离开。试探不维护它。
+  - 一次应用日志碰到的 node 是下面四种的并：
+    - 新加入的 node；
+    - 类型里含有日志赋了值的 parameter 的 node（经由上一次应用时的索引找到）；
+    - 被一次决定标记的 node（11.4）；
+    - 类型里含有「被日志碰到的 parameter」的 node（上面「等待」里的定义）。
+  - 一个不动点只在这些 node 里按 11.4 的条件挑出要检查的。「不出现在任何剩余的 subtype constraint 里、也不在 waiting part 里」从「哪个 parameter 出现在哪些 constraint 里」的索引和 waiting part 的标记读出。
+    - 为什么这四种就够：一个 parameter 离开它最后一条 constraint，只在那条 constraint 被去掉时，那时它被日志碰到；它不在任何 constraint 里而离开 waiting part，只在它原是 waiting root 而不再是时，那时它也被碰到。
+  - `Refine` 没有自己的日志项：它经由自己那次 unification 的赋值进入维护的数据。
+  - final round 的副本去掉未决的 node 时，每个记成「一个 node 离开」（与决定用同一种日志项），好让它们的 waiting root 的标记在副本里被扫掉。
+  - 应用了 examination 的答案之后、一个 final round 之后，日志在循环的下一个不动点应用（这些答案引起的 forced step 走完之后），不在答案之后立刻另应用一次。
 
 ### 7.7 插入
 
@@ -665,7 +686,11 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
       - 在把两个深度为 d 的类型逐层拆开的 F2 上（`xs = ys`，`xs :: nat list … list`，`ys :: real list … list`），这是 Θ(d²)，步数是 Θ(d)。
       - T14 (a) 数它（「读过的类型节点」）；13.4 各族的类型深度有界，它随 constraint 的条数增长。
     - 等待：第一个不动点扫一遍；此后把 7.6 要重新扫的每个 part 扫一遍（都是等待的或刚开始等待的 part）。它超过上界，只在许多不在同一轮的事件碰到同一个大 part 的时候；这需要一串类型是 parameter 的 operator 共用一个没写类型的变量（有到 `fun` 的 coercion 时的 `h y y … y`：Θ(N²)）。
-  - 以上是论证。原型的快版本在 13.4 除族 8 之外的十四个族上数过操作（T14 (a)，`counts_t14a.txt`）：除上面说的族 11 的两项外，每条 constraint 的计数从 N = 100 到 N = 1000 都不增长。计时的闸门的实测在 13.4。
+    - deferred node：一个不动点花在 node 上的，是这次应用日志碰到的 node 的个数（7.6 的索引）；另在结束时、每个 final round 之前、等待的 operator 取函数类型之前，各把 node 的表过一遍。
+      - 每个 final round 解一个副本，花整个状态的大小。final round 的次数由 kind 的策略定：一次回答全部未决的 node 时是 1；每轮只回答一个时，k 个要 `Choose` 的组就是 k 个副本，Θ(k · 状态的大小)。
+      - 没有量过的一项：判断一个 parameter 是不是 waiting root，要读类型里含它的各个未决 node。一个 parameter 出现在许多 node 的 operand 类型里、它所在的 part 又被许多次事件重新扫时，这一项可能超过线性。
+      - 一个决定所生成的应用，按生成阶段的方向 unify（同 `Cons` 规则、binder 规则），不按 7.6 的合并方向。
+  - 以上是论证。原型的快版本在 13.4 的十四个不带 node 的族和族 8 上数过操作（T14 (a)，`counts_t14a.txt`）：除上面说的族 11 的两项外，每条 constraint 的计数从 N = 100 到 N = 1000 都不增长。计时的闸门的实测在 13.4。
     - 计数只看得见被数的操作。族 12 的计数全是线性的，耗时却随 N 平方增长（N = 300 时 2.2 秒）：快版本每一轮都把全部 constraint 扫一遍来算 part（只有报错才用得上），而这次扫描没有被数。修正后 N = 1000 是 0.3 秒，这种扫描也进了计数。所以计时的闸门不能省，轮数随 N 增长的族（族 12：3N 或 5N 轮）要在其中。
 
 ## 9. 各段文本读成什么
@@ -1040,7 +1065,10 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
     - 守约的 kind 上还没有找到这样的文本：按类型 unify 来决定的 kind，在副本上作出的 `Choose` 被应用到原状态之后，最终类型总是所选候选的类型的实例。T11 的「一次 last check 的拒绝」因此用一个故意违背 11.2 保证的 stand-in kind。
   - last check 只在 −100 的求解器里做；11.3 的推断和 7.1 的尝试没有副本，不做。
     - 所以一个违背 11.2 保证的 kind，可以让同一段文本单独时读得出（由尝试读），与一段不相干的、需要 coercion 的 term 同批时却报 E7（原型实测，用上面那个 stand-in kind）。kind 是可信的，引擎不为此多做一次检查。
-  - last check 里 `batch ()` 把调用方 kind 自己的 node 写成什么，待阶段 0b 的第二步定（那时每个 node 都已决定；11.2 说调用方自己的 node 仍保留为 node）。
+  - last check 里的 `batch ()`：这次调用问到的 node（这个 kind 已决定的全部 node）仍写成 node，即它的 head 作用于它的参数，node 自己各 operand 处的 coercion 照插；别的 kind 已决定的 node 写成它们的决定。
+    - 与 final round 里是同一条规则：`batch ()` 把这次调用问到的 node 保留为 node。
+    - 例（原型实测，stand-in 的 learning kind 改成每次都跑 learning run，即 11.8 里 dot_syntax 的做法）：`(λt. ldot_xpos t) (mk k) + r`。若 last check 的 `batch ()` 把这个 node 写成它的决定 `xpos`，learning run 在 batch 里找不到自己的 head，答 `Wait`，这段文本就成了 E7；保留为 node 时读成 `real_of_int (xpos (mk k)) + r`。
+    - 这种 kind 在 last check 里要再跑一次 learning run（上例共两次：尝试一次，备忘供给求解器的 final round，last check 一次）。
 
 ### 11.7 原版推断下（只在过渡期）
 
@@ -1182,12 +1210,12 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
        - coercion graph 的闭包、有没有到 `fun` 的 coercion、个数防护里与 batch 无关的那一项，随 context 的数据缓存：数据每变一次（声明、theory merge）最多算一次，不是每次推断都算。
        - 未做：T13；第 12 节的报错文本（现在只有粗略的文本，没有指明用户的 term）；`coercion_trace`（原型的 trace 只打印每一轮的 step 与选中的个数、以及计数）。
    - **0b，deferred node**：登记表和能处理 node 的推断作为 stage −1 的检查；11.4 到 11.6 做进 −101 的原型；用 stand-in 的 kind。
-     - **现状（2026-12-02）**：第一步做完，在参考版本上。
-       - 登记表（原型里是 structure `Node_Kinds`）、11.3 的推断（stage −1 的检查）、参考版本里的 node（11.4 到 11.6）、stand-in kind（`t11_kinds.ML`）与 T11 的测试（`Coercion_Prototype_T11.thy`：24 段文本，R1 的审计 21 段全部 `aconv`）。
-       - 它是一个只读了本文档与原型的 agent 写的；它交回的 22 处缺口已写进第 11 节（报告在 `stage0b/REPORT_step1.md`）。
-       - 原样与快版本的三种设置下全部测试通过，T14 (a) 的计数不变；针对 node 代码的 17 个变异体全部被抓到（13.5）。
-       - 快版本还不处理 node：含 node 的 batch 交给参考版本（一行标明的代码）。第二步让快版本自己处理 node，并把 T14 (b)、(c) 和族 8 的计数扩展到 node。
-       - 还没有做：这部分代码的评审。
+     - **现状（2026-12-02）**：两步都做完，各由一个只读了本文档与原型的 agent 写成；它们交回的缺口已写进 7.5、7.6、第 11 节、P11、13.4、13.5（报告在 `stage0b/REPORT_step1.md`、`REPORT_step2.md`）。
+       - 第一步，参考版本：登记表（原型里是 structure `Node_Kinds`）、11.3 的推断（stage −1 的检查）、11.4 到 11.6、stand-in kind（`t11_kinds.ML`）与 T11 的测试（`Coercion_Prototype_T11.thy`：26 段文本，R1 的审计全部 `aconv`）。
+       - 第二步，快版本：它在自己的状态上处理 node（7.6 的 node 索引）；T14 (b)、(c) 扩展到 node；族 8 进了 T14 (a)。
+       - 原样与快版本的三种设置下全部测试通过；不带 node 的 15 个族的计数与加入 node 之前逐字节相同。
+       - 针对 node 代码的 27 个变异体（参考版本 17 个，快版本 10 个）全部被 T11 的测试抓到（13.5）。
+       - 还没有做：这部分代码的评审；加入 node 之后把此前的 52 个变异体重跑一遍；11.1 已批倍数的计时（13.4 族 8）。
 1. **引擎进补丁**，默认 `true`，带测试；只有为新引擎写的 theory 和 session 设 `false`（TR1）。需要在私有树里 build `HOL` 与 `HOL-ex`（作者下令）。
 2. **census 的选项与那个提交**，然后 census 第一次运行（作者下令）。
 3. **报错、`coercion_trace`、`print_coercions`、手册、`NEWS`**。
@@ -1208,7 +1236,15 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
 7. stand-in 的 concept 类型：10 个 head 的森林和 100 个 head 的森林，view 有保留、实例化、丢掉类型参数的，每个应用处都有 view。
    - 原型里的构造：每个 head 最多三个孩子的树；view 或保留两个类型参数，或把第一个换成 `nat`，或把第二个换成 `nat`。每个合取项是根上的常量作用在一个 head 为叶子的变量上，F3 沿路径逐步走到根。
 8. N 个 stand-in kind 的 deferred node，分子族：(8a) 深度为 d 的链；(8b) k 个各需要一次 `Choose` 的独立组，数副本求解的次数；(8c) N 个互不相干的 D14 形 node，数 learning run 的次数（每个 final round 一次）；(8d) object 在自己结果所在 part 里的字段访问（`∀H∈Hs. H.parent ≠ H`）；(8e) 不需要 coercion 的 D14 形；(8f) 唯一的 coercion 来自学到的决定的 D14 形，数 learning run 的次数（一次）。
-   - (8c)、(8e)、(8f) 和 dot_syntax 的常见形式对照 11.1 的已批数字来量；超过的报给作者（第 3 节第 11 条）。
+   - (8c)、(8e)、(8f) 和 dot_syntax 的常见形式对照 11.1 的已批数字来量；超过的报给作者（第 3 节第 11 条）。这几项计时还没有做。
+   - 原型里的构造与 T14 (a) 的实测（快版本，N = 100 与 N = 1000；全部计数在 `counts_t14a.txt`）：没有一项计数随 N 增长，每条 constraint 的计数之比最大 1.003。
+     - (8a) 写成合取的链 `x1 = q.nxt ∧ x2 = x1.nxt ∧ … ∧ on_real xN.lval`：N 个环节，4N + 1 条 constraint，每个环节在一个不动点上决定，没有 final round（examination 101 与 1001 次）。
+       - 不写成嵌套的 `q.nxt.nxt…`：里层的环节都在 carrier 的 object 里面，`-` 禁止整个 operand 里的 coercion（11.4），整条链只生成 1 条 subtype constraint，没有「每条 constraint 的计数」可比。
+       - 所以没有哪个族走到很长的「包含它的 node」的路径（11.4 的标记与路径压缩）。
+     - (8b) 用「一次回答全部」的策略（第 3 节第 5 条）：k 个组在一个 final round 里答完，解 1 个副本。
+       - 若用「每轮只回答一个」的策略，就是 k 个 final round，各解一个整个状态的副本：Θ(k · N)。
+     - (8c)：1 个 final round、1 次 learning run。(8d)：1 个 final round。(8f)：1 个 final round、1 次 learning run。
+     - (8e) 不需要 coercion，由尝试读完，求解器不运行，所以没有求解器的计数；测试断言这一点和「1 次 learning run」。
 9. `y = c1 ∧ … ∧ y = cN ∧ on_other y`（例 7 的声明；一个 region 被 N 个选中的 parameter 共用）。
 10. `(x::real) ≤ n1 ∧ … ∧ (x::real) ≤ nN`（`x` 没声明；步骤 2b 遇到 N 个相同的所写类型）。
 11. 只用于 T14 (a) 的报错文本：`M = A1 ∧ … ∧ M = AN`，丢参数的 view，`M` 没声明，`Ak` 在 `('r, 'v) module` 与 `('r, 'w) module` 之间交替（一轮冲突，N 次单个试探）。
@@ -1303,6 +1339,7 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
     - 在每次选择之前的不动点，对 G 扫一遍算出的 waiting part、标志、计数器、以及正在处理的那一步的 ready set，与维护的相同；剩余的每条两个 parameter 之间的 constraint 都与维护的拓扑序一致。
       - 维护的 head set 包含于扫出来的；在以读法告终的一次运行里，只要某个不动点上两者不同，测试就失败。
       - 这一遍按 constraint 计数，平行的 constraint 各算一条（G 的每条边是一条 constraint）。
+      - 含 node 的 batch 上还比对两项：维护的「parameter 出现在哪些未决 node 的类型里」的索引，与从未决的 node 现算的相同；这个不动点拿来检查的 node，与按 11.4 的条件把全部 node 扫一遍得到的相同。
       - 这一轮选中的每个 parameter 的 sort 与候选（按条件 1 到 3），与按定义扫一遍算出的相同。此前若已发现某个维护的 head set 比扫出来的小（上面一条），候选可以少。
       - 维护的有序表从头走一遍：标号严格递增，每个有标号的 parameter 恰好走到一次，每个元素记下的前一个元素就是刚走过的那个。
       - 对照用的「扫一遍」就是参考版本算每一轮所用的那个函数，不另写一份；它在检查里做的工作不进 (a) 的计数。
@@ -1353,7 +1390,7 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
   - 「T14 (b) 对照的是参考版本自己的选择规则」的检验（不是一项变异，做过一次）：把那条共用的规则改成 C2 与 C3 一起选，快版本加 (b) 就在每段有 C2 的文本上报「C2 的 ready set 不同」（实测）。
   - 「检查做的工作不进计数」的检验（同上，做过一次）：让候选的对照用求解器自己的计数器，`undefined x0 y0 = k0 ∧ P_real n0` 的「条件 3 访问的 parameter 数」就从 1 变成 3（实测）。
   - 日志逐项应用、每条 constraint 按它入日志时的 substitution 读：T14 (b)，`f x ∧ gnb f ∧ P_real n0`（第 2 轮之前的不动点上，`?d` 必须有 lower 标志）。
-  - 应用了一个 examination 的答案之后、或一个 final round 之后不应用日志：T14 (b)，阶段 0b。
+  - 应用了一个 examination 的答案之后、或一个 final round 之后不应用日志：T14 (b)。examination 之后的：`on_real (dot_px p)`（实测：node 的索引与现算的不同）；final round 之后的：`(λt. ldot_xpos t) (mk k) + r`（实测：一个 waiting part 的标记与扫出来的不同）。
   - 单个的 fit trial 按创建次序停在第一个失败的 parameter：T9，`z < 1 ∧ fcz z ∧ fpa x ∧ fpb x`（这个顺序下这个变异报 E4）。
   - `?y` 被赋值后不把 `?q <: ?y` 放回 worklist：T14 (b)，例 1。
   - 对 fit trial 里新增的 constraint 跳过拓扑序检查：T14 (b)，`f f` 与上面合并使环闭合的那段文本（实测）；T14 (a)，族 12（这个变异下没有一条 constraint 不与拓扑序一致地进入，实测）。
@@ -1375,7 +1412,17 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
   - 去掉第 12 节「改报成 E4」的规则：T9，那条规则两个方向的两段文本。
   - 一轮的选择互相冲突时，报错列出这一轮的全部取值，而不只是相冲突的那个 part 的：T4，`x = q ∧ x = r` 与一段不相干的 term 同批。
   - theory merge 之后不做闭包：T8，两个 parent 的 merge（`a = c`）。
-  - `Refine` 之后不重算等待：T14 (b)，阶段 0b。
+  - `Refine` 之后不重算等待：T14 (b)，`?vone = Gn ∧ sqrt k0 = 0`（实测：这个变异去掉了 `Refine` 的赋值的日志项，计数器与扫出来的不同）。
+  - 快版本里 node 的其余变异（都在快版本加 (b) 的设置下，实测）：
+    - 类型里含被赋值 parameter 的 node 不再被拿来检查：`(λt. dot_ih t) ns`（「这个不动点检查的 node」与扫出来的不同）。
+    - 被标记的 node 不再被拿来检查：`tsel0 (str (dot_px p) n) r = r`（同上）。
+    - node 的索引不随赋值移动：`on_real (dot_px p)`（索引与现算的不同）。
+    - 已决定的 node 留在索引里：`(λt. ldot_xpos t) (mk k) + r`。
+    - 维护的 waiting part 标记不把「只出现在未决 node 结果部分的 parameter」当 waiting root：`on_real (dot_px p)`（标记与扫出来的不同）。
+    - 一个决定所生成的应用里的赋值没有被记下：`on_real (dot_px p)`（不动点上还有 forced step 可做）。
+    - 类型里含「被日志碰到、但没有被赋值的 parameter」的 node 不再被拿来检查：`at_mon H w ∧ prd (dot_f H) ∧ sqrt k0 = 0`（`at_mon :: 'a grp ⇒ 'a mon ⇒ bool`，第一个参数禁止 coercion）。
+      - `H` 的类型是 `?a grp`，`?a` 只在一条 constraint `?w <: ?a mon` 里，所以第一个不动点上这个 node 不检查。第一轮（C2）给 `w` 取 head `mon`，F2 把新参数并到 `?a` 上：这条 constraint 消失，`?a` 没有被赋值，node 这时才可以检查。
+      - 这个变异下：快版本加 (b) 报「这个不动点检查的 node」不同；不加 (b) 时读法相同，但多解一个副本（两次求解、一个 final round，而不是一次、零个）。
   - 让 C1 在 waiting part 里选：T11，`filter (λH. p ∈ H.carrier ∧ p = q) Hs` 和 `filter (λH. K ∈ H.subs ∧ K = G) Hs`。
   - object 还有 parameter 在剩余的 subtype constraint 里时就检查 node：T11，`(λt. t.ih) ns`。
   - 把 final 答案应用到副本上：T11，`(λt. t.xpos) (mk k) + r`。
@@ -1457,6 +1504,7 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
 - `round5/`：第四轮裁判要求的小范围复审（7.6「这些轮怎样计算」与 P11、`Cons` 规则、第四轮的改动是否如实写进本文档）：任务书 `BRIEF.md`、三份评审、五份辩护、裁判的报告 `JUDGE.md`。
 - `round6/`：原型快版本的代码评审（不是对本文档的评审）：任务书 `BRIEF.md`、三份评审、五份辩护、裁判的报告 `JUDGE.md`；F6 所依据的论文的全文在 `hkmst.txt`（Haeupler、Kavitha、Mathew、Sen、Tarjan，arXiv 1105.2397）。
 - `stage0b/`：阶段 0b（deferred node 的原型）：两步的任务书 `BRIEF.md`、`BRIEF_step2.md`；第一步的报告 `REPORT_step1.md`（第 3 节是它交回的 22 处缺口）；node 代码的变异检查结果 `mutants_nodes_report.txt`；启动 prover 后降它优先级的脚本 `nice_prover.sh`。
+- `afp_sizes/`：AFP 里命题字符串大小的静态统计（第 3 节第 14 条）：脚本 `scan.py`、`hist.py`，直方图 `hist_afp.txt`（每行是「词数 个数」）。
 - 原型的实测读法：`contrib/coercion/prototype/readings_*.txt`。
 - 两道计时闸门的实测：`contrib/coercion/prototype/timing_gates.txt`（不进仓库；由 `Coercion_Prototype_Gates.thy` 重新生成）。
 - 更早的测量（concept D 做的）：`ai-artifacts/concept_D_view_insertion_probes/judge/RESULTS.md`。

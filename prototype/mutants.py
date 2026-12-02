@@ -524,7 +524,8 @@ FAST_MUTANTS = [
      '      |> fold marked closed_nodes\n',
      ''),
     ('fast_node_touched_misses_touched_params', 'the nodes of a touched parameter that is not assigned are not looked at again',
-     'no text known when the entry was written',
+     'T11, at_mon H w ∧ prd (dot_f H) ∧ sqrt k0 = 0 (T14 (b): the node is not examined at the '
+     'fixpoint after the first round; under plain fast 2 solves and 1 final round instead of 1 and 0)',
      '\n      |> Vartab.fold (nodes_of (! nocc) o #1) touched_params;',
      ';'),
     ('fast_node_index_not_moved', 'the index of the nodes of a parameter does not move with an assignment',

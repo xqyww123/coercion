@@ -66,8 +66,14 @@ consts
   prd :: "'a \<Rightarrow> bool"
   is_mon :: "'a mon \<Rightarrow> bool"
   on_real :: "real \<Rightarrow> bool"
+  at_mon :: "'a grp \<Rightarrow> 'a mon \<Rightarrow> bool"
 
 adhoc_overloading mk \<rightleftharpoons> mkP
+
+text \<open>\<open>at_mon G m\<close>: the type of \<open>G\<close> is an equation, \<open>m\<close> stands where a monoid of the same
+  type argument is expected.\<close>
+
+declare [[xcoercion_args at_mon -]]
 
 text \<open>A carrier of a field access forbids a coercion on its object (11.8).\<close>
 
@@ -265,7 +271,8 @@ Prototype_Readings.compare_all \<^context> "readings_t11.txt"
   \<open>?vone = Gn \<and> sqrt k0 = 0\<close>,
   \<open>dot_px p = n\<close>,
   \<open>(\<lambda>t. ldot_xpos t) (mk k) = i\<close>,
-  \<open>vmul G K = G\<close>]
+  \<open>vmul G K = G\<close>,
+  \<open>at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0\<close>]
 \<close>
 
 text \<open>R1 (11.8): every text above that has a reading is read as its E(C), every node written
@@ -300,7 +307,11 @@ T11_Setup.r1 \<^context>
 text \<open>The solves: one, and a copy solved for each final round.  \<open>tsel0\<close> has a type without
   parameters: the inner node is decided at the first fixpoint and marks it, so it is decided at the
   next one, without a final round.  \<open>?vpick\<close> is decided once the forced steps give its argument a
-  type.  The object of \<open>H.parent\<close> is in the part of its result, which waits: a final round.\<close>
+  type.  The object of \<open>H.parent\<close> is in the part of its result, which waits: a final round.
+  In the last text the object of \<open>H.f\<close> has the type \<open>?a grp\<close>, and \<open>?a\<close> is in one constraint,
+  \<open>?w <: ?a mon\<close>.  The first round (C2) gives \<open>w\<close> the head \<open>mon\<close>, and the forced steps remove
+  the constraint without assigning \<open>?a\<close>: the node is examined at the next fixpoint, and decided
+  there.\<close>
 
 ML_val \<open>
 T11_Setup.counts \<^context>
@@ -314,7 +325,8 @@ T11_Setup.counts \<^context>
   \<open>tsel (str (dot_px p) n) r = r\<close>,
   \<open>tsel0 (str (dot_px p) n) r = r\<close>,
   \<open>?vone = Gn \<and> sqrt k0 = 0\<close>,
-  \<open>vmul ((\<lambda>t. ldot_val t) (mk k)) y1 = r \<and> sqrt n = 0\<close>]
+  \<open>vmul ((\<lambda>t. ldot_val t) (mk k)) y1 = r \<and> sqrt n = 0\<close>,
+  \<open>at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0\<close>]
 \<close>
 
 text \<open>Learning runs (D14): the attempt of 7.1 makes one, which the memo serves to the solver's
