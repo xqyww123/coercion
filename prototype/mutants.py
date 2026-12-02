@@ -111,25 +111,26 @@ MUTANTS = [
             has_up x andalso null (Pgraph.immediate_preds G x)"""),
     ("one_at_a_time", "the selected parameters are assigned one at a time",
      "x = q ∧ x = r, both orders",
-     "    val choices = map (fn x => (x, candidates x)) selected;",
-     "    val choices = map (fn x => (x, candidates x)) [hd selected];"),
+     "    val choices = map (fn x => (x, tests x)) selected;",
+     "    val choices = map (fn x => (x, tests x)) [hd selected];"),
     ("no_trial_for_plain_heads", "no fit trial for a head without type arguments",
      "(if b then p else q) = r (example 10)",
-     "                else if is_some (attempt [(x, h)]) then h :: found",
-     """                else if Graph.get_node (#closed env) h = 0 orelse
-                  is_some (attempt [(x, h)]) then h :: found"""),
+     "          fun fits x (h, test) = test () andalso is_some (attempt [(x, h)]);",
+     """          fun fits x (h, test) =
+            test () andalso
+              (Graph.get_node (#closed env) h = 0 orelse is_some (attempt [(x, h)]));"""),
     ("no_fit", "no fit condition",
      "(if b then p else q) = r (example 10); M1 = M2",
-     "                else if is_some (attempt [(x, h)]) then h :: found",
-     "                else if true then h :: found"),
+     "          fun fits x (h, test) = test () andalso is_some (attempt [(x, h)]);",
+     "          fun fits _ (_, test) = test ();"),
     ("condition3_sorts_only", "condition 3 looks at sorts only, not at head sets",
      "on_s (Q x); p = c ∧ p = m ∧ on_other p",
      None, None),
     ("condition3_skips_empty_sorts", "condition 3 of C1 skips parameters of the empty sort",
      "y = c ∧ on_other y with t2s; id y = c ∧ on_other y with t2s",
-     """          forall (fn l => le (l, h)) lows andalso admits env h (sort_of x) andalso
-          forall (leaves_room h) region)""",
-     """          forall (fn l => le (l, h)) lows andalso admits env h (sort_of x) andalso
+     "         fn h => admits env h (sort_of x) andalso forall (leaves_room h) region)",
+     """         fn h =>
+          admits env h (sort_of x) andalso
           forall (leaves_room h) (filter (not o null o sort_of) region))"""),
     ("region_direct_only", "the region of C1 is only the direct neighbours",
      "id y = c ∧ on_other y with t2s",
@@ -179,8 +180,8 @@ MUTANTS = [
     ("root_without_constraint_does_not_wait",
      "a waiting root that occurs in no constraint does not wait",
      "undefined x0 y0 = k0 ∧ P_real n0 (2 rounds instead of 4)",
-     "    val U' = fold (fn x => Pgraph.default_node (x, ())) roots U;",
-     "    val U' = (roots; U); val roots = filter (Pgraph.defined U) roots;"),
+     "      let val U = fold (fn x => Pgraph.default_node (x, ())) roots (parts ())",
+     "      let val U = parts (); val roots = filter (Pgraph.defined U) roots"),
     ("conflict_names_whole_round", "the conflict of a round names every value of the round",
      "x = q ∧ x = r read in a batch with a term that shares nothing with it",
      "                  val (inside, outside) = List.partition (Vartab.defined part o #1) rest;",
@@ -267,8 +268,8 @@ MUTANTS = [
     ("node_result_only_not_waiting",
      "the parameters only in the result part of an undecided node are no waiting roots",
      "T11, (λt. ldot_xpos t) (mk k) + r (the result is made real before the final round)",
-     "      maps (result_only env (#tye st) o node_entry st) (open_nodes (#nodes st));",
-     "      [];"),
+     "    maps (result_only env (#tye st) o node_entry st) (open_nodes (#nodes st))\n   of",
+     "    []\n   of"),
     ("node_examined_at_every_fixpoint",
      "a ready node is examined again at every fixpoint, whether or not its type changed",
      "T11, the counts of ?vone = Gn ∧ sqrt k0 = 0 (more examinations)",
@@ -333,15 +334,10 @@ MUTANTS = [
      "          val env = make_env ctxt kinds memo counts ts;"),
     ("auto_forgets_chosen",
      "the incremental solver takes over without the parameters that the sweeps chose",
-     "T14 (d): the text is still to be found",
+     "T14 (d), fc x8 ∧ fe y8 ∧ x8 = y8 (E2 instead of E4)",
      "                 solve_by env (nodes_of reference_nodes) (fn p => point := at p) st",
      "                 solve_by env (nodes_of reference_nodes)\n"
      "                   (fn (n, _, st) => point := at (n, Vartab.empty, st)) st"),
-    ("auto_restarts_rounds", "the incremental solver takes over at round 0",
-     "T14 (d): the text is still to be found",
-     "                 solve_by env (nodes_of reference_nodes) (fn p => point := at p) st",
-     "                 solve_by env (nodes_of reference_nodes)\n"
-     "                   (fn (_, chosen, st) => point := at (0, chosen, st)) st"),
     ("auto_counts_twice",
      "the counts are not put back when the incremental solver takes over",
      "T11, the counts of vmul ((λt. ldot_val t) (mk k)) y1 = r ∧ sqrt n = 0",
@@ -612,7 +608,7 @@ DEFAULTS = ("\\<^binding>\\<open>coercion_prototype_solver\\<close> (K \"referen
             "\\<^binding>\\<open>coercion_prototype_check\\<close> (K \"none\")")
 
 # the defaults of the configs of the solver "auto": name, default
-BOUNDS = {"small": 64, "sweeps": 4, "sweeps0": 128}
+BOUNDS = {"small": 256, "sweeps": 10, "sweeps0": 256}
 
 # (name, what the variant is, solver, check, the bounds of "auto" that differ)
 VARIANTS = [

@@ -187,12 +187,15 @@ fun r1 ctxt srcs =
           Exn.Res t =>
             let
               val ec = take (length ts) (Coercion_Prototype.explicit ctxt' b);
-              val u = hd (Coercion_Prototype.infer ctxt' ec);
-            in
-              if t aconv u then NONE
-              else
+              fun differs reading =
                 SOME (Input.string_of src ^ ": " ^ Syntax.string_of_term ctxt' t ^ " but E(C) " ^
-                  Syntax.string_of_term ctxt' (hd ec) ^ " reads " ^ Syntax.string_of_term ctxt' u)
+                  Syntax.string_of_term ctxt' (hd ec) ^ " " ^ reading);
+            in
+              (*a text that reads while its E(C) is an error fails R1 too*)
+              (case Exn.result (fn () => hd (Coercion_Prototype.infer ctxt' ec)) () of
+                Exn.Res u =>
+                  if t aconv u then NONE else differs ("reads " ^ Syntax.string_of_term ctxt' u)
+              | Exn.Exn exn => differs ("is an error: " ^ Runtime.exn_message exn))
             end
         | Exn.Exn _ => NONE)
       end;
