@@ -194,6 +194,100 @@ MUTANTS = [
      "on0 x with x :: (nat, int) t2, v2 :: ('a, 'b) t2 ⇒ ('a, nat) t1, v1 :: ('a, 'b) t1 ⇒ (nat, 'b) t0",
      "                  val tgt = Type (p, map substT Us);",
      "                  val tgt = Type (b, map substT Us);"),
+    ("node_c1_in_waiting_part", "C1 selects in a waiting part",
+     "T11, filter (λH. p0 ∈ dot_carrier H ∧ p0 = q0) Hs and filter (λH. K ∈ dot_subs H ∧ K = G) Hg "
+     "(C1 gives the element type of ∈ nat, or 'a grp, before the field is decided: an error instead "
+     "of real p0 ∈ gcarrier H and g2m K ∈ subs H)",
+     "      not (Vartab.defined waiting x) andalso",
+     "      (step = 1 orelse not (Vartab.defined waiting x)) andalso"),
+    ("node_examined_while_constrained",
+     "a node is examined while a parameter of its type, not only in its result part, is in a "
+     "remaining subtype constraint",
+     "T11, (λt. dot_ih t) ns (decided ih on ?c list; at the final type nat list the last check "
+     "rejects it: E7 instead of the kind's \"not decided\")",
+     "            not (Vartab.defined constrained xi orelse Vartab.defined waiting xi))",
+     "            not (Vartab.defined waiting xi))"),
+    ("node_final_answers_to_copy",
+     "the answers of a final round are applied to its solved copy, which replaces the state",
+     "T11, (λt. ldot_xpos t) (mk k) + r (the copy has made the node's result real: E7 instead of "
+     "real_of_int (xpos (mk k)) + r)",
+     "      apply (open_nodes st) st",
+     "      apply (open_nodes st) (map_nodes (K (#nodes st)) copy)"),
+    ("node_choose_with_decide", "a final round applies its Choose answers with its Decide answers",
+     "T11, vmul ((λt. ldot_val t) (mk k)) y1 (gmul is applied with pval: E7 instead of "
+     "pval (mk k) * y1)",
+     "      (apply decides st",
+     "      (apply (decides @ chooses) st"),
+    ("node_examine_final_per_node", "a final round calls examine_final once per node, not per kind",
+     "T11, on_real ((λt. ldot_xpos t) (mk k) + r) ∧ on_real ((λt. ldot_xpos t) (mk j) + r2) "
+     "(1 learning run; under the mutation one per node, and the stand-in's learning run for one "
+     "node, with both heads of its kind in the batch, answers Wait: the kind's \"not decided\")",
+     "        ids' ~~ examine_final ctxt memo tye nodes (batch (#1 kind)) kind ids');",
+     "        ids' ~~ maps (fn i => examine_final ctxt memo tye nodes (batch (#1 kind)) kind [i]) ids');"),
+    ("node_stage0_answers_one_by_one",
+     "stage 0 applies the first answer of a final round and asks again",
+     "T11, vmul x1 y1 = vadd x1 y1 and its swap, strategy all, coercions on and off (read as under "
+     "strategy one instead of the kind's Clash report; on changes too: the attempt at -101 is the "
+     "same inference)",
+     "            (fn chosen => fn () => List.app (uncurry decide) chosen) ids ();",
+     "            (fn chosen => fn () => uncurry decide (hd chosen)) ids ();"),
+    ("node_no_marking", "no marking",
+     "T11, tsel0 (str (dot_px p) n) r = r (counts: 2 solves and 1 final round instead of 1 solve "
+     "and 0 final rounds)",
+     "            SOME (entry, Open (stamp, _)) => Inttab.update (j, (entry, Open (stamp, true))) nodes",
+     "            SOME (entry, Open (stamp, _)) => Inttab.update (j, (entry, Open (stamp, false))) nodes"),
+    ("node_args_without_inner_decisions", "args () does not write out the inner decided nodes",
+     "T11, tsel (str (dot_px p) n) r = r (the term kind's key is str (px p) n; it sees "
+     "str (dot_px p) n: \"not decided\")",
+     "    (write_batch nodes NONE (K (curry Term.list_comb)) (#args (#1 (the (Inttab.lookup nodes i)))));",
+     "    (write_batch (Inttab.map (K (fn (entry, Done _) => (entry, Open (NONE, false)) | e => e)) nodes)\n"
+     "      NONE (K (curry Term.list_comb)) (#args (#1 (the (Inttab.lookup nodes i)))));"),
+    ("node_keeps_own_insertion_points", "a decided node keeps the insertion points of its own operands",
+     "T11, vmul n r (real n * r, one coercion on n; the own insertion point of n adds a second one)",
+     "                ({args, ...}, Done (_, app)) => subst_args i (map write args) (write app)",
+     "                ({spine, ...}, Done (_, app)) =>\n"
+     "                  subst_args i (map write (#2 (dest_spine spine))) (write app)"),
+    ("node_var_head_to_learning_run",
+     "batch () keeps the Var head of an undecided node of another kind",
+     "T11, learning runs of vmul ((λt. ldot_val t) (mk k)) y1 and of "
+     "vmul ((λt. ldot_val t) (mk k)) y1 = r ∧ sqrt n = 0 (0 calls of the var kind in learning runs; "
+     "?vmul reaches the learning run: the var kind is called there, or \"Unbound schematic "
+     "variable\")",
+     "      if #kind (#1 (the (Inttab.lookup nodes i))) = kind then Term.list_comb (h, args)",
+     "      if #kind (#1 (the (Inttab.lookup nodes i))) = kind orelse is_Var h then Term.list_comb (h, args)"),
+    ("node_no_memo", "no memo",
+     "T11, (λt. ldot_xpos t) (mk k) + r (1 learning run; 2 under the mutation)",
+     "    (case find_first remembered (! memo) of",
+     "    (case find_first remembered [] of"),
+    ("node_no_last_check", "no last check",
+     "T11, tsel (str2 (vmul a1 b1)) r = r ∧ sqrt k0 = 0 (E7; under the mutation "
+     "sop_d (str2 (gmul a1 b1)) r = r ∧ sqrt (real k0) = 0)",
+     "             else if with_nodes then solve_nodes env ts' #> tap (last_check env ts')",
+     "             else if with_nodes then solve_nodes env ts'"),
+    ("node_result_only_not_waiting",
+     "the parameters only in the result part of an undecided node are no waiting roots",
+     "T11, (λt. ldot_xpos t) (mk k) + r (the result is made real before the final round)",
+     "      maps (result_only env (#tye st) o node_entry st) (open_nodes st);",
+     "      [];"),
+    ("node_examined_at_every_fixpoint",
+     "a ready node is examined again at every fixpoint, whether or not its type changed",
+     "T11, the counts of ?vone = Gn ∧ sqrt k0 = 0 (more examinations)",
+     "          (marked orelse stamp <> SOME (norm_typ tye headT)) andalso ready entry",
+     "          ready entry"),
+    ("node_decided_term_not_instantiated",
+     "a decided term is used at its own type, not at a new instance of it",
+     "T11, dot_mem xs r and vmul n r",
+     "    val (([t'], _), st1) = instance fresh_walk ([t], []) st;",
+     "    val (t', st1) = (t, st);"),
+    ("node_inactive_kinds_looked_up", "inactive kinds are looked up",
+     "T11, readings_t11_inactive.txt (calls of recognize)",
+     "  Symtab.fold_rev (fn (name, kind) => #active kind ctxt ? cons (name, kind))",
+     "  Symtab.fold_rev (fn (name, kind) => cons (name, kind))"),
+    ("node_batch_hides_own_nodes",
+     "batch () also replaces the nodes of the kind that asks by free variables",
+     "T11, (λt. ldot_xpos t) (mk k) + r (the learning run finds none of its heads)",
+     "      if #kind (#1 (the (Inttab.lookup nodes i))) = kind then Term.list_comb (h, args)",
+     "      if false then Term.list_comb (h, args)"),
 ]
 
 
