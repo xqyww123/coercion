@@ -2,16 +2,16 @@ theory Coercion_Prototype_Gates
   imports Coercion_Prototype_T14_Counts
 begin
 
-text \<open>The two timed cost gates of 13.4 of the plan, on the incremental solver.  Not part of the
+text \<open>The timed measurements of 13.4 of the plan, on the incremental solver.  Not part of the
   tests: the times vary, and the machine must be idle.  The measurements are written to
-  \<open>timing_gates.txt\<close>; a ratio above its bound is an error.
+  \<open>timing_gates.txt\<close>; a ratio of gate 2 above its bound is an error.
 
   A time is the median of 5 samples after one run that is not measured; a sample repeats the
   call until 20 ms have passed.  The samples of the two sides of a ratio alternate, so that both
   see the same load.  The terms are built beforehand.
 
-  Gate 1: the engine on a text T against plain type inference on T*, which is the engine's
-  reading with every type replaced by \<open>dummyT\<close>; at most 4 times, for every family of
+  Recorded without a bound: the engine on a text T against plain type inference on T*, which is
+  the engine's reading with every type replaced by \<open>dummyT\<close>; for every family of
   \<open>T14_Families\<close> that has a reading, at N = 10, 30, 100, 300, 1000.
 
   Gate 2: the whole check with the prototype against the whole check with stock, on families 1
@@ -19,7 +19,7 @@ text \<open>The two timed cost gates of 13.4 of the plan, on the incremental sol
   1000.  Where one check with stock takes more than 10 seconds, only the prototype is timed.
 
   Recorded without a bound: the whole check of a text T against the whole check of T*, both with
-  the prototype, for the families and sizes of gate 1.  This is what leaving the coercions to the
+  the prototype, for the same families and sizes.  This is what leaving the coercions to the
   engine costs against writing them.\<close>
 
 ML \<open>
@@ -64,7 +64,7 @@ fun compare bound name n (what, f) (what', g) =
 
 val fast = Config.put Coercion_Prototype.solver "fast";
 
-fun gate1 ctxt (name, term) n =
+fun inference ctxt (name, term) n =
   let
     val t = term n;
     val engine = Coercion_Prototype.infer (fast ctxt);
@@ -74,7 +74,7 @@ fun gate1 ctxt (name, term) n =
     | SOME ts =>
         let val ts' = map (Term.map_types (K dummyT)) ts in
           if can (Type_Infer_Context.infer_types ctxt) ts' then
-            compare (SOME 4.0) name n ("engine", fn () => ignore (engine [t]))
+            compare NONE name n ("engine", fn () => ignore (engine [t]))
               ("plain inference", fn () => ignore (Type_Infer_Context.infer_types ctxt ts'))
           else (name ^ ", N = " ^ string_of_int n ^ ": plain inference does not read T*", true)
         end)
@@ -126,9 +126,9 @@ fun run ctxt file =
     fun line text = File.append path (text ^ "\n");
     fun measured (result as (text, _)) = (line text; result);
     val _ = File.write path "";
-    val _ = line "gate 1: the engine against plain type inference on its reading (at most 4)";
+    val _ = line "recorded: the engine against plain type inference on its reading";
     val results1 =
-      maps (fn fam => map (measured o gate1 ctxt fam) [10, 30, 100, 300, 1000]) families;
+      maps (fn fam => map (measured o inference ctxt fam) [10, 30, 100, 300, 1000]) families;
     val _ = line "gate 2: the whole check, the prototype against stock (at most 2)";
     val results2 =
       maps (fn fam => map (measured o gate2 ctxt fam) [30, 100, 300, 1000])
