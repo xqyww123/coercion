@@ -255,14 +255,23 @@
       - 结构的位置上它按 major parent 的链来比类型，不用 coercion；候选对上时它自己把那串 view 写进所选的 term。所以三份方案担心的「少读」在这条链上不会发生；链外的 coercion 它不管。
       - 带下标而表项不提结构、`r` 里又有定不下来的 placeholder：报错可以接受。
       - 结构项里的常量会带 `coercion_args`，不必等用户声明：写一个 `case` 就带上 `HOL/Ctr_Sugar.thy` 给 `case_guard` 等声明的，`NO_MATCH` 也有。所以那条保证要收窄。
-    - **会话现在的提议**（2026-12-03，已发给 concept D）：
+    - **会话现在的提议**（2026-12-03；concept D 当天答复同意这条规则与下面各点，是它的技术看法；完整的设计稿在 `lookup_design/DESIGN.md`，待评审、待报作者）：
       - 一条规则：所选的 term 当作「batch 在 prepare 时就已经有的正文」来读。引擎留着 batch 那次 prepare 的两张表（变量名到它的 parameter；−200 写下的类型 parameter 到 prepare 后的 parameter），读所选的 term 时接着用。
       - 由此，所选的 term 里的变量是 batch 的变量；所选的 term 里写的类型 parameter（写在常量的类型上，或写在类型是 parameter 的 `_type_constraint_` 上）是 batch 的那个 parameter，不取新实例。这就是前提乙。
       - E(C) 定义成「−200 当时若已知各个决定会写出的 batch」，kind 写的这些 parameter 留在里面；R1 的审计照此写 E(C)。
-      - 前提甲：node 视图加一个只读入口（暂名 `inst: typ -> typ`），读一个用 batch 的 parameter 写的类型现在实例化成什么；读过的类型变了就再检查，备忘的 key 记下读过什么。有了它，上面的 `var_typ` 也许不需要。
+      - 前提甲：node 视图加一个只读入口（暂名 `inst: typ -> typ`），读一个用 batch 的 parameter 写的类型现在实例化成什么；读过的类型变了就再检查，备忘的 key 记下读过什么。
+        - concept D 答：有了它就不需要 `var_typ`。它要读的类型只有三样：node 自己的类型、placeholder 记下的类型、每个标记的结构项上挂的 parameter。
+        - 它补的一句：有的 parameter 在 prepare 时不在 batch 里，第一次出现是在某个所选的 term 里；它们第一次被读到时进同一张表，此后同名的就是同一个；在那之前 `inst` 原样交回。
       - 一个 placeholder（schematic 变量的 head）只有一个决定：最先被应用的答案成为它的决定，它的其余 node 都取这个决定；batch 里一个 node 都没有的 placeholder 在它第一次作为 node 出现处照常被检查。它的各个 node 照 prepare 原样共用类型。
       - 「所选的 term 里没有带 `coercion_args` 条目的常量」收窄成「node 的参数不落在这种常量（条目不是 `0`）所管的 operand 里」。
-      - 请 concept D 确认的五点：loose `Bound` 改写成从最外层数起的层号（这样一个决定与位置无关，引擎在每个出现处换成那里的下标）；有了 `inst` 还要不要问变量的类型；它保证所选的 term 作用于参数之后的类型由参数、变量和写明的 parameter 决定（各个 node 共用类型时才不会与 E(C) 不同）；所选的 term 里除它自己写的 parameter constraint 之外不带 constraint；要不要允许常量不写类型。
+      - 所选的 term 里指向外层 binder 的 `Bound` 写成从该 batch 成员最外层数起的层号，不是相对某个位置的下标：这样一个决定与位置无关，引擎在每个出现处换成那里的下标。
+        - concept D 答：可以，它取层号，并保证每个层号指的 binder 包住这个决定的每个出现处。它要条文写明：−200 之后、引擎读之前，没有别的 check 在成员的最外面加 binder（现在没有这样的 check）。
+      - 一个 placeholder 的各个 node 共用类型，所以所选的 term 作用于参数之后的类型，要由参数的类型、它里面的变量和它写明的 parameter 决定。
+        - concept D 答：它让这一条由构造成立。−200 写候选时，凡类型不由参数决定的常量（`Groups.one`、空集、没有作用满的常量），它把类型写明，其中的类型变量用属于这个 placeholder 的 parameter。
+      - 所选的 term 里的 constraint 只有一种：kind 自己写的、类型是一个 parameter 的。
+        - concept D 答：用户写的 constraint 它从拷贝里去掉；为了不丢意思，它在 −200 给原处与拷贝里的同一个常量各套一个类型是同一个 parameter 的 constraint，把拷贝绑到原处。
+      - 所选的 term 里的常量可以不写类型（`dummyT`），引擎按声明的类型取新实例。concept D 答：要用（view 链上的常量与类型由参数决定的常量）。
+      - 还没有问清的一点：R5 里 kind 要把 `args ()` 给的 `r`（loose `Bound` 是相对 node 的下标）与它按层号记下的结构项比较，两者怎样对齐（把 node 的 binder 层数告诉 kind，是一种做法）。
 
 尚未实测的：
 10. 「theory 头部的 `options` 只对本 theory 生效」在 Isa-REPL 下未测（在 Isabelle-MCP 下已实测成立）。过渡步骤 TR1 靠它，所以必须在 TR1 之前测。
