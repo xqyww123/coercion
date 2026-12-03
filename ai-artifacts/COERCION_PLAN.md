@@ -238,6 +238,14 @@
         - 所以按层数差平移 `Bound` 总有意义。两种做法：引擎按查询方的位置调好再返回（每个 loose `Bound i` 改成 `Bound (i + 查询方的层数 − 决定处的层数)`，只做算术，不验证；它倾向这种）；或引擎返回 term 与决定处的层数，并把查询方 node 的层数告诉 kind。
         - 它那边还缺一条规则（它的待办）：结构项里含 −200 定不下来的 placeholder 时，标记的范围按各候选提到的 bound 变量里最靠里的那个定。
       - 各份拷贝同答：成立。候选列表属于 head、只记一份；它的 kind 在 `examine` 与 `examine_final` 里都先查自己这个 head，已有决定就照它答（请把这一条写进 kind 的约定）；各份拷贝的类型由同一个 parameter 绑在一起。
+    - **三份独立的设计方案与会话的提议**（2026-12-03；三个提示词相同的 agent 各自给出，都没有跑过；全文与对比在 `lookup_design/`，第 16 节）。没有定：提议与六个问题已发给 concept D，等它答复。
+      - 三份都不采用「引擎把另一个 node 已定的 term 平移后交给 kind、由 kind 代入候选」。
+      - 三份都主张：所选的 term 里活动 kind 认得的 head，由引擎当成一个新的 node 照常决定，「里面没有活动 kind 认得的 head」这条保证取消；所选的 term 里的 free 与 schematic 变量就是 batch 里同名的变量；stage 0 与 −100 一样，靠走一遍所选的 term 的应用来应用一个决定。
+      - 三份都指出：结构项一旦写进候选，它的类型就不在 node 的类型 `T` 里，kind 没法按类型挑候选；「按 head 查 term」给不了这些类型。
+      - 会话提议的方向（其中两份的主干）：引擎把所选的 term 当作写在 node 那个位置上的正文来读（在 node 的 binder 之下，所以候选可以带 loose `Bound`）；node 视图加一个只读入口 `var_typ: term -> typ option`，问一个 `Bound`、free 变量或 schematic 变量当前的类型，读过的类型变了就再检查这个 node；结构项写在候选里，node 的参数只留运算数；「每个参数恰好用一次」照第 2 节第 19 条留着。
+      - 第三份的另一条路：所选的 term 保持闭的，结构项里的变量仍作 node 的参数（类型照旧经 `T` 传给 kind），「恰好用一次」对「没写类型的变量」放宽，另加一个按 head 查已定的闭项的入口。会话没有取它：它要 kind 守一条细的类型条件，并使作用域里每个结构项的每个变量都成为每个记号 node 的参数。
+      - 两份主干相同的方案之间没定的一处：同一个 placeholder 的几个 node，是由引擎规定「一个 placeholder 只有一个决定」并按 binder 层数差平移，还是每个 node 各问一次、由 kind 自己平移。取决于 concept D 对「一个 placeholder 在 batch 里有几个 node」的回答。
+      - 这个方向新带来的一种报错（不是另一种读法）：所选的 term 给 batch 里某个变量加了上界，而此前的 choice step 已把它的类型取得太高；E(C) 读得出。
 
 尚未实测的：
 10. 「theory 头部的 `options` 只对本 theory 生效」在 Isa-REPL 下未测（在 Isabelle-MCP 下已实测成立）。过渡步骤 TR1 靠它，所以必须在 TR1 之前测。
@@ -1676,6 +1684,8 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
   - 其后的剖析与对照：函数级剖析 `profile_before.txt` 与分阶段计时 `phases_before.txt`（theory `Prof2.thy`）；三种求解方式在 N = 1 到 40 上的耗时与读数 `solvers_new_bounds.txt`（theory `Meas.thy`），由它选界限的脚本 `budget.py`；新旧三份原型的同场对照 `compare.txt`（theory `Meas2.thy`，汇总脚本 `summary.py`）。文件名里带 `loaded_machine` 的是机器忙时量的，只作参考。
 - `stage0b/`：阶段 0b（deferred node 的原型）：两步的任务书 `BRIEF.md`、`BRIEF_step2.md`；第一步的报告 `REPORT_step1.md`（第 3 节是它交回的 22 处缺口）；node 代码的变异检查结果 `mutants_nodes_report.txt`；启动 prover 后降它优先级的脚本 `nice_prover.sh`。
 - `afp_sizes/`：AFP 里命题字符串大小的静态统计（第 3 节第 14 条）：脚本 `scan.py`、`hist.py`，直方图 `hist_afp.txt`（每行是「词数 个数」）。
+- `lookup_design/`：「所选的 term 的条件怎样容下 concept 的记号」（第 3 节第 16 条）：任务书 `BRIEF.md`，三份独立的设计方案 `design_a8ebd.md`、`design_ad4fe.md`、`design_ae4f3.md`，会话的对比与给 concept D 的六个问题 `SYNTHESIS.md`。
+- `mutants_rerun/`：小尺寸的改动之后重跑全部变异体的任务书 `BRIEF.md`。
 - 原型的实测读法：`contrib/coercion/prototype/readings_*.txt`。
 - 计时的实测（13.4）：`contrib/coercion/prototype/timing_gates.txt`（不进仓库；由 `Coercion_Prototype_Gates.thy` 重新生成）。
 - 更早的测量（concept D 做的）：`ai-artifacts/concept_D_view_insertion_probes/judge/RESULTS.md`。
