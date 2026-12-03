@@ -238,7 +238,7 @@
         - 所以按层数差平移 `Bound` 总有意义。两种做法：引擎按查询方的位置调好再返回（每个 loose `Bound i` 改成 `Bound (i + 查询方的层数 − 决定处的层数)`，只做算术，不验证；它倾向这种）；或引擎返回 term 与决定处的层数，并把查询方 node 的层数告诉 kind。
         - 它那边还缺一条规则（它的待办）：结构项里含 −200 定不下来的 placeholder 时，标记的范围按各候选提到的 bound 变量里最靠里的那个定。
       - 各份拷贝同答：成立。候选列表属于 head、只记一份；它的 kind 在 `examine` 与 `examine_final` 里都先查自己这个 head，已有决定就照它答（请把这一条写进 kind 的约定）；各份拷贝的类型由同一个 parameter 绑在一起。
-    - **三份独立的设计方案与会话的提议**（2026-12-03；三个提示词相同的 agent 各自给出，都没有跑过；全文与对比在 `lookup_design/`，第 16 节）。没有定：concept D 已答复六个问题并提了两个前提（下面），会话回了它现在的提议并请它确认五点；之后写成完整设计、过评审、报作者。
+    - **三份独立的设计方案与会话的提议**（2026-12-03；三个提示词相同的 agent 各自给出，都没有跑过；全文与对比在 `lookup_design/`，第 16 节）。没有定：concept D 答复了六个问题、提了两个前提、读了设计稿（都在下面）；完整的设计稿是 `lookup_design/DESIGN.md`，第 8 轮评审在进行，评审之后报作者。
       - 三份都不采用「引擎把另一个 node 已定的 term 平移后交给 kind、由 kind 代入候选」。
       - 三份都主张：所选的 term 里活动 kind 认得的 head，由引擎当成一个新的 node 照常决定，「里面没有活动 kind 认得的 head」这条保证取消；所选的 term 里的 free 与 schematic 变量就是 batch 里同名的变量；stage 0 与 −100 一样，靠走一遍所选的 term 的应用来应用一个决定。
       - 三份都指出：结构项一旦写进候选，它的类型就不在 node 的类型 `T` 里，kind 没法按类型挑候选；「按 head 查 term」给不了这些类型。
@@ -255,7 +255,7 @@
       - 结构的位置上它按 major parent 的链来比类型，不用 coercion；候选对上时它自己把那串 view 写进所选的 term。所以三份方案担心的「少读」在这条链上不会发生；链外的 coercion 它不管。
       - 带下标而表项不提结构、`r` 里又有定不下来的 placeholder：报错可以接受。
       - 结构项里的常量会带 `coercion_args`，不必等用户声明：写一个 `case` 就带上 `HOL/Ctr_Sugar.thy` 给 `case_guard` 等声明的，`NO_MATCH` 也有。所以那条保证要收窄。
-    - **会话现在的提议**（2026-12-03；concept D 当天答复同意这条规则与下面各点，是它的技术看法；完整的设计稿在 `lookup_design/DESIGN.md`，待评审、待报作者）：
+    - **会话现在的提议**（2026-12-03；concept D 当天答复同意这条规则与下面各点，是它的技术看法；完整的设计稿在 `lookup_design/DESIGN.md`，第 8 轮评审在进行、待报作者）：
       - 一条规则：所选的 term 当作「batch 在 prepare 时就已经有的正文」来读。引擎留着 batch 那次 prepare 的两张表（变量名到它的 parameter；−200 写下的类型 parameter 到 prepare 后的 parameter），读所选的 term 时接着用。
       - 由此，所选的 term 里的变量是 batch 的变量；所选的 term 里写的类型 parameter（写在常量的类型上，或写在类型是 parameter 的 `_type_constraint_` 上）是 batch 的那个 parameter，不取新实例。这就是前提乙。
       - E(C) 定义成「−200 当时若已知各个决定会写出的 batch」，kind 写的这些 parameter 留在里面；R1 的审计照此写 E(C)。
@@ -271,7 +271,30 @@
       - 所选的 term 里的 constraint 只有一种：kind 自己写的、类型是一个 parameter 的。
         - concept D 答：用户写的 constraint 它从拷贝里去掉；为了不丢意思，它在 −200 给原处与拷贝里的同一个常量各套一个类型是同一个 parameter 的 constraint，把拷贝绑到原处。
       - 所选的 term 里的常量可以不写类型（`dummyT`），引擎按声明的类型取新实例。concept D 答：要用（view 链上的常量与类型由参数决定的常量）。
-      - 还没有问清的一点：R5 里 kind 要把 `args ()` 给的 `r`（loose `Bound` 是相对 node 的下标）与它按层号记下的结构项比较，两者怎样对齐（把 node 的 binder 层数告诉 kind，是一种做法）。
+      - `args ()` 给出的参数里指向外层 binder 的 `Bound` 也写成层号，与所选的 term 同一种写法；R5 里 kind 把 `args ()` 给的 `r` 与它记下的结构项比较时两边对得上。
+        - concept D 答：同意。它请条文写明：这两处的值是层号，不能交给按下标理解的函数。
+    - **concept D 读完设计稿后的意见**（2026-12-03 02:16 UTC，技术看法，D 区没有代码、没有跑过）。设计稿已照改；没有定的两条写在设计稿 4.9，交第 8 轮评审。
+      - 设计稿新加给 kind 的四条保证它都守得住。
+        - 层号指的 binder 包住该 head 的每个 node（它那边还欠一条范围规则）。
+        - 所选的 term 里写明的类型只有设计稿列的三种。
+        - 一个 placeholder 有几个 node 时，类型由参数、变量、写明的 parameter 决定（由构造成立）。
+        - 没有无穷的链：一个 placeholder 的候选里只会出现比它先建出来的 placeholder。
+      - 它要写明的一处：「不是 parameter 的类型变量取新实例」说的是 schematic 类型变量；fixed 的类型变量（`TFree`）原样留着。
+        - 它从 context 取的候选是检查过的项，常量上带着 fixed 类型变量；这类候选里 free 变量上的类型它去掉，由 batch 的变量表给。
+      - **没有定：concept 的一种候选违反两条留下来的保证。** 这种候选是一个常量直接作用到 node 的参数上（如 `times x y`），是被顶替的记号最常走的路。候选是哪个常量由用户的库定，kind 没法由构造避开。
+        - 第一条保证：「所选的 term 作用到参数之后不以 `Cons`、`Nil` 为头」。某个 concept 把 `#` 或 `[]` 用作自己的记号后，导入它的 theory 里每个 `x # xs` 都是一个 placeholder，由类型定成 `List.Cons`。引擎生成约束时还不知道它是 `Cons`，第 2 节第 14 条的规则（尾部是等式）没有用上。
+        - 第二条保证：收窄后的「node 的参数不落在带 `coercion_args` 条目的常量所管的 operand 里」。这种候选的常量若带条目，node 的参数正是它管的 operand。
+        - 第二条何时碰到：stock 的 HOL 里带条目的常量都不带记号；用户给带记号的常量声明了条目（`HOL/ex/Coercion_Examples.thy` 对 `uminus`、`plus` 这样做），而某个 concept 顶替了那个记号。
+        - 出路有两类。引擎容下：决定时把相应的 insertion point 改成不许插入，即把从它下来的约束改成等式；是否 sound、开销多大，没有人查过。concept 拒绝：不许顶替 `#`、`[]`，顶替带条目的常量的记号时报错。
+        - concept 拒绝是用户看得见的新的拒绝，由作者定。
+      - 它的 kind 怎样比类型（设计稿第 7 节的例子已照改）。
+        - 比的是一对：（结构项的类型，node 的类型）对（候选记下的结构类型，候选记下的其余部分）。
+        - 判一个候选「匹配」时，读到的类型里的 parameter 当作固定的；判它「还剩下」时才允许它们被实例化。
+        - 只剩一个候选时当场 `Decide`，不等所选的 term 里面的 placeholder；剩两个以上才 `Wait`。
+        - 最后一轮答还剩下的候选里最先的那个；最靠前的几个彼此没有先后时不 `Choose`，交 `report`。
+      - 带下标而表项不提结构：报错的范围比它上次说的宽。凡 `r` 的 concept 在 −200 定不下来而候选里又有不提结构的表项，它在 −200 报错。
+        - 原因：那时 `r` 必须作 node 的参数才有约束给它定型，而每个候选都得用它恰好一次。
+      - 只标记不加前提的写法 `t ⟦structure: C K⟧` 被 binder 限住范围时，`K` 不在 batch 里，它的类型要等某个含它的候选被选中才开始推断，所以那些符号只能在最后一轮定。它接受这一点。
 
 尚未实测的：
 10. 「theory 头部的 `options` 只对本 theory 生效」在 Isa-REPL 下未测（在 Isabelle-MCP 下已实测成立）。过渡步骤 TR1 靠它，所以必须在 TR1 之前测。
@@ -1710,7 +1733,8 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
   - 其后的剖析与对照：函数级剖析 `profile_before.txt` 与分阶段计时 `phases_before.txt`（theory `Prof2.thy`）；三种求解方式在 N = 1 到 40 上的耗时与读数 `solvers_new_bounds.txt`（theory `Meas.thy`），由它选界限的脚本 `budget.py`；新旧三份原型的同场对照 `compare.txt`（theory `Meas2.thy`，汇总脚本 `summary.py`）。文件名里带 `loaded_machine` 的是机器忙时量的，只作参考。
 - `stage0b/`：阶段 0b（deferred node 的原型）：两步的任务书 `BRIEF.md`、`BRIEF_step2.md`；第一步的报告 `REPORT_step1.md`（第 3 节是它交回的 22 处缺口）；node 代码的变异检查结果 `mutants_nodes_report.txt`；启动 prover 后降它优先级的脚本 `nice_prover.sh`。
 - `afp_sizes/`：AFP 里命题字符串大小的静态统计（第 3 节第 14 条）：脚本 `scan.py`、`hist.py`，直方图 `hist_afp.txt`（每行是「词数 个数」）。
-- `lookup_design/`：「所选的 term 的条件怎样容下 concept 的记号」（第 3 节第 16 条）：任务书 `BRIEF.md`，三份独立的设计方案 `design_a8ebd.md`、`design_ad4fe.md`、`design_ae4f3.md`，会话的对比与给 concept D 的六个问题 `SYNTHESIS.md`。
+- `lookup_design/`：「所选的 term 的条件怎样容下 concept 的记号」（第 3 节第 16 条）：任务书 `BRIEF.md`，三份独立的设计方案 `design_a8ebd.md`、`design_ad4fe.md`、`design_ae4f3.md`，会话的对比与给 concept D 的六个问题 `SYNTHESIS.md`，会话的设计稿 `DESIGN.md`（没有定的两条在它的 4.9）。
+- `round8/`：设计稿 `lookup_design/DESIGN.md` 的评审（第 8 轮）：任务书 `BRIEF.md`；评审意见、辩护与裁定在评审完成后写在这里。
 - `mutants_rerun/`：小尺寸的改动之后重跑全部变异体的任务书 `BRIEF.md`。
 - 原型的实测读法：`contrib/coercion/prototype/readings_*.txt`。
 - 计时的实测（13.4）：`contrib/coercion/prototype/timing_gates.txt`（不进仓库；由 `Coercion_Prototype_Gates.thy` 重新生成）。
