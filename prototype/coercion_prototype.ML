@@ -79,6 +79,7 @@ sig
   val small: int Config.T
   val sweeps: int Config.T
   val sweeps0: int Config.T
+  val takeover: int Config.T
   val check_mode: string Config.T
   val add_coercion: term -> Context.generic -> Context.generic
   val add_type_map: term -> Context.generic -> Context.generic
@@ -267,6 +268,8 @@ val solver = Attrib.setup_config_string \<^binding>\<open>coercion_prototype_sol
 val small = Attrib.setup_config_int \<^binding>\<open>coercion_prototype_small\<close> (K 256);
 val sweeps = Attrib.setup_config_int \<^binding>\<open>coercion_prototype_sweeps\<close> (K 10);
 val sweeps0 = Attrib.setup_config_int \<^binding>\<open>coercion_prototype_sweeps0\<close> (K 256);
+(*for the tests: "auto" hands over at the fixpoint of the sweeps with this number (never: ~1)*)
+val takeover = Attrib.setup_config_int \<^binding>\<open>coercion_prototype_takeover\<close> (K ~1);
 
 (*for tests (T14) of the incremental version: "none"; "against_sweep": it checks its forced steps
   and maintained data against a sweep at every fixpoint; "rounds_by_sweep": it computes every round
@@ -3387,13 +3390,16 @@ fun infer_decisions report ctxt raw_ts =
               fun at p = (p, saved_counts (#counts env));
               val point = Unsynchronized.ref (at (0, Vartab.empty: chosen, st));
               fun incremental () = solve_fast env (nodes_of fast_nodes) (#1 (! point));
+              val left = Unsynchronized.ref (Config.get ctxt takeover);
+              fun fixpoint p =
+                (point := at p; if ! left = 0 then raise OVER_BUDGET else left := ! left - 1);
             in
               if n > Config.get ctxt small then incremental ()
               else
                 (budget :=
                   ! sweep_reads + ! pass_reads + Config.get ctxt sweeps * n +
                     Config.get ctxt sweeps0;
-                 solve_by env (nodes_of reference_nodes) (fn p => point := at p) st
+                 solve_by env (nodes_of reference_nodes) fixpoint st
                    handle OVER_BUDGET => (budget := ~1; #2 (! point) (); incremental ()))
             end;
           val st3 =

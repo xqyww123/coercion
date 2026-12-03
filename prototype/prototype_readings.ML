@@ -19,8 +19,7 @@ sig
   val conclude: Proof.context -> string -> string list -> unit
   val check_lines: Proof.context -> string -> string list -> unit
   val same_result: Proof.context -> term Exn.result * term Exn.result -> bool
-  val auto_takes_over: int -> Proof.context -> Proof.context
-  val takeover_bounds: int list
+  val takeovers: (string * (Proof.context -> Proof.context)) list
   val check_properties: Proof.context -> string option -> Input.source list -> unit
   val compare_all: Proof.context -> string -> Input.source list -> unit
   val compare_pattern_all: Proof.context -> string -> Input.source list -> unit
@@ -66,12 +65,18 @@ fun engine new = Config.put Coercion_Prototype.enabled new;
 fun pattern_mode ctxt = Proof_Context.set_mode Proof_Context.mode_pattern ctxt;
 
 (*the solver "auto" with the sweeps of the reference solver on every batch, until they have read
-  k constraints or parameters*)
-fun auto_takes_over k =
+  k constraints or parameters, or until they reach their fixpoint number k*)
+fun auto_sweeps reads =
   Config.put Coercion_Prototype.solver "auto" #> Config.put Coercion_Prototype.small 1000000 #>
-  Config.put Coercion_Prototype.sweeps 0 #> Config.put Coercion_Prototype.sweeps0 k;
+  Config.put Coercion_Prototype.sweeps 0 #> Config.put Coercion_Prototype.sweeps0 reads;
 
-val takeover_bounds = [0, 6, 12, 24, 48, 96, 192, 384];
+val takeovers =
+  map (fn k => ("after " ^ string_of_int k ^ " reads", auto_sweeps k))
+    [0, 6, 12, 24, 48, 96, 192, 384] @
+  map (fn k =>
+      ("at fixpoint " ^ string_of_int k,
+        auto_sweeps 1000000000 #> Config.put Coercion_Prototype.takeover k))
+    (0 upto 5);
 
 val text = Syntax.implode_input;
 fun read ctxt src = Exn.result (fn () => Syntax.read_term ctxt (text src)) ();
@@ -284,8 +289,7 @@ fun failed_properties ctxt extra src =
     (*T14 (d): the solver "auto" reads the text the same wherever its sweeps stop and the
       incremental solver takes over*)
     fun takes_over () =
-      takeover_bounds |> get_first (fn k =>
-        differ (reading, read (auto_takes_over k new) src));
+      takeovers |> get_first (fn (_, auto) => differ (reading, read (auto new) src));
 
     fun failed (name, property) =
       (case Exn.result property () of

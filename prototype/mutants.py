@@ -335,9 +335,11 @@ MUTANTS = [
     ("auto_forgets_chosen",
      "the incremental solver takes over without the parameters that the sweeps chose",
      "T14 (d), fc x8 ∧ fe y8 ∧ x8 = y8 (E2 instead of E4)",
-     "                 solve_by env (nodes_of reference_nodes) (fn p => point := at p) st",
-     "                 solve_by env (nodes_of reference_nodes)\n"
-     "                   (fn (n, _, st) => point := at (n, Vartab.empty, st)) st"),
+     "              fun fixpoint p =\n"
+     "                (point := at p; if ! left = 0 then raise OVER_BUDGET else left := ! left - 1);",
+     "              fun fixpoint (n, _, st) =\n"
+     "                (point := at (n, Vartab.empty, st);\n"
+     "                 if ! left = 0 then raise OVER_BUDGET else left := ! left - 1);"),
     ("auto_counts_twice",
      "the counts are not put back when the incremental solver takes over",
      "T11, the counts of vmul ((λt. ldot_val t) (mk k)) y1 = r ∧ sqrt n = 0",

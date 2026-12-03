@@ -220,10 +220,8 @@ fun counts ctxt srcs =
     val shared = filter_out (equal "parameters visited for condition 3" o #1);
     val solvers =
       ("the solver of the context", ctxt') ::
-        map (fn k =>
-            ("the solver \"auto\" taking over after " ^ string_of_int k ^ " reads",
-              Prototype_Readings.auto_takes_over k ctxt'))
-          Prototype_Readings.takeover_bounds;
+        map (fn (name, auto) => ("the solver \"auto\" taking over " ^ name, auto ctxt'))
+          Prototype_Readings.takeovers;
     fun differs src =
       let val cs = get reference src in
         solvers |> get_first (fn (name, ctxt'') =>
