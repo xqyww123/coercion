@@ -238,14 +238,31 @@
         - 所以按层数差平移 `Bound` 总有意义。两种做法：引擎按查询方的位置调好再返回（每个 loose `Bound i` 改成 `Bound (i + 查询方的层数 − 决定处的层数)`，只做算术，不验证；它倾向这种）；或引擎返回 term 与决定处的层数，并把查询方 node 的层数告诉 kind。
         - 它那边还缺一条规则（它的待办）：结构项里含 −200 定不下来的 placeholder 时，标记的范围按各候选提到的 bound 变量里最靠里的那个定。
       - 各份拷贝同答：成立。候选列表属于 head、只记一份；它的 kind 在 `examine` 与 `examine_final` 里都先查自己这个 head，已有决定就照它答（请把这一条写进 kind 的约定）；各份拷贝的类型由同一个 parameter 绑在一起。
-    - **三份独立的设计方案与会话的提议**（2026-12-03；三个提示词相同的 agent 各自给出，都没有跑过；全文与对比在 `lookup_design/`，第 16 节）。没有定：提议与六个问题已发给 concept D，等它答复。
+    - **三份独立的设计方案与会话的提议**（2026-12-03；三个提示词相同的 agent 各自给出，都没有跑过；全文与对比在 `lookup_design/`，第 16 节）。没有定：concept D 已答复六个问题并提了两个前提（下面），会话回了它现在的提议并请它确认五点；之后写成完整设计、过评审、报作者。
       - 三份都不采用「引擎把另一个 node 已定的 term 平移后交给 kind、由 kind 代入候选」。
       - 三份都主张：所选的 term 里活动 kind 认得的 head，由引擎当成一个新的 node 照常决定，「里面没有活动 kind 认得的 head」这条保证取消；所选的 term 里的 free 与 schematic 变量就是 batch 里同名的变量；stage 0 与 −100 一样，靠走一遍所选的 term 的应用来应用一个决定。
       - 三份都指出：结构项一旦写进候选，它的类型就不在 node 的类型 `T` 里，kind 没法按类型挑候选；「按 head 查 term」给不了这些类型。
       - 会话提议的方向（其中两份的主干）：引擎把所选的 term 当作写在 node 那个位置上的正文来读（在 node 的 binder 之下，所以候选可以带 loose `Bound`）；node 视图加一个只读入口 `var_typ: term -> typ option`，问一个 `Bound`、free 变量或 schematic 变量当前的类型，读过的类型变了就再检查这个 node；结构项写在候选里，node 的参数只留运算数；「每个参数恰好用一次」照第 2 节第 19 条留着。
       - 第三份的另一条路：所选的 term 保持闭的，结构项里的变量仍作 node 的参数（类型照旧经 `T` 传给 kind），「恰好用一次」对「没写类型的变量」放宽，另加一个按 head 查已定的闭项的入口。会话没有取它：它要 kind 守一条细的类型条件，并使作用域里每个结构项的每个变量都成为每个记号 node 的参数。
-      - 两份主干相同的方案之间没定的一处：同一个 placeholder 的几个 node，是由引擎规定「一个 placeholder 只有一个决定」并按 binder 层数差平移，还是每个 node 各问一次、由 kind 自己平移。取决于 concept D 对「一个 placeholder 在 batch 里有几个 node」的回答。
       - 这个方向新带来的一种报错（不是另一种读法）：所选的 term 给 batch 里某个变量加了上界，而此前的 choice step 已把它的类型取得太高；E(C) 读得出。
+    - **concept D 的答复**（2026-12-03，技术看法，D 区没有代码、没有跑过）。它接受会话提议的方向，条件是两个前提；做不到时它宁可把结构项留作参数（第三份的路）。
+      - 它更正了自己前一天的话：结构项作 node 的前导参数原是为了三件事。结构项的类型进 node 的类型 `T`，kind 才能按类型挑候选；一个标记的结构项只有一个类型，被抄到几处时各份与标记那一处共用一个 parameter；结构项里外的 view 由正式的推断来补。
+      - 前提甲：kind 要读得到每个来源的结构项当前的类型，复合的（`quotient N`、`G.sub H`）也要。它在 −200 给每个标记的结构项挂了一个 parameter `?k`，要一个入口问「这个类型现在实例化成什么」。
+      - 前提乙：所选的 term 里那份结构项的类型必须等于标记那一处的类型。例：`assumes "group free_grp" (structure) shows "x * y = y * x"`，`free_grp :: 'a group` 是多态常量；候选 `monoid.mult (group.monoid free_grp)` 里的 `free_grp` 若取新实例，读出来的 `*` 就不在假设说的那个群上，而且不报错。所以它要能在所选的 term 里写 batch 里已有的 parameter，并且不被换成新实例。
+      - 同一个 placeholder 在 batch 里作几个应用的 head：通常一个；可以好几个（某个符号在 −200 只剩一个候选时当场换成条目，结构项原样抄进去，几处可以在不同的 binder 深度）；可以一个都没有（只标记不加前提的写法 `t ⟦structure: C K⟧` 被 binder 限住范围时，−200 当场去掉标记，`K` 里未定的 placeholder 只出现在别的候选里）。
+      - 候选里的 loose `Bound` 相对 placeholder 被建出来的位置。它要「一个 placeholder 只有一个决定、由引擎平移到每个出现处」，并保证这些 `Bound` 指的 binder 包住每个出现处（它那边还欠一条规则）。
+      - 只给类型、不给 term 够用（有前提甲时）。R5 里它要知道里面那个 placeholder 定成了哪个候选时，读那个 placeholder 的类型自己重算：它的决定是 node 类型的纯函数；条件是一个 placeholder 只有一个决定，类型没定全时它可以答 `Wait`。
+      - 结构的位置上它按 major parent 的链来比类型，不用 coercion；候选对上时它自己把那串 view 写进所选的 term。所以三份方案担心的「少读」在这条链上不会发生；链外的 coercion 它不管。
+      - 带下标而表项不提结构、`r` 里又有定不下来的 placeholder：报错可以接受。
+      - 结构项里的常量会带 `coercion_args`，不必等用户声明：写一个 `case` 就带上 `HOL/Ctr_Sugar.thy` 给 `case_guard` 等声明的，`NO_MATCH` 也有。所以那条保证要收窄。
+    - **会话现在的提议**（2026-12-03，已发给 concept D）：
+      - 一条规则：所选的 term 当作「batch 在 prepare 时就已经有的正文」来读。引擎留着 batch 那次 prepare 的两张表（变量名到它的 parameter；−200 写下的类型 parameter 到 prepare 后的 parameter），读所选的 term 时接着用。
+      - 由此，所选的 term 里的变量是 batch 的变量；所选的 term 里写的类型 parameter（写在常量的类型上，或写在类型是 parameter 的 `_type_constraint_` 上）是 batch 的那个 parameter，不取新实例。这就是前提乙。
+      - E(C) 定义成「−200 当时若已知各个决定会写出的 batch」，kind 写的这些 parameter 留在里面；R1 的审计照此写 E(C)。
+      - 前提甲：node 视图加一个只读入口（暂名 `inst: typ -> typ`），读一个用 batch 的 parameter 写的类型现在实例化成什么；读过的类型变了就再检查，备忘的 key 记下读过什么。有了它，上面的 `var_typ` 也许不需要。
+      - 一个 placeholder（schematic 变量的 head）只有一个决定：最先被应用的答案成为它的决定，它的其余 node 都取这个决定；batch 里一个 node 都没有的 placeholder 在它第一次作为 node 出现处照常被检查。它的各个 node 照 prepare 原样共用类型。
+      - 「所选的 term 里没有带 `coercion_args` 条目的常量」收窄成「node 的参数不落在这种常量（条目不是 `0`）所管的 operand 里」。
+      - 请 concept D 确认的五点：loose `Bound` 改写成从最外层数起的层号（这样一个决定与位置无关，引擎在每个出现处换成那里的下标）；有了 `inst` 还要不要问变量的类型；它保证所选的 term 作用于参数之后的类型由参数、变量和写明的 parameter 决定（各个 node 共用类型时才不会与 E(C) 不同）；所选的 term 里除它自己写的 parameter constraint 之外不带 constraint；要不要允许常量不写类型。
 
 尚未实测的：
 10. 「theory 头部的 `options` 只对本 theory 生效」在 Isa-REPL 下未测（在 Isabelle-MCP 下已实测成立）。过渡步骤 TR1 靠它，所以必须在 TR1 之前测。
