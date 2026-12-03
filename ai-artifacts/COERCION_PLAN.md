@@ -302,11 +302,23 @@
 到时要报给作者的：
 11. dot_syntax 已获批的开销（11.1）：原型实测若超过，报给作者（他也是 dot_syntax 的所有者）。
 
-别的会话托付的（concept D，2026-12-01）：
+别的会话托付的（concept D；第 12、13 条 2026-12-01，第 17 条 2026-12-03）：
 12. 引擎进补丁之前（阶段 1），把 concept D 的一步规格裁定里列出的文本对着引擎跑一遍，或让 concept D 来跑。
     - 文本清单在 MLML 的 `ai-artifacts/concept_D_step_design_team_2026-11-30/round4/SAFETY_RULING.md` 第 (5) 部分第 3 项：十段文本加一个 batch、另八段文本、`H = M ∧ units (if b then H else G) = {}` 的两种顺序、它的 76 行测试。
     - 背景：concept 在 stage −200 的那一步单独对一个参数做普通类型推断来给它归类；它已改成不让这个推断把 concept 类型给一个「类型推断之前类型未知」的 term。改之前，有的文本引擎单独读得出、加上那一步却报错。
 13. 7.1 的那个导出（普通类型推断的 walk，冲突时的动作作为参数）concept D 也想用，好让它那一步的单独推断失败时不构造报错文本。已答复：这个导出是引擎自己要用的，随引擎进补丁而存在；名字由作者定。
+17. **concept 在 −200 的那一步「读复合的参数」的现行做法对引擎的前提**（concept D 2026-12-03 03:22 UTC 之后知会）。那一步对一个复合的参数（如 `monoid.Units (id G)`、`if b then G else G'`）本身做一次普通类型推断来给它归类。
+    - 作者已确认那一条。他对会话 concept D 说的话（会话在它的转录里核过）：2026-12-02 10:22 UTC「run an Opus agent to verify 若通过，我确认」；2026-12-03 03:22 UTC「我的指令很明确。如果 the verification 通过了，就视为我给了确认。」。concept D 报告验证在 2026-12-02 通过；会话没有自己核这个结果。
+    - 现行的做法在 MLML 的 `ai-artifacts/concept_D_step_design_team_2026-11-30/round6/DESIGN_v4.md`（第 2、3 部分）与 `round6/OPTIMIZE_v4.md`；模型与测试在 `round6/model_v5/`。
+    - 它调 `Type_Infer_Context.prepare` 与 `Type_Infer_Context.infer_types`，要这两个入口保持现在的行为。这已是本计划的条文（第 0 节、7.1、11.2）。
+    - **引擎进补丁之前要做的**：在引擎上重跑 `round6/model_v5/` 里带原型的那些 theory（清单在 DESIGN_v4 第 8 部分第 3、4 条与 OPTIMIZE_v4 第 5 部分）。它说「带不带那一条，引擎读得出的文本读法相同」是在原型的五稿上实测的，没有证明。
+    - **node 的接口定稿之后要做的**：它把 deferred node 当作「类型留待以后决定的子项」，在它的拷贝里把 node 的结果类型固定住（DESIGN_v4 3.17）；这一条要对着定稿的接口重看。
+      - 会话已提醒它：照第 16 条的提议，一个决定还会把所选的 term 里写的 batch 变量与 parameter 的类型同 node 的类型连起来，这些连接在 node 未定时的 prepare 结果里看不到。
+    - 它的前提写在 DESIGN_v4 2.5，记作 (E0) 到 (E4)。会话核过两条，已告诉它：
+      - (E0)「引擎照 `prepare` 准备好的 batch 来解，不把 `prepare` 没有连起来的两个类型连起来」：照现行的 11.2 成立；照第 16 条的提议要重看（上一条）。
+      - (E2)「coercion 只插在参数位置与 constraint 和它的 term 之间，不插在 abstraction 的 body 上」：照字面对本引擎不成立。7.3 的四种 insertion point 里，abstraction 的 body（binder 规则）与 operator（F7）不在它列的两种之内。
+      - (E1)、(E3)、(E4) 会话还没有对着第 8 节的性质逐条核；重跑 `model_v5` 时一并核。
+    - 丢类型参数的 view 在原版 coercion 下的那一族读法（带那一条读成更一般的类型，原型带不带都这样读）随那一条一起被作者接受。
 
 ## 4. 原版的问题
 
