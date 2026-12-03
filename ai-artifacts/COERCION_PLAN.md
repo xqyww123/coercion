@@ -98,7 +98,8 @@
     - **会话当时对他说的有两处不准；他知道之后确认仍取放宽**（2026-12-03 09:45 UTC）：「赞同 R1 仍然放宽」。
       - 两处是第 9 轮评审查出、会话实跑确认的（第 3 节第 22 条），会话向他讲了之后问：仍然放宽，还是改成带 node 又需要 coercion 的文本都再解一遍。
       - 上面「所定的内容」那句不够：引擎还保留着每个 node 被决定时自己的 operand 类型，作为它的参数的类型的上界。只说「已经取定的类型保持不变」，会把一些文本的读法说错。
-      - 「只在决定之前有类型被从上方取了值的文本上不同」说窄了：只做过从下方取值的 choice step、甚至一个 choice step 都没做过的文本，读法也可以不同于引擎直接读 E(C)。受影响的类型仍是当时说的那两类：没写类型的变量，没有带类型下界的多态常量。
+      - 「只在决定之前有类型被从上方取了值的文本上不同」说窄了：只做过从下方取值的 choice step、甚至一个 choice step 都没做过的文本，读法也可以不同于引擎直接读 E(C)。
+      - 他确认时被告知「受影响的类型仍是那两类：没写类型的变量，没有带类型下界的多态常量」。第 10、11 轮查出这也说窄了（第 3 节第 22 条）；第 10 轮查出的部分已在 2026-12-03 告诉他，第 11 轮查出的一处待告知。两轮的裁判都认为这不改变他的决定。
 13. **去掉 `Cons`、`Nil` 的专门规则**（2026-12-03 09:45 UTC）：「赞同去掉这条规则」。
     - 他先问了这条规则（原第 2 节第 14 条）：「为什么？这么搞特殊是不是不太好？coercion 引擎加载时有 List theory 了吗？」会话答了三问并建议去掉，另列了「改成声明式」与「保持现状」。
     - 所定的内容：引擎不认识任何 HOL 常量；list 像别的嵌套项一样读。
@@ -233,7 +234,14 @@
     - 读法不同于引擎直接读 E(C) 的文本，比当时说的宽。
       - 只做过从下方取值的 choice step：上面的 `csame x9 i`。
       - 一个 choice step 都没做过：`hh x9 n`（`hh :: 't ⇒ 't ⇒ 'r`，第二个 operand 不许 coercion，`n :: nat`）读成 `x9 :: nat`，E(C) 读成 `x9 :: real`（实跑）。
-      - 受影响的类型仍是那两类：没写类型的变量；没有带类型下界的多态常量（实跑 `csame undefined i`）。
+      - 差别从哪里开始（第 10、11 轮；设计稿 6.4，只有概要的论证）：
+        - 文本里没有带类型的东西从下方约束它的类型或类型的一部分：没写类型的变量；`THE`、`undefined`、`[]`、数字这类多态常量的实例（实跑 `csame undefined i`）；
+        - 一种 coercion 之后的类型：目标类型里有源类型里没有的类型变量的 coercion 不从下方约束什么（agent 实跑）；
+        - 所选的 term 带进来的这样的类型；
+        - head 在某个 operand 不许 coercion，而它声明的类型在那里不是「只出现这一次、sort 是 `{}` 或 `type` 的类型变量」（实跑四种，每个变量都写了类型）。
+      - 差别可以波及这些类型约束到的任何类型，带类型下界的也在内。
+      - 直接读 E(C) 也可以在带 node 的文本读得出的地方报错（实跑 `x = q ∧ hq x r`）。
+      - 今天的两个使用方碰不到后两种起点。
     - 带 node 的文本还可以在 E(C) 读得出的地方报错，情形比 11.8 写的多（实跑三例：`hh i n`；`on_ib f9 ∧ cnode f9 ∧ sqrt k0 = 0`；`finite (insert n S9) ∧ dot_smem S9 r`）。这在现行计划下就是如此。
     - 第 18 条的另外两条出路的代价因此也变了：见那里。
 
@@ -406,11 +414,52 @@
       - 审计（4.5）：只比「相对于选择的 E(C)」看不出决定之前做错的选择；要另记直接读 E(C) 的预期结果，并对着普通类型推断断言那两条不带「相对」的性质。
       - 增量求解器少一种日志项：一个已经在约束里的 parameter 在某个决定时变成变量的 parameter。
       - 裁定的下一步：会话照 D.1 到 D.11 改设计稿，再做一轮短的评审（第 10 轮）。作者已确认仍取放宽（第 22 条），所以照此进行。
+      - 设计稿已照 D.1 到 D.11 改完（2026-12-03 10:00 UTC），交第 10 轮（下一条）。
+        - 探针 9 补跑过了：把那个 kind 做成「类型都定下时回答全部 node，否则只定给它的第一个」之后，两种书写顺序读法不同（`xs :: real list` 对 `xs :: nat list`），与裁定的预言一致。所以给 `examine_final` 加那条保证。
+    - **第 10 轮评审的结果**（2026-12-03 11:17 UTC 读到，`round10/JUDGE.md`；评的是照第 9 轮改过的第 6 节、4.5 的定义与审计、第 5 节被引用的保证）。仍没有通过：14 条意见，12 条成立，2 条部分成立。没有一条要改引擎，没有一条要作者决定。评审各方没有跑代码。
+      - 4.5 的定义还漏了一类 parameter：引擎读一个所选的 term 时新建的那些（常量的实例、slot、新变量、kind 写的 parameter）。E(C) 若把它们重新建一遍，choice step 在最后一个决定之前给它们取的值就丢了，陈述不成立（手算两段文本）。修法：定义里改成一句「引擎在 E(C) 的某处建过的每个 parameter，在 E(C) 里就是那同一个」。
+      - 陈述的范围要写明：它说的是由求解器读的文本；stage 0 与 7.1 的尝试读的文本，由那条不带「相对」的性质管。
+      - 第 5 节「所选的 term 作用于参数之后怎样定型」那条保证，对 placeholder 说的「head 的 prepare 之后的类型」是一个光秃秃的 parameter，什么也排除不了。修法：把「head 的类型」定义清楚（placeholder 是它写下的类型）。
+      - 给 `examine_final` 的那条保证没有管到 `batch ()` 的一个成员内部各部分的次序。修法：改成「不依赖引擎把 batch 交给它时的次序」。
+      - 6.4「受影响的类型」那一段不成立：带类型下界的类型读法也可以不同。改成只说「差别从哪里开始」，仍然只是概要的论证。
+        - 差别可以从这些地方开始：没写类型的变量；文本里没有带类型的东西从下方约束它的多态常量；目标类型里有源类型里没有的类型变量的 coercion；所选的 term 带进来的类型；一个 node 的类型把「不许 coercion 的 operand」同另一个 operand 绑在一起。从那里可以波及它们约束到的任何类型。
+        - 直接读 E(C) 也可以在带 node 的文本读得出的地方报错。
+        - 这些要告诉作者（裁定的 O.1：只是告知，不要他决定）。
+      - 6.5 引了三处实跑来说「E(C) 读得出」，那三处实跑其实没有显示 E(C) 的读法（探针里 E(C) 是从推断的结果取的，推断报错就取不到）。要把那三段写明了的文本单独跑一遍。
+      - 审计：交出的东西里要加上「引擎生成的已决定的应用」；第 1 项检查只对求解器读的文本做；第 2 项检查要有「直接读 E(C) 报错」这一种结果。
+      - 裁定的下一步：先在今天的原型上跑它 Part F 的探针 1 到 9，再照 D.1 到 D.11 改，然后只对改过的文字再做一次更小的评审（一位评审者加一位裁判）。
+      - 会话已实跑探针 2、4、7、9（`round10/probes/r10_probes.txt`，三个求解器相同），都与裁定的预言一致；探针 1、3、5、6、8 还没有跑。
+        - 每个变量都写了类型、读法仍不同：`hh i (id n)`（`i :: int`，`n :: nat`）读成 `c2r (real_of_int i) (real_of_int (id (int n)))`，直接读 E(C) 是 `c2r (real_of_int i) (real (id n))`。
+        - 带 node 的文本读得出、直接读 E(C) 报错：`x = q ∧ hq x r`（`q :: rat`，`r :: real`，`hq` 定成 `=`）读成 `complex_of_real x = complex_of_rat q ∧ x = r`；E(C) `x = q ∧ x = r` 报 E4。
+        - 第 9 轮探针 5、6、7 的 E(C) 单独读都读得出（那三段带 node 的文本是报错）。
+      - 现状（2026-12-03 11:20 UTC）：设计稿已照 D.1 到 D.11 改完；对改过的文字的小评审（第 11 轮，`round11/`）在进行。
+      - 探针 1、3、5、6、8 由一个后台 agent 跑完（任务书 `round10/probes/BRIEF_remaining.md`，theory `R10_Probes_B.thy`，结果 `r10_probes_b.txt`；三个求解器相同；会话没有重跑）。
+        - 3、5、8 与裁定的预言一致。8 说的是：一个「只定它在 `batch ()` 里从左到右遇到的第一个自己的 node」的 kind，不看给它的 node 列表的次序，两种书写顺序读法仍不同。
+        - 1 与 6 照原样写时不是由求解器读的：7.1 的尝试没有失败，读出来的 term 类型不对（`Term.type_of` 不通过）。在文本里加一段需要 coercion 的合取项、使尝试失败之后，求解器读出的与预言一致。
+        - 原因（agent 读代码所得，没有另行验证）：原型的尝试应用一个决定时，只把所选的 term 的类型同 node 的类型 unify，不看所选的 term 的内部。对现行 11.2 许可的所选的 term（自身类型完整的闭项）这没有差别；这两个探针的 kind 给的是内部类型还没定的 term，是照设计稿的读法写的。
+        - 这印证了设计稿 4.7 的那一条：stage 0 与尝试也要走一遍所选的 term 的应用。在那之前，原型上不能用「内部类型没定」的所选的 term 来测尝试。
+        - 探针 1 里直接读 E(C) 的那一半：今天的 E(C) 写出函数把所选的 term 的类型全换成 `dummyT`，丢了 kind 写的 parameter，读出来与预言不同；把那个类型作为 constraint 放回去之后与预言一致。
+      - concept D 确认（它的话）：它每个候选里每个常量的类型都写明，类型自带的候选也一样（把声明里的 schematic 类型变量换成属于该 placeholder、该候选的 parameter），所以「一个 placeholder 有几个 node」那条保证它守得住。它同意「head 的类型」对 placeholder 指它写在上面的类型，也同意 `examine_final` 的新保证。
+    - **第 11 轮评审的结果**（2026-12-03 12:14 UTC 读到，`round11/JUDGE.md`；一位评审者、一份辩护、一位裁判，评的是第 10 轮之后改过的文字）。**通过**：裁定说第 6 节连同它所依据的部分，在照它 Part D 的措辞改过之后通过，不需要再评一轮。三条意见都成立，都是措辞；没有一条要改引擎，没有一条要作者决定。
+      - 裁定里的例子，会话实跑了探针 1 到 4（`round11/probes/r11_probes.txt`，三个求解器相同），连同对照组全部与预言一致。探针 5 没有跑。
+      - 意见一：「差别从哪里开始」的第三处说窄了。不只是「node 的类型把不许 coercion 的 operand 同另一个 operand 绑在一起」，而是：head 在某个 operand 不许 coercion，而 head 声明的类型在那里不是「只出现这一次、sort 是 `{}` 或 `type` 的类型变量」。
+        - 实跑的三种（每个变量都写了类型）：那里是固定的类型，`hint1 (id n)`，`hint1 :: int ⇒ bool`，读成 `pint (id (int n))`，直接读 E(C) 是 `pint (int (id n))`；那里的 sort 带 type class，`hs (id n)`，同上；那里的类型变量与结果共用，`app2 (hr g) n`，读成 `app2 (λx. id g (int x)) n`，E(C) 读成 `app2 (id (λx. g (int x))) n`。
+        - 对照组：那里是只出现一次的类型变量时，或 head 没有条目时，读法与 E(C) 相同。
+        - dot_syntax 的 carrier 在它不许 coercion 的每个 operand 上都是这样一个类型变量，concept 的 placeholder 没有条目，所以今天没有使用方碰到。
+      - 意见二：placeholder 自己写的类型里不能有「不是 parameter 的 schematic 类型变量」：Pure 的 prepare 把它当固定的，设计稿的规则 2 却把它换成新 parameter，两边读法不同。加一句保证。
+      - 意见三：审计要交出的东西里，要加上「读出这段文本、或以它的报错告终的那次推断」的 node 表（stage 0、尝试、求解器都算，应用失败的决定也算）。
+      - 设计稿已照 Part D 改完。第 6 节的评审（第 9 到 11 轮）到此结束。
+      - **设计稿现在还差的**：作者对第 20、21 条的决定；concept D 提的两点（某个候选不用某个参数；`report` 不报错时留下没定的 node）；然后把整个接口改动报作者批准，批准之后才写进第 11 节、才在原型里实现。
     - **concept D 当天稍后提的三点**（2026-12-03 08:04 UTC 之前收到；技术看法；第 9 轮评完再处理）。
       - **没有定：「某个候选不用某个参数」引擎容不容得下。** 它那边重推规则的小组（裁定在 MLML 的 `ai-artifacts/concept_D_notation_rewrite_team_2026-12-03/RULING_R.md`，3.3 的 E1 (b) 是它对宿主引擎的十四条要求）查出：上面记的「`r` 的 concept 在 −200 定不下来而候选里有不提结构的表项时，它在 −200 报错」不是 concept 自己的规则。
         - concept 要的是引擎容得下「某个候选不用某个前导的拷贝」：有几个来源时每个候选只用自己的那一个；表项不提结构的候选不用 `r`。
         - 引擎现在要求每个参数恰好用一次（第 2 节第 19 条）。引擎若容不下，那个报错就是新的用户可见的限制，要由作者定。
-      - 设计稿第 7 节里「final round 里取还剩下的候选中最先的那个」要照第 5 条改成「不回答，交 `report`」。
+      - 设计稿第 7 节里「final round 里取还剩下的候选中最先的那个」已照第 5 条改成「不回答，交 `report`」。
+      - **没有定：`report` 不报错地返回时，引擎把没定的 node 原样留在输出里**（concept D 2026-12-03 10:38 UTC 之前提的对宿主的要求，它的计划 6.7 的 E1 (d)）。
+        - 用处：有一种读入只问「类型对不对得上」，不要读出来的项（它的 `concept_instance` 用 `can (Syntax.check_terms ctxt) …` 试类型线索）。对这种读入，「类型未定」不算读不通。
+        - 它的做法：给一个函数把 context 换成这种读入用的；在里面，它的 `report` 对「还剩着候选的没定 placeholder」不报错地返回。普通的读入里 `report` 照旧报错。
+        - 这与现行的 11.5 第 5 条不合：那里说每个答案都是 `Wait` 的 final round 以 `Undecided` 调用 `report` 告终，开着 coercion 时没有 node 会未决地离开 −100。设计稿 4.5 也说 E(C) 里没有 node。
+        - 接口定稿时处理。
       - 两处新事实：placeholder 的类型里，结构那一位的新类型变量带 sort `concept`（各候选在那一位都是 concept 类型时），别的新变量是空 sort；带下标按类型读、结构的类型还不知道时，placeholder 一开始就列出每个拥有该类型的 concept 的候选。
 
 尚未实测的：
@@ -1864,6 +1913,8 @@ concept 的记号：`recognize` 是在它的表里查 placeholder `Var`；`exami
 - `lookup_design/`：「所选的 term 的条件怎样容下 concept 的记号」（第 3 节第 16 条）：任务书 `BRIEF.md`，三份独立的设计方案 `design_a8ebd.md`、`design_ad4fe.md`、`design_ae4f3.md`，会话的对比与给 concept D 的六个问题 `SYNTHESIS.md`，会话的设计稿 `DESIGN.md`（没有定的两条在它的 4.9）。
 - `round8/`：设计稿 `lookup_design/DESIGN.md` 的评审（第 8 轮）：任务书 `BRIEF.md`，三份评审意见 `review_1.md` 到 `review_3.md`，五份辩护 `defense_1.md` 到 `defense_5.md`，裁定 `JUDGE.md`；会话实跑裁定 E.1 的 theory `probes/R8_Probes.thy` 与结果 `probes/r8_probes.txt`。
 - `round9/`：设计稿第 6 节（放宽后的 R1 与它的论证）的再评（第 9 轮）：任务书 `BRIEF.md`，两份评审意见 `review_1.md`、`review_2.md`，三份辩护 `defense_1.md` 到 `defense_3.md`，裁定 `JUDGE.md`；会话实跑裁定 Part F 探针 1 到 9 的 theory `probes/R9_Probes.thy` 与结果 `probes/r9_probes.txt`。
+- `round10/`：设计稿第 6 节照第 9 轮裁定改过之后的短评审（第 10 轮）：任务书 `BRIEF.md`，两份评审意见 `review_1.md`、`review_2.md`，三份辩护 `defense_1.md` 到 `defense_3.md`，裁定 `JUDGE.md`；会话实跑裁定 Part F 探针 2、4、7、9 的 theory `probes/R10_Probes.thy` 与结果 `probes/r10_probes.txt`，其余探针的任务书 `probes/BRIEF_remaining.md`。
+- `round11/`：第 10 轮之后改过的文字的小评审（第 11 轮）：任务书 `BRIEF.md`，评审意见 `review_1.md`，辩护 `defense_1.md`，裁定 `JUDGE.md`；会话实跑裁定 Part E 探针 1 到 4 的 theory `probes/R11_Probes.thy` 与结果 `probes/r11_probes.txt`。第 10 轮其余探针的 theory `round10/probes/R10_Probes_B.thy` 与结果 `r10_probes_b.txt`（后台 agent 所跑）。
 - `mutants_rerun/`：小尺寸的改动之后重跑全部变异体：任务书 `BRIEF.md`，每个变异体的结论 `report_final.txt`，过程记录 `progress.md`，查漏网的那一个在哪些读数处交接才改变结果的探针 `probe/`，补了测试之后对照组、那个变异体与五种设置的结论 `after_fix/report.txt`。
 - 原型的实测读法：`contrib/coercion/prototype/readings_*.txt`。
 - 计时的实测（13.4）：`contrib/coercion/prototype/timing_gates.txt`（不进仓库；由 `Coercion_Prototype_Gates.thy` 重新生成）。
