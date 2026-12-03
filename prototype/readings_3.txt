@@ -12,7 +12,7 @@ A1 = A2
   new:   mg A1 = mg A2   [A1 :: ('r, 'v) mdl, A2 :: ('r, 'w) mdl]
 [G0, A1, A2]
   stock: ERROR Type unification failed
-  new:   [G0, mg A1, mg A2]   [G0 :: 'r grpx, A1 :: ('r, 'v) mdl, A2 :: ('r, 'w) mdl]
+  new:   G0 # mg A1 # map mg [A2]   [G0 :: 'r grpx, A1 :: ('r, 'v) mdl, A2 :: ('r, 'w) mdl]
 [A1, A2, G0]
   stock: ERROR Type unification failed: Clash of types "_ grpx" and "(_, _) mdl"
   new:   [mg A1, mg A2, G0]   [A1 :: ('r, 'v) mdl, A2 :: ('r, 'w) mdl, G0 :: 'r grpx]

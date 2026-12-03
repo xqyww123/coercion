@@ -2478,13 +2478,6 @@ fun strip_param_constraints t =
     SOME (A, u) => if Type_Infer.is_paramT A then strip_param_constraints u else t
   | NONE => t);
 
-(*also around the operators of the term, down to its head: the parser puts a position constraint
-  around a constant written by name, and around one written with mixfix syntax*)
-fun strip_param_spine t =
-  (case strip_param_constraints t of
-    f $ u => strip_param_spine f $ u
-  | t' => t');
-
 fun declared ctxt (Free (x, _)) = is_some (Proof_Context.def_type ctxt (x, ~1))
   | declared ctxt (Var (xi, _)) = is_some (Proof_Context.def_type ctxt xi)
   | declared _ _ = false;
@@ -3050,16 +3043,7 @@ fun generate_by (env: env) detect coerce =
                 then insertion_point (T, d --> r) t' st4
                 else clash 1 (K "operator not of function type")
             | _ => (t', unify_eq env (T, d --> r) st4));
-        (*the elements of a list literal share one instance of Cons*)
-        val literal_tail =
-          (case strip_param_spine t of
-            Const ("List.list.Cons", _) $ _ =>
-              (case strip_param_spine u of
-                Const ("List.list.Nil", _) => true
-              | Const ("List.list.Cons", _) $ _ $ _ => true
-              | _ => false)
-          | _ => false);
-        val (u'', st6) = expect (coerce' andalso not literal_tail) (U, d) u' st5;
+        val (u'', st6) = expect coerce' (U, d) u' st5;
       in ((t'' $ u'', r, st6), (u', U, d)) end
 
     (*a node: its head is generated as a leaf, its arguments as the operands of its applications*)

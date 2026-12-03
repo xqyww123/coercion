@@ -140,17 +140,6 @@ MUTANTS = [
      "M A = 0 ∧ M ∈ Ms (example 6)",
      "      if Type_Infer.is_param xi then NONE",
      "      if false then NONE"),
-    ("no_cons_rule", "no Cons-tail rule",
-     "[r, i, y], both orders",
-     "        val (u'', st6) = expect (coerce' andalso not literal_tail) (U, d) u' st5;",
-     "        val (u'', st6) = expect coerce' (U, d) u' st5;"),
-    ("cons_rule_misses_constraints", "the Cons-tail rule does not look under position constraints",
-     "Cons r (Cons i (Cons y Nil)) and r # i # y # [], both orders",
-     """fun strip_param_spine t =
-  (case strip_param_constraints t of
-    f $ u => strip_param_spine f $ u
-  | t' => t');""",
-     "val strip_param_spine = strip_param_constraints;"),
     ("guard_is_no_fit", "a fit trial takes the count guard for \"no fit\"",
      "f f must end in E6",
      """      (count trials 1; SOME (in_trial env (assign_all values) st))

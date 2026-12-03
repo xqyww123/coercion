@@ -18,4 +18,4 @@ map on_pc As
   new:   map (\<lambda>x. on_pc (pb2c (pa2b x))) As   [As :: nat pa list, x :: nat pa]
 [C, A]
   stock: ERROR Type unification failed: Clash of types "_ pa" and "_ pc"
-  new:   [C, pb2c (pa2b A)]   [C :: 'a pc, A :: 'a pa]
+  new:   C # map (\<lambda>uu. pb2c (pa2b uu)) [A]   [C :: 'a pc, A :: 'a pa, uu :: 'a pa]

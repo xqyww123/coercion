@@ -177,7 +177,8 @@ fun same_result ctxt (Exn.Res t, Exn.Res u) = same_reading ctxt (t, u)
   | same_result _ _ = false;
 
 (*P4: the other order of the two sides of every conjunction, disjunction and equation, of the two
-  branches of every conditional, and of the elements of every list or set literal*)
+  branches of every conditional, and of the elements of every set literal (a list is a nested
+  term: the order of its elements is not covered)*)
 local
 
 (*"not equal" is an abbreviation before the check*)
@@ -193,24 +194,19 @@ fun dest_app t =
     (c as Const ("_type_constraint_", _), f :: (args as _ :: _)) => (c $ f, const_name f, args)
   | (f, args) => (f, const_name f, args));
 
-(*a list or set literal: its elements, each with the head applied to it, and its end*)
+(*a set literal: its elements, each with the head applied to it, and its end (the empty set is an
+  abbreviation before the check)*)
 fun dest_literal t =
   let
-    fun dest add ends t =
+    val ends = [\<^const_abbrev>\<open>Set.empty\<close>, \<^const_name>\<open>bot\<close>];
+    fun dest t =
       if exists (fn c => const_name t = SOME c) ends then SOME ([], t)
       else
         (case dest_app t of
-          (f, SOME c, [a, l]) =>
-            if c = add then Option.map (apfst (fn elems => (f, a) :: elems)) (dest add ends l)
-            else NONE
+          (f, SOME \<^const_name>\<open>insert\<close>, [a, l]) =>
+            Option.map (apfst (fn elems => (f, a) :: elems)) (dest l)
         | _ => NONE);
-  in
-    (case dest \<^const_name>\<open>Cons\<close> [\<^const_name>\<open>Nil\<close>] t of
-      NONE =>
-        (*the empty set is an abbreviation before the check*)
-        dest \<^const_name>\<open>insert\<close> [\<^const_abbrev>\<open>Set.empty\<close>, \<^const_name>\<open>bot\<close>] t
-    | some => some)
-  end;
+  in dest t end;
 
 in
 

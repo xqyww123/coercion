@@ -12,7 +12,7 @@ units ` {G}
   new:   (\<lambda>x. units (g2m x)) ` {G}   [G :: 'a grp, x :: 'a grp]   redexes: none
 [M, G]
   stock: M # map g2m [G]   [M :: 'a mon, G :: 'a grp, uu :: 'a grp]   redexes: none
-  new:   [M, g2m G]   [M :: 'a mon, G :: 'a grp]   redexes: none
+  new:   M # map g2m [G]   [M :: 'a mon, G :: 'a grp]   redexes: none
 map g ns
   stock: map g (map real ns)   [g :: real \<Rightarrow> real, ns :: nat list]   redexes: none
   new:   map (\<lambda>x. g (real x)) ns   [g :: real \<Rightarrow> real, ns :: nat list, x :: nat]   redexes: none

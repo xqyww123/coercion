@@ -39,7 +39,7 @@ units (if b then G else M)
   new:   units (if b then g2m G else M)   [b :: bool, G :: 'a grp, M :: 'a mon]
 [M, G]
   stock: M # map g2m [G]   [M :: 'a mon, G :: 'a grp, uu :: 'a grp]
-  new:   [M, g2m G]   [M :: 'a mon, G :: 'a grp]
+  new:   M # map g2m [G]   [M :: 'a mon, G :: 'a grp]
 [G, M]
   stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
   new:   [g2m G, M]   [G :: 'a grp, M :: 'a mon]
