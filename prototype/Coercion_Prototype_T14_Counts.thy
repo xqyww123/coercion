@@ -194,10 +194,6 @@ fun node_families ctxt =
     fun d14 k =
       Abs ("t", dummyT, const \<^const_name>\<open>ldot_xpos\<close> $ Bound 0) $
         (const \<^const_name>\<open>mk\<close> $ var "k" k int);
-    fun placeholders t =
-      (case T11_Kinds.placeholders T11_Setup.placeholder_names [t] ctxt of
-        SOME ([t'], _) => t'
-      | _ => t);
     val grp = Type (\<^type_name>\<open>grp\<close>, [TFree ("'a", \<^sort>\<open>type\<close>)]);
   in
    [("8a a chain of depth N",
@@ -207,10 +203,11 @@ fun node_families ctxt =
             if k = 0 then Free ("q", Type (\<^type_name>\<open>lnk\<close>, [nat])) else var "x" k dummyT;
           fun link k = eq (x k) (const \<^const_name>\<open>dot_nxt\<close> $ x (k - 1));
         in conjs (map link (upto1 n) @ [on_real $ (const \<^const_name>\<open>dot_lval\<close> $ x n)]) end),
-    ("8b N independent groups, each needing a Choose",
-      fn n => placeholders (conjs (map (fn k =>
-          eq (const \<^const_name>\<open>vmul\<close> $ var "x" k dummyT $ var "y" k dummyT) (var "w" k dummyT))
-        (upto1 n) @ [on_real $ Free ("n0", nat)]))),
+    (*?vone = Gn of T11: the var kind decides it on the solved copy*)
+    ("8b N independent groups, each needing a final round",
+      fn n => conjs (map (fn k =>
+          eq (Var (("vone", k), dummyT)) (var "g" k (Type (\<^type_name>\<open>grp\<close>, [nat]))))
+        (upto1 n) @ [on_real $ Free ("n0", nat)])),
     ("8c N unrelated D14 forms, coercions elsewhere",
       fn n => conjs (map (fn k => on_real $ plus (d14 k) (var "n" k nat)) (upto1 n))),
     ("8d N field accesses whose object is in the part of their result",

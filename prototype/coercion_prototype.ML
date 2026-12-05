@@ -16,10 +16,9 @@ sig
   datatype decision =
     Decide of term
   | Refine of typ
-  | Choose of term
   | Wait
   type node = {head: term, typ: typ, args: unit -> term list}
-  datatype reason = Undecided | Legacy | Clash of term list
+  datatype reason = Undecided | Legacy
   type node_kind =
    {active: Proof.context -> bool,
     recognize: Proof.context -> term -> bool,
@@ -37,12 +36,11 @@ struct
 datatype decision =
   Decide of term
 | Refine of typ
-| Choose of term
 | Wait;
 
 type node = {head: term, typ: typ, args: unit -> term list};
 
-datatype reason = Undecided | Legacy | Clash of term list;
+datatype reason = Undecided | Legacy;
 
 type node_kind =
  {active: Proof.context -> bool,
@@ -2751,8 +2749,9 @@ fun by_kind kinds (nodes: nodes) ids =
   in map group (distinct (op =) (map kind_of ids)) end;
 
 (*a final round on the undecided nodes ids (11.5) on the state the kinds see (tye, nodes, batch for
-  the nodes asked about): every Decide when there is one, else every Choose, is applied to st by
-  apply, which raises CLASH at a conflict; reporting: the kinds' report gives the text of an error*)
+  the nodes asked about): its Decide answers are applied to st by apply, which raises CLASH at a
+  conflict; without one, the nodes are not decided (reporting: the kinds' report gives the text of
+  the error)*)
 fun final_round_by ctxt kinds memo counts reporting tye nodes batch apply ids st =
   let
     val calls = by_kind kinds nodes ids;
@@ -2761,30 +2760,16 @@ fun final_round_by ctxt kinds memo counts reporting tye nodes batch apply ids st
         ids' ~~ examine_final ctxt memo counts tye nodes (batch ids') kind ids');
     val decides =
       map_filter (fn (i, Node_Kinds.Decide t) => SOME (i, t) | _ => NONE) answers;
-    val chooses =
-      map_filter (fn (i, Node_Kinds.Choose t) => SOME (i, t) | _ => NONE) answers;
-    fun report reason_of =
-      if reporting then
-        calls |> List.app (fn ((_, kind), ids') =>
-          (case reason_of ids' of
-            [] => ()
-          | rs => #report kind ctxt (#1 (hd rs)) (map (node_view counts tye nodes o #2) rs)))
-      else ();
   in
     if not (null decides) then
       (apply decides st
         handle CLASH (6, msg) => clash 6 msg
           | CLASH _ => clash 7 (K "the decisions of a final round on deferred nodes conflict"))
-    else if not (null chooses) then
-      (apply chooses st
-        handle CLASH (6, msg) => clash 6 msg
-          | CLASH _ =>
-              (report (fn ids' =>
-                let val chosen = filter (member (op =) ids' o #1) chooses
-                in map (fn (i, _) => (Node_Kinds.Clash (map #2 chosen), i)) chosen end);
-               clash 7 (K "the choices of a final round on deferred nodes conflict")))
     else
-      (report (map (pair Node_Kinds.Undecided));
+      (if reporting then
+        calls |> List.app (fn ((_, kind), ids') =>
+          #report kind ctxt Node_Kinds.Undecided (map (node_view counts tye nodes) ids'))
+       else ();
        clash 7 (K "deferred nodes are not decided"))
   end;
 
@@ -2832,8 +2817,8 @@ fun infer_nodes ctxt kinds memo (counts as {node_looks, final_rounds = rounds, .
     fun set_status i status =
       Unsynchronized.change nodes (Inttab.map_entry i (apsnd (K status)));
 
-    (*Decide, Choose, Refine: a new instance of the type of t, or of U, is unified into T, the new
-      instance first*)
+    (*Decide, Refine: a new instance of the type of t, or of U, is unified into T, the new instance
+      first*)
     fun decide i t =
       let
         val ({headT, argTs, ...}, _) = the (Inttab.lookup (! nodes) i);
@@ -2863,7 +2848,7 @@ fun infer_nodes ctxt kinds memo (counts as {node_looks, final_rounds = rounds, .
         (case decision of
           Node_Kinds.Decide t => decide i t
         | Node_Kinds.Refine U => (wait (); refine i U)
-        | _ => wait ())
+        | Node_Kinds.Wait => wait ())
       end;
 
     (*the nodes looked at, least walk order first; each is examined when it is due again (11.4)*)
@@ -2928,7 +2913,7 @@ fun infer_nodes ctxt kinds memo (counts as {node_looks, final_rounds = rounds, .
           (count rounds 1;
            final_round_by ctxt kinds memo counts reporting (tye ()) (! nodes)
              (fn ids' => fn () => kind_batch ctxt (tye ()) (! nodes) NONE ts' ids')
-             (fn chosen => fn () => List.app (uncurry decide) chosen) ids ();
+             (fn decides => fn () => List.app (uncurry decide) decides) ids ();
            settle ();
            final_rounds ())));
     val _ = final_rounds ();
@@ -3131,7 +3116,7 @@ fun examine_nodes (env: env) (ops: 'st node_ops) ids st =
           (entry, Open (SOME (norm_typ tye headT), false)));
       fun apply (i, Node_Kinds.Decide t) (_, st) = (true, #decide ops i t st)
         | apply (i, Node_Kinds.Refine U) (_, st) = (true, #refine ops i U st)
-        | apply _ result = result;
+        | apply (_, Node_Kinds.Wait) result = result;
     in fold apply answers (false, #map_nodes ops (fold stamp ids) st) end;
 
 (*the coercions of the insertion points: a function of the marker and its two types*)
@@ -3190,7 +3175,7 @@ fun final_round (env: env) (ops: 'st node_ops) batch (copy: state) st =
     val {node_looks, copies, final_rounds, ...} = #counts env;
     val build = coercion_builder env copy;
     fun the_batch ids () = kind_batch (#ctxt env) (#tye copy) nodes (SOME build) batch ids;
-    fun apply chosen st = #forced ops (fold (uncurry (#decide ops)) chosen st);
+    fun apply decides st = #forced ops (fold (uncurry (#decide ops)) decides st);
   in
     count copies 1; count final_rounds 1; count node_looks (Inttab.size nodes);
     final_round_by (#ctxt env) (#kinds env) (#memo env) (#counts env) true (#tye copy) nodes
@@ -3229,7 +3214,6 @@ fun last_check (env: env) batch (st: state) =
     val build = coercion_builder env st;
     fun the_batch ids () = kind_batch (#ctxt env) (#tye st) (#nodes st) (SOME build) batch ids;
     fun confirmed (i, Node_Kinds.Decide t) = t aconv the (Inttab.lookup decided i)
-      | confirmed (i, Node_Kinds.Choose t) = t aconv the (Inttab.lookup decided i)
       | confirmed _ = false;
     fun check (kind, ids) =
       if forall confirmed

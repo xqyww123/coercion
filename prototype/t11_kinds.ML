@@ -5,7 +5,8 @@ Coercion_Prototype_T11.thy after its constants:
   - "field": the field access of dot_syntax, decided by the head of the type of its argument;
   - "learn": the same, with a learning run in its examine_final (the D14 form of dot_syntax);
   - "payload": the field kind on dot_syntax's carrier, whose first argument is the payload;
-  - "var": the notation of concept, on placeholder Vars, with Refine and Choose;
+  - "var": the notation of concept, on placeholder Vars, with Refine; a node whose type fits
+    several candidates is not decided;
   - "term": decided by the term of its first argument.
 The test theory says which stand-in is which text.
 *)
@@ -36,10 +37,6 @@ val field_active = Attrib.setup_config_bool \<^binding>\<open>t11_field\<close> 
 val learn_active = Attrib.setup_config_bool \<^binding>\<open>t11_learn\<close> (K true);
 val var_active = Attrib.setup_config_bool \<^binding>\<open>t11_var\<close> (K true);
 val term_active = Attrib.setup_config_bool \<^binding>\<open>t11_term\<close> (K true);
-
-(*the Choose of the var kind: "all" (for every undecided node at once, as concept) or "one" (for
-  the first one only)*)
-val strategy = Attrib.setup_config_string \<^binding>\<open>t11_strategy\<close> (K "all");
 
 (*the examine_final of the learn kind makes its learning run on all its nodes, and decides each by
   the type learnt (as dot_syntax's, 11.8), instead of only for the nodes their types leave
@@ -102,8 +99,7 @@ fun report_by name _ reason (nodes: Node_Kinds.node list) =
   error ("T11 kind " ^ name ^ ": " ^
     (case reason of
       Node_Kinds.Undecided => "not decided"
-    | Node_Kinds.Legacy => "read by stock's inference; set coercion_prototype"
-    | Node_Kinds.Clash ts => "the chosen terms conflict: " ^ commas (map names ts)) ^
+    | Node_Kinds.Legacy => "read by stock's inference; set coercion_prototype") ^
     ": " ^ commas (map (names o #head) nodes));
 
 
@@ -200,8 +196,7 @@ fun payload_kind name fields field : Node_Kinds.node_kind =
   end;
 
 
-(* the var kind: a placeholder Var stands for a notation; the table gives its candidates in their
-   order *)
+(* the var kind: a placeholder Var stands for a notation; the table gives its candidates *)
 
 fun var_candidates table (Var ((x, _), _)) = AList.lookup (op =) table x
   | var_candidates _ _ = NONE;
@@ -222,33 +217,20 @@ fun var_decide ctxt cands T =
         else Node_Kinds.Refine P
       end);
 
+(*its examine_final answers Decide where the type fits one candidate, else Wait*)
 fun var_kind table : Node_Kinds.node_kind =
   let
     fun cands t = the (var_candidates table t);
     fun decide_only (d as Node_Kinds.Decide _) = d
       | decide_only _ = Node_Kinds.Wait;
-    fun first ctxt ({head, typ, ...}: Node_Kinds.node) =
-      (case find_first (fn c => fits ctxt typ (fastype_of c)) (cands head) of
-        SOME c => Node_Kinds.Choose c
-      | NONE => Node_Kinds.Wait);
   in
    {active = fn ctxt => Config.get ctxt var_active,
     recognize = fn ctxt => fn t => (count #recognized ctxt; is_some (var_candidates table t)),
     examine = fn ctxt => fn _ => fn {head, typ, ...} =>
       (var_count ctxt; var_decide ctxt (cands head) typ),
     examine_final = fn ctxt => fn _ => fn nodes =>
-      let
-        val _ = var_count ctxt;
-        val by_type = map (fn {head, typ, ...} => var_decide ctxt (cands head) typ) nodes;
-      in
-        if exists (fn Node_Kinds.Decide _ => true | _ => false) by_type then map decide_only by_type
-        else if Config.get ctxt strategy = "one" then
-          (case chop_prefix (is_wait o first ctxt) nodes of
-            (waits, n :: ns) =>
-              map (K Node_Kinds.Wait) waits @ first ctxt n :: map (K Node_Kinds.Wait) ns
-          | (waits, []) => map (K Node_Kinds.Wait) waits)
-        else map (first ctxt) nodes
-      end,
+      (var_count ctxt;
+       map (fn {head, typ, ...} => decide_only (var_decide ctxt (cands head) typ)) nodes),
     report = report_by "var"}
   end;
 
@@ -275,7 +257,7 @@ fun placeholders names ts ctxt =
 
 fun same_term (t, u) = Term.map_types (K dummyT) t aconv Term.map_types (K dummyT) u;
 
-(*keys: (term, decided term); default: chosen when the first argument contains a placeholder of
+(*keys: (term, decided term); default: decided when the first argument contains a placeholder of
   the var kind, in a final round*)
 fun term_kind heads keys default : Node_Kinds.node_kind =
   let
@@ -292,7 +274,7 @@ fun term_kind heads keys default : Node_Kinds.node_kind =
       (count #recognized ctxt; (case t of Const (c, _) => member (op =) heads c | _ => false)),
     examine = fn _ => fn _ => fn node => the_default Node_Kinds.Wait (by_term node),
     examine_final = fn _ => fn _ =>
-      map (fn node => the_default (Node_Kinds.Choose default) (by_term node)),
+      map (fn node => the_default (Node_Kinds.Decide default) (by_term node)),
     report = report_by "term"}
   end;
 

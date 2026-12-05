@@ -203,11 +203,6 @@ MUTANTS = [
      "real_of_int (xpos (mk k)) + r)",
      "      in final_round env ops batch copy st end}",
      "      in final_round env ops batch copy (map_nodes (K (#nodes st)) copy) end}"),
-    ("node_choose_with_decide", "a final round applies its Choose answers with its Decide answers",
-     "T11, vmul ((λt. ldot_val t) (mk k)) y1 (gmul is applied with pval: E7 instead of "
-     "pval (mk k) * y1)",
-     "      (apply decides st",
-     "      (apply (decides @ chooses) st"),
     ("node_examine_final_per_node", "a final round calls examine_final once per node, not per kind",
      "T11, on_real ((λt. ldot_xpos t) (mk k) + r) ∧ on_real ((λt. ldot_xpos t) (mk j) + r2) "
      "(1 learning run; under the mutation one per node, and the stand-in's learning run for one "
@@ -216,12 +211,11 @@ MUTANTS = [
      "        ids' ~~ maps (fn i => examine_final ctxt memo counts tye nodes (batch ids') kind [i]) "
      "ids');"),
     ("node_stage0_answers_one_by_one",
-     "stage 0 applies the first answer of a final round and asks again",
-     "T11, vmul x1 y1 = vadd x1 y1 and its swap, strategy all, coercions on and off (read as under "
-     "strategy one instead of the kind's Clash report; on changes too: the attempt at -101 is the "
-     "same inference)",
-     "             (fn chosen => fn () => List.app (uncurry decide) chosen) ids ();",
-     "             (fn chosen => fn () => uncurry decide (hd chosen)) ids ();"),
+     "stage 0 applies the first Decide answer of a final round and asks again",
+     "T14 (a), family 8e (N final rounds and N learning runs instead of 1; at N = 1000 the limit "
+     "of 60 s)",
+     "             (fn decides => fn () => List.app (uncurry decide) decides) ids ();",
+     "             (fn decides => fn () => uncurry decide (hd decides)) ids ();"),
     ("node_no_marking", "no marking",
      "T11, tsel0 (str (dot_px p) n) r = r (counts: 2 solves and 1 final round instead of 1 solve "
      "and 0 final rounds)",
@@ -250,8 +244,8 @@ MUTANTS = [
      "    (case find_first remembered (! memo) of",
      "    (case find_first remembered [] of"),
     ("node_no_last_check", "no last check",
-     "T11, tsel (str2 (vmul a1 b1)) r = r ∧ sqrt k0 = 0 (E7; under the mutation "
-     "sop_d (str2 (gmul a1 b1)) r = r ∧ sqrt (real k0) = 0)",
+     "T11, tsel (str2 (vmul a1 b1)) a1 = r ∧ sqrt k0 = 0 (E7; under the mutation "
+     "sop_d (str2 (a1 * b1)) a1 = r ∧ sqrt (real k0) = 0)",
      "\n            |> with_nodes ? tap (last_check env ts')",
      ""),
     ("node_result_only_not_waiting",

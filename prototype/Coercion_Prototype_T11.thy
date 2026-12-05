@@ -9,7 +9,7 @@ text \<open>T11 of the plan (13.5): deferred nodes, with stand-in kinds (\<^file
     only known after stage 0 (kind \<open>learn\<close>, the D14 form, with a learning run).
   \<^item> \<open>vmul x y\<close> and \<open>vadd x y\<close> stand for concept's notations \<open>x * y\<close> and \<open>x + y\<close>: a check at
     stage -200 (as concept's step) makes each occurrence a placeholder \<open>Var\<close> of type
-    \<open>?t \<Rightarrow> ?t \<Rightarrow> ?t\<close> (kind \<open>var\<close>, with \<open>Refine\<close> and \<open>Choose\<close>); \<open>?vpick\<close> and \<open>?vone\<close>, written as
+    \<open>?t \<Rightarrow> ?t \<Rightarrow> ?t\<close> (kind \<open>var\<close>, with \<open>Refine\<close>); \<open>?vpick\<close> and \<open>?vone\<close>, written as
     schematic variables, are placeholders of type \<open>?a\<close>.
   \<^item> \<open>tsel s x\<close>, \<open>tsel0 s x\<close> and \<open>tsel1 s x\<close> are decided by the term of their first argument
     \<open>s\<close> (kind \<open>term\<close>).
@@ -254,18 +254,6 @@ fun learning ctxt name srcs =
       end;
   in Prototype_Readings.check_lines ctxt name (maps line srcs) end;
 
-(*texts that depend on the strategy of the var kind: each strategy, with the coercions on and off*)
-fun strategies ctxt srcs =
-  let
-    fun rd strategy on =
-      read (ctxt |> Config.put T11_Kinds.strategy strategy
-        |> Config.put Coercion_Prototype.enabled true |> Config.put Subtyping.coercion_enabled on);
-    fun lines src =
-      ["one", "all"] |> maps (fn s =>
-        [Input.string_of src ^ "   (strategy " ^ s ^ ")",
-         "  on:  " ^ result ctxt (rd s true src), "  off: " ^ result ctxt (rd s false src)]);
-  in Prototype_Readings.check_lines ctxt "readings_t11_choose.txt" (maps lines srcs) end;
-
 end;
 \<close>
 
@@ -303,6 +291,7 @@ Prototype_Readings.compare_all \<^context> "readings_t11.txt"
   \<open>tsel (str (dot_px p) n) r = r\<close>,
   \<open>tsel0 (str (dot_px p) n) r = r\<close>,
   \<open>tsel (str2 (vmul a1 b1)) r = r \<and> sqrt k0 = 0\<close>,
+  \<open>tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0\<close>,
   \<open>?vone = Gn \<and> sqrt k0 = 0\<close>,
   \<open>dot_px p = n\<close>,
   \<open>(\<lambda>t. ldot_xpos t) (mk k) = i\<close>,
@@ -427,15 +416,6 @@ T11_Setup.learning (Config.put T11_Kinds.learn_always true \<^context>)
   "readings_t11_last_check.txt"
  [\<open>(\<lambda>t. ldot_xpos t) (mk k) + r\<close>,
   \<open>on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot_xpos t) (mk j) + r2)\<close>]
-\<close>
-
-text \<open>A final round with \<open>Choose\<close> only.  Strategy \<open>one\<close> answers for the first node in walk
-  order, so the reading follows the order of the text (the exception of P4); strategy \<open>all\<close>, as
-  concept's, answers for both nodes at once, and the choices conflict: the kind's report, with the
-  coercions on (at -101) and off (at -1).\<close>
-
-ML_val \<open>
-T11_Setup.strategies \<^context> [\<open>vmul x1 y1 = vadd x1 y1\<close>, \<open>vadd x1 y1 = vmul x1 y1\<close>]
 \<close>
 
 text \<open>A kind that is not active looks at no head (11.2): the four kinds off, a text with the

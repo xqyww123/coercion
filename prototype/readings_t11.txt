@@ -60,6 +60,9 @@ tsel0 (str (dot_px p) n) r = r
   new:   sop (str (px p) (real n)) r = r   [p :: pt, n :: nat, r :: real]
 tsel (str2 (vmul a1 b1)) r = r \<and> sqrt k0 = 0
   stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vmul
+  new:   ERROR T11 kind var: not decided: ?vmul
+tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0
+  stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vmul
   new:   ERROR Type unification failed: the last check of the deferred nodes rejects a decision
 ?vone = Gn \<and> sqrt k0 = 0
   stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vone
