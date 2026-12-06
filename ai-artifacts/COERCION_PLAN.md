@@ -301,7 +301,7 @@
     - 原型照第 11 节改：
       - **审计以外的各项已做**（2026-12-06，后台 agent 照任务书 MLML 的 `ai-artifacts/coercion_feature_team_2026-11-30/interface_impl/BRIEF.md` 做，会话核对）：node 的编号、binder 与 parent、层号、written parameter 的表、常量取新实例、所选的 term 里的 node、一个 schematic-变量 head 一个决定、许可比较、「变量的 parameter」与它的日志项、`inst` 与 stamp 及其日志项、stage 0 与尝试走一遍所选的 term 的应用，两个求解器与 stage 0 都有；测试里的说法改成通用的。
         - 对照组与五种设置各 49 项测试全部通过；针对这些代码的变异体全部被抓到（13.5）。已有的读法只变了一处计数（不活动的 kind 那项，`recognize` 的调用次数随新加的 stand-in kind 变多）；T14 (a) 的变化见 13.4 族 8g。
-      - **还没做：审计照 11.8 改**。今天的 E(C) 写出函数把所选的 term 的类型全换成 `dummyT`，丢了 written parameter。
+      - **审计照 11.8 改：已做**（2026-12-06，同一个后台 agent，任务书 `interface_impl/BRIEF_audit.md`，会话核对）。它取代了原先把所选的 term 的类型全换成 `dummyT` 的那项测试；结果在 11.8。对照组与五种设置各 50 项测试全部通过。
 
 尚未实测的：
 10. 「theory 头部的 `options` 只对本 theory 生效」在 Isa-REPL 下未测（在 Isabelle-MCP 下已实测成立）。过渡步骤 TR1 靠它，所以必须在 TR1 之前测。
@@ -1266,7 +1266,13 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 3. (X1)、(X2) 对着普通类型推断断言；违背 11.2 保证的 stand-in 作反面的对照；
 4. 需要 coercion、又用到 written parameter、层号、写在常量上的类型、只由所选的 term 带进来的变量的文本，读法手写。
 - 引擎为此交出：读出这段文本、或以它的报错告终的那次推断的 node 表（含应用失败的决定）；求解器在每个决定时的状态；按记录取 parameter 的生成入口；从给定的 substitution 与约束出发的求解入口；两种写法的 E(C)。
-- 原型今天的审计只做第 2 件里的一部分：把所选的 term 的类型全换成 `dummyT` 后重读 E(C)，会丢掉 written parameter；要照上面改。
+- 原型的审计（`prototype/prototype_audit.ML`，2026-12-06）照上面做，覆盖 T11 里每段带 node 的文本（74 段，两种次序共 125 种，两个求解器）：
+  - 第 1 件：求解器读出的 158 次全部 `aconv`。第 3 件：(X1)、(X2) 全部成立；`cbs n` 报许可比较的错，按记录。第 4 件：手写的 17 种全部一致。
+  - 第 2 件：直接读 E(C) 与读法相同 104 种；不同 12 种，都属于设计稿 6.4、6.5 的情形（last check 的拒绝；许可比较；选择经 written parameter 或 `fun` 的定义域在最后一个决定之前定下的类型）；9 种有一个没有 kind 决定的 node，没有 E(C)。记录在 `readings_t11_audit.txt`。
+  - 直接读的 E(C)：所选的 term 按设计稿 4.2 规则 1 到 4 读（常量上写的类型是等式，如 4.5 的定义），再由引擎从它自己的准备读起。给普通类型推断的 E(C)：所选的 term 里不是 parameter 的类型变量，在每个 node 处各成一个 written parameter（规则 2 的新实例）。
+  - 第 1 件里应用的定义域与结果的 parameter 不逐个记录：重新生成时取新的，σ 下 operator 的类型把它们等同于引擎的；只有 F3 的实例按记录取。
+  - 反面对照：`cref`，kind 先答 `Refine (nat ⇒ bool)` 再定成 `on_real`，违背「已决定的应用的定型」那条保证；(X2) 不成立，按预期记录（`readings_t11_audit_controls.txt`）。第 1 件对它仍成立。
+  - 引擎为审计多做的，都在引擎自己的路径之外，只多了几次查表：每次推断开始与每个决定查一次审计数据（平时为空），每次 F3 改写查一次记录；T14 (a) 的计数逐字节不变。
 
 **含 node 的 batch 的开销**：
 - 一次推断（尝试；或尝试走到冲突为止加一次求解）；
@@ -1408,7 +1414,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
        - 针对 node 代码的变异体共 72 个（参考版本 57 个，快版本 15 个），另有两个针对 `auto` 的；都跑过、都被抓到（2026-12-06）。通用接口做完的第一轮之后又改了两轮（许可比较、`Refine` 的读法），那两轮只重跑了锚点落在改动的代码里的变异体与新加的。
        - 全部变异体已重跑一遍（2026-12-03；第 2 节第 18 条的「现状」）；去掉 `Choose` 之后，不针对 node 的变异体没有再跑。
          - 重跑时看到的一个缺口，没有补：计数类的测试、`position_types` 与 `readings_r4_definition` 在求解器报错时不写结论文件，所以 27 个变异体各有一到四个测试没有结论，都靠别的测试抓到。
-       - 还没有做：11.1 已批倍数的计时（13.4 族 8）；通用化之后的接口里的审计（11.8；其余各项已做，第 3 节第 16 条）。
+       - 还没有做：11.1 已批倍数的计时（13.4 族 8）。通用化之后的接口连同审计已做（第 3 节第 16 条，11.8）。
 1. **引擎进补丁**，默认 `true`，带测试；只有为新引擎写的 theory 和 session 设 `false`（TR1）。需要在私有树里 build `HOL` 与 `HOL-ex`（作者下令）。
 2. **census 的选项与那个提交**，然后 census 第一次运行（作者下令）。
 3. **报错、`coercion_trace`、`print_coercions`、手册、`NEWS`**。
@@ -1710,6 +1716,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
     - 两项要专门的文本才抓得到：「决定带进来的 slot 不算变量的 parameter」（`fsl`：slot 在许可插 coercion 的位置，C2 先从上方取 `real`）；「备忘的 key 不含 `inst` 的回答」（`fkn x ∧ on_real wpickf`：尝试与求解器的第一个副本看到 `?'k` 的不同类型）。
     - 后一项靠 11.4 的检查条件（参数的类型还在 subtype constraint 里时不检查 node）；这条规则变了，这段文本可能就抓不到它。
     - 没做成变异体的两处：`batch ()` 里别的 kind 的 head 的名字按编号拼；stage 0 里所选的 term 中找到的 node 没有 parent。没找到它们会改变结果的文本。
+  - 审计（11.8）的各项：交给审计的状态不带 σ（只有第 1 件抓到）；应用失败的决定不交出（只有审计抓到，`cbs n`）；E(C) 的写出函数给所选的 term 里的 node 按 batch 的编号（只有审计抓到）；已决定的应用把参数放在 node 的 operand 类型上而不是参数自己生成的类型上（第 1、2 件与 `readings_t11.txt`）。第 4 件没有只由它抓到的变异：它的文本都也记在 `readings_t11_interface.txt` 里。
   - 针对「扫描的求解器把状态交给增量的求解器」（T14 (d)）的两项，和不做成变异体的一项：
     - 交接时不带「此前各轮选中的 parameter」：T14 (d)，`fc x8 ∧ fe y8 ∧ x8 = y8`（实测：这个变异下在某个不动点处交接时报 E2「no common supertype」而不是 E4；`x9 = a ∧ x9 = b` 也抓到它）。
       - 这个变异只在「交接落在选出那些界的一轮与发现冲突的一轮之间」时改变结果。
@@ -1779,7 +1786,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 - `lookup_design/`：node 接口的通用化（第 3 节第 16、23 条）：任务书 `BRIEF.md`，三份独立的设计方案 `design_a8ebd.md`、`design_ad4fe.md`、`design_ae4f3.md`，会话的对比 `SYNTHESIS.md`，设计稿 `DESIGN.md`（第 1a 节是各项的通用理由；它的规则与论证是第 11 节的细节）。
 - `concept_d_record.md`：与会话 concept D 的往来，从本计划第 3 节移出（2026-12-05）。
 - `choose_removal/BRIEF.md`：从原型里去掉 `Choose` 的任务书（第 3 节第 23 条第 1 步）。
-- `interface_impl/BRIEF.md`：在原型里实现第 11 节的通用接口（审计以外）的任务书（第 3 节第 16 条）。
+- `interface_impl/BRIEF.md`：在原型里实现第 11 节的通用接口（审计以外）的任务书（第 3 节第 16 条）；`BRIEF_audit.md`：第二部分，11.8 的审计。
 - `round8/`：设计稿 `lookup_design/DESIGN.md` 的评审（第 8 轮）：任务书 `BRIEF.md`，三份评审意见 `review_1.md` 到 `review_3.md`，五份辩护 `defense_1.md` 到 `defense_5.md`，裁定 `JUDGE.md`；会话实跑裁定 E.1 的 theory `probes/R8_Probes.thy` 与结果 `probes/r8_probes.txt`。
 - `round9/`：设计稿第 6 节（放宽后的 R1 与它的论证）的再评（第 9 轮）：任务书 `BRIEF.md`，两份评审意见 `review_1.md`、`review_2.md`，三份辩护 `defense_1.md` 到 `defense_3.md`，裁定 `JUDGE.md`；会话实跑裁定 Part F 探针 1 到 9 的 theory `probes/R9_Probes.thy` 与结果 `probes/r9_probes.txt`。
 - `round10/`：设计稿第 6 节照第 9 轮裁定改过之后的短评审（第 10 轮）：任务书 `BRIEF.md`，两份评审意见 `review_1.md`、`review_2.md`，三份辩护 `defense_1.md` 到 `defense_3.md`，裁定 `JUDGE.md`；会话实跑裁定 Part F 探针 2、4、7、9 的 theory `probes/R10_Probes.thy` 与结果 `probes/r10_probes.txt`，其余探针的任务书 `probes/BRIEF_remaining.md`。

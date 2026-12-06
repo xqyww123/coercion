@@ -17,12 +17,16 @@ text \<open>T11 of the plan (13.5): deferred nodes, with stand-in kinds (\<^file
   \<^item> \<open>pdot pl x\<close> is decided as \<open>dot_px x\<close> is; the decided term does not use its first argument
     \<open>pl\<close> (kind \<open>payload\<close>, as dot_syntax's carrier with its payload).
   \<^item> \<open>lvl\<close>, \<open>cbs\<close>, \<open>fpx\<close>, \<open>fts\<close>, \<open>fts3\<close>, \<open>fts4\<close>, \<open>fid\<close>, \<open>fpxs\<close>, \<open>fmem\<close>, \<open>fsq\<close>,
-    \<open>fzero\<close>, \<open>fall\<close>, \<open>fred\<close>, \<open>fsl\<close>, \<open>fkn\<close>, \<open>cwa\<close>, \<open>cwn\<close>, \<open>capp2\<close> are always decided to one term each (kind
-    \<open>fixed\<close>, see \<open>fixed_table\<close> below).
+    \<open>fzero\<close>, \<open>fall\<close>, \<open>fred\<close>, \<open>fsl\<close>, \<open>fkn\<close>, \<open>cwa\<close>, \<open>cwn\<close>, \<open>capp2\<close>, \<open>fvr\<close> are always
+    decided to one term each (kind \<open>fixed\<close>, see \<open>fixed_table\<close> below).
   \<^item> \<open>wtag t\<close>: a check at stage -200 writes the written parameter \<open>?'k\<close> on \<open>t\<close>; \<open>wpick\<close> is
     decided by the type \<open>?'k\<close> reads as, which its kind reads with \<open>inst\<close> (kind \<open>tagged\<close>):
     \<open>pkn\<close>, \<open>pki\<close> or \<open>pkr\<close> for \<open>nat\<close>, \<open>int\<close> or \<open>real\<close>, written at \<open>?'k\<close>;
-    \<open>wpickf\<close> the same, but only in a final round (kind \<open>tagged_final\<close>).\<close>
+    \<open>wpickf\<close> the same, but only in a final round (kind \<open>tagged_final\<close>).
+  \<^item> \<open>cref\<close>, a negative control of the audit of R1 (kind \<open>refine_then\<close>, active only under
+    \<open>t11_controls\<close>): it answers \<open>Refine (nat \<Rightarrow> bool)\<close>, then decides \<open>on_real\<close>, whose typing is no
+    instance of that answer (it breaks the guarantee of 11.2 on the typing of the decided
+    application).\<close>
 
 typedecl pt
 typedecl pt2
@@ -117,6 +121,8 @@ consts
   fkn :: "'a \<Rightarrow> bool"
   fsl :: bool
   aps :: "'x \<Rightarrow> ('x \<Rightarrow> bool) \<Rightarrow> bool"
+  fvr :: "'a \<Rightarrow> bool"
+  cref :: "'a \<Rightarrow> bool"
 
 adhoc_overloading mk \<rightleftharpoons> mkP
 
@@ -152,7 +158,13 @@ text \<open>A function whose operand is an equation: no coercion is inserted on 
 
 declare [[xcoercion_args app2r -]]
 
+text \<open>The operand of the negative control \<open>cref\<close> is an equation, so that the node is examined at a
+  fixpoint while the type of its argument is open, and its \<open>Refine\<close> is applied there.\<close>
+
+declare [[xcoercion_args cref -]]
+
 ML_file \<open>t11_kinds.ML\<close>
+ML_file \<open>prototype_audit.ML\<close>
 
 ML \<open>
 structure T11_Setup =
@@ -261,7 +273,11 @@ val fixed_table =
           const \<^const_name>\<open>on_real\<close> $ Bound 0))),
     (\<^const_name>\<open>cwa\<close>, cw (const \<^const_name>\<open>undefined\<close>)),
     (\<^const_name>\<open>cwn\<close>, cw (const \<^const_name>\<open>cin\<close>)),
-    (\<^const_name>\<open>capp2\<close>, const \<^const_name>\<open>ap3\<close> $ const \<^const_name>\<open>cia\<close>)]
+    (\<^const_name>\<open>capp2\<close>, const \<^const_name>\<open>ap3\<close> $ const \<^const_name>\<open>cia\<close>),
+    (*r: a variable that only the decided term brings in*)
+    (\<^const_name>\<open>fvr\<close>,
+      abs (const \<^const_name>\<open>on_real\<close> $
+        (const \<^const_name>\<open>ladd\<close> $ Bound 0 $ Free ("r", dummyT))))]
   end;
 
 val tagged_table =
@@ -293,40 +309,20 @@ val _ =
       (T11_Kinds.tagged_kind "tagged" \<^const_name>\<open>wpick\<close> false tagged_table) #>
     Node_Kinds.add_node_kind "tagged_final"
       (T11_Kinds.tagged_kind "tagged_final" \<^const_name>\<open>wpickf\<close> true tagged_table) #>
+    Node_Kinds.add_node_kind "refine_then"
+      (T11_Kinds.refine_then_kind \<^const_name>\<open>cref\<close> \<^typ>\<open>nat \<Rightarrow> bool\<close>
+        (const \<^const_name>\<open>on_real\<close>)) #>
     Syntax_Phases.term_check' ~200 "t11_before" stage_before));
 
-(*the batch of a text as the check at stage -101 sees it*)
-fun batch ctxt src =
+(*the batch of a parsed text as the checks after stage -200 see it*)
+fun batch_term ctxt t =
   let
-    val t = Syntax.parse_term ctxt (Syntax.implode_input src);
     val t' = (case stage_before [t] ctxt of SOME ([u], _) => u | _ => t);
     val (_, raw) = Proof_Context.prepare_sorts ctxt [t'];
     val (ts, ps) = Type_Infer_Context.prepare_positions ctxt raw;
-  in (ts, ts @ map (Logic.mk_type o snd) ps) end;
+  in ts @ map (Logic.mk_type o snd) ps end;
 
-(*R1 (11.8): the reading of the text is the reading of its E(C), with every node written out*)
-fun r1 ctxt srcs =
-  let
-    val ctxt' = Config.put Coercion_Prototype.enabled true ctxt;
-    fun failure src =
-      let val (ts, b) = batch ctxt' src in
-        (case Exn.result (fn () => hd (Coercion_Prototype.infer ctxt' b)) () of
-          Exn.Res t =>
-            let
-              val ec = take (length ts) (Coercion_Prototype.explicit ctxt' b);
-              fun differs reading =
-                SOME (Input.string_of src ^ ": " ^ Syntax.string_of_term ctxt' t ^ " but E(C) " ^
-                  Syntax.string_of_term ctxt' (hd ec) ^ " " ^ reading);
-            in
-              (*a text that reads while its E(C) is an error fails R1 too*)
-              (case Exn.result (fn () => hd (Coercion_Prototype.infer ctxt' ec)) () of
-                Exn.Res u =>
-                  if t aconv u then NONE else differs ("reads " ^ Syntax.string_of_term ctxt' u)
-              | Exn.Exn exn => differs ("is an error: " ^ Runtime.exn_message exn))
-            end
-        | Exn.Exn _ => NONE)
-      end;
-  in Prototype_Readings.conclude ctxt "t11_r1" (map_filter failure srcs) end;
+fun batch ctxt src = batch_term ctxt (Syntax.parse_term ctxt (Syntax.implode_input src));
 
 fun result ctxt (Exn.Res t) = Prototype_Readings.show ctxt t
   | result _ (Exn.Exn (ERROR msg)) = "ERROR " ^ hd (split_lines msg)
@@ -342,7 +338,7 @@ fun counts ctxt srcs =
   let
     val ctxt' = Config.put Coercion_Prototype.enabled true ctxt;
     val reference = Config.put Coercion_Prototype.solver "reference" ctxt';
-    fun get ctxt'' src = Coercion_Prototype.infer_counts ctxt'' (#2 (batch ctxt'' src));
+    fun get ctxt'' src = Coercion_Prototype.infer_counts ctxt'' (batch ctxt'' src);
     fun show cs = "  " ^ commas (map (fn (name, n) => string_of_int n ^ " " ^ name) cs);
     val shared = filter_out (equal "parameters visited for condition 3" o #1);
     val solvers =
@@ -504,7 +500,8 @@ Prototype_Readings.compare_all \<^context> "readings_t11_interface.txt"
   \<open>cwa k0 \<and> cwn (THE z. on_real z)\<close>,
   \<open>cwn (THE z. on_real z) \<and> cwa k0\<close>,
   \<open>capp2 id on_real\<close>,
-  \<open>capp2 id on_real \<and> sqrt k0 = 0\<close>]
+  \<open>capp2 id on_real \<and> sqrt k0 = 0\<close>,
+  \<open>fvr n\<close>]
 \<close>
 
 text \<open>Readings without the properties.  The kind's report names its undecided nodes by number
@@ -520,15 +517,78 @@ let val ctxt = Config.put Coercion_Prototype.enabled true \<^context> in
 end
 \<close>
 
-text \<open>R1 (11.8): every text above that has a reading is read as its E(C), every node written
-  out, is read (\<open>aconv\<close>).\<close>
+text \<open>The audit of R1 (11.8; the draft's 4.5, by \<^file>\<open>prototype_audit.ML\<close>): every text above with
+  nodes, with both solvers and in both orders of its conjuncts.  Check 1: a text that the solver
+  reads is read as E(C) relative to the choices made before the decisions, solved from scratch.
+  Check 2: plain E(C), read by the engine, is recorded, and where it differs from the reading the
+  case of the draft's 6.4 or 6.5 is named.  Check 3: (X1) at stage 0 and in the attempt of 7.1,
+  and (X2) at -100, against ordinary type inference of E(C) (the comparison of permissions is
+  recorded).  Check 4: the texts that need a coercion and use a written parameter, a level, a type
+  written on a constant or a variable that only a decided term brings in (\<open>fvr\<close>) have their
+  reading written by hand.  A text whose error comes while a node is undecided has no plain E(C)
+  where no kind decides that node (\<open>dot_ih\<close> on \<open>nat list\<close>, \<open>?vmul\<close> and \<open>?vpick\<close> on untyped
+  arguments, \<open>dot_mem\<close> found in \<open>fmem xs2\<close>); where the kind would decide it (\<open>dot_parent\<close>, whose
+  final round the error comes before), E(C) is written by hand.  The readings here are those of the
+  check at -101, before stage 0 (adhoc overloading leaves \<open>mk\<close> unresolved).\<close>
 
 ML_val \<open>
-T11_Setup.r1 \<^context>
+let
+  val cwa = "(okp k0 \<longrightarrow> pw undefined on_real)";
+  val cwn = "(okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real)";
+in
+Prototype_Audit.audit \<^context>
+ {batch = T11_Setup.batch_term,
+  hand =
+   [("filter (\<lambda>H. dot_parent H \<noteq> H) Hg = Hg \<and> (0::nat) = Gn",
+      "filter (\<lambda>H. parent H \<noteq> H) Hg = Hg \<and> (0::nat) = Gn"),
+    ("filter (\<lambda>H. dot_parent H \<noteq> H) Hg = Hg \<and> (0::nat) = Gn (mirrored)",
+      "Gn = (0::nat) \<and> Hg = filter (\<lambda>H. H \<noteq> parent H) Hg")],
+  cases =
+    map (rpair "6.5: the last check rejects a decision")
+      ["tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0",
+       "tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0 (mirrored)"] @
+    map (rpair "6.5: the comparison of permissions (4.2 rule 5) fails")
+      ["cbs n", "cbs n \<and> sqrt k0 = 0", "cbs n \<and> sqrt k0 = 0 (mirrored)"] @
+    map (rpair ("6.4: a choice from above sets ?'w to real before the last decision, which " ^
+        "adds the lower bound int through the written parameter ?'w"))
+      ["cwa k0 \<and> cwn (THE z. on_real z)", "cwa k0 \<and> cwn (THE z. on_real z) (mirrored)",
+       "cwn (THE z. on_real z) \<and> cwa k0", "cwn (THE z. on_real z) \<and> cwa k0 (mirrored)"] @
+    map (rpair ("6.4: a choice from above sets the instance of id before the decision, which " ^
+        "adds the lower bound int through the domain of fun"))
+      ["capp2 id on_real", "capp2 id on_real \<and> sqrt k0 = 0",
+       "capp2 id on_real \<and> sqrt k0 = 0 (mirrored)"],
+  expected =
+   [("\<forall>z::real. on_real (lvl n)", "\<forall>z::real. on_real (ladd (real n) z)"),
+    ("\<forall>z::real. \<forall>w::nat. on_real (lvl w)",
+      "\<forall>(z::real) (w::nat). on_real (ladd (real w) z)"),
+    ("\<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = n",
+      "\<forall>p (m::nat). sop1 (str3 (px p)) {m} = real n"),
+    ("\<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = n (mirrored)",
+      "\<forall>p (m::nat). real n = sop1 (str3 (px p)) {m}"),
+    ("on_real wpick \<and> wtag s = n", "on_real (real pkn) \<and> s = n"),
+    ("on_real wpick \<and> wtag s = n (mirrored)", "n = s \<and> on_real (real pkn)"),
+    ("wtag s = i \<and> on_real wpick", "s = i \<and> on_real (real_of_int pki)"),
+    ("wtag s = i \<and> on_real wpick (mirrored)", "on_real (real_of_int pki) \<and> i = s"),
+    ("fkn x \<and> on_real wpickf", "(okp x \<longrightarrow> okp pkn) \<and> on_real (real pkn)"),
+    ("fkn x \<and> on_real wpickf (mirrored)",
+      "on_real (real pkn) \<and> (okp x \<longrightarrow> okp pkn)"),
+    ("cwa k0 \<and> cwn (THE z. on_real z)",
+      cwa ^ " \<and> " ^ cwn),
+    ("cwa k0 \<and> cwn (THE z. on_real z) (mirrored)",
+      cwn ^ " \<and> " ^ cwa),
+    ("cwn (THE z. on_real z) \<and> cwa k0",
+      cwn ^ " \<and> " ^ cwa),
+    ("cwn (THE z. on_real z) \<and> cwa k0 (mirrored)",
+      cwa ^ " \<and> " ^ cwn),
+    ("fzero = r \<and> sqrt k0 = 0", "0 = r \<and> sqrt (real k0) = 0"),
+    ("fzero = r \<and> sqrt k0 = 0 (mirrored)", "0 = sqrt (real k0) \<and> r = 0"),
+    ("fvr n", "on_real (ladd (real n) r)")]}
+  "readings_t11_audit.txt"
  [\<open>on_real (dot_px p)\<close>,
   \<open>on_real (dot_px (dot_pq q))\<close>,
   \<open>(\<lambda>t. ldot_xpos t) (mk k) + r\<close>,
   \<open>(\<lambda>t. ldot_xpos t) (mk k) < sqrt 2\<close>,
+  \<open>(\<lambda>t. dot_ih t) ns\<close>,
   \<open>dot_mem xs r\<close>,
   \<open>sqrt (?vpick b) = r\<close>,
   \<open>prd (dot_f x) \<and> x = dot_g y \<and> is_mon x\<close>,
@@ -541,13 +601,18 @@ T11_Setup.r1 \<^context>
   \<open>vmul ((\<lambda>t. ldot_val t) (mk k)) y1\<close>,
   \<open>vmul ((\<lambda>t. ldot_val t) (mk k)) y1 = r \<and> sqrt n = 0\<close>,
   \<open>on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot_xpos t) (mk j) + r2)\<close>,
+  \<open>y1 = ?vpick x1 \<and> y1 = G \<and> y1 = R\<close>,
   \<open>tsel (str (dot_px p) n) r = r\<close>,
   \<open>tsel0 (str (dot_px p) n) r = r\<close>,
+  \<open>tsel (str2 (vmul a1 b1)) r = r \<and> sqrt k0 = 0\<close>,
+  \<open>tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0\<close>,
   \<open>?vone = Gn \<and> sqrt k0 = 0\<close>,
   \<open>dot_px p = n\<close>,
   \<open>(\<lambda>t. ldot_xpos t) (mk k) = i\<close>,
   \<open>vmul G K = G\<close>,
+  \<open>at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0\<close>,
   \<open>dot_mem fs (\<lambda>n::nat. n)\<close>,
+  \<open>bsel (dot_mem xs r)\<close>,
   \<open>prd (dot_f (if b then G else M))\<close>,
   \<open>tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r \<and> at_mon H w \<and> sqrt k0 = 0\<close>,
   \<open>on_real (pdot pl p)\<close>,
@@ -560,6 +625,7 @@ T11_Setup.r1 \<^context>
   \<open>wpick = x \<and> wtag s = n\<close>,
   \<open>on_real wpick \<and> wtag s = n\<close>,
   \<open>wtag s = i \<and> on_real wpick\<close>,
+  \<open>fzero = b\<close>,
   \<open>fzero = r \<and> sqrt k0 = 0\<close>,
   \<open>fzero = y2 \<and> on_big y2\<close>,
   \<open>fpx p = n\<close>,
@@ -575,18 +641,38 @@ T11_Setup.r1 \<^context>
   \<open>on_real (fsq n) \<and> ?vsq n = k0\<close>,
   \<open>?vsq n = k0 \<and> on_real (fsq n)\<close>,
   \<open>?vl x2 y2 = z2 \<and> ?vl x2 y2 = w2 \<and> sqrt k0 = 0\<close>,
+  \<open>cbs n\<close>,
+  \<open>cbs n \<and> sqrt k0 = 0\<close>,
   \<open>bsel (cbs n)\<close>,
   \<open>bsel (cbs n) \<and> sqrt k0 = 0\<close>,
   \<open>fall n \<and> sqrt k0 = 0\<close>,
   \<open>fred\<close>,
   \<open>fsl\<close>,
   \<open>fkn x \<and> on_real wpickf\<close>,
-  \<open>on_real (vmul (THE z. pint z) (THE z. pint z))\<close>]
+  \<open>on_real (vmul (THE z. pint z) (THE z. pint z))\<close>,
+  \<open>cwa k0 \<and> cwn (THE z. on_real z)\<close>,
+  \<open>cwn (THE z. on_real z) \<and> cwa k0\<close>,
+  \<open>capp2 id on_real\<close>,
+  \<open>capp2 id on_real \<and> sqrt k0 = 0\<close>,
+  \<open>fvr n\<close>,
+  \<open>filter (\<lambda>H. dot_parent H \<noteq> H) Hg = Hg \<and> (0::nat) = Gn\<close>,
+  \<open>fmem xs2 \<and> (\<lambda>t. dot_ih t) ns\<close>,
+  \<open>(\<lambda>t. dot_ih t) ns \<and> fmem xs2\<close>]
+end
 \<close>
 
-text \<open>Round 10's probes 1 and 6 (\<open>cwa\<close> and \<open>cwn\<close>, \<open>capp2\<close>) are not above: their readings differ
-  from plain E(C) by the cases of the draft's 6.4 (a choice from above made before the last
-  decision; a decided term that bounds a type from below only in the written-out text).\<close>
+text \<open>Negative control of check 3: \<open>cref x\<close> (kind \<open>refine_then\<close>) breaks the guarantee of 11.2 on the
+  typing of the decided application, and (X2) fails: its reading puts a coercion where ordinary
+  type inference reads E(C) without one (the draft's 6.3, point 5).\<close>
+
+ML_val \<open>
+Prototype_Audit.controls (Config.put T11_Kinds.controls_active true \<^context>)
+ {batch = T11_Setup.batch_term, hand = [], expected = [],
+  cases =
+   [("cref x",
+      "the stand-in breaks the guarantee of 11.2 on the typing of the decided application")]}
+  "readings_t11_audit_controls.txt" [\<open>cref x\<close>]
+\<close>
 
 text \<open>The solves: one, and a copy solved for each final round.  \<open>tsel0\<close> has a type without
   parameters: the inner node is decided at the first fixpoint and marks it, so it is decided at the

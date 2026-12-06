@@ -1,0 +1,6 @@
+cref x
+  reading: on_real (real x)   [x :: nat]
+  plain E(C): reads on_real x   [x :: real]
+  case: the stand-in breaks the guarantee of 11.2 on the typing of the decided application
+  cref x: (X2): reference solver reads on_real (real x)   [x :: nat], ordinary type inference reads E(C) on_real x   [x :: real]
+  cref x: (X2): fast solver reads on_real (real x)   [x :: nat], ordinary type inference reads E(C) on_real x   [x :: real]

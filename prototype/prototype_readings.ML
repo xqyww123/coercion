@@ -17,8 +17,10 @@ sig
   val show: Proof.context -> term -> string
   val file: Proof.context -> string -> Path.T
   val conclude: Proof.context -> string -> string list -> unit
+  val differences: Proof.context -> string -> string list -> string list
   val check_lines: Proof.context -> string -> string list -> unit
   val same_result: Proof.context -> term Exn.result * term Exn.result -> bool
+  val mirror: term -> term
   val takeovers: (string * (Proof.context -> Proof.context)) list
   val check_properties: Proof.context -> string option -> Input.source list -> unit
   val compare_all: Proof.context -> string -> Input.source list -> unit

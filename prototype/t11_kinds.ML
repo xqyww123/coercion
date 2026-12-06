@@ -11,7 +11,8 @@ Coercion_Prototype_T11.thy after its constants:
   - "term": decided by the term of its first argument;
   - "fixed": each head always decided to one term;
   - "tagged": decided by the type that a check before the engine wrote on the tagged terms as a
-    written parameter, which it reads with inst; "tagged_final" the same, only in final rounds.
+    written parameter, which it reads with inst; "tagged_final" the same, only in final rounds;
+  - "refine_then": a negative control of the audit of R1 that breaks a guarantee of 11.2.
 The test theory says which stand-in is which text.
 *)
 
@@ -43,6 +44,9 @@ val var_active = Attrib.setup_config_bool \<^binding>\<open>t11_var\<close> (K t
 val term_active = Attrib.setup_config_bool \<^binding>\<open>t11_term\<close> (K true);
 val fixed_active = Attrib.setup_config_bool \<^binding>\<open>t11_fixed\<close> (K true);
 val tagged_active = Attrib.setup_config_bool \<^binding>\<open>t11_tagged\<close> (K true);
+
+(*the negative controls of the audit of R1*)
+val controls_active = Attrib.setup_config_bool \<^binding>\<open>t11_controls\<close> (K false);
 
 (*the examine_final of the learn kind makes its learning run on all its nodes, and decides each by
   the type learnt (as dot_syntax's, 11.8), instead of only for the nodes their types leave
@@ -339,6 +343,27 @@ fun tagged_kind name head final_only (table: (string * string) list) : Node_Kind
     examine = fn _ => fn _ => if final_only then K Node_Kinds.Wait else decide,
     examine_final = fn _ => fn _ => map decide,
     report = report_by name}
+  end;
+
+
+(* a kind that breaks the guarantee on the typing of the decided application (11.2) *)
+
+(*while the node's type is no instance of refined it answers Refine refined, then Decide decided,
+  whose typing is no instance of refined: the reading puts a coercion where ordinary type inference
+  reads E(C) without one (the draft's 6.3, point 5)*)
+fun refine_then_kind head refined decided : Node_Kinds.node_kind =
+  let
+    fun answer ctxt ({typ, ...}: Node_Kinds.node) =
+      if Sign.typ_instance (Proof_Context.theory_of ctxt) (typ, refined)
+      then Node_Kinds.Decide decided
+      else Node_Kinds.Refine refined;
+  in
+   {active = fn ctxt => Config.get ctxt controls_active,
+    recognize = fn ctxt => fn t =>
+      (count #recognized ctxt; (case t of Const (c, _) => c = head | _ => false)),
+    examine = fn ctxt => fn _ => answer ctxt,
+    examine_final = fn ctxt => fn _ => map (answer ctxt),
+    report = report_by "refine_then"}
   end;
 
 end;

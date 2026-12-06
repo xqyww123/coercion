@@ -1,0 +1,405 @@
+on_real (dot_px p)
+  reading: on_real (real (px p))   [p :: pt]
+  plain E(C): same
+on_real (dot_px (dot_pq q))
+  reading: on_real (real (px (pq q)))   [q :: pt2]
+  plain E(C): same
+(\<lambda>t. ldot_xpos t) (mk k) + r
+  reading: real_of_int (xpos (mk k)) + r   [k :: ??'a, r :: real, t :: point]
+  plain E(C): same
+(\<lambda>t. ldot_xpos t) (mk k) < sqrt 2
+  reading: real_of_int (xpos (mk k)) < sqrt 2   [k :: ??'a, t :: point]
+  plain E(C): same
+(\<lambda>t. dot_ih t) ns
+  reading: ERROR T11 kind field: not decided: dot_ih
+  plain E(C): none: a node is undecided
+dot_mem xs r
+  reading: mem (map real xs) r   [xs :: nat list, r :: real]
+  plain E(C): same
+sqrt (?vpick b) = r
+  reading: sqrt (real (pb b)) = r   [b :: bool, r :: real]
+  plain E(C): same
+sqrt (?vpick b) = r (mirrored)
+  reading: r = sqrt (real (pb b))   [r :: real, b :: bool]
+  plain E(C): same
+prd (dot_f x) \<and> x = dot_g y \<and> is_mon x
+  reading: prd (gf x) \<and> x = yg y \<and> is_mon (g2m x)   [x :: 'a grp, y :: 'a yt]
+  plain E(C): same
+prd (dot_f x) \<and> x = dot_g y \<and> is_mon x (mirrored)
+  reading: (is_mon (g2m x) \<and> yg y = x) \<and> prd (gf x)   [x :: 'a grp, y :: 'a yt]
+  plain E(C): same
+vmul n r
+  reading: real n * r   [n :: nat, r :: real]
+  plain E(C): same
+vmul M G
+  reading: msub (g2m G) M   [G :: 'a grp, M :: 'a mon]
+  plain E(C): same
+filter (\<lambda>H. dot_parent H \<noteq> H) Hg
+  reading: filter (\<lambda>H. parent H \<noteq> g2m H) Hg   [Hg :: 'a grp list, H :: 'a grp]
+  plain E(C): same
+filter (\<lambda>H. dot_parent H \<noteq> H) Hg (mirrored)
+  reading: filter (\<lambda>H. g2m H \<noteq> parent H) Hg   [Hg :: 'a grp list, H :: 'a grp]
+  plain E(C): same
+map (\<lambda>p. dot_px p) ps = rs
+  reading: map real (map px ps) = rs   [ps :: pt list, rs :: real list, p :: pt]
+  plain E(C): same
+map (\<lambda>p. dot_px p) ps = rs (mirrored)
+  reading: rs = map real (map px ps)   [rs :: real list, ps :: pt list, p :: pt]
+  plain E(C): same
+filter (\<lambda>H. p0 \<in> dot_carrier H \<and> p0 = q0) Hs
+  reading: filter (\<lambda>H. real p0 \<in> gcarrier H \<and> p0 = q0) Hs   [p0 :: nat, q0 :: nat, Hs :: real grp list, H :: real grp]
+  plain E(C): same
+filter (\<lambda>H. p0 \<in> dot_carrier H \<and> p0 = q0) Hs (mirrored)
+  reading: filter (\<lambda>H. q0 = p0 \<and> real p0 \<in> gcarrier H) Hs   [q0 :: nat, p0 :: nat, Hs :: real grp list, H :: real grp]
+  plain E(C): same
+filter (\<lambda>H. K \<in> dot_subs H \<and> K = G) Hg
+  reading: filter (\<lambda>H. g2m K \<in> subs H \<and> K = G) Hg   [K :: 'a grp, G :: 'a grp, Hg :: 'a grp list, H :: 'a grp]
+  plain E(C): same
+filter (\<lambda>H. K \<in> dot_subs H \<and> K = G) Hg (mirrored)
+  reading: filter (\<lambda>H. G = K \<and> g2m K \<in> subs H) Hg   [G :: 'a grp, K :: 'a grp, Hg :: 'a grp list, H :: 'a grp]
+  plain E(C): same
+vmul ((\<lambda>t. ldot_val t) (mk k)) y1
+  reading: pval (mk k) * y1   [k :: ??'a, y1 :: real, t :: point]
+  plain E(C): same
+vmul ((\<lambda>t. ldot_val t) (mk k)) y1 = r \<and> sqrt n = 0
+  reading: pval (mk k) * y1 = r \<and> sqrt (real n) = 0   [k :: ??'a, y1 :: real, r :: real, n :: nat, t :: point]
+  plain E(C): same
+vmul ((\<lambda>t. ldot_val t) (mk k)) y1 = r \<and> sqrt n = 0 (mirrored)
+  reading: 0 = sqrt (real n) \<and> r = pval (mk k) * y1   [n :: nat, r :: real, k :: ??'a, y1 :: real, t :: point]
+  plain E(C): same
+on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot_xpos t) (mk j) + r2)
+  reading: on_real (real_of_int (xpos (mk k)) + r) \<and> on_real (real_of_int (xpos (mk j)) + r2)   [k :: ??'a, r :: real, j :: ??'b, r2 :: real, t :: point, t :: point]
+  plain E(C): same
+on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot_xpos t) (mk j) + r2) (mirrored)
+  reading: on_real (real_of_int (xpos (mk j)) + r2) \<and> on_real (real_of_int (xpos (mk k)) + r)   [j :: ??'a, r2 :: real, k :: ??'b, r :: real, t :: point, t :: point]
+  plain E(C): same
+y1 = ?vpick x1 \<and> y1 = G \<and> y1 = R
+  reading: ERROR Type unification failed: the types chosen in one round conflict: "_" := "Coercion_Prototype_Test.grp", "_" := "Coercion_Prototype_Test.rng"
+  plain E(C): none: a node is undecided
+y1 = ?vpick x1 \<and> y1 = G \<and> y1 = R (mirrored)
+  reading: ERROR Type unification failed: the types chosen in one round conflict: "_" := "Coercion_Prototype_Test.rng", "_" := "Coercion_Prototype_Test.grp"
+  plain E(C): none: a node is undecided
+tsel (str (dot_px p) n) r = r
+  reading: sop (str (px p) (real n)) r = r   [p :: pt, n :: nat, r :: real]
+  plain E(C): same
+tsel (str (dot_px p) n) r = r (mirrored)
+  reading: r = sop (str (px p) (real n)) r   [r :: real, p :: pt, n :: nat]
+  plain E(C): same
+tsel0 (str (dot_px p) n) r = r
+  reading: sop (str (px p) (real n)) r = r   [p :: pt, n :: nat, r :: real]
+  plain E(C): same
+tsel0 (str (dot_px p) n) r = r (mirrored)
+  reading: r = sop (str (px p) (real n)) r   [r :: real, p :: pt, n :: nat]
+  plain E(C): same
+tsel (str2 (vmul a1 b1)) r = r \<and> sqrt k0 = 0
+  reading: ERROR T11 kind var: not decided: ?vmul
+  plain E(C): none: a node is undecided
+tsel (str2 (vmul a1 b1)) r = r \<and> sqrt k0 = 0 (mirrored)
+  reading: ERROR T11 kind var: not decided: ?vmul
+  plain E(C): none: a node is undecided
+tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0
+  reading: ERROR Type unification failed: the last check of the deferred nodes rejects a decision
+  plain E(C): reads sop_d (str2 (a1 * b1)) a1 = r \<and> sqrt (real k0) = 0   [a1 :: real, b1 :: real, r :: real, k0 :: nat]
+  case: 6.5: the last check rejects a decision
+tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0 (mirrored)
+  reading: ERROR Type unification failed: the last check of the deferred nodes rejects a decision
+  plain E(C): reads 0 = sqrt (real k0) \<and> r = sop_d (str2 (a1 * b1)) a1   [k0 :: nat, r :: real, a1 :: real, b1 :: real]
+  case: 6.5: the last check rejects a decision
+?vone = Gn \<and> sqrt k0 = 0
+  reading: one_ng = Gn \<and> sqrt (real k0) = 0   [Gn :: nat grp, k0 :: nat]
+  plain E(C): same
+?vone = Gn \<and> sqrt k0 = 0 (mirrored)
+  reading: 0 = sqrt (real k0) \<and> Gn = one_ng   [k0 :: nat, Gn :: nat grp]
+  plain E(C): same
+dot_px p = n
+  reading: px p = n   [p :: pt, n :: nat]
+  plain E(C): same
+dot_px p = n (mirrored)
+  reading: n = px p   [n :: nat, p :: pt]
+  plain E(C): same
+(\<lambda>t. ldot_xpos t) (mk k) = i
+  reading: xpos (mk k) = i   [k :: ??'a, i :: int, t :: point]
+  plain E(C): same
+(\<lambda>t. ldot_xpos t) (mk k) = i (mirrored)
+  reading: i = xpos (mk k)   [i :: int, k :: ??'a, t :: point]
+  plain E(C): same
+vmul G K = G
+  reading: gmul G K = G   [G :: 'a grp, K :: 'a grp]
+  plain E(C): same
+vmul G K = G (mirrored)
+  reading: G = gmul G K   [G :: 'a grp, K :: 'a grp]
+  plain E(C): same
+at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0
+  reading: at_mon H w \<and> prd (gf H) \<and> sqrt (real k0) = 0   [H :: ??'a grp, w :: ??'a mon, k0 :: nat]
+  plain E(C): same
+at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0 (mirrored)
+  reading: (0 = sqrt (real k0) \<and> prd (gf H)) \<and> at_mon H w   [k0 :: nat, H :: ??'a grp, w :: ??'a mon]
+  plain E(C): same
+dot_mem fs (\<lambda>n::nat. n)
+  reading: mem fs real   [fs :: (nat \<Rightarrow> real) list, n :: nat]
+  plain E(C): same
+bsel (dot_mem xs r)
+  reading: ERROR Type unification failed: Clash of types "real" and "nat"
+  plain E(C): same
+prd (dot_f (if b then G else M))
+  reading: prd (mf (if b then g2m G else M))   [b :: bool, G :: 'a grp, M :: 'a mon]
+  plain E(C): same
+prd (dot_f (if b then G else M)) (mirrored)
+  reading: prd (mf (if b then M else g2m G))   [b :: bool, M :: 'a mon, G :: 'a grp]
+  plain E(C): same
+tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r \<and> at_mon H w \<and> sqrt k0 = 0
+  reading: sop2 (str2 (sop1 (str3 (px p)) (gf H))) r = r \<and> at_mon H w \<and> sqrt (real k0) = 0   [p :: pt, H :: nat grp, r :: real, w :: nat mon, k0 :: nat]
+  plain E(C): same
+tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r \<and> at_mon H w \<and> sqrt k0 = 0 (mirrored)
+  reading: (0 = sqrt (real k0) \<and> at_mon H w) \<and> r = sop2 (str2 (sop1 (str3 (px p)) (gf H))) r   [k0 :: nat, H :: nat grp, w :: nat mon, r :: real, p :: pt]
+  plain E(C): same
+on_real (pdot pl p)
+  reading: on_real (real (px p))   [p :: pt]
+  plain E(C): same
+\<forall>z::nat. pn (lvl k0) = z
+  reading: \<forall>z. pn (ladd k0 z) = z   [k0 :: nat, z :: nat]
+  plain E(C): same
+\<forall>z::nat. pn (lvl k0) = z (mirrored)
+  reading: \<forall>z. z = pn (ladd k0 z)   [k0 :: nat, z :: nat]
+  plain E(C): same
+\<forall>z::real. on_real (lvl n)
+  reading: \<forall>z. on_real (ladd (real n) z)   [n :: nat, z :: real]
+  plain E(C): same
+  by hand: \<forall>z::real. on_real (ladd (real n) z)
+\<forall>z::real. \<forall>w::nat. on_real (lvl w)
+  reading: \<forall>z w. on_real (ladd (real w) z)   [z :: real, w :: nat]
+  plain E(C): same
+  by hand: \<forall>(z::real) (w::nat). on_real (ladd (real w) z)
+\<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = r
+  reading: \<forall>p m. sop1 (str3 (px p)) {m} = r   [r :: real, p :: pt, m :: nat]
+  plain E(C): same
+\<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = r (mirrored)
+  reading: \<forall>p m. r = sop1 (str3 (px p)) {m}   [r :: real, p :: pt, m :: nat]
+  plain E(C): same
+\<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = n
+  reading: \<forall>p m. sop1 (str3 (px p)) {m} = real n   [n :: nat, p :: pt, m :: nat]
+  plain E(C): same
+  by hand: \<forall>p (m::nat). sop1 (str3 (px p)) {m} = real n
+\<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = n (mirrored)
+  reading: \<forall>p m. real n = sop1 (str3 (px p)) {m}   [n :: nat, p :: pt, m :: nat]
+  plain E(C): same
+  by hand: \<forall>p (m::nat). real n = sop1 (str3 (px p)) {m}
+wtag s = n \<and> wpick = x
+  reading: s = n \<and> pkn = x   [s :: nat, n :: nat, x :: nat]
+  plain E(C): same
+wtag s = n \<and> wpick = x (mirrored)
+  reading: x = pkn \<and> n = s   [x :: nat, n :: nat, s :: nat]
+  plain E(C): same
+wpick = x \<and> wtag s = n
+  reading: pkn = x \<and> s = n   [x :: nat, s :: nat, n :: nat]
+  plain E(C): same
+wpick = x \<and> wtag s = n (mirrored)
+  reading: n = s \<and> x = pkn   [n :: nat, s :: nat, x :: nat]
+  plain E(C): same
+on_real wpick \<and> wtag s = n
+  reading: on_real (real pkn) \<and> s = n   [s :: nat, n :: nat]
+  plain E(C): same
+  by hand: on_real (real pkn) \<and> s = n
+on_real wpick \<and> wtag s = n (mirrored)
+  reading: n = s \<and> on_real (real pkn)   [n :: nat, s :: nat]
+  plain E(C): same
+  by hand: n = s \<and> on_real (real pkn)
+wtag s = i \<and> on_real wpick
+  reading: s = i \<and> on_real (real_of_int pki)   [s :: int, i :: int]
+  plain E(C): same
+  by hand: s = i \<and> on_real (real_of_int pki)
+wtag s = i \<and> on_real wpick (mirrored)
+  reading: on_real (real_of_int pki) \<and> i = s   [i :: int, s :: int]
+  plain E(C): same
+  by hand: on_real (real_of_int pki) \<and> i = s
+fzero = b
+  reading: ERROR Type unification failed: No type arity bool :: zero
+  plain E(C): same
+fzero = b (mirrored)
+  reading: ERROR Type unification failed: No type arity bool :: zero
+  plain E(C): same
+fzero = r \<and> sqrt k0 = 0
+  reading: 0 = r \<and> sqrt (real k0) = 0   [r :: real, k0 :: nat]
+  plain E(C): same
+  by hand: 0 = r \<and> sqrt (real k0) = 0
+fzero = r \<and> sqrt k0 = 0 (mirrored)
+  reading: 0 = sqrt (real k0) \<and> r = 0   [k0 :: nat, r :: real]
+  plain E(C): same
+  by hand: 0 = sqrt (real k0) \<and> r = 0
+fzero = y2 \<and> on_big y2
+  reading: ERROR Type unification failed: no type fits all uses of a variable: "big"
+  plain E(C): same
+fzero = y2 \<and> on_big y2 (mirrored)
+  reading: ERROR Type unification failed: no type fits all uses of a variable: "big"
+  plain E(C): same
+fpx p = n
+  reading: px p = n   [p :: pt, n :: nat]
+  plain E(C): same
+fpx p = n (mirrored)
+  reading: n = px p   [n :: nat, p :: pt]
+  plain E(C): same
+on_real (fpx p)
+  reading: on_real (real (px p))   [p :: pt]
+  plain E(C): same
+on_real (fts p A)
+  reading: on_real (sop1 (str3 (px p)) A)   [p :: pt, A :: nat set]
+  plain E(C): same
+fts p A = r
+  reading: sop1 (str3 (px p)) A = r   [p :: pt, A :: nat set, r :: real]
+  plain E(C): same
+fts p A = r (mirrored)
+  reading: r = sop1 (str3 (px p)) A   [r :: real, p :: pt, A :: nat set]
+  plain E(C): same
+tsel0 (str2 (fpx p)) r = r \<and> sqrt k0 = 0
+  reading: sop (str2 (px p)) r = r \<and> sqrt (real k0) = 0   [p :: pt, r :: real, k0 :: nat]
+  plain E(C): same
+tsel0 (str2 (fpx p)) r = r \<and> sqrt k0 = 0 (mirrored)
+  reading: 0 = sqrt (real k0) \<and> r = sop (str2 (px p)) r   [k0 :: nat, r :: real, p :: pt]
+  plain E(C): same
+fts3 (fpx p) r = r \<and> sqrt k0 = 0
+  reading: sop (str2 (px p)) r = r \<and> sqrt (real k0) = 0   [p :: pt, r :: real, k0 :: nat]
+  plain E(C): same
+fts3 (fpx p) r = r \<and> sqrt k0 = 0 (mirrored)
+  reading: 0 = sqrt (real k0) \<and> r = sop (str2 (px p)) r   [k0 :: nat, r :: real, p :: pt]
+  plain E(C): same
+fts4 (fid (fpxs q)) r = r \<and> sqrt k0 = 0
+  reading: sop (str2 (str2 (px (pq q)))) r = r \<and> sqrt (real k0) = 0   [q :: pt2, r :: real, k0 :: nat]
+  plain E(C): same
+fts4 (fid (fpxs q)) r = r \<and> sqrt k0 = 0 (mirrored)
+  reading: 0 = sqrt (real k0) \<and> r = sop (str2 (str2 (px (pq q)))) r   [k0 :: nat, r :: real, q :: pt2]
+  plain E(C): same
+?vsq n = k0 \<and> pn (?vsq n) = k0
+  reading: pn n = k0 \<and> pn (pn n) = k0   [n :: nat, k0 :: nat]
+  plain E(C): same
+?vsq n = k0 \<and> pn (?vsq n) = k0 (mirrored)
+  reading: k0 = pn (pn n) \<and> k0 = pn n   [k0 :: nat, n :: nat]
+  plain E(C): same
+?vsq n = k0 \<and> sqrt (?vsq n) = r
+  reading: pn n = k0 \<and> sqrt (real (pn n)) = r   [n :: nat, k0 :: nat, r :: real]
+  plain E(C): same
+?vsq n = k0 \<and> sqrt (?vsq n) = r (mirrored)
+  reading: r = sqrt (real (pn n)) \<and> k0 = pn n   [r :: real, n :: nat, k0 :: nat]
+  plain E(C): same
+?vsq n = k0 \<and> fsq n = k0
+  reading: pn n = k0 \<and> pn n = k0   [n :: nat, k0 :: nat]
+  plain E(C): same
+?vsq n = k0 \<and> fsq n = k0 (mirrored)
+  reading: k0 = pn n \<and> k0 = pn n   [k0 :: nat, n :: nat]
+  plain E(C): same
+on_real (fsq n) \<and> ?vsq n = k0
+  reading: on_real (real (pn n)) \<and> pn n = k0   [n :: nat, k0 :: nat]
+  plain E(C): same
+on_real (fsq n) \<and> ?vsq n = k0 (mirrored)
+  reading: k0 = pn n \<and> on_real (real (pn n))   [k0 :: nat, n :: nat]
+  plain E(C): same
+?vsq n = k0 \<and> on_real (fsq n)
+  reading: pn n = k0 \<and> on_real (real (pn n))   [n :: nat, k0 :: nat]
+  plain E(C): same
+?vsq n = k0 \<and> on_real (fsq n) (mirrored)
+  reading: on_real (real (pn n)) \<and> k0 = pn n   [n :: nat, k0 :: nat]
+  plain E(C): same
+?vl x2 y2 = z2 \<and> ?vl x2 y2 = w2 \<and> sqrt k0 = 0
+  reading: ladd x2 y2 = z2 \<and> ladd x2 y2 = w2 \<and> sqrt (real k0) = 0   [x2 :: ??'a, y2 :: ??'a, z2 :: ??'a, w2 :: ??'a, k0 :: nat]
+  plain E(C): same
+?vl x2 y2 = z2 \<and> ?vl x2 y2 = w2 \<and> sqrt k0 = 0 (mirrored)
+  reading: (0 = sqrt (real k0) \<and> w2 = ladd x2 y2) \<and> z2 = ladd x2 y2   [k0 :: nat, w2 :: ??'a, x2 :: ??'a, y2 :: ??'a, z2 :: ??'a]
+  plain E(C): same
+cbs n
+  reading: ERROR Type unification failed: a decision puts an argument of its deferred node where coercions are permitted otherwise
+  plain E(C): reads bsel n   [n :: nat]
+  case: 6.5: the comparison of permissions (4.2 rule 5) fails
+  (X2): the comparison of permissions fails where ordinary type inference reads E(C) bsel n   [n :: nat]
+cbs n \<and> sqrt k0 = 0
+  reading: ERROR Type unification failed: a decision puts an argument of its deferred node where coercions are permitted otherwise
+  plain E(C): reads bsel n \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat]
+  case: 6.5: the comparison of permissions (4.2 rule 5) fails
+cbs n \<and> sqrt k0 = 0 (mirrored)
+  reading: ERROR Type unification failed: a decision puts an argument of its deferred node where coercions are permitted otherwise
+  plain E(C): reads 0 = sqrt (real k0) \<and> bsel n   [k0 :: nat, n :: nat]
+  case: 6.5: the comparison of permissions (4.2 rule 5) fails
+bsel (cbs n)
+  reading: bsel (bsel n)   [n :: nat]
+  plain E(C): same
+bsel (cbs n) \<and> sqrt k0 = 0
+  reading: bsel (bsel n) \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat]
+  plain E(C): same
+bsel (cbs n) \<and> sqrt k0 = 0 (mirrored)
+  reading: 0 = sqrt (real k0) \<and> bsel (bsel n)   [k0 :: nat, n :: nat]
+  plain E(C): same
+fall n \<and> sqrt k0 = 0
+  reading: (\<forall>z. okp (ladd z n)) \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat, z :: nat]
+  plain E(C): same
+fall n \<and> sqrt k0 = 0 (mirrored)
+  reading: 0 = sqrt (real k0) \<and> (\<forall>z. okp (ladd z n))   [k0 :: nat, n :: nat, z :: nat]
+  plain E(C): same
+fred
+  reading: app2r on_real (real_of_int (THE q. pint q))   [w :: real, q :: int]
+  plain E(C): same
+fsl
+  reading: aps (THE q. pint q) (\<lambda>w. okp (real_of_int w) \<longrightarrow> on_real (real_of_int w))   [q :: int, w :: int]
+  plain E(C): same
+fkn x \<and> on_real wpickf
+  reading: (okp x \<longrightarrow> okp pkn) \<and> on_real (real pkn)   [x :: ??'a]
+  plain E(C): same
+  by hand: (okp x \<longrightarrow> okp pkn) \<and> on_real (real pkn)
+fkn x \<and> on_real wpickf (mirrored)
+  reading: on_real (real pkn) \<and> (okp x \<longrightarrow> okp pkn)   [x :: ??'a]
+  plain E(C): same
+  by hand: on_real (real pkn) \<and> (okp x \<longrightarrow> okp pkn)
+on_real (vmul (THE z. pint z) (THE z. pint z))
+  reading: on_real (real_of_int ((THE z. pint z) * (THE z. pint z)))   [z :: int, z :: int]
+  plain E(C): same
+cwa k0 \<and> cwn (THE z. on_real z)
+  reading: (okp k0 \<longrightarrow> pw undefined on_real) \<and> (okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real)   [k0 :: nat, z :: real]
+  plain E(C): reads (okp k0 \<longrightarrow> pw undefined (\<lambda>x. on_real (real_of_int x))) \<and> (okp (THE z. on_real z) \<longrightarrow> pw cin (\<lambda>x. on_real (real_of_int x)))   [k0 :: nat, x :: int, z :: real, x :: int]
+  case: 6.4: a choice from above sets ?'w to real before the last decision, which adds the lower bound int through the written parameter ?'w
+  by hand: (okp k0 \<longrightarrow> pw undefined on_real) \<and> (okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real)
+cwa k0 \<and> cwn (THE z. on_real z) (mirrored)
+  reading: (okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real) \<and> (okp k0 \<longrightarrow> pw undefined on_real)   [k0 :: nat, z :: real]
+  plain E(C): reads (okp (THE z. on_real z) \<longrightarrow> pw cin (\<lambda>x. on_real (real_of_int x))) \<and> (okp k0 \<longrightarrow> pw undefined (\<lambda>x. on_real (real_of_int x)))   [k0 :: nat, z :: real, x :: int, x :: int]
+  case: 6.4: a choice from above sets ?'w to real before the last decision, which adds the lower bound int through the written parameter ?'w
+  by hand: (okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real) \<and> (okp k0 \<longrightarrow> pw undefined on_real)
+cwn (THE z. on_real z) \<and> cwa k0
+  reading: (okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real) \<and> (okp k0 \<longrightarrow> pw undefined on_real)   [k0 :: nat, z :: real]
+  plain E(C): reads (okp (THE z. on_real z) \<longrightarrow> pw cin (\<lambda>x. on_real (real_of_int x))) \<and> (okp k0 \<longrightarrow> pw undefined (\<lambda>x. on_real (real_of_int x)))   [k0 :: nat, z :: real, x :: int, x :: int]
+  case: 6.4: a choice from above sets ?'w to real before the last decision, which adds the lower bound int through the written parameter ?'w
+  by hand: (okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real) \<and> (okp k0 \<longrightarrow> pw undefined on_real)
+cwn (THE z. on_real z) \<and> cwa k0 (mirrored)
+  reading: (okp k0 \<longrightarrow> pw undefined on_real) \<and> (okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real)   [k0 :: nat, z :: real]
+  plain E(C): reads (okp k0 \<longrightarrow> pw undefined (\<lambda>x. on_real (real_of_int x))) \<and> (okp (THE z. on_real z) \<longrightarrow> pw cin (\<lambda>x. on_real (real_of_int x)))   [k0 :: nat, x :: int, z :: real, x :: int]
+  case: 6.4: a choice from above sets ?'w to real before the last decision, which adds the lower bound int through the written parameter ?'w
+  by hand: (okp k0 \<longrightarrow> pw undefined on_real) \<and> (okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real)
+capp2 id on_real
+  reading: ap3 cia (\<lambda>x. id (real_of_int x)) on_real   [x :: int]
+  plain E(C): reads ap3 cia id (\<lambda>x. on_real (real_of_int x))   [x :: int]
+  case: 6.4: a choice from above sets the instance of id before the decision, which adds the lower bound int through the domain of fun
+capp2 id on_real \<and> sqrt k0 = 0
+  reading: ap3 cia (\<lambda>x. id (real_of_int x)) on_real \<and> sqrt (real k0) = 0   [k0 :: nat, x :: int]
+  plain E(C): reads ap3 cia id (\<lambda>x. on_real (real_of_int x)) \<and> sqrt (real k0) = 0   [k0 :: nat, x :: int]
+  case: 6.4: a choice from above sets the instance of id before the decision, which adds the lower bound int through the domain of fun
+capp2 id on_real \<and> sqrt k0 = 0 (mirrored)
+  reading: 0 = sqrt (real k0) \<and> ap3 cia (\<lambda>x. id (real_of_int x)) on_real   [k0 :: nat, x :: int]
+  plain E(C): reads 0 = sqrt (real k0) \<and> ap3 cia id (\<lambda>x. on_real (real_of_int x))   [k0 :: nat, x :: int]
+  case: 6.4: a choice from above sets the instance of id before the decision, which adds the lower bound int through the domain of fun
+fvr n
+  reading: on_real (ladd (real n) r)   [n :: nat, r :: real]
+  plain E(C): same
+  by hand: on_real (ladd (real n) r)
+filter (\<lambda>H. dot_parent H \<noteq> H) Hg = Hg \<and> (0::nat) = Gn
+  reading: ERROR Type unification failed: no common supertype of "nat", "nat grp"
+  plain E(C): same
+filter (\<lambda>H. dot_parent H \<noteq> H) Hg = Hg \<and> (0::nat) = Gn (mirrored)
+  reading: ERROR Type unification failed: no common supertype of "nat grp", "nat"
+  plain E(C): same
+fmem xs2 \<and> (\<lambda>t. dot_ih t) ns
+  reading: ERROR T11 kind field: not decided: dot_mem, dot_ih
+  plain E(C): none: a node is undecided
+fmem xs2 \<and> (\<lambda>t. dot_ih t) ns (mirrored)
+  reading: ERROR T11 kind field: not decided: dot_ih, dot_mem
+  plain E(C): none: a node is undecided
+(\<lambda>t. dot_ih t) ns \<and> fmem xs2
+  reading: ERROR T11 kind field: not decided: dot_ih, dot_mem
+  plain E(C): none: a node is undecided
+(\<lambda>t. dot_ih t) ns \<and> fmem xs2 (mirrored)
+  reading: ERROR T11 kind field: not decided: dot_mem, dot_ih
+  plain E(C): none: a node is undecided

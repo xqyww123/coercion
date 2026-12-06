@@ -302,8 +302,8 @@ MUTANTS = [
      "      in unify (#headT (#1 (the (Nodetab.lookup (! nodes) i))), U') end"),
     ("node_arguments_after_coercions",
      "the arguments of a decided node are put back after its markers are written",
-     "T11 R1, dot_mem fs (λn::nat. n) (mem fs (λx. real ((λn. n) x)) against E(C)'s "
-     "mem fs (λn. real n))",
+     "T11, dot_mem fs (λn::nat. n) (mem fs (λx. real ((λn. n) x)); the audit's check 1: E(C) "
+     "relative to the choices reads mem fs (λn. real n))",
      "                  else write (subst_args i args app)",
      "                  else subst_args i (map write args) (write app)"),
     ("node_operand_inherits_head_entry", "inside a node's operand the head's entry is inherited",
@@ -472,6 +472,31 @@ MUTANTS = [
      "T11, ?vone = Gn (read by the attempt)",
      "            let val (U', (_, _, st')) = read_decided_typ U ([], [], st) in (U', st') end);",
      "            read_written U st);"),
+    ("audit_sigma_not_kept", "the solver's state handed out at a decision has an empty "
+     "substitution (sigma is not kept)",
+     "T11, the audit's check 1 (cwa k0 ∧ cwn (THE z. on_real z), capp2 id on_real: E(C) relative "
+     "to the choices without sigma reads as plain E(C))",
+     "  audited ctxt (fn a => (Unsynchronized.change (#states a) (cons st); #nodes a := K (#nodes st)));",
+     "  audited ctxt (fn a =>\n"
+     "    (Unsynchronized.change (#states a) (cons (map_tye_idx (apfst (K Vartab.empty)) st));\n"
+     "     #nodes a := K (#nodes st)));"),
+    ("audit_failed_decision_dropped", "a decision whose application failed is not handed out",
+     "T11, the audit's checks 2 and 3 on cbs n (no E(C): the permission error is not recorded)",
+     "   {reading = reading, inference = ! (#inference a), decisions = decided @ failed,",
+     "   {reading = reading, inference = ! (#inference a), decisions = decided,"),
+    ("audit_found_nodes_misnumbered", "the E(C) writer numbers the nodes found in a decided term "
+     "on with the batch's numbering",
+     "T11, the audit's checks 2 and 3 on fpx p = n, fts p A = r, fsq ... (a found node without a "
+     "decision: no E(C))",
+     "                  val (app', state) = walk (#1 (numbering i)) d app (undecided', acc'');",
+     "                  val (app', state) = walk number d app (undecided', acc'');"),
+    ("node_decided_placeholder_at_operand_type", "the decided application is generated with each "
+     "argument at the node's operand type, not at the argument's generated type",
+     "T11, the audit's check 1 (and readings where an argument is coerced to the operand type)",
+     "    val {argTs, result, coerce, binders, ...} = node_entry st i;\n"
+     "    val head = is_some o node_of (#ctxt env) (#kinds env);",
+     "    val {doms = argTs, result, coerce, binders, ...} = node_entry st i;\n"
+     "    val head = is_some o node_of (#ctxt env) (#kinds env);"),
     ("auto_forgets_chosen",
      "the incremental solver takes over without the parameters that the sweeps chose",
      "T14 (d), fc x8 ∧ fe y8 ∧ x8 = y8 (E2 instead of E4)",
@@ -583,7 +608,7 @@ SPECIAL = {"condition3_sorts_only": condition3_sorts_only,
 
 
 # outcomes of tests that are not compared with a readings file
-OTHER_OUTCOMES = ["counts_t14a.txt", "t14_check", "t11_r1"]
+OTHER_OUTCOMES = ["counts_t14a.txt", "t14_check"]
 
 # mutants of the incremental solver, in the same form as MUTANTS
 FAST_MUTANTS = [

@@ -112,3 +112,6 @@ capp2 id on_real
 capp2 id on_real \<and> sqrt k0 = 0
   stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: capp2
   new:   ap3 cia (\<lambda>x. id (real_of_int x)) on_real \<and> sqrt (real k0) = 0   [k0 :: nat, x :: int]
+fvr n
+  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: fvr
+  new:   on_real (ladd (real n) r)   [n :: nat, r :: real]
