@@ -2,12 +2,16 @@
 
 Stand-in node kinds for the tests T11 of ai-artifacts/COERCION_PLAN.md (section 13.5), loaded by
 Coercion_Prototype_T11.thy after its constants:
-  - "field": the field access of dot_syntax, decided by the head of the type of its argument;
+  - "field": decided by the head of the type of its argument (as the field access of dot_syntax);
   - "learn": the same, with a learning run in its examine_final (the D14 form of dot_syntax);
-  - "payload": the field kind on dot_syntax's carrier, whose first argument is the payload;
-  - "var": the notation of concept, on placeholder Vars, with Refine; a node whose type fits
-    several candidates is not decided;
-  - "term": decided by the term of its first argument.
+  - "payload": the field kind on a head whose first argument the decided term does not use (as
+    dot_syntax's carrier with its payload);
+  - "var": a kind whose heads are schematic variables, each with candidates, with Refine; a node
+    whose type fits several candidates is not decided;
+  - "term": decided by the term of its first argument;
+  - "fixed": each head always decided to one term;
+  - "tagged": decided by the type that a check before the engine wrote on the tagged terms as a
+    written parameter, which it reads with inst; "tagged_final" the same, only in final rounds.
 The test theory says which stand-in is which text.
 *)
 
@@ -37,6 +41,8 @@ val field_active = Attrib.setup_config_bool \<^binding>\<open>t11_field\<close> 
 val learn_active = Attrib.setup_config_bool \<^binding>\<open>t11_learn\<close> (K true);
 val var_active = Attrib.setup_config_bool \<^binding>\<open>t11_var\<close> (K true);
 val term_active = Attrib.setup_config_bool \<^binding>\<open>t11_term\<close> (K true);
+val fixed_active = Attrib.setup_config_bool \<^binding>\<open>t11_fixed\<close> (K true);
+val tagged_active = Attrib.setup_config_bool \<^binding>\<open>t11_tagged\<close> (K true);
 
 (*the examine_final of the learn kind makes its learning run on all its nodes, and decides each by
   the type learnt (as dot_syntax's, 11.8), instead of only for the nodes their types leave
@@ -175,8 +181,8 @@ fun field_kind name active learning heads fields : Node_Kinds.node_kind =
     report = report_by name}
   end;
 
-(*dot_syntax's carrier with its payload (11.8): pdot pl x stands for x.f; the decided term does
-  not use the payload (11.2)*)
+(*a head whose first argument, the payload, the decided term does not use (11.2), as dot_syntax's
+  carrier (11.8): pdot pl x is decided as the field f of x*)
 fun payload_kind name fields field : Node_Kinds.node_kind =
   let
     fun decide ctxt T =
@@ -196,7 +202,7 @@ fun payload_kind name fields field : Node_Kinds.node_kind =
   end;
 
 
-(* the var kind: a placeholder Var stands for a notation; the table gives its candidates *)
+(* the var kind: a schematic variable is the head; the table gives its candidates *)
 
 fun var_candidates table (Var ((x, _), _)) = AList.lookup (op =) table x
   | var_candidates _ _ = NONE;
@@ -234,8 +240,8 @@ fun var_kind table : Node_Kinds.node_kind =
     report = report_by "var"}
   end;
 
-(*concept's step at stage -200, in miniature: each occurrence of a constant of names becomes a
-  placeholder of its own, of type ?t => ?t => ?t*)
+(*a check at stage -200 that makes each occurrence of a constant of names a schematic variable of
+  its own, of type ?t => ?t => ?t with ?t a written parameter*)
 fun placeholders names ts ctxt =
   let
     val next = Unsynchronized.ref 0;
@@ -257,8 +263,8 @@ fun placeholders names ts ctxt =
 
 fun same_term (t, u) = Term.map_types (K dummyT) t aconv Term.map_types (K dummyT) u;
 
-(*keys: (term, decided term); default: decided when the first argument contains a placeholder of
-  the var kind, in a final round*)
+(*keys: (term, decided term), a bound variable of the surrounding text written as its level;
+  default: decided when the first argument contains a schematic variable, in a final round*)
 fun term_kind heads keys default : Node_Kinds.node_kind =
   let
     fun by_term ({args, ...}: Node_Kinds.node) =
@@ -276,6 +282,63 @@ fun term_kind heads keys default : Node_Kinds.node_kind =
     examine_final = fn _ => fn _ =>
       map (fn node => the_default (Node_Kinds.Decide default) (by_term node)),
     report = report_by "term"}
+  end;
+
+
+(* the fixed kind: each head is always decided to its term *)
+
+fun fixed_kind (table: (string * term) list) : Node_Kinds.node_kind =
+  let
+    fun term_of (Const (c, _)) = AList.lookup (op =) table c
+      | term_of _ = NONE;
+    fun decide ({head, ...}: Node_Kinds.node) = Node_Kinds.Decide (the (term_of head));
+  in
+   {active = fn ctxt => Config.get ctxt fixed_active,
+    recognize = fn ctxt => fn t => (count #recognized ctxt; is_some (term_of t)),
+    examine = fn _ => fn _ => decide,
+    examine_final = fn _ => fn _ => map decide,
+    report = report_by "fixed"}
+  end;
+
+
+(* the tagged kind *)
+
+(*the written parameter of the tagged terms*)
+val tag_param = TVar (("?'k", 0), []);
+
+(*a check at stage -200 that writes the written parameter ?'k on the term of each application of
+  the constant name, which it removes*)
+fun tags name ts ctxt =
+  let
+    val tagged = Unsynchronized.ref false;
+    fun is_tag t = (case Type.strip_constraints t of Const (c, _) => c = name | _ => false);
+    fun tag (f $ t) =
+          if is_tag f then (tagged := true; Type.constraint tag_param (tag t)) else tag f $ tag t
+      | tag (Abs (x, T, b)) = Abs (x, T, tag b)
+      | tag t = t;
+    val ts' = map tag ts;
+  in if ! tagged then SOME (ts', ctxt) else NONE end;
+
+(*the head stands for the element of the tagged type: the kind reads that type with inst, and
+  decides the element its table gives for the type's head, the constant written at ?'k; it waits
+  while the tagged type has no head.  final_only: its examine always waits, so that it decides
+  only in a final round*)
+fun tagged_kind name head final_only (table: (string * string) list) : Node_Kinds.node_kind =
+  let
+    fun decide ({inst, ...}: Node_Kinds.node) =
+      (case inst tag_param of
+        Type (a, _) =>
+          (case AList.lookup (op =) table a of
+            SOME c => Node_Kinds.Decide (Const (c, tag_param))
+          | NONE => Node_Kinds.Wait)
+      | _ => Node_Kinds.Wait);
+  in
+   {active = fn ctxt => Config.get ctxt tagged_active,
+    recognize = fn ctxt => fn t =>
+      (count #recognized ctxt; (case t of Const (c, _) => c = head | _ => false)),
+    examine = fn _ => fn _ => if final_only then K Node_Kinds.Wait else decide,
+    examine_final = fn _ => fn _ => map decide,
+    report = report_by name}
   end;
 
 end;

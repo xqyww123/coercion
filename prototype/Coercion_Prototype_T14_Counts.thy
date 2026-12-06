@@ -16,7 +16,8 @@ text \<open>T14 (a) of the plan: the operation counts of the incremental solver 
 
 text \<open>The node kinds are active only for family 8.\<close>
 
-declare [[t11_field = false, t11_learn = false, t11_var = false, t11_term = false]]
+declare [[t11_field = false, t11_learn = false, t11_var = false, t11_term = false, t11_fixed = false,
+  t11_tagged = false]]
 
 text \<open>Family 14: \<open>ibox\<close> has no map function and no coercion, so that a parameter below
   \<open>?a ibox\<close> gets this head by a forced step, and the arguments are merged.\<close>

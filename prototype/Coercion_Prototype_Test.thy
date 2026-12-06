@@ -3,7 +3,8 @@ theory Coercion_Prototype_Test
 begin
 
 text \<open>Readings of the prototype against stock, on the texts of section 9 of the plan.
-  Stand-ins for concept types: \<open>'a mon\<close>, \<open>'a grp\<close>, \<open>'a rng\<close> with the views \<open>g2m\<close>, \<open>r2m\<close>.\<close>
+  Type constructors with views between them: \<open>'a mon\<close>, \<open>'a grp\<close>, \<open>'a rng\<close> with the views \<open>g2m\<close>,
+  \<open>r2m\<close>.\<close>
 
 typedecl 'a mon
 typedecl 'a grp

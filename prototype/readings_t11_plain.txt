@@ -1,0 +1,4 @@
+fmem xs2 \<and> (\<lambda>t. dot_ih t) ns
+  ERROR T11 kind field: not decided: dot_mem, dot_ih
+(\<lambda>t. dot_ih t) ns \<and> fmem xs2
+  ERROR T11 kind field: not decided: dot_ih, dot_mem
