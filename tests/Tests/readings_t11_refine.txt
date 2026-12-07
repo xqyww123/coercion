@@ -1,0 +1,6 @@
+?vone = Gn
+  on:  one_ng = Gn   [Gn :: nat grp]
+  off: one_ng = Gn   [Gn :: nat grp]
+?vone = Gn \<and> sqrt k0 = 0
+  on:  one_ng = Gn \<and> sqrt (real k0) = 0   [Gn :: nat grp, k0 :: nat]
+  off: ERROR Type unification failed: Clash of types "nat" and "real"

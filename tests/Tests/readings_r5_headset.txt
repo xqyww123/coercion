@@ -1,0 +1,6 @@
+on_other (id (if b then w else c))
+  stock: ERROR Type unification failed: Clash of types "small" and "other"
+  new:   ERROR Type unification failed: no common supertype of "big"
+on_other (id (pick H w)) \<and> H = Gb
+  stock: ERROR Type unification failed: Clash of types "big" and "other"
+  new:   ERROR Type unification failed: no common supertype of "big"

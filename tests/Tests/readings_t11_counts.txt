@@ -1,0 +1,54 @@
+on_real (dot_px p)
+  0 parameters created, 1025 is the limit on created parameters, 0 rounds, 0 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 2 examinations
+on_real (dot_px (dot_pq q))
+  0 parameters created, 1350 is the limit on created parameters, 0 rounds, 0 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 4 examinations
+sqrt (?vpick b) = r
+  0 parameters created, 1768 is the limit on created parameters, 1 rounds, 1 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 2 examinations
+filter (\<lambda>H. dot_parent H \<noteq> H) Hg
+  4 parameters created, 2626 is the limit on created parameters, 3 rounds, 3 fit trials, 1 parameters visited for condition 3, 0 trial constraints of step 2b, 2 solves, 1 final rounds, 7 examinations
+map (\<lambda>p. dot_px p) ps = rs
+  1 parameters created, 2730 is the limit on created parameters, 2 rounds, 2 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 5 examinations
+filter (\<lambda>H. p0 \<in> dot_carrier H \<and> p0 = q0) Hs
+  3 parameters created, 4428 is the limit on created parameters, 2 rounds, 2 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 6 examinations
+filter (\<lambda>H. K \<in> dot_subs H \<and> K = G) Hg
+  5 parameters created, 4420 is the limit on created parameters, 2 rounds, 2 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 6 examinations
+tsel (str (dot_px p) n) r = r
+  0 parameters created, 2990 is the limit on created parameters, 2 rounds, 2 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 3 examinations
+tsel0 (str (dot_px p) n) r = r
+  0 parameters created, 2990 is the limit on created parameters, 1 rounds, 1 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 4 examinations
+?vone = Gn \<and> sqrt k0 = 0
+  1 parameters created, 2886 is the limit on created parameters, 4 rounds, 4 fit trials, 1 parameters visited for condition 3, 0 trial constraints of step 2b, 2 solves, 1 final rounds, 6 examinations
+vmul ((\<lambda>t. ldot_val t) (mk k)) y1 = r \<and> sqrt n = 0
+  0 parameters created, 5018 is the limit on created parameters, 9 rounds, 9 fit trials, 7 parameters visited for condition 3, 0 trial constraints of step 2b, 2 solves, 1 final rounds, 8 examinations
+at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0
+  2 parameters created, 4160 is the limit on created parameters, 3 rounds, 3 fit trials, 1 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 2 examinations
+tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r \<and> at_mon H w \<and> sqrt k0 = 0
+  2 parameters created, 7398 is the limit on created parameters, 3 rounds, 3 fit trials, 1 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 12 examinations
+(\<lambda>t. dot_px t) p = n
+  0 final rounds, 3 examinations, 6 deferred nodes looked at
+on_real (pdot pl p)
+  0 parameters created, 1350 is the limit on created parameters, 0 rounds, 0 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 2 examinations
+on_real wpick \<and> wtag s = n
+  0 parameters created, 2158 is the limit on created parameters, 1 rounds, 1 fit trials, 1 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 6 examinations
+wpick = x \<and> wtag s = n
+  0 final rounds, 4 examinations, 7 deferred nodes looked at
+?vsq n = k0 \<and> sqrt (?vsq n) = r
+  0 parameters created, 3562 is the limit on created parameters, 2 rounds, 2 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 4 examinations
+?vsq n = k0 \<and> fsq n = k0
+  0 final rounds, 2 examinations, 10 deferred nodes looked at
+on_real (fsq n) \<and> ?vsq n = k0
+  0 parameters created, 2860 is the limit on created parameters, 2 rounds, 2 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 4 examinations
+?vsq n = k0 \<and> on_real (fsq n)
+  0 parameters created, 2860 is the limit on created parameters, 2 rounds, 2 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 4 examinations
+tsel0 (str2 (fpx p)) r = r \<and> sqrt k0 = 0
+  0 parameters created, 4342 is the limit on created parameters, 2 rounds, 2 fit trials, 1 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 8 examinations
+fts3 (fpx p) r = r \<and> sqrt k0 = 0
+  0 parameters created, 3952 is the limit on created parameters, 3 rounds, 3 fit trials, 1 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 8 examinations
+fts4 (fid (fpxs q)) r = r \<and> sqrt k0 = 0
+  0 parameters created, 4342 is the limit on created parameters, 2 rounds, 2 fit trials, 1 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 14 examinations
+cwa k0 \<and> cwn (THE z. on_real z)
+  0 parameters created, 2574 is the limit on created parameters, 4 rounds, 4 fit trials, 1 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 4 examinations
+bsel (cbs n)
+  0 final rounds, 1 examinations, 3 deferred nodes looked at
+fkn x \<and> on_real wpickf
+  0 parameters created, 1664 is the limit on created parameters, 3 rounds, 3 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b, 3 solves, 3 final rounds, 4 examinations

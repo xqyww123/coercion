@@ -1,0 +1,18 @@
+(\<lambda>t. ldot_xpos t) (mk k) + r
+  real_of_int (xpos (mk k)) + r   [k :: int, r :: real]
+  1 learning runs, 0 calls of the var kind in learning runs
+(\<lambda>t. ldot_xpos t) (mk k) < sqrt 2
+  real_of_int (xpos (mk k)) < sqrt 2   [k :: int]
+  1 learning runs, 0 calls of the var kind in learning runs
+on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot_xpos t) (mk j) + r2)
+  on_real (real_of_int (xpos (mk k)) + r) \<and> on_real (real_of_int (xpos (mk j)) + r2)   [k :: int, r :: real, j :: int, r2 :: real]
+  1 learning runs, 0 calls of the var kind in learning runs
+vmul ((\<lambda>t. ldot_val t) (mk k)) y1
+  pval (mk k) * y1   [k :: int, y1 :: real]
+  1 learning runs, 0 calls of the var kind in learning runs
+vmul ((\<lambda>t. ldot_val t) (mk k)) y1 = r \<and> sqrt n = 0
+  pval (mk k) * y1 = r \<and> sqrt (real n) = 0   [k :: int, y1 :: real, r :: real, n :: nat]
+  1 learning runs, 0 calls of the var kind in learning runs
+(\<lambda>t. ldot_xpos t) (mk k) = i
+  xpos (mk k) = i   [k :: int, i :: int]
+  1 learning runs, 0 calls of the var kind in learning runs

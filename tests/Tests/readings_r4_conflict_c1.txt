@@ -1,0 +1,6 @@
+x9 = a \<and> x9 = b
+  stock: ERROR Type unification failed: Clash of types "re" and "ra"
+  new:   ERROR Type unification failed: the types chosen in one round conflict: "ra", "re"
+x9 = b \<and> x9 = a
+  stock: ERROR Type unification failed: Clash of types "ra" and "re"
+  new:   ERROR Type unification failed: the types chosen in one round conflict: "re", "ra"

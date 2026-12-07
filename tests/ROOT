@@ -1,0 +1,25 @@
+(* The test sessions of the coercion inference (Tools/coercion_inference.ML), ported from its
+   user-space prototype and kept out of the Isabelle tree: build them with an extra
+   "-d contrib/coercion/tests".  Each session has its own directory; the tests on Main load the
+   harness from Tests. *)
+
+session Coercion_Tests in "Tests" = HOL +
+  description "
+    The tests on Complex_Main: the recorded readings of stock and of the engine, properties P2,
+    P4, P5, P6, P10 and T14 (d), T11 (deferred nodes, with the audit of R1), T14 (a), (b), (c).
+    Every test runs under the reference solver and the five variants of the prototype's mutation
+    runs (Prototype_Readings.settings), except where a test sets its own solver.
+  "
+  sessions
+    "HOL-Library"
+  theories
+    Coercion_Prototype_All
+
+session Coercion_Tests_Main in "Tests_Main" = HOL +
+  description "
+    The tests on Main, which declares no map function: stock cannot merge the map function of fun
+    that they declare with the one of Complex_Main.
+  "
+  theories
+    Coercion_Prototype_R4_Main
+    Coercion_Prototype_R4_Examples

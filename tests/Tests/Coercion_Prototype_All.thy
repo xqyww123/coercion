@@ -1,0 +1,29 @@
+theory Coercion_Prototype_All
+  imports
+    Coercion_Prototype_Test
+    Coercion_Prototype_Test2
+    Coercion_Prototype_Check
+    Coercion_Prototype_R4_CM
+    Coercion_Prototype_R4_Definition
+    Coercion_Prototype_R4_Fun
+    Coercion_Prototype_R4_Pattern
+    Coercion_Prototype_R4_Precheck
+    Coercion_Prototype_Merge
+    Coercion_Prototype_R4_Ereal
+    Coercion_Prototype_R5_Waiting
+    Coercion_Prototype_R5_Merge_Cycle
+    Coercion_Prototype_R5_Headset
+    Coercion_Prototype_R5_Class
+    Coercion_Prototype_Variables
+    Coercion_Prototype_Path
+    Coercion_Prototype_Order
+    Coercion_Prototype_T14_Counts
+    Coercion_Prototype_T14_Check
+    Coercion_Prototype_T11
+begin
+
+text \<open>Every test on \<open>Complex_Main\<close>.  The two tests on \<open>Main\<close> (\<open>Coercion_Prototype_R4_Main\<close>,
+  \<open>Coercion_Prototype_R4_Examples\<close>) are in a session of their own: stock cannot merge their map
+  function of \<open>fun\<close> with the one of \<open>Complex_Main\<close>.\<close>
+
+end

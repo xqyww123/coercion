@@ -1,0 +1,3 @@
+fc x8 \<and> fe y8 \<and> x8 = y8
+  stock: ERROR Type unification failed: Clash of types "te" and "tc"
+  new:   ERROR Type unification failed: the types chosen in one round conflict: "_" := "Coercion_Prototype_R4_Fun.tc", "_" := "Coercion_Prototype_R4_Fun.te"

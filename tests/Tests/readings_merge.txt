@@ -1,0 +1,21 @@
+a = c
+  stock: ERROR Type unification failed: Clash of types "tc" and "ta"
+  new:   b2c (a2b a) = c   [a :: ta, c :: tc]
+c = a
+  stock: ERROR Type unification failed: Clash of types "ta" and "tc"
+  new:   c = b2c (a2b a)   [c :: tc, a :: ta]
+on_c a
+  stock: ERROR Type unification failed: Clash of types "ta" and "tc"
+  new:   on_c (b2c (a2b a))   [a :: ta]
+x = a \<and> on_c x
+  stock: ERROR Type unification failed: Clash of types "ta" and "tc"
+  new:   x = a \<and> on_c (b2c (a2b x))   [x :: ta, a :: ta]
+A = C
+  stock: ERROR Type unification failed: Clash of types "_ pc" and "_ pa"
+  new:   pb2c (pa2b A) = C   [A :: 'a pa, C :: 'a pc]
+map on_pc As
+  stock: ERROR Type unification failed: Clash of types "_ pa" and "_ pc"
+  new:   map (\<lambda>x. on_pc (pb2c (pa2b x))) As   [As :: nat pa list, x :: nat pa]
+[C, A]
+  stock: ERROR Type unification failed: Clash of types "_ pa" and "_ pc"
+  new:   C # map (\<lambda>uu. pb2c (pa2b uu)) [A]   [C :: 'a pc, A :: 'a pa, uu :: 'a pa]

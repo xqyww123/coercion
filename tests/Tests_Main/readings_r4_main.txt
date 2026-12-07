@@ -1,0 +1,24 @@
+\<lambda>H :: 'a grp. units H
+  stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
+  new:   \<lambda>H. units (g2m H)   [H :: 'a grp]
+[M, G]
+  stock: ERROR Type unification failed: Clash of types "_ grp" and "_ mon"
+  new:   [M, g2m G]   [M :: 'a mon, G :: 'a grp]
+[G, M]
+  stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
+  new:   [g2m G, M]   [G :: 'a grp, M :: 'a mon]
+{M, G}
+  stock: ERROR Type unification failed: Clash of types "_ grp" and "_ mon"
+  new:   {M, g2m G}   [M :: 'a mon, G :: 'a grp]
+map units [G]
+  stock: ERROR Type unification failed: Clash of types "_ grp" and "_ mon"
+  new:   map units [g2m G]   [G :: 'a grp]
+units ` {G}
+  stock: ERROR Type unification failed: Clash of types "_ grp" and "_ mon"
+  new:   units ` {g2m G}   [G :: 'a grp]
+\<forall>H\<in>S. units (H :: 'a mon) = {}
+  stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
+  new:   ERROR Type unification failed: Clash of types "_ grp" and "_ mon"
+(\<lambda>H. H) :: 'a grp \<Rightarrow> 'a mon
+  stock: ERROR Type unification failed: Clash of types "_ grp" and "_ mon"
+  new:   g2m   [H :: 'a grp]

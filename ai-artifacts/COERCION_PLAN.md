@@ -1,9 +1,9 @@
 # Isabelle 的 coercion 系统：设计文档
 
-状态（2026-12-06 14:20 UTC）：
+状态（2026-12-07 03:35 UTC）：
 - 阶段 0a（原型的引擎，参考版本与快版本）与阶段 0b（deferred node 的通用接口、R1 的审计、对 dot_syntax 已批倍数的计时）都已做完，带测试与变异检查（13.3）。
 - 进补丁之前的开销条件（闸门 2、T14 (a)）都已通过；闸门 1 在 census 之后判定（第 1 节第 11 条、第 2 节第 10 条）；node 的开销超出已批倍数的部分作者现阶段接受，进补丁后重量（第 1 节第 15 条）。
-- 下一步是阶段 1（引擎进补丁）：作者已许可开始写代码（第 1 节第 16 条），build 仍等作者下令。
+- 阶段 1（引擎连同 deferred node 进补丁）：代码已写，分层见第 2 节第 20 条；build 与全部测试已通过（13.3）；node 的开销已在补丁上量过两轮（13.4 族 8）；还没有提交。
 - feature 仓库已推送到 GitHub（`origin/main`，2026-12-06）；还没有在 MLML 里登记。
 本文档只写当前的设计、作者的决定、待定事项。讨论与评审的文件列在第 16 节。
 
@@ -49,7 +49,7 @@
 - **fit trial**：把一个候选赋值放到求解状态的一个副本上，只运行它触发的 forced step，看有没有冲突；副本随后丢弃。
 - **deferred node**（简称 node）：head 被某个登记的 node kind 认出的应用（第 11 节）。字段访问 `x.f`、concept 的记号都是。
   - 一个 node 的类型的 **result part**：node 自身的类型，即它的 head 作用于它全部参数之后的类型。只出现在这里的 parameter 使它所在的 part 等待（7.6、11.4）。
-- **能处理 node 的推断**：Pure 里的一个函数，是普通类型推断的那一遍 walk 加上对 deferred node 的处理（11.3）。它的名字待作者定。
+- **能处理 node 的推断**：Pure 里的一个函数，是普通类型推断的那一遍 walk 加上对 deferred node 的处理（11.3）。暂名 `Deferred_Node.infer_types`，名字待作者定。
 - **walk order**：生成约束时走 batch 的顺序：各 term 按次序；term 内部 operator 先于 operand，从左到右（7.3）。
 - **last check**：求解之后，对每个 kind 调用一次 `examine_final`，给它全部已决定的 node（在最终类型上）（11.6）。
 - **placeholder**：concept 在 stage −200 的那一步为它还没解析的记号留下的 `Var`；concept 的 kind 认得它。
@@ -120,7 +120,12 @@
     - 所接受的：D14 形都在 2.4 倍之内；常见写法里四种超出 1.2 倍（按测试写法 1.13–1.53，按真实点写法解析最慢的估算 1.39–1.74），单处字段访问多 0.07–0.53 毫秒。
 16. **推送 feature 仓库；阶段 1 可以开始写代码**（2026-12-06）：会话问「要我把 `main` 推到 origin 吗？」与「阶段 1 要开始做吗？可以先写代码，build 等你下令」，他答「推送吧，阶段 1 在 compact 后可以写代码」。
     - 已推送（`origin/main`）。在 MLML 里登记这个仓库不在其内。
-    - 阶段 1 的 build（私有树里的 `HOL`、`HOL-ex`）仍要他下令（13.3）。
+    - 阶段 1 的 build 不在其内，由第 17 条另行下令。
+17. **会话 coercion 中类似的 build 都已下令**（2026-12-07 03:30 UTC）：会话给出阶段 1 的 build 命令（13.3 第 1 条：私有树里 build Pure、`HOL`、`HOL-Library` 与 `contrib/coercion/tests` 的两个测试 session），请求「阶段 1 期间可以反复跑这条命令，直到修完编译错误、测试全部通过。每次跑之前看机器是否空闲，跑完关掉那个 scope」；他答「下令你这个 session 中所有类似的 build」。
+    - 会话的理解：在会话 coercion 里，私有树里 build Pure、`HOL`、`HOL-Library`、`contrib/coercion/tests` 里的 session，以及建在它们上面、为在补丁上重量开销而建的计时 session（在 MLML 的 `ai-artifacts` 里，不进仓库），都在其内，不限于阶段 1。
+    - 只限会话 coercion 自己：他没有提 subagent，会话不让 subagent build。
+    - census 的运行（10.3）与发布 feature 之前的 build（skill `isabelle-patch-feature` 3.4）不算「类似的 build」，仍要他下令。
+    - 每次照请求时说的做：先看机器是否空闲，跑在一个具名的 systemd scope 里，跑完确认没有留下 prover。
 
 ## 2. 会话按授权所作的决定
 
@@ -201,19 +206,30 @@
     - 所选的 term 要满足的条件（11.2 的保证，kind 可信、引擎不检查）：现在的条文在 11.2（接口通用化之后，第 3 节第 16、23 条）。
       - 每个参数恰好用一次；例外：一个 free 或 schematic 变量作参数，而它在 batch 里的每次出现都是「所选的 term 不用的参数」时，可以不用（dot_syntax 的 payload 是这种）。给 dot_syntax：carrier 要在 payload 和 object 上都带 `-`。
     - `Decide` 只带 term，不带类型：`Decide of term | Refine of typ | Wait`（`Choose` 已去掉）。
+20. **阶段 1 的分层**（2026-12-07 定；报告作者之后，他说「上次说的五件分层决定可以写进计划」）。
+    - **deferred node 在阶段 1 与引擎一起进补丁**（13.3 第 1 条）。理由：原型里它已经和两个求解器长在一起，分开搬、以后再装回来等于做两遍。
+    - **Pure 里 node 的代码在一个新文件 `src/Pure/deferred_node.ML`**（structure `Deferred_Node`，暂名），在 `src/Pure/ROOT.ML` 里紧接 `type_infer_context.ML` 加载。
+      - 理由：补丁改 Isabelle 原有的文件越少，跟进 Isabelle 新版本时冲突越少；这部分约一千行，是一整块。
+      - `type_infer_context.ML` 只有小改动：导出带 sort 的 unifier、那一遍 walk、prepare 的表；unifier 的报错文字改成用到时才生成。行为与报错文字不变。
+      - 第 3 节第 1 条里 Pure 接口的暂定名字因此在 `Deferred_Node` 之下。
+    - **按 context 推导并缓存的数据**（第 6 节）是 `Subtyping` 数据的一部分，惰性计算：数据每变一次最多算一次，同原型。
+    - **只给测试用的设置不对用户可见**：选求解器、交接的界限与交接的不动点、T14 (b)、(c) 的检查方式、打印计数的 trace，都是 ML 层的 `Config`，不登记 attribute。
+      - 阶段 1 里用户可见的新名字只有 `coercion_legacy`；`coercion_census`、`coercion_trace`（第 12 节）在以后的阶段加（第 3 节第 1 条）。
+    - **测试在 feature 仓库的 `contrib/coercion/tests/`**，有自己的 `ROOT`，不在 Isabelle 树里，不进补丁；照 light_locale 的先例（`contrib/light_locale/tests/`），build 时加 `-d contrib/coercion/tests`。
 
 ## 3. 待定事项
 
 要作者定的：
 1. **名字**。在作者给出别的名字之前，方案用下面这些。
    - 选项：`coercion_legacy`、`coercion_census`（两者过渡结束时删除）、`coercion_trace`。
-   - 文件与 structure：`src/Tools/coercion_inference.ML`、`Coercion_Inference`。
-   - Pure 的接口：`Type_Infer_Context.decision`（`Decide`、`Refine`、`Wait`）、`node`（`head`、`typ`、`args`、`inst`）、`node_kind`（`active`、`recognize`、`examine`、`examine_final`、`report`）、`add_node_kind`。
-   - 能处理 node 的那个推断函数的名字（dot_syntax 的原型叫它 `Type_Infer_Context.standard_check`）。
-   - 测试 theory：`HOL/ex/Coercion_Inference_Test.thy`。
-   - 一个仅测试用的 configuration option（13.5 的 T5、T14 用它）；暂名 `coercion_reference`。
-2. **每一次 build 的命令**（会话不自行 build）。
-   - 阶段 1：在私有树里 build `HOL` 与 `HOL-ex`。
+   - 文件与 structure：`src/Tools/coercion_inference.ML`、`Coercion_Inference`；`src/Pure/deferred_node.ML`、`Deferred_Node`（第 2 节第 20 条）。
+   - Pure 的接口：`Deferred_Node.decision`（`Decide`、`Refine`、`Wait`）、`node`（`head`、`typ`、`args`、`inst`）、`node_kind`（`active`、`recognize`、`examine`、`examine_final`、`report`）、`add_node_kind`。
+   - 能处理 node 的那个推断函数：暂名 `Deferred_Node.infer_types`（dot_syntax 的原型叫它 `Type_Infer_Context.standard_check`）。
+   - Pure 给引擎的导出：`Type_Infer_Context.unify`、`walk`、`prepare_tables`。
+   - 测试 session：`Coercion_Tests`、`Coercion_Tests_Main`（在 feature 仓库的 `contrib/coercion/tests/`，第 2 节第 20 条）。其中的 theory 沿用原型的名字（`Coercion_Prototype_All` 等），因为记录文件里写着 theory 名。
+   - 仅测试用的设置：ML 层的 `Config`，不登记 attribute，不对用户可见（第 2 节第 20 条）；暂名 `Coercion_Inference.solver`、`small`、`sweeps`、`sweeps0`、`takeover`、`check`、`trace`。
+2. **每一次 build 的命令**（会话只跑作者下令过的 build）。
+   - 阶段 1：在私有树里 build Pure、`HOL`、`HOL-Library` 与 `contrib/coercion/tests` 的两个测试 session，命令在 13.3 第 1 条。**已下令**（第 1 节第 17 条，连同会话里类似的 build）。
    - 过渡步骤 TR2：census 第一次运行。TR3：第二次运行及改写后的重复运行。TR4：默认值翻转后的重建。
 3. （已定：原版的缺陷不报给 Isabelle 的开发者，第 1 节第 9 条。）
 14. （已定：原来的闸门 1 不再是进补丁的条件，改成按语料加权、census 之后判定；第 1 节第 11 条、第 2 节第 10 条，数据在 13.4。）
@@ -379,9 +395,12 @@
   - 这个 base 上 `src/Tools/subtyping.ML`、`src/Pure/type_infer_context.ML`、`src/Pure/type_infer.ML`、`src/Pure/Syntax/syntax_phases.ML` 与官方发行版逐字节相同。
   - dot_syntax 以后把 base 改成本 feature；concept 的记号向本 feature 登记。
 - **新引擎**在新文件 `src/Tools/coercion_inference.ML`，由 `HOL.thy` 在 `subtyping.ML` 之后加载。stage −100 的检查移到这里。
-- **coercion 的数据**（表、图、map function、`coercion_args`）和 attribute 留在 `subtyping.ML`，不变；两种推断读同一份数据。
+- **coercion 的数据**（表、图、map function、`coercion_args`）和 attribute 留在 `subtyping.ML`；登记的内容与 merge 的结果不变；两种推断读同一份数据。
   - 过渡期间 `subtyping.ML` 里原版推断的代码不编辑，只导出内部函数；过渡结束时删除原版推断。
-- **Pure**（`type_infer_context.ML`）得到：node kind 的登记表、能处理 node 的推断、以及一个导出——普通类型推断在已 prepare 的 batch 上的那一遍 walk，冲突时的动作作为参数。`infer_types` 的行为和报错不变。
+  - 数据值另带按 context 推导并缓存的数据（第 6 节），惰性计算（第 2 节第 20 条）。
+- **Pure** 得到：
+  - 新文件 `src/Pure/deferred_node.ML`（第 2 节第 20 条）：node kind 的登记表、能处理 node 的推断、与引擎共用的 node 部分；
+  - `type_infer_context.ML` 只有小改动：导出带 sort 的 unifier（报错文字改成用到时才生成；两个 parameter 之间赋哪一个作为参数）、普通类型推断在已 prepare 的 batch 上的那一遍 walk（冲突时的动作作为参数）、prepare 的表。`infer_types` 的行为和报错不变。
 - **开关** `coercion_legacy` 只是过渡期的工具。
 
 ## 6. 用户能声明什么
@@ -396,9 +415,11 @@
     - 所以一对 head 用哪个 coercion 只由这对 head 和当前的声明决定，与声明的先后无关。
     - 例（实测）：`c1 :: k1 ⇒ k0`、`c2 :: k2 ⇒ k1`、`c3 :: k3 ⇒ k2`，之后又声明 `d :: k2 ⇒ k0`。`on_k0 z3`（`z3 :: k3`）新引擎读成 `on_k0 (d (c3 z3))`；原版读成 `on_k0 (c1 (c2 (c3 z3)))`，因为它在声明 `c3` 时就把 `k3` 到 `k0` 的复合定下了。
   - 新引擎不用原版在声明时推导出的表项：原版把路径上各 coercion 的类型变量按名字混同了（4.3 第 19 条）。
-  - theory merge 之后才连成的路径同样处理；原版在那里没有表项（4.3 第 9 条）。原版的数据和 merge 不改。
+  - theory merge 之后才连成的路径同样处理；原版在那里没有表项（4.3 第 9 条）。原版登记的内容与 merge 的结果不改。
   - 补丁修正原版的 `transitive_coercion`（复合之前把各 coercion 的类型变量改名分开）：不修的话有的声明本身就失败。这个修正只把报错变成读得出。
-- **按 context 推导并缓存**：封闭的 coercion graph；每对 head 的第一条不可约路径；一组 head 之上的最小 head、之下的最大 head（按 sort）。
+- **按 context 推导并缓存的数据**：封闭的 coercion graph；每个 head 之上、之下的 head，按 7.6 要的次序排好；每对 head 的第一条不可约路径的第一步（用到时才算，算过记住）；有没有到 `fun` 的 coercion；个数防护（7.4）里与 batch 无关的那一项。
+  - 它是 `Subtyping` 数据的一部分，惰性计算：数据每变一次（声明、theory merge）最多算一次（第 2 节第 20 条）。
+  - 一组 head 之上的最小 head、之下的最大 head（按 sort）在求解时由每个 head 排好的次序算出，不另缓存。
 - **`coercion_map`** 不变：一个 type constructor 各参数的 variance 来自它的 map function；没有 map function 时每个参数都是 invariant。
 - **`coercion_args`** 不变：禁止位置上的 operand constraint 是等式。
 - 新选项：`coercion_trace`；过渡期间还有 `coercion_legacy`、`coercion_census`。
@@ -409,7 +430,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 
 ### 7.1 先做普通类型推断
 
-- **只 prepare 一次**：`Type_Infer_Context.prepare ctxt ts`。prepare 好的 batch 同时用于下面的尝试和 7.2。
+- **只 prepare 一次**：`Type_Infer_Context.prepare_tables ctxt ts`（就是 `prepare`，另交出它建的两张表，11.2）。prepare 好的 batch 同时用于下面的尝试和 7.2。
 - **尝试**：在 prepare 好的 batch 上跑普通类型推断的那一遍 walk，用它**不构造报错文本**的形式：第一次冲突时只抛一个不带文本的失败。
   - 有活动的 node kind 时，尝试用的是第 11.3 节能处理 node 的推断（同样不构造报错文本），完整运行：它的 examination、final round、以及 final round 启动的 learning run 都包括；尝试结束时仍未决定的 node 算失败，不算错误。
 - **成功**：`Type_Infer.finish` 之后返回这一遍 walk 的结果。成功时走的是与 `infer_types` 相同的代码，所以结果就是它的结果。
@@ -447,7 +468,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 对每个 prepare 好的 term 走一遍，带着作用域里各 binder 的类型。
 顺序（**walk order**）：batch 里的 term 按次序；term 内部 operator 先于 operand，从左到右。第 11 节按这个顺序传递 node。
 
-- 等式当场用带 sort 的 unification 解掉（原版的 `strong_unify`）；失败是 E0。
+- 等式当场用带 sort 的 unification 解掉（`type_infer_context.ML` 导出的 unifier，13.2）；失败是 E0。
 - subtype constraint 连同它的**来源**一起收集：insertion point，以及在类型内部的位置（分解步会延伸它）。
 - 这一遍 walk 不做任何决定；它遇到等式的先后不影响结果，因为 most general unifier 在重命名意义下唯一。
 - **insertion point 用 marker 表示**（实现上的选择）：在引擎的工作 batch 里，每个 insertion point 是一个 marker 的应用。marker 是保留的 free 变量 `_coercion_point_i`，类型 `S ⇒ T`，即该处 subtype constraint 的两侧。
@@ -570,7 +591,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
    - 这是原版的 `ex_styp_of_sort`，把每一步的方向说明了。
    - 它每轮算一次：把这一轮选中的各 parameter 的 region 并起来走一遍，按维护着的拓扑序，从离选中的 parameter 最远的一端开始（C2、C3 从上方，C1 从下方）。用带备忘的深度优先遍历也可以，算出的集合相同。
    - 这一遍给每个 parameter 算出「region 里在它那一侧之外的 parameter」的 (sort, head set) 对的集合（不重复）：它在那一侧的各个未赋值邻居自己的对，加上邻居的集合。C2、C3 略去空 sort 的对。
-   - 候选 `h` 通过，是指 `?x` 的集合里每个对 (S′, HS) 都满足：HS 里有一个在 `h` 之上（C2、C3；对 C1 是之下）、容许 S′ 的 head。这个测试按 context 缓存。
+   - 候选 `h` 通过，是指 `?x` 的集合里每个对 (S′, HS) 都满足：HS 里有一个在 `h` 之上（C2、C3；对 C1 是之下）、容许 S′ 的 head。这个测试按 context 缓存（原型与补丁还没有缓存它，13.3）。
 4. **fit**：赋值 `h(新 parameter，参数的 sort 取 h 的 arity 对 S 的要求)` 并运行它触发的 forced step，不冲突。
 
 **一轮的做法**：
@@ -787,7 +808,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
   - **求解器，每个 part，已提交的步骤**：O(H · (V + E + S)) 次 head 上的操作（表操作带一个对数因子）。V 是 parameter 的个数，E 是 subtype constraint 的个数，S 是求解器创建的类型的总大小。
     - 例外：从一个选中的 parameter 的候选里挑出最小（最大）的那些，最多 O(H²) 次 head 的比较（计在「看过的 head」里）。
       - 条件 2、3 只对「不在已找到的候选之上（之下）」的 head 测（7.6）；coercion graph 是一条链时每个选中的 parameter 只测一个 head。
-    - F3 沿一条不是直接声明的 coercion 路径走时，要知道路径的第一步（第 6 节）。这一步对每一对 head 只算一次，记在 context 里（随 coercion 的声明失效）；求解时是一次查表。
+    - F3 沿一条不是直接声明的 coercion 路径走时，要知道路径的第一步（第 6 节）。这一步对每一对 head 只算一次，是按 context 推导并缓存的数据的一部分（第 6 节；数据每变一次最多算一次）；求解时是一次查表。
       - 原型里它原先每次检查都重算；族 7b（100 个 head 的森林，N = 1）上这占了整个检查的六成多（分阶段计时，13.4）。
   - 维护数据的花费：每次改动在做它的那一步里花 O(1)；应用一份日志，每个被碰到的 constraint 或 obligation 花一步，另加传播。
     - 一个 parameter 只被赋成带 head 的类型一次，所以这些「碰到」总共 O(E + S)，另加合并造成的重新进入（见下）。
@@ -973,7 +994,7 @@ structure Engine_Output = Proof_Data (type T = term list option; fun init _ = NO
 fun coercion_check ts ctxt =
   if not (Config.get ctxt Subtyping.coercion_enabled) then NONE
   else if Config.get ctxt coercion_legacy then
-    (Type_Infer_Context.reject_under_legacy ctxt ts;
+    (Deferred_Node.reject_under_legacy ctxt ts;
      let val ts' = Subtyping.coercion_infer_types ctxt ts
      in if eq_list (op aconv) (ts, ts') then NONE else SOME (ts', ctxt) end)
   else if (case Engine_Output.get ctxt of SOME us => eq_list pointer_eq (ts, us) | NONE => false)
@@ -1049,8 +1070,8 @@ fun coercion_check ts ctxt =
    - 发行版的 theory 在本 feature 的补丁里改写；AFP 的在本项目的 AFP 树里；benchmark 的命题在它们的文件里，每一条都用 `aconv` 核对给出原版的 goal term。
    - 然后在改写后的树上再做 census 第一次运行和第二次运行（作者下令）；重复到第一次运行只记录 `gain`、第二次运行只在 `true` 也失败的地方失败。
 4. **TR4，默认值翻转**成 `false`；TR1 的固定设置去掉。带 `-o build_thorough` 重建（作者下令）。
-5. **TR5，删除**：选项 `coercion_legacy` 及其 `etc/options` 条目；检查函数的 `true` 分支与 `Type_Infer_Context.reject_under_legacy`（它与登记表在一处，11.2）；`reason` 的 `Legacy` 一种；选项 `coercion_census` 与 census 的那个提交；`Subtyping.coercion_infer_types` 以及 `subtyping.ML` 里只有它用到的部分（两个算法和 `gen_coercion`）。
-   - `subtyping.ML` 里保留：数据、attribute、`print_coercions`、以及引擎复用的东西（带 sort 的 unifier、`update_coerce_arg`、variance 的计算）。
+5. **TR5，删除**：选项 `coercion_legacy` 及其 `etc/options` 条目；检查函数的 `true` 分支与 `Deferred_Node.reject_under_legacy`（它与登记表在一处，11.2）；`reason` 的 `Legacy` 一种；选项 `coercion_census` 与 census 的那个提交；`Subtyping.coercion_infer_types` 以及 `subtyping.ML` 里只有它用到的部分（两个算法和 `gen_coercion`）。
+   - `subtyping.ML` 里保留：数据（连同按 context 推导并缓存的数据）、attribute、`print_coercions`、以及引擎复用的东西（`update_coerce_arg`、variance 的计算）。带 sort 的 unifier 引擎用的是 `type_infer_context.ML` 导出的（13.2）。
 
 在 TR4 之前，用 `true` 读的 theory 里 concept 类型由原版读（4.2 的失败现象照旧）；在 `Complex_Main` 上用 concept 或点语法的 theory 必须用 `false` 读。
 TR1 之前写下的 concept theory 怎样对待还没定（第 3 节第 15 条）。
@@ -1073,7 +1094,7 @@ TR1 之前写下的 concept theory 怎样对待还没定（第 3 节第 15 条�
 - 含 node 的 batch 必须只花一次推断。
 - dot_syntax 的所有者已批准的开销：常见形式约 0.95 到 1.2 倍；一个或多个互不相干的 D14 object 约 1.7 到 2.4 倍。
 
-### 11.2 登记（Pure，`type_infer_context.ML`）
+### 11.2 登记（Pure，`deferred_node.ML`）
 
 ```ML
 datatype decision =
@@ -1162,7 +1183,7 @@ val add_node_kind: string -> node_kind -> Context.generic -> Context.generic;
 ### 11.3 stage 0：能处理 node 的推断
 
 - `Type_Infer_Context.infer_types` 仍是原来的函数，不检查任何 node。检查之外的调用者继续调用它。
-- 能处理 node 的推断是 `type_infer_context.ML` 里另一个函数（名字待作者定）。stage 0 的标准检查调用它；没有活动的 kind 时它调用 `infer_types`，与今天完全一样。
+- 能处理 node 的推断是 Pure 的新文件 `deferred_node.ML` 里的函数（暂名 `Deferred_Node.infer_types`，名字待作者定）。stage 0 的标准检查调用它；没有活动的 kind、或 batch 里没有 node 时，它调用 `Type_Infer_Context.infer_types`，与今天完全一样。
 - 它是普通类型推断的那一遍 walk；被认出的 node 在它的参数推断完之后检查。
 - 一次检查之后仍未决的 node（答的是 `Wait` 或 `Refine`），按它在这次检查时的类型 `T` 里的 parameter 放进一个 waiting index（按 parameter 查「哪些 node 在等它」的表）。
   - 其中一个 parameter 被绑定时（它自己的 `Refine` 绑定的也算），或者它因为参数内部的 node 被决定而被标记时，再看它一次；只有它被标记了、或 `T` 变了，才再检查（11.4）。
@@ -1341,23 +1362,26 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 
 | 文件 | 改动 | 规模 |
 |---|---|---|
-| `src/Tools/subtyping.ML` | signature 导出：数据的访问函数、带 `weak` 标志的 unifier、`update_coerce_arg`、`variance`、`coercion_infer_types`、报错辅助函数；去掉检查的登记；扩展 `print_coercions`。原版推断的代码在 TR5 之前不编辑 | 约 +40 / −5 行；TR5 时约 −750 |
-| `src/Tools/coercion_inference.ML`（新） | 选项与检查函数；coercion 关系（闭包、表项、路径复合、带 sort 的候选 head、缓存）；持久的求解状态；步骤 2b；生成；forced step；choice step；参考版本的扫描代码（T14 用）；−100 的 final round 与备忘；插入；报错；census；trace | 约 2100 行 |
+| `src/Tools/subtyping.ML` | signature 导出：数据的访问函数、按 context 推导并缓存的数据（数据的一部分，惰性计算，第 6 节）、`update_coerce_arg`、`variance`、`coercion_infer_types`、报错辅助函数（阶段 3）；去掉检查的登记；修正 `transitive_coercion`（第 2 节第 17 条）；扩展 `print_coercions`（阶段 3）。原版推断的代码在 TR5 之前不编辑 | 阶段 1 约 +75 / −12 行；TR5 时约 −750 |
+| `src/Tools/coercion_inference.ML`（新） | 选项与检查函数；coercion 关系（表项、路径复合、带 sort 的候选 head）；持久的求解状态；步骤 2b；生成；forced step；choice step；参考版本的扫描代码；两个求解器里的 node（11.4 到 11.6）；插入；审计的入口（11.8）；报错；census；trace | 阶段 1 约 3100 行 |
 | `src/HOL/HOL.thy` | 在 `subtyping.ML` 之后 `ML_file` 新文件 | 1 行 |
 | `etc/options` | `coercion_legacy`、`coercion_census`（TR5 时都删） | 约 8 行 |
-| `src/Pure/type_infer_context.ML` | 导出那一遍 walk；`decision`、`node`、`node_kind`、`add_node_kind`；waiting index 与包含关系的标记；E(C) 的写出；能处理 node 的推断 | 约 350 行 |
-| `src/Pure/Syntax/syntax_phases.ML` | stage 0 的标准检查改经能处理 node 的推断 | 约 3 行 |
-| `src/HOL/ex/Coercion_Inference_Test.thy`（新），`src/HOL/ROOT` | 测试 | 约 1000 行 |
+| `src/Pure/deferred_node.ML`（新，第 2 节第 20 条）；`src/Pure/ROOT.ML` 一行，紧接 `type_infer_context.ML` 加载它 | `decision`、`node`、`node_kind`、`add_node_kind`；与引擎共用的 node 部分（node 表、读所选的 term、写出 batch、node 视图、`examine_final` 与备忘、final round、许可比较、包含关系的标记）；`coercion_args` 许可的查询入口（由 HOL 填写）；E(C) 的写出；能处理 node 的推断（11.3，含 waiting index）；`reject_under_legacy` | 约 1100 行 |
+| `src/Pure/type_infer_context.ML` | 导出带 sort 的 unifier（报错文字用到时才生成；两个 parameter 之间赋哪一个作为参数）、那一遍 walk（冲突时的动作作为参数）、prepare 的表。行为与报错不变 | 约 +65 / −37 行 |
+| `src/Pure/Syntax/syntax_phases.ML` | stage 0 的标准检查改经能处理 node 的推断 | 1 行 |
 | `src/Doc/Isar_Ref/HOL_Specific.thy` | 手册 | 约 120 行 |
 | `NEWS` | 一条 | 约 20 行 |
 | `src/Pure/Isar/toplevel.ML:641` | 一个合取项，在只用于 census 的提交上，不进发布的补丁 | 1 行 |
 | 有 census 记录的发行版 theory | TR3 的改写 | census 之前未知 |
 
+测试不在私有树里，在 feature 仓库的 `contrib/coercion/tests/`（第 2 节第 20 条）：`ROOT` 里两个 session，`Coercion_Tests`（目录 `Tests`，`Complex_Main` 上）与 `Coercion_Tests_Main`（目录 `Tests_Main`，`Main` 上），parent 都是 `HOL`；build 时加 `-d contrib/coercion/tests`。
+
 ### 13.2 复用
 
-- 经 `subtyping.ML` 的 signature：数据及其访问函数、带 sort 的 unifier（求解器里两个 parameter 之间赋哪一个，由 7.6「合并的方向」给出：`unif` 的一种情形，方向由传入的比较决定）、`update_coerce_arg`、map function 的 variance 计算、`coercion_infer_types`（`true` 分支与 census 用，到 TR5 为止）、报错辅助函数。
+- 经 `type_infer_context.ML` 的导出：带 sort 的 unifier（求解器里两个 parameter 之间赋哪一个，由 7.6「合并的方向」给出：`unif` 的一种情形，方向由传入的比较决定）、那一遍 walk、prepare 的表。
+- 经 `subtyping.ML` 的 signature：数据及其访问函数、按 context 推导并缓存的数据、`update_coerce_arg`、map function 的 variance 计算、`coercion_infer_types`（`true` 分支与 census 用，到 TR5 为止）、报错辅助函数（阶段 3）。
   - 原版的 `gen_coercion` 不复用于插入：它靠匹配源类型重新推出 coercion 的实例（4.3 第 10 条），而不是用求解器的 θ。新的插入沿用它的结构。
-- Pure：`Type_Infer_Context.prepare`、导出的 walk、`Type_Infer.finish`/`deref`/`mk_param`、`Proof_Context.def_type`/`arity_sorts`、`Sign.of_sort`、`Graph`、`Vartab`/`Inttab`、`Term.betapply(s)`、`Envir.beta_norm`/`eta_contract`、`Config.declare_option_bool`、`Proof_Data`、`Syntax_Phases.term_check'`、`Synchronized`。
+- Pure：上面三样导出、`Deferred_Node` 里与引擎共用的 node 部分、`Type_Infer.finish`/`deref`/`mk_param`、`Proof_Context.def_type`/`arity_sorts`、`Sign.of_sort`、`Graph`、`Vartab`/`Inttab`、`Term.betapply(s)`、`Envir.beta_norm`/`eta_contract`、`Config.declare_option_bool`、`Proof_Data`、`Syntax_Phases.term_check'`、`Synchronized`。
 - 从 dot_syntax 移进 Pure：`dot_field.ML` 的 waiting index、它的 E(C) 写出函数 `Dot_Field.explicit`、它的标准引擎的形状。
 
 ### 13.3 阶段（每个阶段自身可用）
@@ -1425,11 +1449,23 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
        - 全部变异体已重跑一遍（2026-12-03；第 2 节第 18 条的「现状」）；去掉 `Choose` 之后，不针对 node 的变异体没有再跑。
          - 重跑时看到的一个缺口，没有补：计数类的测试、`position_types` 与 `readings_r4_definition` 在求解器报错时不写结论文件，所以 27 个变异体各有一到四个测试没有结论，都靠别的测试抓到。
        - 11.1 已批倍数的计时（13.4 族 8）：已做（2026-12-06）；常见写法有超出，作者决定现阶段接受，进补丁后重量（第 1 节第 15 条）。通用化之后的接口连同审计已做（第 3 节第 16 条，11.8）。阶段 0b 到此做完。
-1. **引擎进补丁**，默认 `true`，带测试；只有为新引擎写的 theory 和 session 设 `false`（TR1）。需要在私有树里 build `HOL` 与 `HOL-ex`（作者下令）。
-   - 进补丁之后，在补丁上照 13.4 族 8 的口径重量 node 的开销，结果报作者（第 1 节第 15 条）。
+1. **引擎连同 deferred node（11.2 到 11.6）进补丁**（第 2 节第 20 条），默认 `true`；只有为新引擎写的 theory 和 session 设 `false`（TR1）。带测试（在 feature 仓库，不进补丁，13.1 表下）。
+   - build：私有树里的 Pure、`HOL`、`HOL-Library` 与两个测试 session；已下令（第 1 节第 17 条）。
+   - 命令（在 MLML 根目录跑；每次换一个 scope 名）：`systemd-run --user --scope --unit=coercion-stage1 nice -n 19 choom -n 1000 -- contrib/coercion/worktrees/Isabelle2026-coercion/bin/isabelle build -d contrib/coercion/tests Coercion_Tests Coercion_Tests_Main`。每次跑之前看机器是否空闲，跑完确认没有留下 prover。
+   - 测试是原型的全部测试，记录文件原样；每个测试在参考版本与原型变异检查的五种设置下各跑一遍（测试自己定了设置的除外：T14 (a)、T14 的检查模式、`f_new` 的定义）。
+   - 进补丁之后，在补丁上照 13.4 族 8 的口径、用 stand-in 的 kind 重量 node 的开销，结果报作者（第 1 节第 15 条）；dot_syntax 重建之后用它真的 kind 再量（13.4 族 8 末尾）。
+   - **现状（2026-12-07）**：代码已写（后台 agent 照任务书 MLML 的 `ai-artifacts/coercion_feature_team_2026-11-30/stage1/BRIEF.md` 写，报告 `stage1/REPORT.md`），通过了 build 与全部测试。
+     - Pure、`HOL` 第一次就编译通过；`HOL` 在原版读法（`coercion_legacy` 默认 `true`）与新的 stage 0 检查下 build 完。
+     - 记录文件与原型的逐字节相同，只有 `readings_path.txt` 的四行原版读法从报错变成读得出：这是 `transitive_coercion` 的修正（第 2 节第 17 条），预料之中；新引擎的读法一行没变。T14 (a) 的计数逐字节相同。
+     - 测试框架要在交互界面（PIDE）的打印模式下运行，因为记录文件是在那里录的（`Isabelle_Process.init` 的 `no_brackets`、`no_type_brackets`）；批量 build 默认不带它们。
+     - 两个测试 session 在空闲的机器上约 1 分钟（6 种设置都跑）。
+     - 阶段 0a 现状里列的「与本文档不同的三处」（第一个 choice step 之前不跑 Tarjan 算法；head set 存成 list；条件 3 的测试没有按 context 缓存）与报错里各项按 parameter 编号排的次序，在补丁里照旧。
+     - node 的开销已在补丁上用 stand-in 的 kind 量过两轮（13.4 族 8 末尾）。
+     - 还没有提交。
 2. **census 的选项与那个提交**，然后 census 第一次运行（作者下令）。
 3. **报错、`coercion_trace`、`print_coercions`、手册、`NEWS`**。
-4. **deferred node**：Pure 的登记表与能处理 node 的推断、引擎在 −100 对 node 的处理、测试 T11；然后 dot_syntax 由它的会话在本 feature 上重建，concept 的记号登记它的 kind。
+4. **deferred node 的使用方**：dot_syntax 由它的会话在本 feature 上重建，concept 的记号登记它的 kind。
+   - Pure 的登记表、能处理 node 的推断、引擎在 −100 对 node 的处理与测试 T11 属于阶段 1（第 2 节第 20 条）。
 5. **改写**（TR3）。
 6. **默认值翻转**（TR4）。
 7. **删除**（TR5）。
@@ -1465,7 +1501,16 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
        - 新引擎读写明的文本与原版之比：大多 0.9–1.1；`filter` 那一行约 1.2，原因没有拆开量过。
        - 多出的部分来自 node：每个 node 交 kind 检查；决定之后生成所选的 term 的应用；结果要等的 node 拖住一部分求解；object 落在要等的部分里时（`filter`）要解一个副本（final round）；D14 形的 learning run，(8h) 在 last check 里再跑一次。性能剖析是平的，多出的时间与多做的工作量成正比。
        - 条件：机器负载 1.4–4.3，同一组数据两轮的倍率大多相差 15% 以内；kind 是 stand-in；原型的计数器与 stage 0 单独找 node 的那一遍扫描也算在新引擎里。N = 1000 时解析（随长度约成平方）占了大头，倍率被拉向 1。量法与数据在 MLML 的 `ai-artifacts/coercion_feature_team_2026-11-30/interface_impl/timing/`（`Timing_Full.thy` 与 `full*.txt` 是完整地读的那一轮）。
-       - 引擎进补丁之后（13.3 阶段 1），在补丁上照同一口径重量，用 dot_syntax 真的 kind（它重建之后），结果报作者。
+       - 在补丁上照同一口径重量两次，结果都报作者：阶段 1 用 stand-in 的 kind（13.3 第 1 条）；dot_syntax 在本 feature 上重建之后（13.3 第 4 条）用它真的 kind。
+     - **补丁上的计时，stand-in 的 kind**（2026-12-07，会话做；量法同上，求解器取补丁的默认 `auto` 与原型那次的 `fast` 各一轮；机器上另一个会话在 build，负载 2.3–4.6，所以中位数的噪声比原型那次大）。下面是 A/C，N = 1 到 100：
+       - D14 形（上限 2.4）都在内：`fast` (8c) 1.49–1.62，(8e) 1.28–1.53，(8h) 1.84–1.91；`auto` (8c) 0.98–1.99（N = 1 的 1.99 那一格样本散布 1.29–2.33），(8e) 1.29–1.36，(8h) 1.65–1.91。(8f)、(8i) 从 N = 10 起低于 1，同原型。
+       - 常见写法（上限 1.2）：已声明 object 上的字段 `fast` 1.09–1.20、`auto` 0.70–1.06；字段链 `fast` 1.17–1.30、`auto` 0.97–1.24；object 类型要靠求解才定 `fast` 1.15–1.26、`auto` 1.01–1.69（N = 100 的 1.69 那一格样本散布 100–221 毫秒）；`filter` `fast` 1.27–1.43、`auto` 1.11–1.46；`map` 都低于 1。
+       - 与原型那次比：同用 `fast` 时，补丁上的倍率大多持平或略低（(8e) 的 N = 10 略高）；补丁的默认 `auto` 在小的 batch 上更快（第 2 节第 18 条的扫描）。
+       - 第二轮（等到负载降到 1 以下才开始；`auto` 那一半在负载 0.65–3.1 下量完，`fast` 那一半在 3.0–4.0 下）。`auto` 的 A/C：
+         - D14 形：(8c) 1.38–1.51，(8e) 1.12–1.33，(8h) 1.64–1.77；
+         - 常见写法：已声明 object 上的字段 0.99–1.11，字段链 1.04–1.20，object 类型要靠求解才定 1.01–1.19，`filter` 1.13–1.49（超出的是 N = 100 的 1.49），`map` 低于 1。
+       - 所以用补丁的默认 `auto`，常见写法只有 `filter` 在 N = 100 时超出 1.2；用 `fast`（负载 3–4 下），字段链、object 类型要靠求解才定、`filter` 在 N = 1 时是 1.28–1.40。
+       - 数据与量法在 MLML 的 `ai-artifacts/coercion_feature_team_2026-11-30/stage1/timing/`（第一轮 `full_auto_round1.txt`、`full_fast_round1.txt`，第二轮 `full_auto.txt`、`full_fast.txt`，量法 `Timing_Full.thy`）。
    - 原型里的构造与 T14 (a) 的实测（快版本，N = 100 与 N = 1000；全部计数在 `counts_t14a.txt`）：没有一项计数随 N 增长，每条 constraint 的计数之比最大 1.003。
      - examination 与 final round 的个数都把尝试（7.1）的算在内。
      - (8a) 写成合取的链 `x1 = q.nxt ∧ x2 = x1.nxt ∧ … ∧ on_real xN.lval`：N 个环节，4N + 2 条 constraint，每个环节在一个不动点上决定，没有 final round（examination 202 与 2002 次）。
@@ -1543,7 +1588,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 - 开销不随 N 增长这一点由 T14 (a)（操作计数）检验，不靠计时：计时在各次运行之间相差可达 1.73 倍，而且整个检查的时间会因为类型推断之外的原因增长（实测）。
 - 原版第二算法的实测：N = 100 时 3 到 4 秒；族 2 在 N = 300 时约为第一算法的 200 多倍。
 
-### 13.5 测试（`Coercion_Inference_Test.thy`）
+### 13.5 测试（feature 仓库的 `contrib/coercion/tests/`，13.1 表下）
 
 用 ML 断言，把每个读法与一个关着 coercion 读的显式 term 比较（同一种模式下），所以测试是失败而不是打印。
 
@@ -1552,7 +1597,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 - **T3 顺序**：每段含合取、`=`、`if` 的文本以及每个 batch，在所有排列下读法相同（在该排列意义下）。
   - list 的元素的次序不在其内（第 2 节第 14 条）。list 的文本只记下各种写法、各种顺序的读法（`[r, i, y]` 与 `[y, r, i]`；`r # i # y # []`；按名字写的 `Cons`），不断言它们相同。
 - **T4 batch**：每段文本单独读，等于它与一段不相干的、普通类型推断读不出的文本同批时的读法。
-- **T5 保守性**：普通类型推断读得出的文本，与 `infer_types` 用 `op =` 比较相等；在一个仅测试用的选项下，检查在自己的输出上再跑并断言什么都不变（P10）。
+- **T5 保守性**：普通类型推断读得出的文本，与 `infer_types` 用 `op =` 比较相等；把读出的 term 再交给检查读一遍，断言什么都不变（P10）。
 - **T6 P6**：对每段测试文本，用 `fixes` 声明选出的类型再比较。包括（CM，`P_int :: int ⇒ bool`）：
   - `0 < sqrt (hd ns - 1) ∧ P_int (hd ns)`，读成 `sqrt (real (hd ns - 1))`，`ns :: int list`；
   - `0 < sqrt (the_elem A - 1) ∧ P_int (the_elem A)`，读成 `sqrt (real (the_elem A - 1))`，`A :: int set`；
@@ -1600,7 +1645,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 - **T14 开销，确定性的**：
   - (a) 求解器数它的基本操作（constraint 的步数、计数器与性质的更新、head 的查找、region 遍历访问的 parameter 数、试探的步数、环检查的步数、等待扫描的步数、应用日志时碰到的 constraint 与 obligation 数、合并造成的进入拓扑序的次数、F7 试过的 obligation 数、按 substitution 读过的类型节点数）；对 13.4 的每个族，N = 1000 时每条 subtype constraint 的计数不超过 N = 100 时的 1.2 倍。
     - 有的族还要断言某项计数达到一个数，以保证它确实做了设它来做的工作：族 12「不与拓扑序一致的新增」至少 N − 2 次；族 14「合并造成的进入拓扑序」至少 N 次；族 15「等待扫描的步数」至少 N 步。
-  - (b) 在一个仅测试用的选项下（名字见第 3 节第 1 条），求解器同时运行参考版本的代码（它被带进 `coercion_inference.ML`）。
+  - (b) 在一个仅测试用的设置下（ML 层的 `Config`，不对用户可见，第 2 节第 20 条），求解器同时运行参考版本的代码（它被带进 `coercion_inference.ML`）。
     - 在它到达的每个不动点（fit trial、步骤 2b 的试探、final round 的副本里的也算），把 forced step 完整地过一遍、再跑一次 Tarjan 算法，都找不到可做的事。
     - 在每次选择之前的不动点，对 G 扫一遍算出的 waiting part、标志、计数器、以及正在处理的那一步的 ready set，与维护的相同；剩余的每条两个 parameter 之间的 constraint 都与维护的拓扑序一致。
       - 维护的 head set 包含于扫出来的；在以读法告终的一次运行里，只要某个不动点上两者不同，测试就失败。
@@ -1609,12 +1654,12 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
       - 这一轮选中的每个 parameter 的 sort 与候选（按条件 1 到 3），与按定义扫一遍算出的相同。此前若已发现某个维护的 head set 比扫出来的小（上面一条），候选可以少。
       - 维护的有序表从头走一遍：标号严格递增，每个有标号的 parameter 恰好走到一次，每个元素记下的前一个元素就是刚走过的那个。
       - 对照用的「扫一遍」就是参考版本算每一轮所用的那个函数，不另写一份；它在检查里做的工作不进 (a) 的计数。
-  - (c) 同一个选项设成「每一轮（等待、选择、候选、条件 3、fit trial）都由参考版本来算，不用维护的数据」时，两种模式用同一份 forced step 的代码；T1 到 T12 的每段文本和 T12 的每段随机文本，读成相同的 term（`aconv`，类型相同），或以相同类别的错误告终。
+  - (c) 同一个设置设成「每一轮（等待、选择、候选、条件 3、fit trial）都由参考版本来算，不用维护的数据」时，两种模式用同一份 forced step 的代码；T1 到 T12 的每段文本和 T12 的每段随机文本，读成相同的 term（`aconv`，类型相同），或以相同类别的错误告终。
     - (b) 发现某个 head set 比扫出来的小的文本，两种模式都以报错告终即可。
   - (d) 小的 batch 先按扫描的方式求解、读过的量超过上限就交给增量的求解器（第 2 节第 18 条）：在哪里交接都不改变读法。
     - 测试用两种办法定交接的位置，「小」的界限都设成无穷大，使每个 batch 都先扫描。
       - 按读数：上限设成固定的读数 k，读过 k 之后交接；k 取 0、6、12、24、48、96、192、384。交接可以落在一轮的中间，被丢掉重做的工作由此测到。
-      - 按不动点：一个仅测试用的 configuration option（原型里叫 `coercion_prototype_takeover`）让扫描在它的第 k 个不动点处交接，不管读了多少；k 取 0 到 5。不超过六个不动点的文本，每个不动点都交接过一次。
+      - 按不动点：一个仅测试用的设置（ML 层的 `Config`，第 2 节第 20 条；原型里叫 `coercion_prototype_takeover`）让扫描在它的第 k 个不动点处交接，不管读了多少；k 取 0 到 5。不超过六个不动点的文本，每个不动点都交接过一次。
       - 只按读数不够（2026-12-03 实测）：扫描的开销一变，各个 k 落在哪个不动点之后就跟着变，「交接时不带此前各轮选中的 parameter」那个变异体曾因此漏网（下面）。
     - T1 到 T11 里带性质检查的每段文本，在每个交接位置下读成与 context 的求解器相同的 term，或以相同类别的错误告终。
     - T11 里标了「计数」的文本，在每个交接位置下的计数（求解次数、final round、轮数、fit trial 等）与参考版本的相同：交接时被丢掉重做的那一段工作只计一次。
@@ -1806,6 +1851,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 - `concept_d_record.md`：与会话 concept D 的往来，从本计划第 3 节移出（2026-12-05）。
 - `choose_removal/BRIEF.md`：从原型里去掉 `Choose` 的任务书（第 3 节第 23 条第 1 步）。
 - `interface_impl/BRIEF.md`：在原型里实现第 11 节的通用接口（审计以外）的任务书（第 3 节第 16 条）；`BRIEF_audit.md`：第二部分，11.8 的审计。
+- `stage1/`：阶段 1（13.3）：任务书 `BRIEF.md`，agent 的报告 `REPORT.md`（改了哪些文件、与原型不同的每一处、预计会变的记录行），build 的日志 `build/`。
 - `round8/`：设计稿 `lookup_design/DESIGN.md` 的评审（第 8 轮）：任务书 `BRIEF.md`，三份评审意见 `review_1.md` 到 `review_3.md`，五份辩护 `defense_1.md` 到 `defense_5.md`，裁定 `JUDGE.md`；会话实跑裁定 E.1 的 theory `probes/R8_Probes.thy` 与结果 `probes/r8_probes.txt`。
 - `round9/`：设计稿第 6 节（放宽后的 R1 与它的论证）的再评（第 9 轮）：任务书 `BRIEF.md`，两份评审意见 `review_1.md`、`review_2.md`，三份辩护 `defense_1.md` 到 `defense_3.md`，裁定 `JUDGE.md`；会话实跑裁定 Part F 探针 1 到 9 的 theory `probes/R9_Probes.thy` 与结果 `probes/r9_probes.txt`。
 - `round10/`：设计稿第 6 节照第 9 轮裁定改过之后的短评审（第 10 轮）：任务书 `BRIEF.md`，两份评审意见 `review_1.md`、`review_2.md`，三份辩护 `defense_1.md` 到 `defense_3.md`，裁定 `JUDGE.md`；会话实跑裁定 Part F 探针 2、4、7、9 的 theory `probes/R10_Probes.thy` 与结果 `probes/r10_probes.txt`，其余探针的任务书 `probes/BRIEF_remaining.md`。

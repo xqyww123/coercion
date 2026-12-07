@@ -1,0 +1,12 @@
+on_r (un_vbox (id (mk_vbox (un_vbox (id (mk_vbox (un_vbox (id (mk_vbox n0)))))))))
+  stock: on_r (real (un_vbox (id (mk_vbox (un_vbox (id (mk_vbox (un_vbox (id (mk_vbox n0))))))))))   [n0 :: nat]
+  new:   on_r (real (un_vbox (id (mk_vbox (un_vbox (id (mk_vbox (un_vbox (id (mk_vbox n0))))))))))   [n0 :: nat]
+feed (un_vbox (id (mk_vbox n0)))
+    (\<lambda>z. feed (un_vbox (id (mk_vbox z))) (\<lambda>z. feed (un_vbox (id (mk_vbox z))) (\<lambda>z. on_r z)))
+  stock: feed (un_vbox (id (mk_vbox n0))) (\<lambda>x. feed (un_vbox (id (mk_vbox (real x)))) (\<lambda>z. feed (un_vbox (id (mk_vbox z))) on_r))   [n0 :: nat, x :: nat, z :: real, z :: real]
+  new:   feed (un_vbox (id (mk_vbox n0))) (\<lambda>z. feed (un_vbox (id (mk_vbox z))) (\<lambda>z. feed (un_vbox (id (mk_vbox z))) (\<lambda>z. on_r (real z))))   [n0 :: nat, z :: nat, z :: nat, z :: nat]
+on_r (un_vbox (id (mk_vbox
+    (if c then un_vbox (id (mk_vbox (un_vbox (id (mk_vbox n0)))))
+     else un_vbox (id (mk_vbox (un_vbox (id (mk_vbox n0)))))))))
+  stock: on_r (real (un_vbox (id (mk_vbox (if c then un_vbox (id (mk_vbox (un_vbox (id (mk_vbox n0))))) else un_vbox (id (mk_vbox (un_vbox (id (mk_vbox n0))))))))))   [c :: bool, n0 :: nat]
+  new:   on_r (real (un_vbox (id (mk_vbox (if c then un_vbox (id (mk_vbox (un_vbox (id (mk_vbox n0))))) else un_vbox (id (mk_vbox (un_vbox (id (mk_vbox n0))))))))))   [c :: bool, n0 :: nat]

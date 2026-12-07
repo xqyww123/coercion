@@ -1,0 +1,69 @@
+\<forall>H\<in>S. units (H :: 'a mon) = {}
+  stock: \<forall>x\<in>S. units (g2m x) = {}   [S :: 'a grp set, x :: 'a grp]
+  new:   \<forall>H\<in>S. units (g2m H) = {}   [S :: 'a grp set, H :: 'a grp]
+map (\<lambda>H :: 'a mon. units H = {}) Gs
+  stock: map (\<lambda>H. units H = {}) (map g2m Gs)   [Gs :: 'a grp list, H :: 'a mon, uu :: 'a grp]
+  new:   map (\<lambda>H. units (g2m H) = {}) Gs   [Gs :: 'a grp list, H :: 'a grp]
+ff (\<lambda>H. units H = {} \<longrightarrow> H = K)
+  stock: ff (\<lambda>x. units (g2m x) = {} \<longrightarrow> g2m x = g2m K)   [ff :: ('a grp \<Rightarrow> bool) \<Rightarrow> bool, K :: 'a grp, x :: 'a grp]
+  new:   ff (\<lambda>H. units (g2m H) = {} \<longrightarrow> H = K)   [ff :: ('a grp \<Rightarrow> bool) \<Rightarrow> bool, K :: 'a grp, H :: 'a grp]
+ff (\<lambda>H :: 'a mon. units H = {})
+  stock: ff (\<lambda>x. units (g2m x) = {})   [ff :: ('a grp \<Rightarrow> bool) \<Rightarrow> bool, x :: 'a grp]
+  new:   ff (\<lambda>H. units (g2m H) = {})   [ff :: ('a grp \<Rightarrow> bool) \<Rightarrow> bool, H :: 'a grp]
+\<forall>H. is_grp H \<and> x \<in> units H
+  stock: \<forall>H. is_grp H \<and> x \<in> units (g2m H)   [x :: 'a, H :: 'a grp]
+  new:   \<forall>H. is_grp H \<and> x \<in> units (g2m H)   [x :: 'a, H :: 'a grp]
+is_grp G' \<and> x \<in> units G'
+  stock: is_grp G' \<and> x \<in> units (g2m G')   [G' :: 'a grp, x :: 'a]
+  new:   is_grp G' \<and> x \<in> units (g2m G')   [G' :: 'a grp, x :: 'a]
+x2 = r \<and> x2 = q
+  stock: ERROR Type unification failed: Clash of types "rat" and "real"
+  new:   ERROR Type unification failed: the types chosen in one round conflict: "_" := "Real.real", "_" := "Rat.rat"
+0 < sqrt (hd ns - 1) \<and> P_int (hd ns)
+  stock: 0 < sqrt (hd (map real_of_int ns) - 1) \<and> P_int (hd ns)   [ns :: int list, P_int :: int \<Rightarrow> bool]
+  new:   0 < sqrt (real_of_int (hd ns - 1)) \<and> P_int (hd ns)   [ns :: int list, P_int :: int \<Rightarrow> bool]
+0 < sqrt (the_elem A0 - 1) \<and> P_int (the_elem A0)
+  stock: 0 < sqrt (real_of_int (the_elem A0) - 1) \<and> P_int (the_elem A0)   [A0 :: int set, P_int :: int \<Rightarrow> bool]
+  new:   0 < sqrt (real_of_int (the_elem A0 - 1)) \<and> P_int (the_elem A0)   [A0 :: int set, P_int :: int \<Rightarrow> bool]
+(xs1 :: real list) \<noteq> [] \<and> gl xs1 cc
+  stock: xs1 \<noteq> [] \<and> gl (map complex_of_real xs1) cc   [xs1 :: real list, cc :: complex]
+  new:   xs1 \<noteq> [] \<and> gl (map complex_of_real xs1) cc   [xs1 :: real list, cc :: complex]
+(x5::real) \<ge> 0 \<Longrightarrow> x5 \<le> card A \<Longrightarrow> sqrt x5 \<le> sqrt (card A)
+  stock: 0 \<le> x5 \<Longrightarrow> x5 \<le> real (card A) \<Longrightarrow> sqrt x5 \<le> sqrt (real (card A))   [x5 :: real, A :: 'b set]
+  new:   0 \<le> x5 \<Longrightarrow> x5 \<le> real (card A) \<Longrightarrow> sqrt x5 \<le> sqrt (real (card A))   [x5 :: real, A :: 'b set]
+\<forall>x6. (x6::real) \<ge> 0 \<longrightarrow> x6 \<le> card A
+  stock: \<forall>x6\<ge>0. x6 \<le> real (card A)   [A :: 'b set, x6 :: real]
+  new:   \<forall>x6\<ge>0. x6 \<le> real (card A)   [A :: 'b set, x6 :: real]
+\<forall>H. units (H :: 'a mon) = {} \<and> is_grp H
+  stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
+  new:   ERROR Type unification failed: no coercion from "'a mon" to "_ grp"
+\<forall>n::nat. sqrt n \<le> n - 1 \<and> 0 < Suc n
+  stock: \<forall>n. sqrt (real n) \<le> real (n - 1) \<and> 0 < Suc n   [n :: nat]
+  new:   \<forall>n. sqrt (real n) \<le> real (n - 1) \<and> 0 < Suc n   [n :: nat]
+((\<lambda>n. n - 1) :: nat \<Rightarrow> real) = g0
+  stock: (\<lambda>x. real (x - 1)) = g0   [g0 :: nat \<Rightarrow> real, x :: nat]
+  new:   (\<lambda>n. real (n - 1)) = g0   [g0 :: nat \<Rightarrow> real, n :: nat]
+1 + 1 + 1 + 1 + i \<le> r
+  stock: real_of_int (1 + 1 + 1 + 1 + i) \<le> r   [i :: int, r :: real]
+  new:   real_of_int (1 + 1 + 1 + 1 + i) \<le> r   [i :: int, r :: real]
+[r, n1, n2]
+  stock: r # map real [n1, n2]   [r :: real, n1 :: nat, n2 :: nat]
+  new:   r # map real [n1, n2]   [r :: real, n1 :: nat, n2 :: nat]
+[n1, n2, r]
+  stock: [real n1, real n2, r]   [n1 :: nat, n2 :: nat, r :: real]
+  new:   [real n1, real n2, r]   [n1 :: nat, n2 :: nat, r :: real]
+[n1, r, n2]
+  stock: real n1 # r # map real [n2]   [n1 :: nat, r :: real, n2 :: nat]
+  new:   real n1 # r # map real [n2]   [n1 :: nat, r :: real, n2 :: nat]
+[r, n1, y7]
+  stock: r # map real [n1, y7]   [r :: real, n1 :: nat, y7 :: nat]
+  new:   r # map real [n1, y7]   [r :: real, n1 :: nat, y7 :: nat]
+[y7, r, n1]
+  stock: y7 # r # map real [n1]   [y7 :: real, r :: real, n1 :: nat]
+  new:   y7 # r # map real [n1]   [y7 :: real, r :: real, n1 :: nat]
+[G, M, G]
+  stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
+  new:   g2m G # M # map g2m [G]   [G :: 'a grp, M :: 'a mon]
+[M, G, M]
+  stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
+  new:   [M, g2m G, M]   [M :: 'a mon, G :: 'a grp]

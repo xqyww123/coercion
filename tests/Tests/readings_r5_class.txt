@@ -1,0 +1,6 @@
+z < 1 \<and> fcz z \<and> fpa x \<and> fpb x
+  stock: ERROR Type unification failed: No type arity complex :: ord
+  new:   ERROR Type unification failed: no type fits all uses of a variable: "pa", "pb"
+fpa x \<and> fpb x \<and> z < 1 \<and> fcz z
+  stock: ERROR Type unification failed: Clash of types "pa" and "pb"
+  new:   ERROR Type unification failed: no type fits all uses of a variable: "pa", "pb"

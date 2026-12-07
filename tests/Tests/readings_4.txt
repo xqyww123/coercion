@@ -1,0 +1,33 @@
+\<forall>M\<in>Ms. M A = 0 \<longrightarrow> M = N
+  stock: \<forall>x\<in>Ms. em x A = 0 \<longrightarrow> em x = em N   [Ms :: 'a msr set, A :: 'a set, N :: 'a msr, x :: 'a msr]
+  new:   \<forall>M\<in>Ms. em M A = 0 \<longrightarrow> M = N   [Ms :: 'a msr set, A :: 'a set, N :: 'a msr, M :: 'a msr]
+M1 A = 0 \<and> M1 \<in> Ms
+  stock: ERROR Type unification failed: Clash of types "_ msr" and "_ \<Rightarrow> _"
+  new:   em M1 A = 0 \<and> M1 \<in> Ms   [M1 :: 'a msr, A :: 'a set, Ms :: 'a msr set]
+M1 \<in> Ms \<and> M1 A = 0
+  stock: M1 \<in> Ms \<and> em M1 A = 0   [M1 :: 'a msr, Ms :: 'a msr set, A :: 'a set]
+  new:   M1 \<in> Ms \<and> em M1 A = 0   [M1 :: 'a msr, Ms :: 'a msr set, A :: 'a set]
+map (\<lambda>M. (M A, M)) Ml
+  stock: map (\<lambda>M. (M A, M)) (map em Ml)   [A :: 'a set, Ml :: 'a msr list, M :: 'a set \<Rightarrow> real, uu :: 'a msr]
+  new:   map (\<lambda>M. (em M A, M)) Ml   [A :: 'a set, Ml :: 'a msr list, M :: 'a msr]
+is_hom h \<Longrightarrow> h (x * y) = h x * h y
+  stock: is_hom h \<Longrightarrow> hom_app h (x * y) = hom_app h x * hom_app h y   [h :: ('b, 'c) hom, x :: 'b, y :: 'b]
+  new:   is_hom h \<Longrightarrow> hom_app h (x * y) = hom_app h x * hom_app h y   [h :: ('b, 'c) hom, x :: 'b, y :: 'b]
+h (x * y) = h x * h y \<Longrightarrow> is_hom h
+  stock: ERROR Type unification failed: Clash of types "_ \<Rightarrow> _" and "(_, _) hom"
+  new:   hom_app h (x * y) = hom_app h x * hom_app h y \<Longrightarrow> is_hom h   [h :: ('c, 'b) hom, x :: 'c, y :: 'c]
+f1 f1
+  stock: ERROR Type unification failed: Occurs check!
+  new:   ERROR Type unification failed: Coercion inference stopped: these constraints require types of unbounded depth
+x3 = [x3]
+  stock: ERROR Type unification failed: Occurs check!
+  new:   ERROR Type unification failed: Coercion inference stopped: these constraints require types of unbounded depth
+\<forall>H\<in>S. units H = {} \<longrightarrow> H = K
+  stock: \<forall>x\<in>S. units (g2m x) = {} \<longrightarrow> g2m x = g2m K   [S :: 'a grp set, K :: 'a grp, x :: 'a grp]
+  new:   \<forall>H\<in>S. units (g2m H) = {} \<longrightarrow> H = K   [S :: 'a grp set, K :: 'a grp, H :: 'a grp]
+\<forall>n::nat. sqrt n \<le> n - 1
+  stock: \<forall>x. sqrt (real x) \<le> real x - 1   [x :: nat]
+  new:   \<forall>n. sqrt (real n) \<le> real (n - 1)   [n :: nat]
+sqrt y1 = 2 \<and> y1 \<le> card B
+  stock: sqrt y1 = 2 \<and> y1 \<le> real (card B)   [y1 :: real, B :: 'b set]
+  new:   sqrt (real y1) = 2 \<and> y1 \<le> card B   [y1 :: nat, B :: 'b set]

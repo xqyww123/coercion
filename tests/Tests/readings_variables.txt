@@ -1,0 +1,12 @@
+M = H \<and> units (if b then H else G) = {}
+  stock: M = H \<and> units (if b then H else g2m G) = {}   [M :: 'a mon, H :: 'a mon, b :: bool, G :: 'a grp]
+  new:   M = g2m H \<and> units (g2m (if b then H else G)) = {}   [M :: 'a mon, H :: 'a grp, b :: bool, G :: 'a grp]
+H = M \<and> units (if b then H else G) = {}
+  stock: H = M \<and> units (if b then H else g2m G) = {}   [H :: 'a mon, M :: 'a mon, b :: bool, G :: 'a grp]
+  new:   g2m H = M \<and> units (g2m (if b then H else G)) = {}   [H :: 'a grp, M :: 'a mon, b :: bool, G :: 'a grp]
+units (if b then H else G) = {} \<and> M = H
+  stock: units (g2m (if b then H else G)) = {} \<and> M = g2m H   [b :: bool, H :: 'a grp, G :: 'a grp, M :: 'a mon]
+  new:   units (g2m (if b then H else G)) = {} \<and> M = g2m H   [b :: bool, H :: 'a grp, G :: 'a grp, M :: 'a mon]
+units (if b then G else H) = {}
+  stock: units (g2m (if b then G else H)) = {}   [b :: bool, G :: 'a grp, H :: 'a grp]
+  new:   units (g2m (if b then G else H)) = {}   [b :: bool, G :: 'a grp, H :: 'a grp]

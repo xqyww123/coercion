@@ -1,0 +1,3 @@
+- (n + m)
+  stock: ((\<lambda>uu. uu) \<circ> uminus \<circ> int) (n + m)   [uu :: int]
+  new:   - int (n + m)   []

@@ -1,0 +1,15 @@
+f x \<and> P_real x \<and> x = n0
+  stock: f x \<and> P_real x \<and> x = real n0   [f :: real \<Rightarrow> bool, x :: real, n0 :: nat]
+  new:   f x \<and> P_real (real x) \<and> x = n0   [f :: nat \<Rightarrow> bool, x :: nat, n0 :: nat]
+f n + k = r
+  stock: real (f n + k) = r   [f :: nat \<Rightarrow> nat, n :: nat, k :: nat, r :: real]
+  new:   real (f n + k) = r   [f :: nat \<Rightarrow> nat, n :: nat, k :: nat, r :: real]
+h y + n = r
+  stock: real (h y + n) = r   [h :: 'a \<Rightarrow> nat, y :: 'a, n :: nat, r :: real]
+  new:   real (h y + n) = r   [h :: 'a \<Rightarrow> nat, y :: 'a, n :: nat, r :: real]
+f x \<and> gnb f \<and> P_real n0
+  stock: f x \<and> gnb f \<and> P_real (real n0)   [f :: nat \<Rightarrow> bool, x :: nat, n0 :: nat]
+  new:   f x \<and> gnb f \<and> P_real (real n0)   [f :: nat \<Rightarrow> bool, x :: nat, n0 :: nat]
+undefined x0 y0 = k0 \<and> P_real n0
+  stock: undefined x0 y0 = k0 \<and> P_real (real n0)   [x0 :: nat, y0 :: nat, k0 :: nat, n0 :: nat]
+  new:   undefined x0 y0 = k0 \<and> P_real (real n0)   [x0 :: nat, y0 :: nat, k0 :: nat, n0 :: nat]

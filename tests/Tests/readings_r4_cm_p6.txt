@@ -1,0 +1,6 @@
+0 < sqrt (hd ns - 1) \<and> P_int (hd ns)
+  stock: 0 < sqrt (real_of_int (hd ns - 1)) \<and> P_int (hd ns)   [ns :: int list, P_int :: int \<Rightarrow> bool]
+  new:   0 < sqrt (real_of_int (hd ns - 1)) \<and> P_int (hd ns)   [ns :: int list, P_int :: int \<Rightarrow> bool]
+0 < sqrt (the_elem A0 - 1) \<and> P_int (the_elem A0)
+  stock: 0 < sqrt (real_of_int (the_elem A0 - 1)) \<and> P_int (the_elem A0)   [A0 :: int set, P_int :: int \<Rightarrow> bool]
+  new:   0 < sqrt (real_of_int (the_elem A0 - 1)) \<and> P_int (the_elem A0)   [A0 :: int set, P_int :: int \<Rightarrow> bool]
