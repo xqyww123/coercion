@@ -1,0 +1,30 @@
+on_cb x
+  stock: on_cb (ca_cb x)   [x :: ca]
+  new:   ERROR Type unification failed: no coercion from "ca" to "cb"
+on_ca y
+  stock: on_ca (cb_ca y)   [y :: cb]
+  new:   ERROR Type unification failed: no coercion from "cb" to "ca"
+x = y
+  stock: x = cb_ca y   [x :: ca, y :: cb]
+  new:   ERROR Type unification failed: no coercion from "ca" to "cb"
+on_cb z
+  stock: on_cb (ca_cb (cz_ca z))   [z :: cz]
+  new:   ERROR Type unification failed: no coercion from "cz" to "cb"
+on_ca z
+  stock: on_ca (cz_ca z)   [z :: cz]
+  new:   on_ca (cz_ca z)   [z :: cz]
+on_cr p
+  stock: on_cr (cp_cr p)   [p :: cp]
+  new:   ERROR Type unification failed: no coercion from "cp" to "cr"
+on_cp r
+  stock: on_cp (cr_cp r)   [r :: cr]
+  new:   ERROR Type unification failed: no coercion from "cr" to "cp"
+on_cr q
+  stock: on_cr (cp_cr (cq_cp q))   [q :: cq]
+  new:   ERROR Type unification failed: no coercion from "cq" to "cr"
+on_cp q
+  stock: on_cp (cq_cp q)   [q :: cq]
+  new:   on_cp (cq_cp q)   [q :: cq]
+sqrt k = 2
+  stock: sqrt (real k) = 2   [k :: nat]
+  new:   sqrt (real k) = 2   [k :: nat]

@@ -4,7 +4,8 @@ Tests of the coercion inference (Tools/coercion_inference.ML), ported from the p
 text is read under the original inference (coercion_legacy, "stock") and under the new engine
 ("new"); the readings are compared with a recorded file next to the theory, and properties P2, P4,
 P5, P6 and P10 and T14 (d) of ai-artifacts/COERCION_PLAN.md are checked on the engine's reading.
-A difference is an error.  Every test runs under each setting of the solver (settings).
+A difference is an error.  A test named by its recorded file runs under each setting of the solver
+(recorded), unless its reading is one that no setting reaches (recorded_once).
 
 A text is an Input.source with its position, so that it is read as a text of a theory is: the
 parser puts a position constraint around a constant written with mixfix syntax only where the
@@ -15,12 +16,12 @@ signature PROTOTYPE_READINGS =
 sig
   val record: bool Config.T
   val settings: (string * (Proof.context -> Proof.context)) list
-  val each_setting: (Proof.context -> unit) -> Proof.context -> unit
   val show: Proof.context -> term -> string
-  val file: Proof.context -> string -> Path.T
-  val conclude: Proof.context -> string -> string list -> unit
-  val differences: Proof.context -> string -> string list -> string list
-  val check_lines: Proof.context -> string -> string list -> unit
+  val conclude: string list -> unit
+  val recorded_once: Proof.context -> string ->
+    (Proof.context -> string list * string list) -> unit
+  val recorded: Proof.context -> string -> (Proof.context -> string list * string list) -> unit
+  val check_lines: Proof.context -> string -> (Proof.context -> string list) -> unit
   val same_result: Proof.context -> term Exn.result * term Exn.result -> bool
   val mirror: term -> term
   val takeovers: (string * (Proof.context -> Proof.context)) list
@@ -62,12 +63,6 @@ val settings =
 (*the print modes of a PIDE process (Isabelle_Process.init), where the records were made*)
 fun pide_modes f x =
   Print_Mode.with_modes [Syntax_Trans.no_bracketsN, Syntax_Trans.no_type_bracketsN] f x;
-
-(*a test under each setting; a test that sets its own setting overrides it*)
-fun each_setting test ctxt =
-  settings |> List.app (fn (name, setting) =>
-    pide_modes test (setting ctxt)
-      handle ERROR msg => error ("Under the setting " ^ name ^ ":\n" ^ msg));
 
 
 (** readings as text **)
@@ -132,12 +127,10 @@ fun show_pattern ctxt t =
 fun file ctxt name =
   Path.append (Resources.master_directory (Proof_Context.theory_of ctxt)) (Path.basic name);
 
-(*the differences from the recorded file, as lines of an error*)
+(*the first difference of the lines from the recorded file, as lines of an error*)
 fun differences ctxt name lines =
   let
-    val path = file ctxt name;
-    val actual = split_lines (Protocol_Message.clean_output (cat_lines lines));
-    (*the first difference, under the text it belongs to: the last line that is not indented*)
+    (*under the text it belongs to: the last line that is not indented*)
     fun first text (e :: es) (a :: acts) =
           if e = a then first (if String.isPrefix " " e then text else e) es acts
           else [text, "  recorded: " ^ e, "  now:      " ^ a]
@@ -145,18 +138,36 @@ fun differences ctxt name lines =
       | first text (e :: _) [] = [text, "  recorded: " ^ e, "  now:      (the end)"]
       | first _ [] [] = [];
   in
-    if Config.get ctxt record then
-      (File.write path (cat_lines actual ^ "\n"); List.app writeln lines; [])
-    else
-      (case first "" (split_lines (File.read path)) (actual @ [""]) of
-        [] => []
-      | lines' => ("The readings differ from " ^ name ^ ", first at:") :: lines')
+    (case first "" (split_lines (File.read (file ctxt name))) (lines @ [""]) of
+      [] => []
+    | lines' => ("The readings differ from " ^ name ^ ", first at:") :: lines')
   end;
 
-(*a test named by its recorded file fails with these lines, or passes*)
-fun conclude _ _ failures = if null failures then () else error (cat_lines failures);
+(*a test fails with these lines, or passes*)
+fun conclude failures = if null failures then () else error (cat_lines failures);
 
-fun check_lines ctxt name lines = conclude ctxt name (differences ctxt name lines);
+(*one run of a test named by its recorded file: the body gives the lines for the file and the
+  other failures.  The run that records writes the file first, when the readings are recorded*)
+fun run_recorded records ctxt name body =
+  let
+    val (lines, failures) = pide_modes body ctxt;
+    val lines' = split_lines (Protocol_Message.clean_output (cat_lines lines));
+    val _ =
+      if records andalso Config.get ctxt record
+      then File.write (file ctxt name) (cat_lines lines' ^ "\n") else ();
+  in conclude (differences ctxt name lines' @ failures) end;
+
+(*in the context as it is: a test that sets its solver itself, or whose reading no setting
+  reaches*)
+val recorded_once = run_recorded true;
+
+(*under each setting of the solver; recorded from the first one, the reference solver*)
+fun recorded ctxt name body =
+  settings |> map_index I |> List.app (fn (i, (setting, put)) =>
+    run_recorded (i = 0) (put ctxt) name body
+      handle ERROR msg => error ("Under the setting " ^ setting ^ ":\n" ^ msg));
+
+fun check_lines ctxt name body = recorded ctxt name (fn ctxt' => (body ctxt', []));
 
 
 (** properties of the engine's reading of one text **)
@@ -326,38 +337,35 @@ fun unrelated ctxt =
 
 (** the tests **)
 
-fun compare_with mode pr ctxt name texts =
-  differences ctxt name (texts |> map (fn src =>
+(*the two readings of each text*)
+fun readings mode pr ctxt texts =
+  texts |> map (fn src =>
     cat_lines
      [Input.string_of src,
       "  stock: " ^ string_of_result (pr ctxt) (read (mode (engine false ctxt)) src),
-      "  new:   " ^ string_of_result (pr ctxt) (read (mode (engine true ctxt)) src)]));
+      "  new:   " ^ string_of_result (pr ctxt) (read (mode (engine true ctxt)) src)]);
 
 (*default mode, with the properties*)
 fun compare_all ctxt name texts =
-  ctxt |> each_setting (fn ctxt =>
-    conclude ctxt name
-      (compare_with I show ctxt name texts @
-        maps (failed_properties ctxt (unrelated ctxt)) texts));
+  recorded ctxt name (fn ctxt =>
+    (readings I show ctxt texts, maps (failed_properties ctxt (unrelated ctxt)) texts));
 
 (*pattern mode*)
 fun compare_pattern_all ctxt name texts =
-  ctxt |> each_setting (fn ctxt =>
-    conclude ctxt name (compare_with pattern_mode show_pattern ctxt name texts));
+  check_lines ctxt name (fn ctxt => readings pattern_mode show_pattern ctxt texts);
 
 (*one batch*)
-fun compare_batch ctxt name srcs = ctxt |> each_setting (fn ctxt =>
+fun compare_batch ctxt name srcs = check_lines ctxt name (fn ctxt =>
   let
     fun rd new = Exn.result (fn () => Syntax.read_terms (engine new ctxt) (map text srcs)) ();
     val pr = string_of_result (space_implode "  ||  " o map (show ctxt));
   in
-    check_lines ctxt name
-     [commas_quote (map Input.string_of srcs), "  stock: " ^ pr (rd false),
-      "  new:   " ^ pr (rd true)]
+    [commas_quote (map Input.string_of srcs), "  stock: " ^ pr (rd false),
+     "  new:   " ^ pr (rd true)]
   end);
 
 (*the types at the positions of a text, computed as Syntax.check_terms computes them*)
-fun position_types ctxt name srcs = ctxt |> each_setting (fn ctxt =>
+fun position_types ctxt name srcs = check_lines ctxt name (fn ctxt =>
   let
     val new = engine true ctxt;
     fun types src =
@@ -372,7 +380,7 @@ fun position_types ctxt name srcs = ctxt |> each_setting (fn ctxt =>
           "  positions: " ^
             commas (map (string_of_typ new o Logic.dest_type) (drop (length ts) us))]
       end;
-  in check_lines ctxt name (map types srcs) end);
+  in map types srcs end);
 
 (*the operation counts of the engine's solver on a text, on the batch that Syntax.check_terms
   makes of it; nothing when plain type inference reads it*)
@@ -387,8 +395,7 @@ fun counts ctxt src =
   end;
 
 fun compare_counts ctxt name srcs =
-  ctxt |> each_setting (fn ctxt =>
-    check_lines ctxt name
-      (maps (fn src => [Input.string_of src, "  " ^ counts ctxt src]) srcs));
+  check_lines ctxt name (fn ctxt =>
+    maps (fn src => [Input.string_of src, "  " ^ counts ctxt src]) srcs);
 
 end;

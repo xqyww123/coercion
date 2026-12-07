@@ -1,9 +1,12 @@
 # Isabelle 的 coercion 系统：设计文档
 
-状态（2026-12-07 03:35 UTC）：
+状态（2026-12-07 08:35 UTC）：
 - 阶段 0a（原型的引擎，参考版本与快版本）与阶段 0b（deferred node 的通用接口、R1 的审计、对 dot_syntax 已批倍数的计时）都已做完，带测试与变异检查（13.3）。
 - 进补丁之前的开销条件（闸门 2、T14 (a)）都已通过；闸门 1 在 census 之后判定（第 1 节第 11 条、第 2 节第 10 条）；node 的开销超出已批倍数的部分作者现阶段接受，进补丁后重量（第 1 节第 15 条）。
-- 阶段 1（引擎连同 deferred node 进补丁）：代码已写，分层见第 2 节第 20 条；build 与全部测试已通过（13.3）；node 的开销已在补丁上量过两轮（13.4 族 8）；还没有提交。
+- 阶段 1（引擎连同 deferred node 进补丁）做完：分层见第 2 节第 20 条；node 的开销已在补丁上量过两轮（13.4 族 8）；代码评审与评审之后的改动见 13.3 第 1 条。
+  - 评审留下的事项都已落定并改完：要作者定的四件（第 1 节第 18、19、20 条，第 2 节第 21 条），会话自己改的五处，以及改动的复评提出的两条。
+  - build 与全部测试通过；已提交并推送：私有树 `b915bfd` 与评审之后的 `b0fdf62`（都经作者许可），本仓库 `fc3b287` 与随后带测试、计划的那个提交。
+- 接下来：阶段 2（census，13.3 第 2 条）。先写代码；census 的每一次运行要作者下令。
 - feature 仓库已推送到 GitHub（`origin/main`，2026-12-06）；还没有在 MLML 里登记。
 本文档只写当前的设计、作者的决定、待定事项。讨论与评审的文件列在第 16 节。
 
@@ -126,6 +129,23 @@
     - 只限会话 coercion 自己：他没有提 subagent，会话不让 subagent build。
     - census 的运行（10.3）与发布 feature 之前的 build（skill `isabelle-patch-feature` 3.4）不算「类似的 build」，仍要他下令。
     - 每次照请求时说的做：先看机器是否空闲，跑在一个具名的 systemd scope 里，跑完确认没有留下 prover。
+18. **theory merge 合出环时：导入处出一条 warning，环上的 coercion 新引擎不用，其余照常**（2026-12-07 06:50 UTC）。
+    - 他的提议（针对阶段 1 代码评审的 H1；会话原先建议的是「凡要求解器的检查都报错」）：「能否在出现环的时候，在 theory import 时就报警，然后把环相关的 coercions 禁用，令系统依旧能一定程度运行？」
+    - 会话实测了提议所依赖的事实（4.3 第 20 条），把它落成第 6 节「theory merge 合出的环」的做法，并请他定两点；他答：「1. 好 2. 批准」。
+    - 第一点（「好」）：`coercion_legacy` 为真时不停用，原版推断的读法与今天完全一样；停用只对新引擎成立；warning 在两种设置下都出，文案里写明这一点。
+    - 第二点（「批准」）：两句文案，逐字在第 12 节。
+    - 他被告知、由会话定的四点：环上的声明全部停用，不只留一个；不从存储的表里删，而是新引擎从表里算出的那份数据不收它们；warning 只在合并出环的那个 theory 上出一次，下游 theory 里需要它们的 term 只得到普通的类型错误；顺带把原版「再声明时抛原始异常」改成一句报错，今天能成功的声明不变。
+    - 「出一次」后来改成「每个环报一次」（2026-12-07 08:15 UTC）。改动的复评指出：多个 parent 的数据是两两依次合并的，三个以上 parent 在不同的步里各合出一个环时，后一条 warning 会重复前一条的 coercion。会话报了改法（每条 warning 只列这一步合出或扩大的环上的 coercion），他答：「意见 1 的改法不需要跟我讨论的话我交给你自决，否则请一条一条讲」。会话定照此改（第 6 节），并告诉了他与「只出一次」的出入：这样的导入在那个 theory 上有不止一条 warning，各说各的环。
+19. **`transitive_coercion` 的修正只用在原版的做法失败的地方**（2026-12-07 07:00 UTC）：「同意」。
+    - 起因是阶段 1 代码评审的 H2：补丁「一律改名分开」的修正，使原版推断今天读得出的文本读法也变（会话实测，第 3 节第 24 条），「`coercion_legacy` 为真时任何 theory 的读法都不变」因此不完全成立。评审建议放宽这句话。
+    - 会话提出不放宽、改做法：复合时先照原版的做法，只有它失败（今天声明本身就报错）时才用改名分开的做法；并说打算直接照做。他同意。
+    - 所以这句承诺原样成立（第 2 节第 17 条，第 6 节，TR1）。
+20. **与测试相关的事由会话自己定**（2026-12-07 07:05 UTC）：「与测试相关的你自决」。
+    - 起因：会话讲阶段 1 代码评审的第三件（T14 (a) 的计数文件与记录比较），说这是测试的细节、打算自己定照改。
+    - 会话的理解：测试怎样写、比较什么、怎样做变异检查，由会话定、会话负责，不再拿去请他裁；评审里的 T4、T3 照此处理（第 2 节第 21 条）。
+21. **评审之后的两处代码整理可以改；改动可以提交私有树**（2026-12-07）。
+    - 会话问评审里不属于测试的两处代码整理（13.3 第 1 条）可否改，他答「可以」（07:35 UTC 前后）。
+    - 会话问「可以提交私有树吗？」，说明先改完复评的那条意见、重建跑通测试再一次提交并推送；他答「可以提交私有树」（08:18 UTC 前后）。已照此提交 `b0fdf62`。
 
 ## 2. 会话按授权所作的决定
 
@@ -168,8 +188,10 @@
 16. **一轮里有好几个选中的 parameter 都没有取值时，报其中类别最小的那个错误**（E2、E3 先于 E4；7.6）。
     - 所以报哪一类错误不依赖书写先后：`z < 1 ∧ fcz z ∧ fpa x ∧ fpb x`（13.5 的 T9）的两种顺序都报 E3（`x` 没有类型可取），而不是一种顺序报 E4（`z` 有歧义）。
     - 理由：先报写一个类型也消不掉的错误。
-17. **路径上的复合 coercion 由 F3 沿路径逐步走出来，不用原版推导出的表项；补丁同时修正原版的 `transitive_coercion`**（第 6 节；4.3 第 19 条）。
-    - 修正只把今天的报错变成读得出：有的声明今天本身就失败，有的文本因为推导出的 coercion 的源类型被压窄而读不出。
+17. **路径上的复合 coercion 由 F3 沿路径逐步走出来，不用原版推导出的表项；补丁同时修正原版的 `transitive_coercion`，只在原版的做法失败的地方**（第 6 节；4.3 第 19 条；后半句是作者 2026-12-07 同意的，第 1 节第 19 条）。
+    - 复合时先照原版的做法；它失败（今天声明本身就报「Occurs check!」）时才把各 coercion 的类型变量改名分开再复合。
+    - 所以今天装得进来的 theory，表里推导出的复合与原版逐字相同，原版推断的读法一处不变；被压窄的复合在原版推断那里照旧（它读不出的文本照旧读不出）。
+    - 「一律改名分开」不行：它把今天读得出的文本的读法也改了（实测，第 3 节第 24 条），而 census 两边都用补丁的表，看不见。
 18. **小的 batch 先按扫描的方式求解**（2026-12-02；作者问「小尺寸上你可以针对性地再优化一下吗？」之后所定；数据在 13.4）。
     - 生成的 subtype constraint 不超过 256 条的 batch，先由「每一轮按定义扫一遍」的求解器（原型的参考版本）来解；它读过的量超过「10 × 生成的条数 + 256」时，从它最近的一个不动点把状态交给增量的求解器接着解。超过 256 条的 batch 一开始就用增量的求解器。
       - 这两个数是量出来的（`small_sizes/solvers_new_bounds.txt`，15 个族，N = 1 到 40）。最初取的是 64 条与「4 × 条数 + 128」；把扫描本身改省之后（下面「又改掉的几处」）重量，才改成现在的。
@@ -216,6 +238,16 @@
     - **只给测试用的设置不对用户可见**：选求解器、交接的界限与交接的不动点、T14 (b)、(c) 的检查方式、打印计数的 trace，都是 ML 层的 `Config`，不登记 attribute。
       - 阶段 1 里用户可见的新名字只有 `coercion_legacy`；`coercion_census`、`coercion_trace`（第 12 节）在以后的阶段加（第 3 节第 1 条）。
     - **测试在 feature 仓库的 `contrib/coercion/tests/`**，有自己的 `ROOT`，不在 Isabelle 树里，不进补丁；照 light_locale 的先例（`contrib/light_locale/tests/`），build 时加 `-d contrib/coercion/tests`。
+21. **测试上的两件**（2026-12-07；阶段 1 代码评审的 T4、T3；作者：「与测试相关的你自决」，第 1 节第 20 条）。
+    - **T14 (a) 的全部计数与记录文件 `counts_t14a.txt` 比较**，像别的记录文件一样：不同就失败，只在录制开关打开时重写。原有的断言（不随长度增长、几项具体的数）保留。
+      - 理由：测试原先每次 build 都无条件重写这个受 git 跟踪的文件、不比较；而本文档两处拿「计数逐字节不变」当证据（11.8、13.3 第 1 条）。
+      - 这比 13.5 原先写的 T14 (a) 严：任何一项计数变了都要重录，差异进 `git diff`。
+    - **引擎进了 heap 之后的变异检查**（13.5 的「在内存里把代码改错」行不通：检查的登记表只增不换）：
+      - `coercion_inference.ML`、`deferred_node.ML` 的逻辑：把改错的副本在一个测试 session 里加载，像原型那样。测试框架把副本的检查登记在 −101，并在它返回的 context 里关掉 `coercion_enabled`，heap 里的检查对这个 batch 就不起作用；副本的能处理 node 的推断登记在 stage −1。
+        - 先用不改动的副本复现全部记录作对照组；复现不了就退回「一个变异体一次重建」。
+        - 在第一次改这两个文件的逻辑、而改动又没有别的见证之前建好，最迟阶段 3。
+      - `subtyping.ML` 里数据一侧的改动（环上的 coercion、`transitive_coercion` 的两种做法）：改动之前的代码就是变异体。测试先写，在旧代码上必须失败，再改代码。
+      - 搬进补丁本身没有重跑变异体：见 13.3 第 1 条。
 
 ## 3. 待定事项
 
@@ -305,6 +337,15 @@
     - 带 node 的文本还可以在 E(C) 读得出的地方报错，情形比 11.8 写的多（实跑三例：`hh i n`；`on_ib f9 ∧ cnode f9 ∧ sqrt k0 = 0`；`finite (insert n S9) ∧ dot_smem S9 r`）。这在现行计划下就是如此。
     - 第 18 条的另外两条出路的代价因此也变了：见那里。
 
+24. **阶段 1 代码评审里要作者定的四件**（2026-12-07，裁定 `stage1/review/JUDGE.md` 的 (a)；会话的建议写在各条后面）。
+    - H1，theory merge 造出的环：**已定**（第 1 节第 18 条；做法在第 6 节「theory merge 合出的环」，文案在第 12 节）。改之前新引擎在这样的数据上抛原始的 ML 异常（实测）；代码与测试已改（13.3 第 1 条）。
+    - H2，`transitive_coercion` 的修正不只是把报错变成读得出：在少数形状里，原版今天读得出的文本读法也变了；census 两边都用修正后的复合，看不见这种变化。
+      - 实测（MLML 的 `ai-artifacts/coercion_feature_team_2026-11-30/stage1/h2_probe/`，没有补丁的树对补丁在默认 `coercion_legacy = true` 下）：`on_k0 (mk x y)`（`c1 :: ('a, 'b) k1 ⇒ ('a, 'b) k0`，`c2 :: ('a, 'b) k2 ⇒ ('b, 'a) k1`，`x`、`y` 没写类型）从 `x`、`y` 同一个类型变成两个独立的类型；`on_t0 (z :: (int, xx) t2)` 从 `v1 (v2 (map_t2 (λuu. uu) x2n z))` 变成 `v1 (v2 z)`。
+      - 评审建议的改法：把第 2 节第 17 条、第 6 节与 TR1（「任何 theory 的读法都不变」）的说法放宽，并在 10.3「census 漏掉什么」里加一条。
+      - **已定**（第 1 节第 19 条，第 2 节第 17 条）：不放宽；复合时先照原版的做法，只有它失败时才用改名分开的做法。代码与测试记录已改（13.3 第 1 条）。
+    - T4，T14 (a) 的计数文件与记录比较：**会话已定**（第 2 节第 21 条），已改。
+    - T3，引擎进了 heap 之后怎样做变异检查：**会话已定**（第 2 节第 21 条）。
+
 （原第 4 到 7、9、16 条，以及「别的会话托付的」第 12、13、17 条，是与会话 concept D 的往来，2026-12-05 原样移到 MLML 的 `ai-artifacts/coercion_feature_team_2026-11-30/concept_d_record.md`。其中对本 feature 有约束力的结论已写进第 11 节与第 3 节第 22、23 条。）
 
 要别的会话确认的：
@@ -388,6 +429,14 @@
     - 例：`v1 :: ('a, 'b) t1 ⇒ (nat, 'b) t0` 与 `v2 :: ('a, 'b) t2 ⇒ ('a, nat) t1`。推导出的是 `(_, nat) t2 <: (nat, nat) t0`，源的第二个参数被压成了 `nat`；正确的是 `('a, 'b) t2 <: (nat, nat) t0`。
     - 于是 `on0 x`（`on0 :: ('a, 'b) t0 ⇒ bool`，`x :: (nat, int) t2`）报错，虽然 `on0 (v1 (v2 x))` 类型正确。
     - `w1 :: ('a, 'b) u1 ⇒ ('a, 'b list) u0` 之后再声明 `w2 :: ('a, 'b) u2 ⇒ ('a, 'b list) u1`，声明本身以「Occurs check!」失败。
+20. theory merge 不检查环（实测，MLML 的 `ai-artifacts/coercion_feature_team_2026-11-30/stage1/merge_probe/`）。同一个 theory 里声明成环会被拒绝；两个 parent 里方向相反的 coercion（`f :: a ⇒ b` 与 `g :: b ⇒ a`）合并后却都在表里，导入时没有任何提示。
+    - 合并后的 theory 里原版两个方向都照读：`P (x::a)` 读成 `P (f x)`，`Q (y::b)` 读成 `Q (g y)`；`(x::a) = (y::b)` 读成 `x = g y`，取哪一边由内部次序定。
+    - 之后再声明一个 coercion，有时成功，有时抛 `exception Empty raised (line 47 of "./basis/List.sml")`：`transitive_coercion` 取第一条不可约路径，而 `Graph.irreducible_paths` 在有环的 graph 上可以给出空表。成败取决于 type constructor 名字的次序（先比长度，再比字母）。
+    - `coercion_delete` 删掉环上的一个之后，表里不再有环。
+21. `coercion_delete` 可以在表里留下失效的推导项（阶段 1 改动的复评读代码推断，没有实跑；`stage1/review2/JUDGE.md`）。
+    - theory merge 之后 graph 不封闭，`transitive_coercion` 取的不可约路径可以把一条推导出的边当作一步；这时新推导项记下的组成部分是那条边的复合 term，不是声明的 coercion。
+    - 之后删掉那个声明的 coercion，`coercion_delete` 按组成部分找不到这个新推导项，它连同 graph 里的边留了下来。
+    - 新引擎不受影响：它只从不在环上的声明的 coercion 生成封闭的 graph（第 6 节），这条边不在其中，文本得到普通的类型错误。
 
 ## 5. feature 的形态
 
@@ -416,8 +465,22 @@
     - 例（实测）：`c1 :: k1 ⇒ k0`、`c2 :: k2 ⇒ k1`、`c3 :: k3 ⇒ k2`，之后又声明 `d :: k2 ⇒ k0`。`on_k0 z3`（`z3 :: k3`）新引擎读成 `on_k0 (d (c3 z3))`；原版读成 `on_k0 (c1 (c2 (c3 z3)))`，因为它在声明 `c3` 时就把 `k3` 到 `k0` 的复合定下了。
   - 新引擎不用原版在声明时推导出的表项：原版把路径上各 coercion 的类型变量按名字混同了（4.3 第 19 条）。
   - theory merge 之后才连成的路径同样处理；原版在那里没有表项（4.3 第 9 条）。原版登记的内容与 merge 的结果不改。
-  - 补丁修正原版的 `transitive_coercion`（复合之前把各 coercion 的类型变量改名分开）：不修的话有的声明本身就失败。这个修正只把报错变成读得出。
-- **按 context 推导并缓存的数据**：封闭的 coercion graph；每个 head 之上、之下的 head，按 7.6 要的次序排好；每对 head 的第一条不可约路径的第一步（用到时才算，算过记住）；有没有到 `fun` 的 coercion；个数防护（7.4）里与 batch 无关的那一项。
+  - 补丁修正原版的 `transitive_coercion`：不修的话有的声明本身就失败。复合时先照原版的做法，它失败时才把各 coercion 的类型变量改名分开再复合（第 2 节第 17 条）。所以修正只让今天失败的声明成功，原版推导得出的复合一个不变。
+- **theory merge 合出的环**（作者 2026-12-07 定，第 1 节第 18 条；原版今天的表现在 4.3 第 20 条）：新引擎不用环上的 coercion，其余照常；合并出环的 theory 在导入处得到一条 warning。
+  - 「环上的 coercion」指：一个声明的 coercion，从它的目标 head 沿着声明的 coercion 能走回它的源 head。只有 theory merge 能造出它。
+  - 环上的声明全部不用，不只留一个：留哪一个只能看导入的先后。原本要经过它们才连成的路径也就不成立。
+    - 例：`Base` 声明 `aa2a :: aa ⇒ a`，`A` 声明 `f :: a ⇒ b`，`B` 声明 `g :: b ⇒ a`，`C` 导入 `A` 与 `B`。在 `C` 里新引擎不用 `f`、`g`：`P (x::a)`（`P :: b ⇒ bool`）与 `P (z::aa)` 是普通的类型错误，`Q (z::aa)`（`Q :: a ⇒ bool`）照样读成 `Q (aa2a z)`。
+  - 不从存储的表里删：按 context 推导并缓存的数据只收不在环上的声明的 coercion，封闭的 coercion graph 由它们生成，所以一定没有环。新引擎只从这份数据里取 coercion，拿不到环上的。
+  - 这份数据随表重算，所以用户用 `coercion_delete` 删掉环上的一个之后，其余的自己恢复生效，不用重新声明。
+  - warning（文案在第 12 节）由数据的 merge 函数发出，显示在 `theory … imports … begin` 上（实测）。每个环在合出它的那个 theory 上报一次，下游 theory 不重复。
+    - 「一个环」指互相都走得到的那一组 head 之间的全部声明的 coercion。
+    - 规则：合并的两边各自都不算在环上、合并后在环上的 coercion，它们所在的环是这次合并合出（或扩大）的；warning 列出这些环上的全部 coercion，别的环不列。
+    - 多个 parent 的数据是两两依次合并的（`Theory_Data` 把 merge 沿 parent 折叠），上面的「两边」是每一步的两边。所以三个以上 parent 的导入若在不同的步里各合出一个环，那个 theory 上有不止一条 warning，各说各的环（实测，13.5 T8）。
+    - 代价：下游 theory 里需要环上的 coercion 的 term 只得到普通的类型错误，没有提示。
+    - warning 留在 merge 函数里，不放进 `Theory.at_begin` 的钩子：Isabelle 自己对「合并才会出现的环」的检查也在 merge 里（`Sorts.merge_algebra`）；复评的裁判按代码推断那种钩子每次导入会跑不止一遍。
+  - `coercion_legacy` 为真时原版推断照旧用它们，读法与今天相同（第 5 节「merge 的结果不变」、TR1）；warning 照出。
+  - 原版在这样的数据上再声明 coercion 时可能抛原始的 ML 异常（4.3 第 20 条）：补丁把它改成一句报错（第 12 节）。只改今天抛异常的情形，今天能成功的声明不变。
+- **按 context 推导并缓存的数据**：不在环上的声明的 coercion（上一条）；由它们生成的封闭的 coercion graph；每个 head 之上、之下的 head，按 7.6 要的次序排好；每对 head 的第一条不可约路径的第一步（用到时才算，算过记住）；有没有到 `fun` 的 coercion；个数防护（7.4）里与 batch 无关的那一项。
   - 它是 `Subtyping` 数据的一部分，惰性计算：数据每变一次（声明、theory merge）最多算一次（第 2 节第 20 条）。
   - 一组 head 之上的最小 head、之下的最大 head（按 sort）在求解时由每个 head 排好的次序算出，不另缓存。
 - **`coercion_map`** 不变：一个 type constructor 各参数的 variance 来自它的 map function；没有 map function 时每个参数都是 invariant。
@@ -1070,7 +1133,7 @@ fun coercion_check ts ctxt =
    - 发行版的 theory 在本 feature 的补丁里改写；AFP 的在本项目的 AFP 树里；benchmark 的命题在它们的文件里，每一条都用 `aconv` 核对给出原版的 goal term。
    - 然后在改写后的树上再做 census 第一次运行和第二次运行（作者下令）；重复到第一次运行只记录 `gain`、第二次运行只在 `true` 也失败的地方失败。
 4. **TR4，默认值翻转**成 `false`；TR1 的固定设置去掉。带 `-o build_thorough` 重建（作者下令）。
-5. **TR5，删除**：选项 `coercion_legacy` 及其 `etc/options` 条目；检查函数的 `true` 分支与 `Deferred_Node.reject_under_legacy`（它与登记表在一处，11.2）；`reason` 的 `Legacy` 一种；选项 `coercion_census` 与 census 的那个提交；`Subtyping.coercion_infer_types` 以及 `subtyping.ML` 里只有它用到的部分（两个算法和 `gen_coercion`）。
+5. **TR5，删除**：选项 `coercion_legacy` 及其 `etc/options` 条目；检查函数的 `true` 分支与 `Deferred_Node.reject_under_legacy`（它与登记表在一处，11.2）；`reason` 的 `Legacy` 一种；选项 `coercion_census` 与 census 的那个提交；`Subtyping.coercion_infer_types` 以及 `subtyping.ML` 里只有它用到的部分（两个算法和 `gen_coercion`）；`transitive_coercion` 里照原版做法复合的那个分支（只留改名分开的做法；它今天用 `coercion_infer_types` 给复合定类型，届时改用普通类型推断）。
    - `subtyping.ML` 里保留：数据（连同按 context 推导并缓存的数据）、attribute、`print_coercions`、以及引擎复用的东西（`update_coerce_arg`、variance 的计算）。带 sort 的 unifier 引擎用的是 `type_infer_context.ML` 导出的（13.2）。
 
 在 TR4 之前，用 `true` 读的 theory 里 concept 类型由原版读（4.2 的失败现象照旧）；在 `Complex_Main` 上用 concept 或点语法的 theory 必须用 `false` 读。
@@ -1351,6 +1414,22 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 - 报错里列出的几项（相冲突的取值、有歧义的候选）按它们在文本里的先后排（7.2 的记录），不按 parameter 的编号：编号会随合并的方向变。
 - 没有报错提到算法内部的步骤。以上文本是初稿，属于用户可见的文字。
 
+**theory merge 合出环时的两句**（第 6 节；作者 2026-12-07 批准，第 1 节第 18 条）。它们不是类型错误，不以 `Type unification failed` 开头。merge 函数没有 context，所以写 type constructor 的全名，同原版 merge 已有的报错（`Conflicting declarations for coercions from "a" to "b".`）。
+- 导入处的 warning，列出环上的每个 coercion：
+  ```
+  Coercions form a cycle after the theory merge:
+    from "Base.a" to "Base.b"
+    from "Base.b" to "Base.a"
+  The coercion inference does not use them, except under the option "coercion_legacy".
+  Delete one of them (attribute "coercion_delete") to make the others usable.
+  ```
+  - TR5 删掉 `coercion_legacy` 时，第四行的「except …」半句随之去掉。
+- 在这样的数据上再声明 coercion、推导不出复合时的报错：
+  ```
+  Cannot derive the coercion from "Base.q" to "Base.s": the declared coercions form a cycle.
+  Delete one of them first (attribute "coercion_delete").
+  ```
+
 工具：
 - **`coercion_trace`**（configuration option，默认关）：对每个进入 7.2 的 batch 给一条 tracing 消息，含每个插入的 coercion、它作用的 term 及其两个类型；每个没写类型的变量被选定的类型以及是哪一步选的、由哪些 term 的界决定的；每个 final round 应用了和丢弃了哪些答案。
 - **`print_coercions`**：另外显示每一项是登记的还是推导的（及其路径）、每个 map function 的 variance、`coercion_args` 表。
@@ -1362,7 +1441,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 
 | 文件 | 改动 | 规模 |
 |---|---|---|
-| `src/Tools/subtyping.ML` | signature 导出：数据的访问函数、按 context 推导并缓存的数据（数据的一部分，惰性计算，第 6 节）、`update_coerce_arg`、`variance`、`coercion_infer_types`、报错辅助函数（阶段 3）；去掉检查的登记；修正 `transitive_coercion`（第 2 节第 17 条）；扩展 `print_coercions`（阶段 3）。原版推断的代码在 TR5 之前不编辑 | 阶段 1 约 +75 / −12 行；TR5 时约 −750 |
+| `src/Tools/subtyping.ML` | signature 导出：数据的访问函数、按 context 推导并缓存的数据（数据的一部分，惰性计算，第 6 节）、`update_coerce_arg`、`variance`、`coercion_infer_types`、报错辅助函数（阶段 3）；去掉检查的登记；修正 `transitive_coercion`（第 2 节第 17 条）；环上的 coercion 的判定、merge 的 warning、再声明时的报错（第 6 节「theory merge 合出的环」）；扩展 `print_coercions`（阶段 3）。原版推断的代码在 TR5 之前不编辑 | 阶段 1 约 +145 / −25 行；TR5 时约 −750 |
 | `src/Tools/coercion_inference.ML`（新） | 选项与检查函数；coercion 关系（表项、路径复合、带 sort 的候选 head）；持久的求解状态；步骤 2b；生成；forced step；choice step；参考版本的扫描代码；两个求解器里的 node（11.4 到 11.6）；插入；审计的入口（11.8）；报错；census；trace | 阶段 1 约 3100 行 |
 | `src/HOL/HOL.thy` | 在 `subtyping.ML` 之后 `ML_file` 新文件 | 1 行 |
 | `etc/options` | `coercion_legacy`、`coercion_census`（TR5 时都删） | 约 8 行 |
@@ -1452,7 +1531,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 1. **引擎连同 deferred node（11.2 到 11.6）进补丁**（第 2 节第 20 条），默认 `true`；只有为新引擎写的 theory 和 session 设 `false`（TR1）。带测试（在 feature 仓库，不进补丁，13.1 表下）。
    - build：私有树里的 Pure、`HOL`、`HOL-Library` 与两个测试 session；已下令（第 1 节第 17 条）。
    - 命令（在 MLML 根目录跑；每次换一个 scope 名）：`systemd-run --user --scope --unit=coercion-stage1 nice -n 19 choom -n 1000 -- contrib/coercion/worktrees/Isabelle2026-coercion/bin/isabelle build -d contrib/coercion/tests Coercion_Tests Coercion_Tests_Main`。每次跑之前看机器是否空闲，跑完确认没有留下 prover。
-   - 测试是原型的全部测试，记录文件原样；每个测试在参考版本与原型变异检查的五种设置下各跑一遍（测试自己定了设置的除外：T14 (a)、T14 的检查模式、`f_new` 的定义）。
+   - 测试是原型的全部测试，记录文件原样；每个测试在参考版本与原型变异检查的五种设置下各跑一遍；设置够不到其读法的测试只跑一遍（测试框架的 `recorded_once`：T14 (a)、`f_new` 的定义、环的 warning 与再声明的报错），T14 的检查模式自己定求解器。
    - 进补丁之后，在补丁上照 13.4 族 8 的口径、用 stand-in 的 kind 重量 node 的开销，结果报作者（第 1 节第 15 条）；dot_syntax 重建之后用它真的 kind 再量（13.4 族 8 末尾）。
    - **现状（2026-12-07）**：代码已写（后台 agent 照任务书 MLML 的 `ai-artifacts/coercion_feature_team_2026-11-30/stage1/BRIEF.md` 写，报告 `stage1/REPORT.md`），通过了 build 与全部测试。
      - Pure、`HOL` 第一次就编译通过；`HOL` 在原版读法（`coercion_legacy` 默认 `true`）与新的 stage 0 检查下 build 完。
@@ -1461,8 +1540,33 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
      - 两个测试 session 在空闲的机器上约 1 分钟（6 种设置都跑）。
      - 阶段 0a 现状里列的「与本文档不同的三处」（第一个 choice step 之前不跑 Tarjan 算法；head set 存成 list；条件 3 的测试没有按 context 缓存）与报错里各项按 parameter 编号排的次序，在补丁里照旧。
      - node 的开销已在补丁上用 stand-in 的 kind 量过两轮（13.4 族 8 末尾）。
-     - 还没有提交。
-2. **census 的选项与那个提交**，然后 census 第一次运行（作者下令）。
+     - 已提交并推送：私有树 `Isabelle2026/coercion` 的 `b915bfd`（作者 2026-12-07 许可），本仓库的 `fc3b287`（测试与计划）。
+     - 代码评审（2026-12-07，照 CLAUDE.md 的流程：三个评审分看 Pure 一侧、HOL 一侧、测试，每条意见一个新 agent 辩护，裁判裁定；都是 Opus、xhigh）。评审与裁定存在 MLML 的 `ai-artifacts/coercion_feature_team_2026-11-30/stage1/review/`（`JUDGE.md`，每条意见连同辩护一个文件）。
+       - 裁定：移植正确，原版的行为不变（默认 `coercion_legacy = true`）；八条意见都只部分成立，没有一条读错文本或改了原版的行为。验收条件在会话自己改完下面五处、改动再短评一次之后算满足。
+       - 会话自己改的五处：
+         - 代码的两处，作者已同意（2026-12-07：「可以」），已改：`examine_node`、`examine_final`、`final_round_by` 把读 `inst` 用的表与下标当作值传进传出，那个 ref 只在 `Deferred_Node` 内部；一次检查固定的 ctxt、kinds、备忘、计数合成一个记录（`Deferred_Node.env`，沿用引擎里 `env` 的叫法；引擎的 `env` 里是字段 `node_env`，stage 0 自己建一个）；`drop_open`、`slots` 移回引擎。
+           - Pure 重建 20 秒，`HOL` 5 分 42 秒，两个测试 session 全部通过，记录文件与计数没有变（`stage1/build/r6.log`）。
+           - 这两处单独短评过（MLML 的 `stage1/review3/`）：评审没有提出意见；裁判自己对照 `b915bfd` 查了每个调用处（那份表在哪里保留、在哪里丢弃，都与原来相同），判定达标。
+         - 测试的三处，已改（第 1 节第 20 条）：`f_new` 那个 theory 断言 `coercion_legacy` 确实为假；测试框架只有一个记录函数（`recorded`：测试体在六种设置下各跑一遍，只从参考版本录一次；`recorded_once`：自己定了设置、或设置够不到的测试），`each_setting` 去掉；变异检查没有在补丁上重跑，理由是 128 个变异体里 111 个的锚点原样在补丁里，5 个是函数式的，12 个只差限定名或分层的改动，读法在六种设置下逐字节复现（以后怎样做：第 2 节第 21 条）。
+       - 评审之后的全部改动已提交并推送（2026-12-07）：私有树 `b0fdf62`（作者：「可以提交私有树」），本仓库随后的那个提交（测试与计划）。
+       - 要作者定的四件在第 3 节第 24 条，都已定。其中三件的改动：
+         - H1（第 1 节第 18 条，第 6 节）。`subtyping.ML`：一个函数给出环上的 coercion；按 context 推导并缓存的数据带上不在环上的声明的 coercion 的表，封闭的 graph 由它们从没有边的 graph 生成；merge 发 warning；`transitive_coercion` 找不到路径时报错。`coercion_inference.ML`：声明的 coercion 只从那份数据里取。
+           - 改之前先写了测试，在 `b915bfd` 上录了一遍（MLML 的 `stage1/h1_old_code/`）：新引擎照用环上的 coercion，`on_cr q` 抛 `exception Empty`，`x = y` 两种书写次序读法不同。改之后都是「no coercion from … to …」，原版的读法一行没变。
+           - warning 在 build 日志里出现在合并出环的 theory 的第 1 行（`isabelle build_log`），下游的 theory 没有。
+           - 没有环的数据上，封闭的 graph 与改之前相同：原有测试的记录与 T14 (a) 的计数逐字节不变。
+         - H2（第 1 节第 19 条）。`transitive_coercion` 先照原版的做法复合，它报错时才改名分开。
+           - `readings_path.txt` 现在与原型的记录只差一行：`w1`、`w2` 那一组，原版的声明本身失败。
+           - `stage1/h2_probe/` 的八段文本，补丁（默认 `coercion_legacy = true`）与没有补丁的树读法逐字相同。
+         - T4（第 2 节第 21 条）：T14 (a) 的计数与 `counts_t14a.txt` 比较，不再无条件重写。
+         - build：`HOL` 重建 5 分 23 秒，两个测试 session 全部通过（日志 `stage1/build/r3.log` 到 `r5.log`）。
+       - 这些改动的复评（2026-12-07，一个评审看代码、一个看测试，各一条意见，各有辩护，裁判裁定；MLML 的 `stage1/review2/`）：代码达标；测试改掉 `ROOT` 的一句说明后达标。
+         - 意见一（轻）：warning 在数据的 merge 函数里发，而多个 parent 是两两依次合并的，所以三个以上 parent、在不同的步里各合出一个环时，后一条 warning 会把前一条说过的 coercion 再列一遍。评审提的「改用 theory 开始时的钩子」被否决（裁判按代码推断那个钩子每次导入会跑两遍；Isabelle 自己对合并出环的检查也在 merge 里，`Sorts.merge_algebra`）。会话的改法：每条 warning 只列这一步新合出或扩大的环上的 coercion；作者让会话自己定（第 1 节第 18 条），已改。
+           - 改之前先把测试改成三个 parent 的导入，在旧代码上录了一遍：第二步的 warning 重复了第一步的两个 coercion（`stage1/h1_old_code/readings_cycle_warning_three_parents_before.txt`）。改之后两步各只列自己的环；build 日志里 `Coercion_Cycle.thy` 第 1 行有这两条 warning，`Coercion_Cycle_Below.thy` 没有（`stage1/build/r10.log` 那次 build）。
+         - 意见二（轻，属测试）：`ROOT` 里说明哪些测试只跑一遍的那句没有包括新加的两个；已改成说规则（本条上面那句同改）。
+         - 评审顺带读出原版 `coercion_delete` 的一个缺陷：4.3 第 21 条。
+2. **census 的选项与那个提交**，然后 census 第一次运行（作者下令）。设计在 10.3。
+   - 先写代码（census 的选项与记录，在 `coercion_inference.ML` 的 −100 检查里；`toplevel.ML` 那个合取项），用测试 session 的 build 检查；census 的每一次运行都要作者下令（第 1 节第 17 条不含它）。
+   - 待定：怎样让 `toplevel.ML` 那一行不进发布的补丁。`make-patches` 取 base tag 到 HEAD 的差，分支上的提交都会进补丁。可行的办法：只在 census 运行期间放在私有树的工作区、不提交；或提交、发布前 revert。建一个单独的分支要作者下令（skill `isabelle-patch-feature` 第 2 节）。
 3. **报错、`coercion_trace`、`print_coercions`、手册、`NEWS`**。
 4. **deferred node 的使用方**：dot_syntax 由它的会话在本 feature 上重建，concept 的记号登记它的 kind。
    - Pure 的登记表、能处理 node 的推断、引擎在 −100 对 node 的处理与测试 T11 属于阶段 1（第 2 节第 20 条）。
@@ -1618,6 +1722,14 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
     - `sqrt (fx (λu. g2 (fcx u) (unbx (id (cbx u)))))` 读成 `fcx (complex_of_real u)`，`u :: real`；
     - `on_big (qqg (id G) (appw on_mid (selg G)))` 读成 `on_big (m2b …)`，`G :: mid grp`；
     - `on_r (id (unbx (id (mkbx2 (id n0) (λv. on_r (id v))))))` 读成 `v :: nat`，`real` 在 `id v` 外面。
+  - theory merge 合出的环（第 6 节；`Coercion_Cycle_Base`、`_A`、`_B`、`_B2`、`Coercion_Cycle`、`Coercion_Cycle_Below`，记录文件 `readings_cycle*.txt`）：三个 parent，第一个声明两对 head 各一个方向，第二、第三个各声明其中一对的另一个方向，`Coercion_Cycle` 导入三者。断言：
+    - 两步合并各出一条 warning，各只列自己那一步合出的环上的两个 coercion；
+    - warning 的断言经 `Subtyping.merge_warning`（merge 函数用来生成 warning 的那个函数）作出，不截取输出。
+    - merge 发出第 12 节的 warning，下游只导入第三个 theory 的 theory 不再发；
+    - 新引擎下，需要环上的 coercion 的文本、要经过它们的路径的文本都是类型错误，不相干的 coercion 的文本读法不变；源 head 的名字排在环上第二个 head 之前、之后各一组（4.3 第 20 条里原版成败不同的两种次序）；
+    - `coercion_legacy` 为真时读法与原版记录的相同；
+    - `coercion_delete` 删掉环上的一个之后，另一个方向的文本读得出；
+    - 在有环的数据上再声明 coercion：原版抛原始异常的那种次序得到第 12 节的报错，另一种次序照旧成功。
 - **T9 报错的第一行** E0 到 E7。包括：`f x ∧ g y ∧ x = y`；`x = q ∧ x = r`；`fc x ∧ fe y ∧ x = (y :: _::cls)`；`real` 与 `rat` 的歧义（`z < 1 ∧ f z`）；「只选中一个 parameter、它唯一的候选不 fit」报 E2 而不是 E4；第 12 节「改报成 E4」的两个方向各一段文本。
   - 一轮里有两个选中的 parameter 失败（参考版本实测）：`z < 1 ∧ fcz z ∧ fpa x ∧ fpb x` 与它的另一种顺序（`fpa :: pa ⇒ bool`，`fpb :: pb ⇒ bool`，coercion `qa ⇒ pa`、`qb ⇒ pb`，`fcz :: complex ⇒ bool`，CM）：两种顺序都是 E3。
   - 没有读法、定义里的 head set 会变大的两段文本（参考版本实测）：`on_other (id (if b then w else c))`（7.6 head set 的例）与 `on_other (id (pick H w)) ∧ H = Gb`（`pick :: 'a grp ⇒ 'a ⇒ 'a`，`Gb :: big grp`，同样的类型）：都是 E2。
@@ -1644,6 +1756,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 - **T13 census**（阶段 2）。
 - **T14 开销，确定性的**：
   - (a) 求解器数它的基本操作（constraint 的步数、计数器与性质的更新、head 的查找、region 遍历访问的 parameter 数、试探的步数、环检查的步数、等待扫描的步数、应用日志时碰到的 constraint 与 obligation 数、合并造成的进入拓扑序的次数、F7 试过的 obligation 数、按 substitution 读过的类型节点数）；对 13.4 的每个族，N = 1000 时每条 subtype constraint 的计数不超过 N = 100 时的 1.2 倍。
+    - 全部计数另与记录文件 `counts_t14a.txt` 逐行比较（第 2 节第 21 条）。
     - 有的族还要断言某项计数达到一个数，以保证它确实做了设它来做的工作：族 12「不与拓扑序一致的新增」至少 N − 2 次；族 14「合并造成的进入拓扑序」至少 N 次；族 15「等待扫描的步数」至少 N 步。
   - (b) 在一个仅测试用的设置下（ML 层的 `Config`，不对用户可见，第 2 节第 20 条），求解器同时运行参考版本的代码（它被带进 `coercion_inference.ML`）。
     - 在它到达的每个不动点（fit trial、步骤 2b 的试探、final round 的副本里的也算），把 forced step 完整地过一遍、再跑一次 Tarjan 算法，都找不到可做的事。
@@ -1668,7 +1781,8 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
     - 除了 (a) 列出的操作，还数两项：「哪个 parameter 出现在哪些 constraint 里」的索引的更新次数；7.5 的 worklist 规则看过的 constraint 条数。
       - worklist 规则看过的 obligation 与 constraint 计在一起。为判断一个被碰到的 parameter 是不是 waiting root 而读的 obligation，计在等待扫描的步数里。
     - 这两项在族 11 上不受这个界限制：那是 P11 明说的例外（一轮冲突的各次单个试探经由一个没写类型的变量的 parameter 重复工作）。族 11 的其余计数照常断言。
-- **每个测试都做变异检查**（在内存里把代码改错，测试必须失败）。下面每个变异都写明杀掉它的测试和文本；没有写明文本的还不算一项变异检查。
+- **每个测试都做变异检查**（把代码改错，测试必须失败）。下面每个变异都写明杀掉它的测试和文本；没有写明文本的还不算一项变异检查。
+  - 下面列的变异检查都是在原型上跑的（把原型的那个文件在内存里改错）。引擎进补丁之后怎样做，在第 2 节第 21 条。
   - 其中能在参考版本上做的，已做成变异体在原型上跑过（现在 24 个），每个都被断言抓到（13.3）；汇总只记下每个测试文件里第一段不同的文本，所以写了两段文本的行，只确认了其中先出现的那一段。
     - 「只把这个身份传给一个 head 的新参数」一条还没有做成变异体。其余的属于快版本（T14）或阶段 0b（T11）。
   - 去掉 binder 规则：T7，`Main` 上的 `(λH. H) :: 'a grp ⇒ 'a mon`（读成 `λH. g2m H`；没有这条规则时是 E0）。
@@ -1851,7 +1965,8 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 - `concept_d_record.md`：与会话 concept D 的往来，从本计划第 3 节移出（2026-12-05）。
 - `choose_removal/BRIEF.md`：从原型里去掉 `Choose` 的任务书（第 3 节第 23 条第 1 步）。
 - `interface_impl/BRIEF.md`：在原型里实现第 11 节的通用接口（审计以外）的任务书（第 3 节第 16 条）；`BRIEF_audit.md`：第二部分，11.8 的审计。
-- `stage1/`：阶段 1（13.3）：任务书 `BRIEF.md`，agent 的报告 `REPORT.md`（改了哪些文件、与原型不同的每一处、预计会变的记录行），build 的日志 `build/`。
+- `stage1/`：阶段 1（13.3）：任务书 `BRIEF.md`，agent 的报告 `REPORT.md`（改了哪些文件、与原型不同的每一处、预计会变的记录行），build 的日志 `build/`；计划改动的校对 `BRIEF_proofread.md`、`PROOFREAD.md`；补丁上的计时 `timing/`；给作者看 D14 形读法的 `show/`；代码评审 `review/`。
+  - 评审之后的实测：`merge_probe/`（没有补丁的树上，theory merge 合出环之后原版的表现，以及 merge 函数里的 warning 显示在哪）；`h2_probe/`（`transitive_coercion` 一律改名的修正改变了哪些原版读法，两棵树对照）；`h1_old_code/`（`b915bfd` 的新引擎在有环的数据上的读法，13.5 T8 那组测试改代码之前录下的）；`review2/`（这些改动的复评：任务书、两条意见连同辩护、裁定）；`review3/`（两处代码整理的短评：任务书、评审的报告、裁定）。
 - `round8/`：设计稿 `lookup_design/DESIGN.md` 的评审（第 8 轮）：任务书 `BRIEF.md`，三份评审意见 `review_1.md` 到 `review_3.md`，五份辩护 `defense_1.md` 到 `defense_5.md`，裁定 `JUDGE.md`；会话实跑裁定 E.1 的 theory `probes/R8_Probes.thy` 与结果 `probes/r8_probes.txt`。
 - `round9/`：设计稿第 6 节（放宽后的 R1 与它的论证）的再评（第 9 轮）：任务书 `BRIEF.md`，两份评审意见 `review_1.md`、`review_2.md`，三份辩护 `defense_1.md` 到 `defense_3.md`，裁定 `JUDGE.md`；会话实跑裁定 Part F 探针 1 到 9 的 theory `probes/R9_Probes.thy` 与结果 `probes/r9_probes.txt`。
 - `round10/`：设计稿第 6 节照第 9 轮裁定改过之后的短评审（第 10 轮）：任务书 `BRIEF.md`，两份评审意见 `review_1.md`、`review_2.md`，三份辩护 `defense_1.md` 到 `defense_3.md`，裁定 `JUDGE.md`；会话实跑裁定 Part F 探针 2、4、7、9 的 theory `probes/R10_Probes.thy` 与结果 `probes/r10_probes.txt`，其余探针的任务书 `probes/BRIEF_remaining.md`。

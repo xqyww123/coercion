@@ -1,0 +1,12 @@
+the warning of the first step
+  Coercions form a cycle after the theory merge:
+    from "Coercion_Cycle_Base.ca" to "Coercion_Cycle_Base.cb"
+    from "Coercion_Cycle_Base.cb" to "Coercion_Cycle_Base.ca"
+  The coercion inference does not use them, except under the option "coercion_legacy".
+  Delete one of them (attribute "coercion_delete") to make the others usable.
+the warning of the second step
+  Coercions form a cycle after the theory merge:
+    from "Coercion_Cycle_Base.cp" to "Coercion_Cycle_Base.cr"
+    from "Coercion_Cycle_Base.cr" to "Coercion_Cycle_Base.cp"
+  The coercion inference does not use them, except under the option "coercion_legacy".
+  Delete one of them (attribute "coercion_delete") to make the others usable.

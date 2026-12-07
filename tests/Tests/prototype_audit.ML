@@ -186,7 +186,7 @@ fun audit_order ctxt ({batch, hand, cases, expected}: setup) controls (label, t)
     controlled = distinct (op =) (maps #controlled results)}
   end;
 
-fun gen_audit controls ctxt setup name srcs = ctxt |> Prototype_Readings.each_setting (fn ctxt =>
+fun gen_audit controls ctxt setup name srcs = Prototype_Readings.recorded ctxt name (fn ctxt =>
   let
     val on = Config.put Coercion_Inference.coercion_legacy false ctxt;
     fun orders src =
@@ -196,10 +196,9 @@ fun gen_audit controls ctxt setup name srcs = ctxt |> Prototype_Readings.each_se
         val t' = Prototype_Readings.mirror t;
       in (s, t) :: (if t' aconv t then [] else [(s ^ " (mirrored)", t')]) end;
     val results = map (audit_order ctxt setup controls) (maps orders srcs);
-    val lines = maps (fn r => #lines r @ map (prefix "  ") (#controlled r)) results;
   in
-    Prototype_Readings.conclude ctxt name
-      (maps #failures results @ Prototype_Readings.differences ctxt name lines)
+    (maps (fn r => #lines r @ map (prefix "  ") (#controlled r)) results,
+      maps #failures results)
   end);
 
 val audit = gen_audit false;

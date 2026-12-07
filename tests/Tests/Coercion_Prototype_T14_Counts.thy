@@ -10,8 +10,8 @@ text \<open>T14 (a) of the plan: the operation counts of the incremental solver 
   family 14 at least N constraints that a merge enters into the order, family 15 at least N steps
   of sweeps of waiting parts.  Family 8 (deferred nodes, with the stand-in kinds of
   \<open>Coercion_Prototype_T11\<close>) also counts the learning runs, and must have the copies, final
-  rounds and learning runs that 13.4 names.  The counts are written to \<open>counts_t14a.txt\<close>.  The
-  terms are built in ML.  A text that takes longer than a minute fails, and the families after it
+  rounds and learning runs that 13.4 names.  All counts are compared with \<open>counts_t14a.txt\<close>.
+  The terms are built in ML.  A text that takes longer than a minute fails, and the families after it
   are not run.\<close>
 
 text \<open>The node kinds are active only for family 8.\<close>
@@ -356,8 +356,10 @@ fun test ctxt name =
               "  " ^ key ^ ": " ^ string_of_int k ^ " at N = 100, " ^ string_of_int k' ^
                 " at N = 1000") (small ~~ large)
       | show (family, _) = ["family " ^ family ^ ": no counts"];
-    val _ = File.write (Prototype_Readings.file ctxt name) (cat_lines (maps show results) ^ "\n");
-  in Prototype_Readings.conclude ctxt name (maps (fn (family, cs) => compare family cs) results) end;
+  in
+    Prototype_Readings.recorded_once ctxt name
+      (K (maps show results, maps (fn (family, cs) => compare family cs) results))
+  end;
 
 end;
 \<close>

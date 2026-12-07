@@ -1,0 +1,9 @@
+on_ce y
+  stock: on_ce (cb_ce y)   [y :: cb]
+  new:   on_ce (cb_ce y)   [y :: cb]
+on_ce x
+  stock: on_ce (cb_ce (ca_cb x))   [x :: ca]
+  new:   ERROR Type unification failed: no coercion from "ca" to "ce"
+on_ce z
+  stock: on_ce (cb_ce (ca_cb (cz_ca z)))   [z :: cz]
+  new:   ERROR Type unification failed: no coercion from "cz" to "ce"

@@ -36,7 +36,7 @@ let
         end)
     end;
 in
-  Prototype_Readings.conclude ctxt "t14_check" (maps failures [\<open>pr_real (x + x) \<and> pr_int x\<close>, \<open>(n::nat) = (i::int)\<close>])
+  Prototype_Readings.conclude (maps failures [\<open>pr_real (x + x) \<and> pr_int x\<close>, \<open>(n::nat) = (i::int)\<close>])
 end
 \<close>
 

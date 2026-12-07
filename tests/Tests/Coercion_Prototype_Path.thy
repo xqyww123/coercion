@@ -4,8 +4,10 @@ begin
 
 text \<open>Two heads without a declared coercion that a path of declared coercions joins (section 6
   of the plan): F3 takes one declared coercion at a time, each with an instance of its own.  Stock
-  composes the coercions of the path when the last of them is declared; since the fix of
-  \<open>transitive_coercion\<close> (4.3 item 19) it renames their type variables apart first.\<close>
+  composes the coercions of the path when the last of them is declared, and takes type variables
+  of the same name in two of them for one (4.3 item 19): its composite of \<open>v1\<close> and \<open>v2\<close> has
+  the source \<open>(_, nat) t2\<close>.  The patch composes in the same way wherever that succeeds, so that
+  the readings of the original inference stay.\<close>
 
 typedecl ('a, 'b) t0
 typedecl ('a, 'b) t1
@@ -18,8 +20,9 @@ consts
 declare [[coercion v1]]
 declare [[coercion v2]]
 
-text \<open>Without that fix, stock rejects the declaration of \<open>w2\<close> after that of \<open>w1\<close>: the composite
-  identifies the \<open>'b\<close> of the two.\<close>
+text \<open>Composed in that way, the declaration of \<open>w2\<close> after that of \<open>w1\<close> fails: the composite
+  identifies the \<open>'b\<close> of the two.  Only there the patch renames the type variables of the
+  coercions apart before it composes them.\<close>
 
 typedecl ('a, 'b) u0
 typedecl ('a, 'b) u1

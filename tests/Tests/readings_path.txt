@@ -5,13 +5,13 @@ on0 y
   stock: on0 (v1 (v2 y))   [y :: (nat, nat) t2]
   new:   on0 (v1 (v2 y))   [y :: (nat, nat) t2]
 on0 x
-  stock: on0 (v1 (v2 x))   [x :: (nat, int) t2]
+  stock: ERROR Type unification failed: Clash of types "(_, _) t2" and "(_, _) t0"
   new:   on0 (v1 (v2 x))   [x :: (nat, int) t2]
 on0 (id x)
-  stock: on0 (v1 (v2 (id x)))   [x :: (nat, int) t2]
+  stock: ERROR Type unification failed: Clash of types "(_, _) t2" and "(_, _) t0"
   new:   on0 (v1 (v2 (id x)))   [x :: (nat, int) t2]
 on0 x' \<and> x' = x
-  stock: on0 x' \<and> x' = v1 (v2 x)   [x' :: (nat, nat) t0, x :: (nat, int) t2]
+  stock: ERROR Type unification failed: Clash of types "(_, _) t2" and "(_, _) t0"
   new:   on0 (v1 (v2 x')) \<and> x' = x   [x' :: (nat, int) t2, x :: (nat, int) t2]
 on_u0 u
   stock: on_u0 (w1 (w2 u))   [u :: (nat, int) u2]

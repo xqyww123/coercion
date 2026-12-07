@@ -9,6 +9,7 @@ theory Coercion_Prototype_All
     Coercion_Prototype_R4_Pattern
     Coercion_Prototype_R4_Precheck
     Coercion_Prototype_Merge
+    Coercion_Cycle_Below
     Coercion_Prototype_R4_Ereal
     Coercion_Prototype_R5_Waiting
     Coercion_Prototype_R5_Merge_Cycle

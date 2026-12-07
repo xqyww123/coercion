@@ -334,7 +334,7 @@ fun read ctxt src = Exn.result (fn () => Syntax.read_term ctxt (Syntax.implode_i
   the reference version; the solver of the context counts the same, and so does the solver "auto"
   wherever its incremental solver takes over (T14 (d)), but for the parameters visited for
   condition 3, which the two versions count differently (13.3)*)
-fun counts ctxt srcs = ctxt |> Prototype_Readings.each_setting (fn ctxt =>
+fun counts ctxt srcs = Prototype_Readings.recorded ctxt "readings_t11_counts.txt" (fn ctxt =>
   let
     val ctxt' = Config.put Coercion_Inference.coercion_legacy false ctxt;
     val reference = Config.put Coercion_Inference.solver "reference" ctxt';
@@ -353,17 +353,13 @@ fun counts ctxt srcs = ctxt |> Prototype_Readings.each_setting (fn ctxt =>
             else SOME (Input.string_of src ^ ": " ^ name ^ " counts" ^ show cs')
           end)
       end;
-    val name = "readings_t11_counts.txt";
   in
-    (case map_filter differs srcs of
-      [] =>
-        Prototype_Readings.check_lines ctxt name
-          (maps (fn src => [Input.string_of src, show (get reference src)]) srcs)
-    | failures => Prototype_Readings.conclude ctxt name failures)
+    (maps (fn src => [Input.string_of src, show (get reference src)]) srcs,
+      map_filter differs srcs)
   end);
 
 (*the learning runs of one reading, and the calls of the var kind inside them*)
-fun learning ctxt name srcs = ctxt |> Prototype_Readings.each_setting (fn ctxt =>
+fun learning ctxt name srcs = Prototype_Readings.check_lines ctxt name (fn ctxt =>
   let
     val ctxt' = Config.put Coercion_Inference.coercion_legacy false ctxt;
     fun line src =
@@ -375,7 +371,7 @@ fun learning ctxt name srcs = ctxt |> Prototype_Readings.each_setting (fn ctxt =
          "  " ^ string_of_int (! learning_runs) ^ " learning runs, " ^
           string_of_int (! examined_in_learning) ^ " calls of the var kind in learning runs"]
       end;
-  in Prototype_Readings.check_lines ctxt name (maps line srcs) end);
+  in maps line srcs end);
 
 end;
 \<close>
@@ -509,12 +505,11 @@ text \<open>Readings without the properties.  The kind's report names its undeci
   nodes follows walk order, and P4 does not cover it.\<close>
 
 ML_val \<open>
-\<^context> |> Prototype_Readings.each_setting (fn setting =>
+Prototype_Readings.check_lines \<^context> "readings_t11_plain.txt" (fn setting =>
 let val ctxt = Config.put Coercion_Inference.coercion_legacy false setting in
-  Prototype_Readings.check_lines \<^context> "readings_t11_plain.txt"
-    ([\<open>fmem xs2 \<and> (\<lambda>t. dot_ih t) ns\<close>, \<open>(\<lambda>t. dot_ih t) ns \<and> fmem xs2\<close>]
-      |> maps (fn src =>
-        [Input.string_of src, "  " ^ T11_Setup.result \<^context> (T11_Setup.read ctxt src)]))
+  [\<open>fmem xs2 \<and> (\<lambda>t. dot_ih t) ns\<close>, \<open>(\<lambda>t. dot_ih t) ns \<and> fmem xs2\<close>]
+  |> maps (fn src =>
+    [Input.string_of src, "  " ^ T11_Setup.result \<^context> (T11_Setup.read ctxt src)])
 end)
 \<close>
 
@@ -740,7 +735,7 @@ text \<open>A \<open>Refine\<close> that the type of the node already satisfies 
   the node without end.\<close>
 
 ML_val \<open>
-\<^context> |> Prototype_Readings.each_setting (fn setting =>
+Prototype_Readings.check_lines \<^context> "readings_t11_refine.txt" (fn setting =>
 let
   val ctxt =
     setting |> Config.put Coercion_Inference.coercion_legacy false
@@ -752,10 +747,7 @@ let
     [Input.string_of src,
      "  on:  " ^ T11_Setup.result ctxt (rd ctxt src),
      "  off: " ^ T11_Setup.result ctxt (rd (Config.put Subtyping.coercion_enabled false ctxt) src)];
-in
-  Prototype_Readings.check_lines ctxt "readings_t11_refine.txt"
-    (maps lines [\<open>?vone = Gn\<close>, \<open>?vone = Gn \<and> sqrt k0 = 0\<close>])
-end)
+in maps lines [\<open>?vone = Gn\<close>, \<open>?vone = Gn \<and> sqrt k0 = 0\<close>] end)
 \<close>
 
 text \<open>Learning runs (D14): the attempt of 7.1 makes one, which the memo serves to the solver's
@@ -790,7 +782,7 @@ text \<open>A kind that is not active looks at no head (11.2): every kind off, a
   for a node: the generation looks up no head.\<close>
 
 ML_val \<open>
-\<^context> |> Prototype_Readings.each_setting (fn setting =>
+Prototype_Readings.check_lines \<^context> "readings_t11_inactive.txt" (fn setting =>
 let
   val on = Config.put Coercion_Inference.coercion_legacy false setting;
   val off =
@@ -806,9 +798,8 @@ let
        "  " ^ string_of_int (! recognized) ^ " calls of recognize"]
     end;
 in
-  Prototype_Readings.check_lines \<^context> "readings_t11_inactive.txt"
-    (lines off "off" \<open>on_real (ldot_xpos (dot_px p)) \<and> tsel ?vpick r = r\<close> @
-      lines on "on" \<open>on_real (pn n)\<close>)
+  lines off "off" \<open>on_real (ldot_xpos (dot_px p)) \<and> tsel ?vpick r = r\<close> @
+    lines on "on" \<open>on_real (pn n)\<close>
 end)
 \<close>
 
