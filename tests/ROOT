@@ -6,11 +6,12 @@
 session Coercion_Tests in "Tests" = HOL +
   description "
     The tests on Complex_Main: the recorded readings of stock and of the engine, properties P2,
-    P4, P5, P6, P10 and T14 (d), T11 (deferred nodes, with the audit of R1), T14 (a), (b), (c).
+    P4, P5, P6, P10 and T14 (d), T11 (deferred nodes, with the audit of R1), T13 (the census),
+    T14 (a), (b), (c).
     Every test runs under the reference solver and the five variants of the prototype's mutation
     runs (Prototype_Readings.recorded), except a test whose reading no setting reaches, which
-    runs once (Prototype_Readings.recorded_once), and the check modes of T14, which set their own
-    solver.
+    runs once (Prototype_Readings.recorded_once), the check modes of T14, which set their own
+    solver, and T13, which tests the census, whose code does not depend on the solver.
   "
   sessions
     "HOL-Library"

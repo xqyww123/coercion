@@ -1,0 +1,127 @@
+names: Coercion_Tests.Coercion_Census
+position: this command
+original:
+  (ff::('a grp \<Rightarrow> bool) \<Rightarrow> bool) (\<lambda>x::'a grp. units (g2m x) = {})
+engine:
+  (ff::('a grp \<Rightarrow> bool) \<Rightarrow> bool) (\<lambda>H::'a grp. units (g2m H) = {})
+
+changed: Coercion_Tests.Coercion_Census
+position: this command
+original:
+  (ff::('a grp \<Rightarrow> bool) \<Rightarrow> bool) (\<lambda>x::'a grp. units (g2m x) = {})
+engine:
+  (ff::('a grp \<Rightarrow> bool) \<Rightarrow> bool) (\<lambda>H::'a grp. units (g2m H) = {})
+redexes: 1 (original), 0 (engine)
+
+changed: Coercion_Tests.Coercion_Census
+position: this command
+original:
+  0 < sqrt (real_of_int (m::int) - 1) \<and> (P_int::int \<Rightarrow> bool) m
+engine:
+  0 < sqrt (real_of_int ((m::int) - 1)) \<and> (P_int::int \<Rightarrow> bool) m
+only in the original: Groups.minus_class.minus :: real \<Rightarrow> real \<Rightarrow> real
+only in the original: Groups.one_class.one :: real
+only in the engine: Groups.minus_class.minus :: int \<Rightarrow> int \<Rightarrow> int
+only in the engine: Groups.one_class.one :: int
+
+changed: Coercion_Tests.Coercion_Census
+position: this command
+original:
+  (n::nat) < length (xs::'b list) \<and> real n / (2::real) < 1
+engine:
+  (n::real) < real (length (xs::'b list)) \<and> n / (2::real) < 1
+free n: nat (original), real (engine)
+only in the original: Orderings.ord_class.less :: nat \<Rightarrow> nat \<Rightarrow> bool
+only in the engine: Orderings.ord_class.less :: real \<Rightarrow> real \<Rightarrow> bool
+
+changed: Coercion_Tests.Coercion_Census
+position: this command
+original:
+  \<And>n::nat. (fr::real \<Rightarrow> 'b) ((X::nat \<Rightarrow> real) n) \<notin> (As::nat \<Rightarrow> 'b set) (m0::nat)
+  \<And>n::nat. max (real n) ((X::nat \<Rightarrow> real) n) + 1 \<le> X (Suc n)
+engine:
+  \<And>n::nat. (fr::real \<Rightarrow> 'b) (real ((X::nat \<Rightarrow> nat) n)) \<notin> (As::nat \<Rightarrow> 'b set) (m0::nat)
+  \<And>n::nat. max n ((X::nat \<Rightarrow> nat) n) + 1 \<le> X (Suc n)
+free X: nat \<Rightarrow> real (original), nat \<Rightarrow> nat (engine)
+only in the original: Orderings.ord_class.less_eq :: real \<Rightarrow> real \<Rightarrow> bool
+only in the original: Groups.plus_class.plus :: real \<Rightarrow> real \<Rightarrow> real
+only in the original: Orderings.ord_class.max :: real \<Rightarrow> real \<Rightarrow> real
+only in the original: Groups.one_class.one :: real
+only in the engine: Orderings.ord_class.less_eq :: nat \<Rightarrow> nat \<Rightarrow> bool
+only in the engine: Groups.plus_class.plus :: nat \<Rightarrow> nat \<Rightarrow> nat
+only in the engine: Orderings.ord_class.max :: nat \<Rightarrow> nat \<Rightarrow> nat
+only in the engine: Groups.one_class.one :: nat
+
+changed: Coercion_Tests.Coercion_Census
+position: this command
+original:
+  (m::nat) < length (zs::'c list) \<and> real m / (2::real) < 1
+engine:
+  (m::real) < real (length (zs::'c list)) \<and> m / (2::real) < 1
+free m: nat (original), real (engine)
+only in the original: Orderings.ord_class.less :: nat \<Rightarrow> nat \<Rightarrow> bool
+only in the engine: Orderings.ord_class.less :: real \<Rightarrow> real \<Rightarrow> bool
+
+changed: Coercion_Tests.Coercion_Census
+position: this command
+original:
+  norm (v::'c::real_normed_vector) \<le> real_of_int (j::int) - 1 \<and> (P_int::int \<Rightarrow> bool) j
+engine:
+  norm (v::'c::real_normed_vector) \<le> real_of_int ((j::int) - 1) \<and> (P_int::int \<Rightarrow> bool) j
+only in the original: Groups.minus_class.minus :: real \<Rightarrow> real \<Rightarrow> real
+only in the original: Groups.one_class.one :: real
+only in the engine: Groups.minus_class.minus :: int \<Rightarrow> int \<Rightarrow> int
+only in the engine: Groups.one_class.one :: int
+
+changed: Coercion_Tests.Coercion_Census
+position: this command
+original:
+  norm (w::'d::real_normed_vector) \<le> real_of_int (j::int) - 1 \<and> (P_int::int \<Rightarrow> bool) j
+engine:
+  norm (w::'d::real_normed_vector) \<le> real_of_int ((j::int) - 1) \<and> (P_int::int \<Rightarrow> bool) j
+only in the original: Groups.minus_class.minus :: real \<Rightarrow> real \<Rightarrow> real
+only in the original: Groups.one_class.one :: real
+only in the engine: Groups.minus_class.minus :: int \<Rightarrow> int \<Rightarrow> int
+only in the engine: Groups.one_class.one :: int
+
+changed: Coercion_Tests.Coercion_Census
+position: this command
+original:
+  norm (u::'e) \<le> real_of_int (j::int) - 1 \<and> (P_int::int \<Rightarrow> bool) j
+engine:
+  norm (u::'e) \<le> real_of_int ((j::int) - 1) \<and> (P_int::int \<Rightarrow> bool) j
+only in the original: Groups.minus_class.minus :: real \<Rightarrow> real \<Rightarrow> real
+only in the original: Groups.one_class.one :: real
+only in the engine: Groups.minus_class.minus :: int \<Rightarrow> int \<Rightarrow> int
+only in the engine: Groups.one_class.one :: int
+
+gain: Coercion_Tests.Coercion_Census
+position: this command
+original:
+  error: Type unification failed: Clash of types "_ mon" and "_ grp"
+engine:
+  g2m (G::'a grp) = (M::'a mon)
+
+gain: Coercion_Tests.Coercion_Census
+position: this command
+original:
+  error: T11 kind field: read by stock's inference; set coercion_prototype: dot_px
+engine:
+  on_real (real (px (p::pt)))
+
+loss: Coercion_Tests.Coercion_Census
+position: this command
+original:
+  int (k::nat) < int (length (xs::'b list)) \<Longrightarrow> xs ! k = (y1::'b)
+engine:
+  error: Type unification failed: no coercion from "int" to "nat"
+
+gain: Coercion_Tests.Coercion_Census
+position: this command
+original:
+  error: Type unification failed: No type arity nat :: inverse
+engine:
+  units (g2m (id (G::'a grp))) = {}
+  inverse (real (n0::nat)) = (z0::real)
+
+

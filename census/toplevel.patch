@@ -1,0 +1,15 @@
+diff --git a/src/Pure/Isar/toplevel.ML b/src/Pure/Isar/toplevel.ML
+index 7152e0b..4595a25 100644
+--- a/src/Pure/Isar/toplevel.ML
++++ b/src/Pure/Isar/toplevel.ML
+@@ -638,7 +638,9 @@ fun begin_proof is_notepad init_proof = transaction0
+             val (finish_gthy, prf) = init_proof gthy;
+             val finish = finish_gthy #> inherit_thy thy;
+             val document = Options.default_string "document";
+-            val skip = (document = "" orelse document = "false") andalso Goal.skip_proofs_enabled ();
++            val skip =
++              (document = "" orelse document = "false") andalso Goal.skip_proofs_enabled () andalso
++              Options.default_string "coercion_census" = "";
+             val schematic_goal = try Proof.schematic_goal prf;
+             val _ =
+               if skip andalso schematic_goal = SOME true then

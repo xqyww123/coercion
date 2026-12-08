@@ -1,12 +1,12 @@
 # Isabelle 的 coercion 系统：设计文档
 
-状态（2026-12-07 08:35 UTC）：
+状态（2026-12-07 09:45 UTC）：
 - 阶段 0a（原型的引擎，参考版本与快版本）与阶段 0b（deferred node 的通用接口、R1 的审计、对 dot_syntax 已批倍数的计时）都已做完，带测试与变异检查（13.3）。
 - 进补丁之前的开销条件（闸门 2、T14 (a)）都已通过；闸门 1 在 census 之后判定（第 1 节第 11 条、第 2 节第 10 条）；node 的开销超出已批倍数的部分作者现阶段接受，进补丁后重量（第 1 节第 15 条）。
 - 阶段 1（引擎连同 deferred node 进补丁）做完：分层见第 2 节第 20 条；node 的开销已在补丁上量过两轮（13.4 族 8）；代码评审与评审之后的改动见 13.3 第 1 条。
   - 评审留下的事项都已落定并改完：要作者定的四件（第 1 节第 18、19、20 条，第 2 节第 21 条），会话自己改的五处，以及改动的复评提出的两条。
   - build 与全部测试通过；已提交并推送：私有树 `b915bfd` 与评审之后的 `b0fdf62`（都经作者许可），本仓库 `fc3b287` 与随后带测试、计划的那个提交。
-- 接下来：阶段 2（census，13.3 第 2 条）。先写代码；census 的每一次运行要作者下令。
+- 现在：阶段 2（census，13.3 第 2 条）。代码与测试 T13 已写、通过，已提交并推送（私有树 `cd4fefc`，作者：「可以提交」）；试跑过；代码评审、改动、短评与复查都已做完（13.3 第 2 条）；第一次运行在 cslh19 上做完（2026-12-08 00:25 UTC）：`loss` 214、`names` 1166、`changed` 885、`gain` 0；闸门 1 的加权倍数 1.06（13.3 第 2 条）。下一步：逐条分析 `loss`，修引擎的缺陷，再做第二次运行。census 的运行作者已全部许可（第 1 节第 22 条）。
 - feature 仓库已推送到 GitHub（`origin/main`，2026-12-06）；还没有在 MLML 里登记。
 本文档只写当前的设计、作者的决定、待定事项。讨论与评审的文件列在第 16 节。
 
@@ -127,7 +127,7 @@
 17. **会话 coercion 中类似的 build 都已下令**（2026-12-07 03:30 UTC）：会话给出阶段 1 的 build 命令（13.3 第 1 条：私有树里 build Pure、`HOL`、`HOL-Library` 与 `contrib/coercion/tests` 的两个测试 session），请求「阶段 1 期间可以反复跑这条命令，直到修完编译错误、测试全部通过。每次跑之前看机器是否空闲，跑完关掉那个 scope」；他答「下令你这个 session 中所有类似的 build」。
     - 会话的理解：在会话 coercion 里，私有树里 build Pure、`HOL`、`HOL-Library`、`contrib/coercion/tests` 里的 session，以及建在它们上面、为在补丁上重量开销而建的计时 session（在 MLML 的 `ai-artifacts` 里，不进仓库），都在其内，不限于阶段 1。
     - 只限会话 coercion 自己：他没有提 subagent，会话不让 subagent build。
-    - census 的运行（10.3）与发布 feature 之前的 build（skill `isabelle-patch-feature` 3.4）不算「类似的 build」，仍要他下令。
+    - 发布 feature 之前的 build（skill `isabelle-patch-feature` 3.4）不算「类似的 build」，仍要他下令。census 的运行（10.3）也不在其内，由第 22 条另行许可。
     - 每次照请求时说的做：先看机器是否空闲，跑在一个具名的 systemd scope 里，跑完确认没有留下 prover。
 18. **theory merge 合出环时：导入处出一条 warning，环上的 coercion 新引擎不用，其余照常**（2026-12-07 06:50 UTC）。
     - 他的提议（针对阶段 1 代码评审的 H1；会话原先建议的是「凡要求解器的检查都报错」）：「能否在出现环的时候，在 theory import 时就报警，然后把环相关的 coercions 禁用，令系统依旧能一定程度运行？」
@@ -146,6 +146,11 @@
 21. **评审之后的两处代码整理可以改；改动可以提交私有树**（2026-12-07）。
     - 会话问评审里不属于测试的两处代码整理（13.3 第 1 条）可否改，他答「可以」（07:35 UTC 前后）。
     - 会话问「可以提交私有树吗？」，说明先改完复评的那条意见、重建跑通测试再一次提交并推送；他答「可以提交私有树」（08:18 UTC 前后）。已照此提交 `b0fdf62`。
+22. **`toplevel.ML` 那一行做成补丁文件、不提交；census 的运行全部许可；阶段 2 开工**（2026-12-07 09:40 UTC 前后）。
+    - 会话的建议：census 要的 `toplevel.ML:641` 那一行不提交到分支上，做成本仓库里的补丁文件，census 运行前在私有树的工作区打上，运行后撤掉。他答「按你建议来」「开工吧」。
+    - 理由：`make-patches` 取 base tag 到 HEAD 的差，分支上的任何提交都会进发布的补丁；先提交、发布前再撤销要靠人记得；另建一个分支要作者下令。
+    - 会话说「census 的每一次运行仍要你下令」，他答「全部提前批准了」。
+    - 会话的理解：10.3 列的各次运行（第一次、第二次，以及 TR3 在改写后的树上的重复运行）都已许可；只限会话 coercion 自己，subagent 不跑；每次照第 17 条的做法（先看机器是否空闲，跑在具名的 systemd scope 里，跑完确认没有留下 prover）。
 
 ## 2. 会话按授权所作的决定
 
@@ -248,6 +253,12 @@
         - 在第一次改这两个文件的逻辑、而改动又没有别的见证之前建好，最迟阶段 3。
       - `subtyping.ML` 里数据一侧的改动（环上的 coercion、`transitive_coercion` 的两种做法）：改动之前的代码就是变异体。测试先写，在旧代码上必须失败，再改代码。
       - 搬进补丁本身没有重跑变异体：见 13.3 第 1 条。
+22. **census 里 10.3 没写到的几处**（2026-12-07，阶段 2 写代码时）。
+    - 闸门 1 的计数随第一次运行一起收（10.3「闸门 1 的计数」）：13.4 说 p 由 census 量出，而第一次运行要 build AFP，不宜为它再跑一次。
+    - `names` 也包括「只差类型推断剩下的类型 parameter 的名字」：两种推断给剩下的 parameter 编号的次序可以不同，stage 0 随后按编号起名，定理里的类型变量名因此可以不同，按名字引用它们（`[where 'a = …]`）才受影响。
+    - 开着 census 时，`true` 分支也跳过自己的输出（10.2 代码后的说明）。
+    - pattern 模式由 `pointer_eq (Proof_Context.get_mode ctxt, Proof_Context.mode_pattern)` 判断：`Proof_Context` 不导出 mode 的内容，而所有 pattern 模式都来自这个值。
+    - 评审之后（作者：「不需要跟我讨论的话我交给你自决」）：一次 build 第一次写某个 session 的目录时先清空它；原版推断（含拒绝 node）只写在 `infer_original` 一处；剩余 parameter 照 stage 100 fixate 后打印；sort 只在「有类型变量读回去时拿不回它的 sort」的行上打开（10.3；短评补上了文本里写的 sort），所以「能读回去」不必放宽。
 
 ## 3. 待定事项
 
@@ -1052,22 +1063,35 @@ benchmark（miniF2F、PutnamBench）：带 `nat` 类型 binder、body 是实数�
 - **只有一个开关，只在一个函数里读**：stage −100 的检查。它用 `term_check'` 登记，从而认得自己的输出。
 
 ```ML
-structure Engine_Output = Proof_Data (type T = term list option; fun init _ = NONE);
+structure Own_Output = Proof_Data (type T = term list option; fun init _ = NONE);
 
-fun coercion_check ts ctxt =
+fun check ts ctxt =
   if not (Config.get ctxt Subtyping.coercion_enabled) then NONE
-  else if Config.get ctxt coercion_legacy then
-    (Deferred_Node.reject_under_legacy ctxt ts;
-     let val ts' = Subtyping.coercion_infer_types ctxt ts
-     in if eq_list (op aconv) (ts, ts') then NONE else SOME (ts', ctxt) end)
-  else if (case Engine_Output.get ctxt of SOME us => eq_list pointer_eq (ts, us) | NONE => false)
-  then NONE
   else
-    let val ts' = Coercion_Inference.infer ctxt ts
-    in if eq_list (op aconv) (ts, ts') then NONE else SOME (ts', Engine_Output.put (SOME ts') ctxt) end;
+    let
+      val legacy = Config.get ctxt coercion_legacy;
+      val dir = Config.get ctxt census;
+      val marked = not legacy orelse dir <> "";  (*the original reads its own output again*)
+    in
+      if marked andalso
+        (case Own_Output.get ctxt of SOME us => eq_list pointer_eq (ts, us) | NONE => false)
+      then NONE
+      else
+        let
+          val ts' =
+            if dir <> "" then census_reading dir legacy ctxt ts
+            else if legacy then infer_original ctxt ts
+            else infer ctxt ts;
+        in
+          if eq_list (op aconv) (ts, ts') then NONE
+          else SOME (ts', if marked then Own_Output.put (SOME ts') ctxt else ctxt)
+        end
+    end;
 ```
 
   - 跳过自己的输出是可靠的（实测）：同一 stage 内，循环把上一个检查返回的 (terms, context) 传给下一个，所以下一遍里本检查收到的正是自己的输出；同 stage 的另一个检查改了 batch 时，它照常再跑；这个 context 不会活过一次 `check_terms`。
+  - 不开 census 时，`true` 分支照原版的样子在自己的输出上再跑一遍原版（结果不变）；开着 census 时也跳过，否则每个 batch 要把两种推断各多跑一遍、统计数成两倍。
+  - `infer_original` 是过渡期里的原版推断，只写在一处：先 `Deferred_Node.reject_under_legacy`（11.7），再 `Subtyping.coercion_infer_types`。检查的 `true` 分支与 census 都用它。
   - 开关为 `true` 的分支在结果和开销上都与原版相同。
 - **声明方式**：`Config.declare_option_bool ("coercion_legacy", \<^here>)`，不用 `Attrib.setup_option_bool`（后者会同时登记一个 attribute）。`etc/options` 里：`option coercion_legacy : bool = true for content`。
 - **一段文本的设置从哪里来**，按这个次序：
@@ -1081,18 +1105,35 @@ fun coercion_check ts ctxt =
 
 ### 10.3 census
 
-- **工具**：system option `coercion_census`（一个目录；空表示关）。设了之后，stage −100 的检查在每个普通类型推断读不出的 batch 上把两种推断都跑一遍（各自包在 `Exn.capture` 里），返回当前设置下的读法（所以 build 的行为不变），并为每个结果不同的 batch 往 `DIR/<session>/<theory>.census` 追加一条记录。
+- **工具**：system option `coercion_census`（一个目录；空表示关；`for content`）。设了之后，stage −100 的检查在每个 batch 上把两种推断都跑一遍（各自包在 `Exn.result` 里，中断照常传出），返回当前设置下的读法（所以 build 的行为不变），并为每个结果不同的 batch 往 `DIR/<session>/<theory>.census` 追加一条记录。
+  - 普通类型推断读得出的 batch 上两种推断结果相同（P2），不产生记录；新引擎在这种 batch 上只做那次尝试（7.1），所以不必另外先判断。
 - **每条记录**：theory；命令的位置；两种结果连同类型（读法或报错的第一行），原版的结果还要印成能读回去的形式（每个 coercion 都写出）；两种推断各自的时间；以及类别：
   - `gain`（原版报错，新引擎读得出）与 `loss`（原版读得出，新引擎报错）；
-  - `names`（α 等价，只是 bound 名不同）；
+  - `names`（只是名字不同：bound 名，或类型推断剩下的类型 parameter 的名字）；
   - `changed`（其余）。每条 `changed` 记录另外列出：类型不同的 free 变量；两边「(常量, 实例类型)」多重集的双向差（登记的 coercion 和登记的 map function 里的常量不算，剩余类型变量的名字不计）。
   - 不在 pattern 模式时，两个结果先各做 `Envir.beta_norm` 再比较，这样 stage 0 会消掉的差别不产生记录。
-- 记录在一个 `Synchronized` 锁之下追加（forked 的证明会并发地检查命题）；命令的位置取自 `Position.thread_data ()`；原版的读法印成能读回去的形式时，对它的变量开 `show_types`。
+- 记录在一个 `Synchronized` 锁之下追加（forked 的证明会并发地检查命题）；命令的位置取自 `Position.thread_data ()`，写成「文件:行」。
+  - 一个 session 的一次 build 第一次往 `DIR/<session>` 写时，先删掉这个目录再建（批量 build 里每个 session 一个进程），所以这个目录里只有它最近一次 build 写的东西：失败后重跑、被停后续跑都不产生重复的记录。
+- 两种读法都印成一行、能读回去的形式，不带 print mode：
+  - 对变量开 `show_types`；
+  - 类型推断剩下的 parameter（打出来是 `??'a`，读不回去）先照 stage 100 的做法 `Type_Infer.fixate` 成普通的类型变量，每边只做一次，读法的行与 `changed` 的细节都用它；
+  - 一行里有某个类型变量，读回去时拿不回它的 sort 时，这一行另开 `show_sorts`；其余的行不写 sort。
+    - 「读回去时给它的 sort」是 `Proof_Context.default_sort`：context 给它声明的 sort，否则默认 sort（HOL 里是 `type`）。它的 sort 不被这个 sort 蕴含，就算拿不回。
+    - 两个例子：`norm x` 里没声明的 `x` 剩下的 parameter（fixate 成 `'c`，sort 是 `real_normed_vector`）；文本里写的 `(w::'d::real_normed_vector)`，而 context 没有声明 `'d`。
+    - 不打开时这样的行读回去，那个类型变量取 `type`，类型推断报「not of sort」。
+  - 类别仍按原始结果判断（`names` 要用到 parameter）。
+- **闸门 1 的计数**（13.4；会话所定，第 2 节第 22 条）：每个 theory 一行 `summary`，在 session 的证明全部做完之后由 presentation hook（`Thy_Presentation.add_hook`）写进同一个文件，没有 batch 的 theory 也写，所以文件的有无也说明哪些 theory 处理过。
+  - 计的是：batch 数；新引擎在它们上的总时间；其中求解器运行的 batch 数；这些 batch 里，把新引擎的读法的类型全换成 `dummyT`（即 coercion 都写明的文本，13.4 的 T*）后普通类型推断读得出的个数，新引擎在它们上的时间，普通类型推断在 T* 上的时间（准备、walk、finish，与新引擎的尝试同一条路）。
+  - 由此按语料算推断部分的加权倍数：新引擎的总时间，比上把求解器 batch 的时间换成 T* 的时间之后的总时间。stage 0 等两边相同的部分不在内，所以这是整个检查的倍数的上界。
 - parser 消歧时的检查会在同一位置产生好几条记录；那里的 `gain` 记录就是 10.1 第 10 种的候选。
 - 第一次运行用 `skip_proofs` 能省多少，可以不 build、从以往 build 存下的命令计时估出来。
-- **运行**（每一次都要作者下令；很重，放在 `systemd-run --user --scope nice -n 19 choom -n 1000` 下）：
+- **每次运行用新的 heap 目录**：build 判断 heap 是否过时时，不看用 `-o` 改的 `for content` 选项（`coercion_census`、`coercion_legacy`、`skip_proofs` 都是），除非加 `-o build_thorough`（`src/Pure/Build/store.scala` 的 `Build_Prefs`；census 的评审查出，会话核对过）。
+  - 所以每一次运行（第一次、第二次、TR3 里的每次重复）在一个新的用户目录里 build（环境变量 `ISABELLE_IDENTIFIER`），或者加 `-o build_thorough`；同一次运行的几个部分与续跑共用一个用户目录。
+  - 否则第二次运行的 `-o coercion_legacy=false` 在第一次运行的 heap 上什么都不 build，也就什么都不报错，看起来像「没有东西会坏」。
+- **运行**（作者已全部许可，第 1 节第 22 条；很重，放在 `systemd-run --user --scope nice -n 19 choom -n 1000` 下）：
   1. **第一次运行**：带 `-o coercion_census=DIR -o skip_proofs` build 本项目加载的发行版 session、本项目自己的 session、AFP、benchmark 的 theory。除了为新引擎写的 theory 和 session（它们自己设了 `false`），设置都是 `true`，所以没有任何已有文本的读法改变。
-     - 它需要在 `src/Pure/Isar/toplevel.ML:641` 加一个合取项，放在一个只用于 census、从不发布的提交上：设了 `coercion_census` 时，顶层不跳过整个证明。这样 `skip_proofs` 只把终结性的证明步 `by`、`.`、`..` 换成 `sorry`。
+     - 它需要在 `src/Pure/Isar/toplevel.ML:641` 加一个合取项：设了 `coercion_census` 时，顶层不跳过整个证明。这样 `skip_proofs` 只把终结性的证明步 `by`、`.`、`..` 换成 `sorry`。
+     - 这一行从不发布：它是本仓库的补丁文件 `census/toplevel.patch`，不提交到分支上；census 运行前在私有树的工作区打上（`git apply`），运行后撤掉（`git apply -R`）（第 1 节第 22 条）。
      - 于是每个命题都被检查，包括结构化证明内部的 `have`、`show`、`obtain`，以及 `apply` 脚本和 method 解析的每个参数。
   2. **第二次运行**：对每个有记录的 session `S`，带 `-o coercion_legacy=false -B S` build（即这些 session 及其全部后代）。
      - 先做发行版；发行版的记录改写完之后才做 AFP。
@@ -1128,12 +1169,12 @@ fun coercion_check ts ctxt =
    - 所以 TR1 靠「theory 头部的选项只对本 theory 生效」；它在 Isa-REPL 下必须先测（第 3 节第 10 条）。
    - 忘了写头部选项的 concept theory 得到的是 kind 的报错（11.7），不会被悄悄读成别的。
    - benchmark 的运行仍固定用 `true`（它们的 REPL 进程带 `-o`，它们的基础 session 的 `ROOT` 里写 `options [coercion_legacy = true]`），防的是误带的 `-o`。
-2. **TR2，census 第一次运行**（作者下令）。
+2. **TR2，census 第一次运行**（已许可，第 1 节第 22 条）。
 3. **TR3，改写**。类别为 `loss` 或 `changed` 的每条记录按 10.4 的规则改写；`names` 记录在它所在 theory 的后续步骤按名字引用那个 bound 变量时改写；`gain` 记录不需要做什么。
    - 发行版的 theory 在本 feature 的补丁里改写；AFP 的在本项目的 AFP 树里；benchmark 的命题在它们的文件里，每一条都用 `aconv` 核对给出原版的 goal term。
-   - 然后在改写后的树上再做 census 第一次运行和第二次运行（作者下令）；重复到第一次运行只记录 `gain`、第二次运行只在 `true` 也失败的地方失败。
+   - 然后在改写后的树上再做 census 第一次运行和第二次运行（已许可）；重复到第一次运行只记录 `gain`、第二次运行只在 `true` 也失败的地方失败。
 4. **TR4，默认值翻转**成 `false`；TR1 的固定设置去掉。带 `-o build_thorough` 重建（作者下令）。
-5. **TR5，删除**：选项 `coercion_legacy` 及其 `etc/options` 条目；检查函数的 `true` 分支与 `Deferred_Node.reject_under_legacy`（它与登记表在一处，11.2）；`reason` 的 `Legacy` 一种；选项 `coercion_census` 与 census 的那个提交；`Subtyping.coercion_infer_types` 以及 `subtyping.ML` 里只有它用到的部分（两个算法和 `gen_coercion`）；`transitive_coercion` 里照原版做法复合的那个分支（只留改名分开的做法；它今天用 `coercion_infer_types` 给复合定类型，届时改用普通类型推断）。
+5. **TR5，删除**：选项 `coercion_legacy` 及其 `etc/options` 条目；检查函数的 `true` 分支与 `Deferred_Node.reject_under_legacy`（它与登记表在一处，11.2）；`reason` 的 `Legacy` 一种；选项 `coercion_census` 与本仓库里 `toplevel.ML` 的补丁文件；`Subtyping.coercion_infer_types` 以及 `subtyping.ML` 里只有它用到的部分（两个算法和 `gen_coercion`）；`transitive_coercion` 里照原版做法复合的那个分支（只留改名分开的做法；它今天用 `coercion_infer_types` 给复合定类型，届时改用普通类型推断）。
    - `subtyping.ML` 里保留：数据（连同按 context 推导并缓存的数据）、attribute、`print_coercions`、以及引擎复用的东西（`update_coerce_arg`、variance 的计算）。带 sort 的 unifier 引擎用的是 `type_infer_context.ML` 导出的（13.2）。
 
 在 TR4 之前，用 `true` 读的 theory 里 concept 类型由原版读（4.2 的失败现象照旧）；在 `Complex_Main` 上用 concept 或点语法的 theory 必须用 `false` 读。
@@ -1450,7 +1491,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 | `src/Pure/Syntax/syntax_phases.ML` | stage 0 的标准检查改经能处理 node 的推断 | 1 行 |
 | `src/Doc/Isar_Ref/HOL_Specific.thy` | 手册 | 约 120 行 |
 | `NEWS` | 一条 | 约 20 行 |
-| `src/Pure/Isar/toplevel.ML:641` | 一个合取项，在只用于 census 的提交上，不进发布的补丁 | 1 行 |
+| `src/Pure/Isar/toplevel.ML:641` | 一个合取项，只在 census 运行期间打在工作区上（本仓库的 `census/toplevel.patch`），不提交，不进发布的补丁 | 1 行 |
 | 有 census 记录的发行版 theory | TR3 的改写 | census 之前未知 |
 
 测试不在私有树里，在 feature 仓库的 `contrib/coercion/tests/`（第 2 节第 20 条）：`ROOT` 里两个 session，`Coercion_Tests`（目录 `Tests`，`Complex_Main` 上）与 `Coercion_Tests_Main`（目录 `Tests_Main`，`Main` 上），parent 都是 `HOL`；build 时加 `-d contrib/coercion/tests`。
@@ -1564,9 +1605,42 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
            - 改之前先把测试改成三个 parent 的导入，在旧代码上录了一遍：第二步的 warning 重复了第一步的两个 coercion（`stage1/h1_old_code/readings_cycle_warning_three_parents_before.txt`）。改之后两步各只列自己的环；build 日志里 `Coercion_Cycle.thy` 第 1 行有这两条 warning，`Coercion_Cycle_Below.thy` 没有（`stage1/build/r10.log` 那次 build）。
          - 意见二（轻，属测试）：`ROOT` 里说明哪些测试只跑一遍的那句没有包括新加的两个；已改成说规则（本条上面那句同改）。
          - 评审顺带读出原版 `coercion_delete` 的一个缺陷：4.3 第 21 条。
-2. **census 的选项与那个提交**，然后 census 第一次运行（作者下令）。设计在 10.3。
-   - 先写代码（census 的选项与记录，在 `coercion_inference.ML` 的 −100 检查里；`toplevel.ML` 那个合取项），用测试 session 的 build 检查；census 的每一次运行都要作者下令（第 1 节第 17 条不含它）。
-   - 待定：怎样让 `toplevel.ML` 那一行不进发布的补丁。`make-patches` 取 base tag 到 HEAD 的差，分支上的提交都会进补丁。可行的办法：只在 census 运行期间放在私有树的工作区、不提交；或提交、发布前 revert。建一个单独的分支要作者下令（skill `isabelle-patch-feature` 第 2 节）。
+2. **census 的选项与记录、`toplevel.ML` 的补丁文件**，然后 census 第一次运行（已许可，第 1 节第 22 条）。设计在 10.3。
+   - 先写代码（census 的选项与记录，在 `coercion_inference.ML` 的 −100 检查里；`toplevel.ML` 那个合取项），用测试 session 的 build 检查。
+   - `toplevel.ML` 那一行不提交，是本仓库的补丁文件 `census/toplevel.patch`，census 运行前 `git apply`、运行后 `git apply -R`（第 1 节第 22 条）。
+   - census 的 build 用单独的用户目录（环境变量 `ISABELLE_IDENTIFIER=Isabelle2026-coercion-census`，heap 在 `~/.isabelle/Isabelle2026-coercion-census`），别的 build 不读它的 heap，用完删除。
+   - benchmark 的 theory 由 MLML 的 `ai-artifacts/coercion_feature_team_2026-11-30/stage2/census_bench/ROOT` 里两个只为 census 建的 session 读（`Census_MiniF2F` 487 个，`Census_PutnamBench` 639 个）；import 本项目 session 的几个不在其内。
+   - 本项目自己的 session 只取不跑 agent 的（库与 benchmark 的环境）；跑 agent 的（`Minilang_AoA`、TAT 的几个、`AoA_Learning_Base`、`MLML_Verify`）不 build，免得 build 时调用 LLM。
+   - **现状（2026-12-08）**：代码已写，T13 与全部测试通过（MLML 的 `stage2/build/b6.log`，评审的改动之后 `b7.log` 到 `b10.log`）。
+     - 试跑（Pure、`HOL`、`HOL-Library`，记录在 `/var/tmp/coercion-census/pilot1`）：42625 个 batch，420 个用了求解器；记录 26 条 `changed`、14 条 `names`、1 条 `loss`、没有 `gain`；推断部分的加权倍数 1.045。
+     - 试跑之后改了两处：报错行去掉 PIDE 的 markup；类型不同的 free 变量写外部名。
+     - 那条 `loss`（`Transcendental.thy:6501`，`polynomial_product [of m a n b x]`）：原版给 `of` 的实例插 `int`，新引擎报 sort 的错。留到第一次运行之后与全部 `loss` 一起分析。
+     - 第一次运行的 A 部分（AFP 的全部 session 与两个 benchmark session，`-j 3 -o threads=4`，记录在 `/var/tmp/coercion-census/run1`）2026-12-07 10:36 UTC 开始；B 部分（本项目自己的 session）随后，记录写进新目录 `run1b`（A 部分失败而 B 部分需要的 session 会在 B 部分重 build，不与 A 部分的记录重复）；合并时每个 session 取最后写它的目录。
+     - A 部分 11:10 UTC 前后被 Claude Code 在系统内存紧张时停掉（完成 17 个 session，没有失败；没有留下进程）。这一次的记录（`/var/tmp/coercion-census/run1`）作废。
+     - 作者把并行数与防止被停交给会话，并说最好在 cslh19 上跑（CPU 更多：24 核、62 GB）。在 cslh19 上照 skill `isabelle-patch-feature` 3.1 第 4 步 clone 了本仓库、运行 `init.sh`（私有树在 `b0fdf62`）；census 的代码没有提交，把这边未提交的改动与 `census/toplevel.patch` 打在那边私有树的工作区上（三个文件的校验和与这边相同）。这边私有树的 `toplevel.ML` 补丁已撤下。
+     - 第一次运行重新开始：2026-12-07 15:10 UTC，cslh19 上的 systemd 用户服务 `coercion-census-run1a`（不挂在 Claude Code 下，ssh 断开也照跑），`-j 4 -o threads=4`，`LANG=C.UTF-8`（否则 Java 认不出 AFP 里非 ASCII 的文件名，`AutoCorres2_Test` 在空跑时报文件不存在），新的用户目录 `Isabelle2026-coercion-census`，记录在 cslh19 的 `~/coercion-census/run1`，日志 `~/coercion-census/run1a.log`。
+     - **第一次运行做完**（2026-12-08 00:25 UTC；cslh19 上的 `toplevel.ML` 补丁随后撤下）。三部分：
+       - A（AFP 全部 session 与两个 benchmark session，3 小时 22 分）：1093 个 session 完成，8 个失败，都与 coercion 推断无关。
+         - `First_Order_Clause` 及引用它的 `Typed_Ordered_Resolution`、`Superposition_Calculus`：顶层进入证明之后，`skip_proofs` 下 `Context_Functor.thy:16` 的 `show` 对不上 `unfold_locales` 留下的目标。C 部分不带 `skip_proofs` 重跑，三个都通过。
+         - `Steiner_Line_Theorem`、`Napoleon`：ROOT 自己要 PDF 文档，cslh19 没有 `lualatex`；theory 都处理了。
+         - `Census_MiniF2F`、`Census_PutnamBench`：数据里三个 theory 有语法错误；其余都处理了。
+         - `Iptables_Semantics_Examples_Big`（`slow very_slow`）：Poly/ML（32 位指针）在 A 与单独重跑的 C 里都 segmentation fault；没有记录，census 没有覆盖它。
+       - C：上面要重跑的几个，记录在 `run1c`。
+       - B（本项目自己的 session，这边各仓库已提交的版本拷到 cslh19 的 `~/coercion-census/project`）：只 build 成 6 个小 session，没有记录。其余的要 dev_patches 里别的 feature（`Raw_Simplifier.map_ss`、`addsimps`），或要作为 component 登记的 `Isabelle_RPC`（Scala 函数 `isabelle_rpc.use_theories`），在本 feature 的树上 build 不了；它们的 census 要等本 feature 进了 dev_patches，在那棵树上做。
+     - **结果**（按 theory 去重：一个 session 用 `sessions` 引用的 theory 会在它自己的进程里再处理一遍；汇总脚本与全部记录在 MLML 的 `stage2/census_summary.py`、`stage2/census_run1/`）：
+       - 312 万个 batch，8.7 万个（2.79%）用了求解器。
+       - 记录：`gain` 0、`loss` 214、`names` 1166、`changed` 885，在 550 个 theory 里。
+       - 闸门 1（只算推断，是整个检查倍数的上界）：加权倍数 1.06（上限 1.2）；只看求解器的 batch，4.2 倍。求解器的 batch 里只有 3.7 万个的 T* 普通类型推断读得出，计时只取这些。
+       - `loss` 的报错：「no coercion from … to …」72 条，「Clash of types」38 条，一轮里选的类型冲突 32 条，没有共同的上界 10 条，没有一个类型适合变量的所有用处 18 条，sort 不满足（「No type arity nat :: field」等）30 条左右。每条要分清是设计里的报错还是引擎的缺陷；sort 不满足的那些看来是缺陷（条件 1 应当只给满足 sort 的候选）。
+     - 逐条分析（作者：「先启动 Opus agent team 来逐条分析 214 条 loss」，2026-12-08 00:35 UTC 前后）：Workflow `census-loss-analysis`（run `wf_72fbd4c2-e55`），8 个 Opus agent 按报错种类各看一块，一个 agent 跨块按原因归并；任务书、切块与清单在 MLML 的 `stage2/loss_analysis/`（`BRIEF.md`、`chunk_*.txt`、`manifest.json`）。结果要存成那里的文件，报作者；修引擎之前等他同意。
+     - 已提交并推送（作者：「可以提交」，2026-12-08）：私有树的 census 代码（`coercion_inference.ML`、`etc/options`）是 `cd4fefc`；本仓库随后的那个提交带 T13、`tests/ROOT`、计划、`census/toplevel.patch`。
+     - cslh19 上的私有树仍在 `b0fdf62`，工作区打着与 `cd4fefc` 相同的改动、未提交（`toplevel.ML` 的补丁已撤下）；下次在那边跑之前，先用 `git apply -R`（MLML 的 `stage2/cslh19/census_code.patch`）撤下工作区的改动，再 `git pull --ff-only`。
+     - A 部分第一次启动因 benchmark 的 ROOT 漏写 `directories` 停下，之后在同一目录重启；跑完后核对 HOL 每个 theory 的记录数与试跑相同（`Real` 2、`Real_Vector_Spaces` 2、`Complex` 1、`Deriv` 1、`NthRoot` 1、`Transcendental` 9），每个文件只有一行 `summary`。
+     - 代码评审（2026-12-07，MLML 的 `stage2/review/`，`judge.md`）：验收条件未满足，四条意见成立或部分成立，另查出上面「每次运行用新的 heap 目录」一条；要作者定的那一件（带 class sort 的剩余类型参数怎样打印），会话找到了不必放宽 10.3 的做法（sort 只在需要的行上打开），报了作者；其余由会话改，作者把它们交给会话自决。
+     - 评审的改动已做（在第一次运行被停之后），`HOL` 与两个测试 session 通过（MLML 的 `stage2/build/b7.log` 到 `b10.log`）；T13 的记录多了四条（剩余 parameter、带 sort 的、body 里 fix 的 `X`、node 的 `gain`），原有的记录一行没变。
+     - 短评（MLML 的 `stage2/review2/judge.md`）：其余都达标；一条成立：打开 sort 的规则只看剩余 parameter，漏了文本里写的 sort。照裁定改成对每个类型变量问「读回去时拿不回它的 sort」（`Proof_Context.default_sort`），T13 加一段写了 sort 的文本。
+       - 照裁定的次序验证：改之前那段文本印成 `(w::'d)`；改之后只有那两行变成 `(w::'d::real_normed_vector)`，别的记录不变；在 T13 的 context 里把两行各读一遍，旧的报「`'d::type` not of sort `real_normed_vector`」，新的读得出（`stage2/build/b11.log` 到 `b13.log`）。
+       - 这一处改动由一个只读的 agent 复查（`stage2/review2/check_sort_fix.md`）：照裁定做了；提了一条测试的空缺（context 声明的 class sort 没有见证），会话照它加了一段，那一行印成 `(u::'e)`、不带 sort，别的记录不变（`b14.log`、`b15.log`）。评审到此结束。
 3. **报错、`coercion_trace`、`print_coercions`、手册、`NEWS`**。
 4. **deferred node 的使用方**：dot_syntax 由它的会话在本 feature 上重建，concept 的记号登记它的 kind。
    - Pure 的登记表、能处理 node 的推断、引擎在 −100 对 node 的处理与测试 T11 属于阶段 1（第 2 节第 20 条）。
@@ -1688,7 +1762,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
     - 整个检查上的倍数（13.4 上一段的量法）在这些改动之后还没有重量。
   - 判定所缺的数：语料里需要 coercion 的命题占比 p。这些命题上的倍数为 r 时，加权平均是 1 + p × (r − 1)。
     - 按整个检查的中位数 r = 2.7，p 不超过约 12% 时通过；按最差的族 r = 3.9，p 不超过约 7% 时通过。
-    - p 由 census 量出（阶段 2，作者下令）；那时用语料里每个 batch 的实际大小和实际插入的 coercion 数来算，不用上面的中位数。
+    - p 由 census 量出（阶段 2）；那时用语料里每个 batch 的实际大小和实际插入的 coercion 数来算，不用上面的中位数。
 - 开销不随 N 增长这一点由 T14 (a)（操作计数）检验，不靠计时：计时在各次运行之间相差可达 1.73 倍，而且整个检查的时间会因为类型推断之外的原因增长（实测）。
 - 原版第二算法的实测：N = 100 时 3 到 4 秒；族 2 在 N = 300 时约为第一算法的 200 多倍。
 
@@ -1753,7 +1827,12 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
     - 「不活动的 kind 不引起任何查找」另加一读：kind 活动而 batch 里没有 node 时，生成阶段也不查 head（`recognize` 的调用次数）。
   - 标了「计数」的文本要在别处带一个需要 coercion 的地方，否则尝试就读完了，求解器不运行（0 次求解）。原型里的文本与读法在 `Coercion_Prototype_T11.thy` 与 `readings_t11*.txt`。
 - **T12 终止**：`f f`、`f (f, f)`、`x = [x]`（没声明）以 E6 告终；一个 `sets` 那样的 coercion 加循环约束以 E6 告终而不是死循环；`x = {x} ∧ g x` 的两种顺序（也进 T3）；在随机 coercion graph 上的小型随机测试。
-- **T13 census**（阶段 2）。
+- **T13 census**（阶段 2；`Coercion_Census.thy`，记录文件 `census_t13.txt`）：开着 census 读十六个 batch，两种设置各一遍，每种设置写进自己的临时目录。
+  - 断言：开着 census 返回的读法与关着时相同；两种设置下的记录相同；记录里没有 markup；记录（去掉时间，位置是这条命令时写成「this command」）与记录文件逐行相同。
+  - batch 覆盖四种类别（`names`；`changed`，带类型不同的 free 变量与常量实例的差；`gain`，含两个 term 的 batch；`loss`），pattern 模式下只差 redex 的 `changed`，以及三种没有记录的：两边都报错、两边读法相同、普通类型推断读得出。
+  - 另有：在 proof 的 body 里 fix、没写类型的变量（照 `Real_Vector_Spaces.thy` 里 `obtain X` 的写法），记录写它的外部名；一个剩余 parameter（印成 `'c`）；一个带 class sort 的剩余 parameter（那一行带 sort）；一个写在文本里的 sort，所在 context 没有声明那个类型变量（那一行带 sort）；一个 context 声明了 class sort 的类型变量（那一行不带 sort）；一个 T11 的 stand-in kind 的 node，两种设置下都是 `gain`（原版推断拒绝它）。
+  - 在 body 里 fix 而没写类型的变量，写在它上面的类型是转换，两种推断读法相同（实测）；所以 free 变量的那一条要用类型由各处用法决定的变量。
+  - 每个 theory 的 `summary` 行在 build 里由 presentation hook 写，T13 测不到；由试跑的 census 检查（13.3 第 2 条）。
 - **T14 开销，确定性的**：
   - (a) 求解器数它的基本操作（constraint 的步数、计数器与性质的更新、head 的查找、region 遍历访问的 parameter 数、试探的步数、环检查的步数、等待扫描的步数、应用日志时碰到的 constraint 与 obligation 数、合并造成的进入拓扑序的次数、F7 试过的 obligation 数、按 substitution 读过的类型节点数）；对 13.4 的每个族，N = 1000 时每条 subtype constraint 的计数不超过 N = 100 时的 1.2 倍。
     - 全部计数另与记录文件 `counts_t14a.txt` 逐行比较（第 2 节第 21 条）。
