@@ -6,7 +6,7 @@
 - 阶段 1（引擎连同 deferred node 进补丁）做完：分层见第 2 节第 20 条；node 的开销已在补丁上量过两轮（13.4 族 8）；代码评审与评审之后的改动见 13.3 第 1 条。
   - 评审留下的事项都已落定并改完：要作者定的四件（第 1 节第 18、19、20 条，第 2 节第 21 条），会话自己改的五处，以及改动的复评提出的两条。
   - build 与全部测试通过；已提交并推送：私有树 `b915bfd` 与评审之后的 `b0fdf62`（都经作者许可），本仓库 `fc3b287` 与随后带测试、计划的那个提交。
-- 现在：阶段 2（census，13.3 第 2 条）。代码与测试 T13 已写、通过，已提交并推送（私有树 `cd4fefc`，作者：「可以提交」）；试跑过；代码评审、改动、短评与复查都已做完（13.3 第 2 条）；第一次运行在 cslh19 上做完（2026-12-08 00:25 UTC）：`loss` 214、`names` 1166、`changed` 885、`gain` 0；闸门 1 的加权倍数 1.06（13.3 第 2 条）。下一步：逐条分析 `loss`，修引擎的缺陷，再做第二次运行。census 的运行作者已全部许可（第 1 节第 22 条）。
+- 现在：阶段 2（census，13.3 第 2 条）。代码与测试 T13 已写、通过，已提交并推送（私有树 `cd4fefc`，作者：「可以提交」）；试跑过；代码评审、改动、短评与复查都已做完（13.3 第 2 条）；第一次运行在 cslh19 上做完（2026-12-08 00:25 UTC）：`loss` 214、`names` 1166、`changed` 885、`gain` 0；闸门 1 的加权倍数 1.06（13.3 第 2 条）。`loss` 的逐条分析做完、修法已定（13.3 第 2 条，第 1 节第 23 条）；复现测试已在未改的引擎上跑过并记录，预测成立；计划的设计各节已改好；引擎已修，测试全部通过，变异体全部被杀掉，代码评审与短的复评已做并照裁定改完；已提交并推送（私有树 `40b4be4`，本仓库随后的提交）；下一步：第二次运行（13.3 第 2 条）。census 的运行作者已全部许可（第 1 节第 22 条）。
 - feature 仓库已推送到 GitHub（`origin/main`，2026-12-06）；还没有在 MLML 里登记。
 本文档只写当前的设计、作者的决定、待定事项。讨论与评审的文件列在第 16 节。
 
@@ -24,7 +24,7 @@
   - **原版第二算法**：对整批 term 生成约束再求解；只在第一算法抛出 `COERCION_GEN_ERROR` 时才运行。
 - **新引擎**：第 7 节的推断。
 - **普通类型推断**：`Type_Infer_Context.infer_types`。本 feature 不改它的行为。
-- **batch**：一次 `Syntax.check_terms` 调用收到的全部 term（含每个被报告位置的一个 `TYPE` term）。
+- **batch**：一次 `Syntax.check_terms` 调用收到的全部 term（含每个被报告位置的一个 `TYPE` term，附在末尾）。
 - **parameter**：类型推断可以赋值的类型变量（`Type_Infer.is_paramT`）。
   - 求解状态里的每个类型都按当前的 substitution 来读：constraint 的一侧、变量的类型、type slot、obligation 的 `type(t)`、`?d`、`?r`、node 的类型。
   - 「一个类型里的 parameter」指：代入当前的 substitution 之后，出现在其中的未赋值 parameter。
@@ -33,12 +33,19 @@
   - 它是原版的 `full_graph` 的传递闭包。原版在声明 coercion 时保持 `full_graph` 封闭，但 theory merge 只取并集（4.3 第 9 条），所以引擎按 context 计算闭包并缓存（第 6 节）。
   - 它的 **weakly connected part**：忽略边的方向后的连通块。
 - **subtype constraint** `T <: U`：一个类型为 `T` 的 term 站在期望 `U` 的位置；`T ≠ U` 时那里要插 coercion。
-- **position constraint**：parser 为了报告位置而放的 `_type_constraint_`。包在标识符外面时类型是一个 parameter；包在 abstraction 外面时类型是两个 parameter 之间的函数类型。
+- **position constraint**：parser 为了报告位置而放的 `_type_constraint_`。
+  - `Syntax_Phases.check_terms` 先把每个被报告的位置换成一个新的 parameter（`Type_Infer_Context.prepare_positions`），再在 batch 末尾为每个位置附一个 `TYPE` term。
+  - 包在标识符外面时，它的类型是末尾那一串 `TYPE(?p)` 里的一个 parameter `?p`；包在 abstraction 外面时，是定义域为这样一个 parameter、值域为 dummy type 的函数类型。
+  - 「末尾那一串」只算 batch 最后那些连续的、参数是 parameter 的 `TYPE` term；调用者自己放在前面的 `TYPE` term（`Expression` 的实例化就这样做）不算。
   - 分隔符的位置被报告时（在 theory 里是这样；读 ML 字符串时不是），它还包在「记号里带分隔符的 mixfix 常量」外面，类型是一个 parameter：在 theory 里 `x # xs` 是 `C[?p](Cons) $ x $ xs`。
   - 包在标识符外面的那个总是有，读 ML 字符串时也有。
-- **written constraint**：来自用户所写类型的 `_type_constraint_`。
+- **dummy type**：Isabelle 里写作 `_` 的类型，意思是「任意类型」：`dummyT`（`Type ("dummy", [])`），带 sort 的 `_::S` 是 `TFree ("'_dummy_", S)`（`Type_Infer.anyT S`）。
+  - parser 给写了类型的 binder `λx::T. b` 包的 constraint 是 `T ⇒ dummyT`，值域就是 dummy type。
+  - `prepare` 把每个 dummy type 换成一个新的 parameter。本方案说「来自 dummy type 的 parameter」，指这样换来的 parameter。
+- **written constraint**：不是 position constraint、类型也不是 dummy type 的 `_type_constraint_`：用户写的类型，或工具加的期望类型（如 `[of]`、`[where]`、locale 实例经 `Type_Infer.paramify_vars` 把定理变量的类型变成的 parameter）。
 - **type slot**：`Abs (x, T, b)` 里的 `T`。
-- **没有声明类型的变量**：`Proof_Context.def_type` 查不到类型的 free 或 schematic 变量，或者 binder 上没写类型的 bound 变量。
+- **没有声明类型的变量**：`Proof_Context.def_type` 查不到类型、或查到的是 dummy type 的 free 或 schematic 变量，或者 binder 上没写类型的 bound 变量。
+  - 查到 dummy type 的，是固定时没写类型、要随后面的文本一起定类型的变量（`lemma fixes n shows …` 的 `n`、`obtain`、`for`）。
 - **没有写类型的变量**：没有声明类型，并且它的任何一次出现上也没写类型的变量。
 - **变量的 parameter**：代入当前的 substitution 之后，出现在 free 变量的类型里、不是 term binding 的 schematic 变量的类型里、或某个 abstraction 的 type slot 里的未赋值 parameter。
   - 例：F5 赋值 `?ns := ?a list` 之后，`?a` 就是变量的 parameter。
@@ -151,6 +158,25 @@
     - 理由：`make-patches` 取 base tag 到 HEAD 的差，分支上的任何提交都会进发布的补丁；先提交、发布前再撤销要靠人记得；另建一个分支要作者下令。
     - 会话说「census 的每一次运行仍要你下令」，他答「全部提前批准了」。
     - 会话的理解：10.3 列的各次运行（第一次、第二次，以及 TR3 在改写后的树上的重复运行）都已许可；只限会话 coercion 自己，subagent 不跑；每次照第 17 条的做法（先看机器是否空闲，跑在具名的 systemd scope 里，跑完确认没有留下 prover）。
+    - census 的代码可以提交（2026-12-08，「可以提交」）：已提交并推送（13.3 第 2 条）。
+23. **`loss` 分析之后要定的四件事交给一个 Fable agent 决定**（2026-12-08 01:20 UTC 前后）。
+    - 会话报了四件：instantiation constraint 被当作 position constraint 的修法（7.3、第 0 节）；等待中的 operator 选不到类型的修法（7.6）；P7 的缺口里加「上下界同一个 head」的 forced step；可否 build 一个只为复现而建的 session。他答「全都交给 a Fable agent 决定」。
+    - 第五件随后也交给它（他答「也交给那个 Fable agent 决定」）：没写类型的定义左边的参数是否取被定义常量所声明的类型。依据是第一次运行的 885 条 `changed` 里有 34 条（`definition` 27、`fun` 6、`function` 1）的新读法在定义左边的参数上插了 coercion（MLML 的 `stage2/loss_analysis/definition_lhs_changed.txt`）；第 9 节只测了参数写了类型的写法。
+    - 那个 agent 的决定照作者的决定对待，写进这一条。全文在 MLML 的 `stage2/loss_analysis/fable_rulings.md`，各节要改的文字以它为准；它所依据的几处代码会话核过。
+    - 第一件，采纳，判据改了：加在一个 term 上的类型是 coercion 的目标，不论是用户写的还是工具加的（如 `[of]` 经 `paramify_vars` 加的 parameter）；只有两种例外读成等式：position constraint（它的 parameter 在 batch 末尾那串 `TYPE` term 里），和类型是 dummy type 的标注（`_` 即 `dummyT`，`_::S` 即 `'_dummy_`，含 typed binder 由 Isabelle 补的值域）；deferred node 的 kind 在 decided term 里第一次写出的 parameter 也当作 dummy type。
+      - 说法是作者定的（2026-12-08，「按你建议来，不造这个词」）：Fable 起的新词 given parameter（「batch 交来时已有、又不是 position parameter 的 parameter」）不用；第 0 节只把 position constraint 的定义写准，并加 Isabelle 自己的 dummy type。读法与 Fable 的规则相同。会话提的「不在 `TYPE` term 里就当所写类型」被否：`Expression` 自己在 batch 前面放 `TYPE` term，typed binder 的值域与 `anyT` 的约束会变成 insertion point，还违背草案 4.2 第 4 条。abstraction 用 binder 规则。`(t :: _::field)` 仍是等式。`declared` 的代码偏离（不把 `dummyT` 算作声明了类型）同一次改。T11 重录，变了的读法逐条报告。
+    - 第二件，目标采纳、做法改了：不改「等待」；把「再没有别的可走时」第 2 步的默认换成在等待的 obligation 的 `type(t)` 之间做一轮 C1–C3（只取不出现在任何等待 obligation 的 `?d`、`?r` 里的那些，不看「不在 waiting part 里」这个条件）；一个也选不出时才全部默认成函数。会话提的「`type(t)` 不算等待」被否：它会改变今天读对的 `h ∈ Hs ∧ h M ∧ M A = 0`，也违背 `Coercion_Prototype_R5_Waiting.thy` 的最后一段；L067 也修不好。删去 7.6 那一步里「实际上只有自指的 operator 会走到这里」，改写 P7 的 operator 一句。
+    - 第三件，照会话的建议采纳：新增 forced step F8，`C(As) <: ?x` 与 `?x <: C(Bs)`（直接的界，head 相同）时 `?x := C(新 parameter)`，再对两边做 F2；在 fit trial 里也跑，计入 7.4 的个数防护。经 parameter 链的版本与改 G 都不在这一轮。7.6「为什么是这个次序」里「一个 parameter 的取值只依赖它 below 的取值」限定为不带类型参数的 head。第二次运行后把剩下的 E2、E3、E4 量出来报作者，再谈改 G。
+    - 第四件：不 build 临时 session。复现文本写成 `Coercion_Tests` 里的测试，先在未改的引擎上跑、记录，对照预测；预测对了再改计划，再改代码；某件的预测不对，那件的计划先不改，查明再说。
+    - 第五件，采纳，按一条一般原则：定义方程的左边是 pattern，pattern 上不插 coercion。`Specification.prep_spec_open` 与 `Specification.prep_specs` 在检查命题的 context 里记下被定义的变量（Pure 的一个 context datum，只放在交给 `check_props` 的 context 上）；引擎在 batch 的每个成员里剥掉开头的 `⋀`、`⟹` 前提和 object logic 的 judgment，结论是 `c a1 … an` 而 `a1` 是被定义的变量或以它为 head 的应用时，`a1` 是 pattern：`c` 在 `a1` 处的 operand 约束是等式，`a1` 里面处处不许 coercion。参数类型变小而左边没有 coercion 的（`ok_fun_72`）留给 TR3。不覆盖 locale 的 `defines`、`axiomatization`、`primcorec` 的 destructor 形式、`fixrec`。
+      - 那条 context 数据的名字和位置是作者定的（2026-12-09，「接受」）：一个 `Proof_Data`，放在 `src/Pure/Isar/specification.ML`，引擎用 `Specification.specified_vars : Proof.context -> string list` 读它，返回正在被定义的变量的名字，不在这两个入口里时为空。
+    - Fable 提到 `contrib/concept/concept_instance.ML` 加的类型标注在新引擎下会插 coercion；那与原版今天相同，会话决定不通知 concept 会话（作者交会话自决）。
+24. **修法做完之后：会话自主运行；提交时的十个新文件全部批准**（2026-12-09）。
+    - 会话报了修法、测试与变异检查的结果，说先评审再提交，提交有十个新文件要批准。他答「请你自主运行，有问题时需要问我时才停下来」「全部批准」。
+    - 会话的理解：评审、照评审改、提交并推送、第二次运行，都由会话照计划往下做；只在有要作者定的事时停下来问。
+25. **`inductive` 的 `for` 参数不算正在被定义的变量**（2026-12-09，评审 `stage2/review3/judge.md` 之后）。
+    - `inductive`（与 `inductive_set`）把要定义的谓词和 `for` 参数一起交给 `Specification.read_multi_specs`，于是 `for` 参数也进了 `specified_vars`，第五件的规则在 `inductive_set` 的规则里起作用（T15：`f n00 ∈ loss_s f` 报错，原版读得出）。
+    - 会话照评审的裁定建议：`Specification` 加读入函数 `read_multi_specs_for`（与 `read_multi_specs` 一样读、返回一样的形状，分开接收要定义的变量与同时固定的参数，只有前者进 `specified_vars`），`src/HOL/Tools/inductive.ML` 改一行调用它；补丁因此多一个文件。他答「同意」。
 
 ## 2. 会话按授权所作的决定
 
@@ -526,8 +552,9 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 
    2b. **写在没有声明类型的变量上的类型**。带着作用域里的 binder 走一遍。
    - 范围：每个没有声明类型的 free 或 schematic 变量，以及每个**不由 binder 定类型**的 abstraction。
-     - 一个 abstraction 由 binder 定类型，是指：有一个 written constraint 包着它（直接地，或隔着类型是 parameter 或「两个 parameter 之间的函数类型」的 constraint），其类型是定义域不是 parameter 的函数类型。
-   - 对每个这样的变量收集它各次出现上所写的类型：每个 written constraint 的类型 `W`（`W` 不是 parameter），只要去掉类型为 parameter 的 constraint 之后，它的 operand 就是这个变量（或那个 abstraction 的 `Bound`）。
+     - 一个 abstraction 由 binder 定类型，是指：有一个 written constraint 包着它（直接地，或隔着 position constraint 和类型是 dummy type 的 constraint），其类型是函数类型，定义域不是来自 dummy type 的 parameter。
+   - 对每个这样的变量收集它各次出现上所写的类型：每个 written constraint 的类型 `W`，只要去掉 position constraint 和类型是 dummy type 的 constraint 之后，它的 operand 就是这个变量（或那个 abstraction 的 `Bound`）。
+     - `W` 可以是工具加的 parameter：`dvd_def[of y x]`（`y` 没声明）里 `y` 取 `[of]` 给的那个 parameter，与 `x` 同类型。
    - **相同的所写类型合并**（作为 prepare 之后的类型相等）。只剩一个时，把变量的 parameter（或 abstraction 的 type slot）与它 unify；不做试探。
    - 有几个不同的 `W1, …, Wd` 时，候选是这样的 `Wi`：对每个 `j ≠ i`，在一个试探状态上对 `Wi <: Wj` 运行 forced step 不冲突。把 parameter 与每个候选 unify。
      - 没有候选，或候选之间不能 unify：报错 E0，指出其中两个所写的类型。
@@ -554,10 +581,10 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 | `Bound i` | 它的 binder 的 type slot | 无 |
 | `Abs (x, S, b)` | `S ⇒ B`，`B` 是 `b` 的类型 | 自身不生成 |
 | `C $ u`，`C = _type_constraint_ :: A ⇒ A`，`u` 是已声明类型的 free 或 schematic 变量（`prepare` 把声明的类型放在直接包着它的这个 constraint 上） | `A` | 等式 `type(u) = A` |
-| `C $ u`，`C = _type_constraint_ :: A ⇒ A`，`A` 是 parameter | `A` | 等式 `type(u) = A` |
-| 同上，`A = A1 ⇒ A2` 且 `A1`、`A2` 都是 parameter，`u` 是 abstraction（直接地，或隔着这两行的 constraint） | `A` | 等式 `type(u) = A` |
-| 同上，`A = A1 ⇒ A2` 不属于上一行，`u` 是 abstraction `Abs (x, S, b)`（直接地，或隔着上两行的 constraint） | `A` | **binder 规则**：等式 `S = A1`；`A2` 是 parameter 时等式 `type(b) = A2`，否则 subtype `type(b) <: A2`，insertion point 是「该 abstraction 的 body」。夹在中间的那些 constraint 不按自己的行生成；它们各自的类型与 `A`（abstraction 在插入之后的类型）unify |
-| 同上，其余的 `A` | `A` | subtype `type(u) <: A`，insertion point 是「`C` 的 operand」。写在一个 term 上的类型是 coercion 的目标 |
+| `C $ u`，`C = _type_constraint_ :: A ⇒ A`，`A` 是 position constraint 的 parameter，或来自 dummy type 的 parameter | `A` | 等式 `type(u) = A` |
+| 同上，`A = A1 ⇒ A2`，`A1`、`A2` 各是 position constraint 的或来自 dummy type 的 parameter，`u` 是 abstraction（直接地，或隔着这两行的 constraint） | `A` | 等式 `type(u) = A` |
+| 同上，`A = A1 ⇒ A2` 不属于上一行，`u` 是 abstraction `Abs (x, S, b)`（直接地，或隔着上两行的 constraint） | `A` | **binder 规则**：等式 `S = A1`；`A2` 是来自 dummy type 的 parameter 时等式 `type(b) = A2`，否则（带 head 的类型、固定类型变量、别的 parameter）subtype `type(b) <: A2`，insertion point 是「该 abstraction 的 body」。夹在中间的那些 constraint 不按自己的行生成；它们各自的类型与 `A`（abstraction 在插入之后的类型）unify |
+| 同上，其余的 `A`（带 head 的类型、固定类型变量、别的 parameter） | `A` | subtype `type(u) <: A`，insertion point 是「`C` 的 operand」。加在一个 term 上的类型是 coercion 的目标，不论是用户写的还是工具加的 |
 | `t $ u`（不是 constraint） | 新的 `?r` | **operator**：coercion graph 没有指向 `fun` 的边时，等式 `type(t) = ?d ⇒ ?r`；否则是 `(type(t), ?d, ?r)` 上的 operator obligation。**operand**：该处允许 coercion 时 subtype `type(u) <: ?d`，insertion point 是「这个应用的 operand」；否则是等式 |
 
 说明：
@@ -571,7 +598,21 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
   - 外层所写类型与 abstraction 之间如果还隔着一个 written constraint，规则到此为止：`((λH :: 'a mon. b) :: 'a grp ⇒ bool)` 里，内层的定 type slot，外层的是普通的目标。
 - 带类型的 `case` pattern 把类型带了两次（`case_abs` 里的 binder 上，`case_elem` 里的 pattern 上），两处都禁止 coercion，都成为等式。
 - `(x :: _ ⇒ _)` 包着非 abstraction 时属于「其余的 `A`」一行：是 coercion 的目标；`x` 没有声明类型时，步骤 2b 使 `x` 成为函数。
-- **insertion point 一共四种**：允许 coercion 的 operand；written constraint 的 operand；所写函数类型的值域不是 parameter 时，其下 abstraction 的 body；类型得到非 `fun` 的 head 的 operator（F7）。
+- **工具加的期望类型**：`[of]`、`[where]`、`rule_tac` 一族（`Rule_Insts.read_terms`）、locale 实例（`Expression`）、Eisbach 把每个实例包在一个 constraint 里，类型是定理变量（或 locale 参数）的类型经 `Type_Infer.paramify_vars` 变成的 parameter；同一个类型变量上的实例共用这个 parameter，它保留类型变量的 sort。
+  - 这样的 constraint 属于「其余的 `A`」一行（包着 abstraction 时走 binder 规则）：`p :: nat`、`x :: int` 时 `dvd_def[of p x]` 得 `nat <: ?'a`、`int <: ?'a`，C1 给 `?'a` 取 `int`，读成 `int p dvd x`。
+  - 所以读法不随定理怎样写而变：定理变量的类型是 `'a`、`nat ⇒ 'a` 还是 `int`，都按同一条规则。
+  - 用户写的 `(t :: _::S)` 的类型是 dummy type，仍是等式：`p :: nat` 时 `(p :: _::field) = c` 报 sort 的错（原版读成 `real p = c`）。
+- **定义方程的左边是 pattern，pattern 上不插 coercion**。
+  - `Specification.prep_spec_open`（`definition`、`abbreviation`）与 `Specification.prep_specs`（`fun`、`function`、`primrec`、`primcorec`、`partial_function`、`inductive` 等）在交给类型检查的 context 里记下正在被定义的变量；引擎用 `Specification.specified_vars` 读它。这条数据不随它们返回的 context 带出去。
+  - 这样一个 batch 的每个成员里，**结论**是去掉开头的 `⋀`、`⟹` 的前提和 object logic 的 judgment（`Object_Logic`）之后剩下的部分；constraint 看穿。
+  - 结论是应用 `c a1 … an`，而 `a1` 是正在被定义的变量或以它为 head 的应用时，`a1` 是这个成员的 pattern：`c` 在 `a1` 处的 operand 是等式，`a1` 内部每个位置都禁止 coercion。
+  - 所以左边的参数取被定义常量所声明的参数类型，引擎从不改动定义方程的左边：`definition f :: "real ⇒ real" where "f x = x + c0"` 读成 `f x = x + real c0`。
+  - 只看位置，不认常量的名字（第 1 节第 13 条、第 2 节第 14 条）：`≡` 与 `=` 一样。
+  - `inductive` 的规则里不起作用：结论的 head 是被定义的谓词本身，`a1` 不是被定义的谓词；`inductive_set` 的结论的 head 是 `Set.member`，`a1` 是元素，也不是被定义的集合。
+  - 为此 `for` 参数不算正在被定义的变量：`inductive` 经 `Specification.read_multi_specs_for` 分开交出要定义的谓词与 `for` 参数，只有前者进 `specified_vars`（第 1 节第 25 条）。
+  - lemma 里同样的文字照旧（`fixes f :: "real ⇒ real" shows "f x = x + c0"` 读成 `f (real x) = real (x + c0)`）：读 lemma 时没有这条数据。
+  - 不覆盖：locale 的 `defines`、`axiomatization`（另有读法）；`primcorec` 的 destructor 形式（`sel (f x) = …`）；`fixrec`（左边在 `Rep_cfun` 之下）。没写类型的常量的参数类型照旧由用处定（如 `ok_fun_72`，留给 TR3）。
+- **insertion point 一共四种**：允许 coercion 的 operand；written constraint 的 operand；所写函数类型的值域不是来自 dummy type 的 parameter 时，其下 abstraction 的 body；类型得到非 `fun` 的 head 的 operator（F7）。
 
 ### 7.4 防护
 
@@ -586,7 +627,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 
 **worklist 重新检查什么**：parameter `?y` 被赋值为类型 `T` 之后，只把此后可能有 forced step 适用的 constraint 放回 worklist：
 - `?y` 的 constraint 里另一侧带 head 或是固定类型变量的；
-- 到另一个 parameter 的 constraint，只在 F5 可能触发的方向上（没有边指向 `T` 的 head 时的 `?q <: ?y`；没有边从它出去时的 `?y <: ?p`）；
+- `T` 带 head 时，到另一个 parameter 的全部 constraint：F5 可能对它触发（没有边指向 `T` 的 head 时的 `?q <: ?y`；没有边从它出去时的 `?y <: ?p`），F8 可能对另一个 parameter 触发（它现在有了一个以 `T` 的 head 为 head 的直接的界）；
 - `T` 是固定类型变量或 parameter 时，`?y` 的全部 constraint；
 - `?y` 上的 operator obligation。
 - deferred node 不在 worklist 上：给 `?y` 赋值的那一项日志，使类型里含 `?y` 的 node 在下一个不动点被拿来检查（7.6、11.4）。
@@ -631,6 +672,12 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
   - head `C ≠ fun` 且有边 `C → fun`：subtype `type(t) <: ?d ⇒ ?r`，insertion point 是「这个 operator」（然后 F3）；
   - 固定类型变量：E0；
   - 别的 head：E1（「operator not of function type」）。
+- **F8** `C(As) <: ?x` 与 `?x <: C(Bs)` 都是剩余的 constraint（`?x` 两侧的界直接是同一个 head `C`）：`?x := C(新 parameter)`，参数的 sort 同 F5；然后对两边 F2。
+  - 每种读法都这样做：`?x` 的 head 在 `C` 之上又在 `C` 之下，而封闭的 coercion graph 没有环（第 6 节）。
+  - 只看 `?x` 自己的 constraint，同 F5，所以在 fit trial 里也运行，也计入 7.4 的个数防护。
+  - 经一串 parameter 才连上的界（`C(As) <: ?y <: ?x <: C(Bs)`）不在内：那要可达性，forced step 在 fit trial 里没有它，属于改 G 的工作（P7）。
+  - worklist：一条 constraint 一侧是 `?x`、另一侧带 head 时（进入时，或变成这个样子时），为 `?x` 检查 F8。
+  - 例：`R, P :: complex mat`，`Re (trace (R * P)) = trace (R * P)`：`*` 的实例 `?t` 有 `complex mat <: ?t <: ?u mat`，F8 给 `?t` 取 `mat`，F2 得 `?u = complex`；然后 C1 给 `=` 取 `complex`，读成 `complex_of_real (Re …) = trace …`。
 
 ### 7.6 choice step
 
@@ -653,7 +700,14 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 - **C3，其余的，从上往下取最大类型**。选出不在 waiting part 里、有 typed upper bound、并且 below 没有未赋值 parameter 的那些 parameter（数字、`[]`、`id` 这类常量的实例）。取最大值；同时赋值；forced step；回到 C1。
 - **再没有别的可走时**（C1 到 C3 在各处都选不出），按这个次序：
   1. 还有未决的 node：一个 final round（11.5）；然后回到 forced step。
-  2. 还有等待的 operator obligation：全部同时取 `type(t) = ?d ⇒ ?r`；forced step；回到 C1。实际上只有自指的 operator 会走到这里。
+  2. 还有等待的 operator obligation：在它们的 `type(t)` 之间做一轮 choice step。
+     - 候选是那些不出现在任何等待中的 obligation 的 `?d`、`?r` 里的 `type(t)`。
+     - C1、C2、C3 照上面的条件在候选里选，只是不看「不在 waiting part 里」这一条；三步里第一个选出候选的那一步把它选中的全部赋值，取值与报错同普通的一轮；obligation 给的 typed upper bound `fun` 照常算。然后 forced step，回到 C1。
+     - 只有 obligation 给的 `fun` 这一个 typed bound 的候选取 `fun`，F7 把它与 `?d ⇒ ?r` unify：这正是原来的默认的结果。
+     - 一个候选也选不出时，全部等待中的 obligation 同时取 `type(t) = ?d ⇒ ?r`；forced step；回到 C1。
+     - 例：`A ∈ sets M ⟹ M A = 0`（`M`、`A` 没写类型，`emeasure` 是到 `fun` 的 coercion，`measure_pmf` 是到 `measure` 的 coercion）：`?M <: ?y measure`、`?A <: ?y set`，`?y` 把 `?M` 连进等待的 part。这一轮里 C2 从 `?M` 的上界 `measure` 与 `fun` 选出 `measure`，F7 经 `emeasure` 解决 obligation，读成 `emeasure M A = 0`。
+     - 这一步只在原来要用默认的地方才走，所以不走默认就能读出的文本读法不变。
+     - 两个版本都用一次 G 的扫描来选这一轮（同 T14 (c) 的 `rounds_by_sweep` 模式）：只有一份实现。不看等待标记的就绪条件本可以从增量版本维护的数据读出，但每轮仍要读每个等待中的 obligation，省不掉对 k 轮的那个因子；这一步很少走到（P11）。
   3. **C4**：剩下的 parameter 都没有 typed bound；把 G 的每个 weakly connected part 各自 unify（原版的 `unify_params`）。
 
 **取值**。对选中的、sort 为 `S` 的 parameter `?x`，**候选 head** `h` 满足：
@@ -682,7 +736,8 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 **为什么是这个次序**：
 - C1 先于 C2：一个有带类型操作数的常量实例（`=`、`≤`、`+`、`insert`）先取能容下这些操作数的最小类型，然后它 below 的变量才定类型；变量随后取它所有上界（包括这些实例）之下的最大类型。
   - 所以与一个有类型的 term 比较的变量，最多取到那个 term 的类型，不论比较写成 `=`、`≤`、`x ∈ {n}` 还是 `x ∈ A`；coercion 落在变量自己的用处（`sqrt (real x)`），打印出来看得见。
-- 极小的 parameter 先做、并且一轮同时做：一个 parameter 的取值只依赖它 below 的取值，所以选中的那些之间没有先后问题。逐个赋值需要一个次序：按文本的次序，读法就依赖合取项的顺序；按别的次序，就是打破平局。
+- 极小的 parameter 先做、并且一轮同时做：对不带类型参数的 head，一个 parameter 的取值只依赖它 below 的取值，所以选中的那些之间没有先后问题。
+  - 对带类型参数的 head 这不成立：经一个 invariant 的类型参数，取值可以依赖藏在带 head 的界里面的 parameter，而 G 看不到它（P7 的缺口，F8 只补直接的界）。逐个赋值需要一个次序：按文本的次序，读法就依赖合取项的顺序；按别的次序，就是打破平局。
   - 例：逐个赋值时，`x = q ∧ x = r`（例 9）读成 `x :: rat`，`x = r ∧ x = q` 读成 `x :: real`；`M = A1 ∧ M = A2`（第 9 节）同样把 `M` 定成先出现的那个 `Ai` 的类型。
 - C2 先于 C3：没有下界的常量实例不能在它所服务的变量定下来之前把类型往上推。这是性质 P6 成立的原因。
 
@@ -869,7 +924,10 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
     - 现在判定 fit 的，之后可能因为某个 invariant 参数被后面的步骤定下而不 fit；不回溯。
     - fit trial 相互影响的同时选择：任何顺序下都是 E4。
     - 兄弟 view 共用一个没写类型的变量（`H = G ∧ H = R`）：E4。
-  - **operator**：类型未定的 operator 等待；只有自指的 operator 才取默认「它是函数」。
+    - F8 补上直接的界（`C(As) <: ?x <: C(Bs)`）；经一串 parameter 才连上的、只有一侧带 head 的，仍是上面的缺口。
+    - 规模（第一次 census，13.3 第 2 条）：214 条 `loss` 里 59 条出自这里，多为矩阵（`mat`）；其中 38 条给变量写上类型也读不出，用户要写出 coercion。F8 之后剩下多少，第二次运行后量出来报作者，再谈改 G。
+    - 这里的报错不建议用户给变量写类型，当每个变量都已有类型时（第 12 节）。
+  - **operator**：类型未定的 operator 等待。再没有别的可走时，它的类型从它自己的 typed bound 里选，obligation 给的 `fun` 也算（7.6「再没有别的可走时」第 2 步）；只有选不出时（它的类型是另一个等待中的 operator 的结果，或它下面有未赋值的 parameter 挡着）才取「它是函数」。
   - 不满足条件的地方引擎报错；它从不搜索。
 - **P8 终止**。由 7.4 的个数防护保证：不创建 parameter 的一段过程不可能无限进行。
   - F1 和 F2 使 constraint 变小；F4、F6 和 unification 给 parameter 赋值或把它们合并；带 sort 的 unification 只在严格扩大一个 sort 时才创建 parameter；每个 obligation 只解决一次；每个 choice step 都给一个 parameter 赋值；每个 final round 要么决定一个 node，要么以报错告终。
@@ -888,8 +946,9 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
     - 一个 parameter 只被赋成带 head 的类型一次，所以这些「碰到」总共 O(E + S)，另加合并造成的重新进入（见下）。
   - 可能超过这个上界的项，各有各的条件：
     - 合并赋值冲突的一轮最多花 1 +（选中的 parameter 数 × 候选数）次试探。它只发生在最小（最大）候选不 fit、或这一轮的选择互相冲突的地方；各次试探之间重复的工作超出常数倍，只会经由一个被许多 constraint 共用的 parameter，而只有没写类型的变量才有这样的 parameter。
-      - 重复的是：这个 parameter 在每次试探里被赋值时，把它的每条 constraint 看一眼（7.5），并更新「哪个 parameter 出现在哪些 constraint 里」的索引；各花它的 constraint 条数那么多。
-      - 例（13.4 的族 11，实测）：`M = A1 ∧ … ∧ M = AN`，`M` 没写类型，一轮冲突，N 次单个试探，每次都给 `M` 赋值：这两项是 Θ(N²)（N = 100 时约 4.4 万与 5.2 万，N = 1000 时约 404 万与 502 万），别的计数都是线性的。
+      - 重复的是：这个 parameter 在每次试探里被赋值时，把它的每条 constraint 看一眼（7.5），并更新「哪个 parameter 出现在哪些 constraint 里」的索引与 F8 的索引（每看一条直接的带 head 的界，登记一次）；各花它的 constraint 条数那么多。
+      - 例（13.4 的族 11，实测）：`M = A1 ∧ … ∧ M = AN`，`M` 没写类型，一轮冲突，N 次单个试探，每次都给 `M` 赋值：这两项是 Θ(N²)（「occurrence index 的更新」N = 100 时约 5.4 万、N = 1000 时约 504 万，其中 F8 的索引占 N² + N + 3；「worklist 规则看过的」约 5.2 万与 502 万），别的计数都是线性的。
+    - 再没有别的可走时，在等待的 operator 的类型之间做的一轮（7.6）：每轮把整个状态扫一遍（两个版本都是）。这样的轮只沿一条互相挡着的等待 operator 的链一轮接一轮，互不相干的在同一轮里；k 轮连续花 Θ(k × 状态的大小)，不加维护的数据就没有对 k 线性的做法。没有族量它；扫描读过的量照常计数。
     - 条件 3 每轮花「这一轮各 region 的并」乘以其中不同的 (sort, head set) 对的个数，后者不超过 batch 里的 sort 数乘以 H。一个 parameter 在好几轮里被走到，只会经由一个被许多 constraint 共用的 parameter。
     - 步骤 2b：一个变量上 d 个不同的所写类型要 d² 个试探 constraint（含 `_` 的所写类型每次出现各算一个）。
     - F6：与拓扑序一致的进入每条 O(1)；一个 part 里 m 次进入总共 O(m^{3/2})。m 把合并造成的进入也算在内。
@@ -908,7 +967,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
       - 在把两个深度为 d 的类型逐层拆开的 F2 上（`xs = ys`，`xs :: nat list … list`，`ys :: real list … list`），这是 Θ(d²)，步数是 Θ(d)。
       - T14 (a) 数它（「读过的类型节点」）；13.4 各族的类型深度有界，它随 constraint 的条数增长。
     - 等待：第一个不动点扫一遍；此后把 7.6 要重新扫的每个 part 扫一遍（都是等待的或刚开始等待的 part）。它超过上界，只在许多不在同一轮的事件碰到同一个大 part 的时候；这需要一串类型是 parameter 的 operator 共用一个没写类型的变量（有到 `fun` 的 coercion 时的 `h y y … y`：Θ(N²)）。
-    - deferred node：一个不动点花在 node 上的，是这次应用日志碰到的 node 的个数（7.6 的索引）；另在结束时、每个 final round 之前、等待的 operator 取函数类型之前，各把 node 的表过一遍。
+    - deferred node：一个不动点花在 node 上的，是这次应用日志碰到的 node 的个数（7.6 的索引）；另在结束时、每个 final round 之前、在等待的 operator 的类型之间做一轮之前和取默认之前，各把 node 的表过一遍。
       - 每个 final round 解一个副本，花整个状态的大小。final round 的次数由 kind 的策略定：一次回答全部未决的 node 时是 1；每轮只回答一个时，k 个要在 final round 里决定的组就是 k 个副本，Θ(k · 状态的大小)。
       - 没有量过的一项：判断一个 parameter 是不是 waiting root，要读类型里含它的各个未决 node。一个 parameter 出现在许多 node 的 operand 类型里、它所在的 part 又被许多次事件重新扫时，这一项可能超过线性。
       - 一个决定所生成的应用，按生成阶段的方向 unify（同 binder 规则），不按 7.6 的合并方向。
@@ -954,6 +1013,11 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 | `(x::real) = 2 ∧ x ≤ card A` / 对调，CM | `x :: real` / `x :: nat` | 都是 `x :: real`，`x ≤ real (card A)` |
 | `(xs :: real list) ≠ [] ∧ hd xs ≤ card A`，CM | `xs :: real list` | 相同 |
 | `definition f :: "real ⇒ real" where "f (x::real) = x + c0"`（`c0 :: nat`），CM | `f x = x + real c0` | 相同 |
+| `definition f :: "real ⇒ real" where "f x = x + c0"`（`c0 :: nat`），CM | `f x = x + real c0` | 相同（定义的左边是 pattern，7.3） |
+| `lemma fixes f :: "real ⇒ real" shows "f x = x + c0"`（`c0 :: nat`），CM | `f x = x + real c0` | `f (real x) = real (x + c0)`，`x :: nat`（7.6；读 lemma 时左边不是 pattern） |
+| `dvd_def[of p x]`（`p :: nat`，`x :: int`），CM | `int p dvd x = (∃k. x = int p * k)` | 相同（工具加的期望类型是 coercion 的目标，7.3） |
+| `divide_self[of p]`（`p :: nat`），CM | `real p ≠ 0 ⟹ real p / real p = 1` | 相同 |
+| `(p :: _::field) = c`（`p :: nat`，`c :: real`），CM | `real p = c` | 报错：`nat` 不属于 `field`（dummy type 的 constraint 是等式） |
 | `(y::int)^2 mod (p::nat) = 0 ⟹ even (p::int) ⟹ y < p`，两种顺序，CM | `p :: nat`，`int p` | 相同 |
 | `n < length xs ∧ (n::real) / 2 < 1`，CM | `n :: nat`，`real n / 2 < 1` | `n :: real`，`n < real (length xs)` |
 | `(k::int) < length xs ⟹ xs ! k = y`，CM | `k :: nat`，`int k < int (length xs)` | E1，在 `xs ! k`：没有从 `int` 到 `nat` 的 coercion |
@@ -962,6 +1026,10 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 | `map (λH :: 'a mon. units H = {}) Gs`（`Gs :: 'a grp list`），CM | `map (λH. units H = {}) (map g2m Gs)`，`H :: 'a mon` | `map (λH. units (g2m H) = {}) Gs`，`H :: 'a grp` |
 | `∀M∈Ms. M A = 0 ⟶ M = N`（`em` 是到 `fun` 的 coercion） | `∀x∈Ms. em x A = 0 ⟶ em x = em N` | `∀M∈Ms. em M A = 0 ⟶ M = N` |
 | `M A = 0 ∧ M ∈ Ms` / 对调，`M` 没声明 | 报错 / `em M A` | 都是 `em M A = 0 ∧ M ∈ Ms` |
+| `mrel M A ∧ M A = 0`（`mrel :: 'a msr ⇒ 'a set ⇒ bool`；`em`、`pm2m :: 'a pm ⇒ 'a msr` 是 coercion；`M`、`A` 没声明） | `mrel M A ∧ em M A = 0` | 相同（7.6「再没有别的可走时」第 2 步） |
+| `h ∈ Hs ∧ h M ∧ M A = 0`（`Hs :: ('b msr ⇒ bool) set`，同上） | `h ∈ Hs ∧ h M ∧ em M A = 0` | 相同（不走第 2 步） |
+| `r = unbox (id b)`（`b :: complex box`，`r :: real`；`box` 有进出的 coercion） | `complex_of_real r = unbox (id b)` | 相同（F8） |
+| `r = unbox (id (id b))`（同上） | `complex_of_real r = unbox (id (id b))` | 报错（界经一串 parameter，F8 不管，P7） |
 | `map (λM. (M A, M)) Ms`（`Ms :: 'a msr list`） | `map (λM. (M A, M)) (map em Ms)` | `map (λM. (em M A, M)) Ms` |
 | `is_hom f ⟹ f (x * y) = f x * f y` / 前提与结论对调 | 读得出 / 报错 | 都读成 `hom_app f (x * y) = hom_app f x * hom_app f y` |
 | `f f`、`f (f, f)`、`x = [x]`（`f`、`x` 没声明），有到 `fun` 的 coercion | 报错 | E6；`x :: 'a` 已声明时 `x = [x]` 是 E0（F4） |
@@ -1266,6 +1334,7 @@ val add_node_kind: string -> node_kind -> Context.generic -> Context.generic;
 - **每个参数恰好用一次**，例外：一个 free 或 schematic 变量，它在 batch 与所选的 term 里的每次出现都是某个所选的 term 不用的参数（dot_syntax 的 payload）。
 - `t` 里写明的类型只有：常量上的任何类型（它的声明的实例）；`_type_constraint_` 上的一个 parameter；abstraction 的 slot 上的 `dummyT`、schematic 类型变量或 written parameter；schematic-变量 head 自己的类型（各处相同，其中的类型变量只有 written parameter 与 `TFree`）。free、schematic 变量上不写别的类型。
 - `t` 里的 parameter 与 `inst` 的参数里的 parameter 都是 written parameter；从 node 视图读到的类型（`typ`、`inst` 的回答、`args ()`）不写进 `t`、不交给 `inst`。
+- `t` 里 `_type_constraint_` 上的 parameter 按 7.3 读（第 1 节第 23 条）：在 prepare 那张表里已有的（batch 交来时就有，例如之前的检查写的），是 coercion 的目标；kind 在 `t` 里第一次写出、当场登记的，当作来自 dummy type 的 parameter，是等式（设计稿 4.2 的规则 4）。
 - `t` 里每个层号指的 binder 包住这个 head 的每个 node。
 - 一个 schematic-变量 head 有几个 node 时（在 batch 里或在所选的 term 里）：各 node 的参数相同（去掉用户写的类型约束与位置约束之后；外层 bound 变量写成层号），已决定的应用的定型在每个 node 处相同（其中没有来自规则 2 在该 node 处取的新实例的类型变量）。
 - 没有「每个 node 都在前一个的所选的 term 里找到」的无穷链。
@@ -1489,6 +1558,8 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 | `src/Pure/deferred_node.ML`（新，第 2 节第 20 条）；`src/Pure/ROOT.ML` 一行，紧接 `type_infer_context.ML` 加载它 | `decision`、`node`、`node_kind`、`add_node_kind`；与引擎共用的 node 部分（node 表、读所选的 term、写出 batch、node 视图、`examine_final` 与备忘、final round、许可比较、包含关系的标记）；`coercion_args` 许可的查询入口（由 HOL 填写）；E(C) 的写出；能处理 node 的推断（11.3，含 waiting index）；`reject_under_legacy` | 约 1100 行 |
 | `src/Pure/type_infer_context.ML` | 导出带 sort 的 unifier（报错文字用到时才生成；两个 parameter 之间赋哪一个作为参数）、那一遍 walk（冲突时的动作作为参数）、prepare 的表。行为与报错不变 | 约 +65 / −37 行 |
 | `src/Pure/Syntax/syntax_phases.ML` | stage 0 的标准检查改经能处理 node 的推断 | 1 行 |
+| `src/Pure/Isar/specification.ML` | 一个 `Proof_Data`：正在被定义的变量，`specified_vars` 读它；`prep_spec_open` 与 `prep_specs` 在交给类型检查的 context 上设它（7.3「定义方程的左边是 pattern」，第 1 节第 23 条）；`read_multi_specs_for`：分开接收要定义的变量与同时固定的参数（第 1 节第 25 条） | 约 25 行 |
+| `src/HOL/Tools/inductive.ML` | 读规则时用 `read_multi_specs_for`，`for` 参数不进 `specified_vars`（第 1 节第 25 条） | 1 行 |
 | `src/Doc/Isar_Ref/HOL_Specific.thy` | 手册 | 约 120 行 |
 | `NEWS` | 一条 | 约 20 行 |
 | `src/Pure/Isar/toplevel.ML:641` | 一个合取项，只在 census 运行期间打在工作区上（本仓库的 `census/toplevel.patch`），不提交，不进发布的补丁 | 1 行 |
@@ -1614,7 +1685,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
    - **现状（2026-12-08）**：代码已写，T13 与全部测试通过（MLML 的 `stage2/build/b6.log`，评审的改动之后 `b7.log` 到 `b10.log`）。
      - 试跑（Pure、`HOL`、`HOL-Library`，记录在 `/var/tmp/coercion-census/pilot1`）：42625 个 batch，420 个用了求解器；记录 26 条 `changed`、14 条 `names`、1 条 `loss`、没有 `gain`；推断部分的加权倍数 1.045。
      - 试跑之后改了两处：报错行去掉 PIDE 的 markup；类型不同的 free 变量写外部名。
-     - 那条 `loss`（`Transcendental.thy:6501`，`polynomial_product [of m a n b x]`）：原版给 `of` 的实例插 `int`，新引擎报 sort 的错。留到第一次运行之后与全部 `loss` 一起分析。
+     - 那条 `loss`（`Transcendental.thy:6501`，`polynomial_product [of m a n b x]`）：原版给 `of` 的实例插 `int`，新引擎报 sort 的错。原因已查明，是下面逐条分析里的第一种缺陷（记录 L068）。
      - 第一次运行的 A 部分（AFP 的全部 session 与两个 benchmark session，`-j 3 -o threads=4`，记录在 `/var/tmp/coercion-census/run1`）2026-12-07 10:36 UTC 开始；B 部分（本项目自己的 session）随后，记录写进新目录 `run1b`（A 部分失败而 B 部分需要的 session 会在 B 部分重 build，不与 A 部分的记录重复）；合并时每个 session 取最后写它的目录。
      - A 部分 11:10 UTC 前后被 Claude Code 在系统内存紧张时停掉（完成 17 个 session，没有失败；没有留下进程）。这一次的记录（`/var/tmp/coercion-census/run1`）作废。
      - 作者把并行数与防止被停交给会话，并说最好在 cslh19 上跑（CPU 更多：24 核、62 GB）。在 cslh19 上照 skill `isabelle-patch-feature` 3.1 第 4 步 clone 了本仓库、运行 `init.sh`（私有树在 `b0fdf62`）；census 的代码没有提交，把这边未提交的改动与 `census/toplevel.patch` 打在那边私有树的工作区上（三个文件的校验和与这边相同）。这边私有树的 `toplevel.ML` 补丁已撤下。
@@ -1631,8 +1702,37 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
        - 312 万个 batch，8.7 万个（2.79%）用了求解器。
        - 记录：`gain` 0、`loss` 214、`names` 1166、`changed` 885，在 550 个 theory 里。
        - 闸门 1（只算推断，是整个检查倍数的上界）：加权倍数 1.06（上限 1.2）；只看求解器的 batch，4.2 倍。求解器的 batch 里只有 3.7 万个的 T* 普通类型推断读得出，计时只取这些。
-       - `loss` 的报错：「no coercion from … to …」72 条，「Clash of types」38 条，一轮里选的类型冲突 32 条，没有共同的上界 10 条，没有一个类型适合变量的所有用处 18 条，sort 不满足（「No type arity nat :: field」等）30 条左右。每条要分清是设计里的报错还是引擎的缺陷；sort 不满足的那些看来是缺陷（条件 1 应当只给满足 sort 的候选）。
-     - 逐条分析（作者：「先启动 Opus agent team 来逐条分析 214 条 loss」，2026-12-08 00:35 UTC 前后）：Workflow `census-loss-analysis`（run `wf_72fbd4c2-e55`），8 个 Opus agent 按报错种类各看一块，一个 agent 跨块按原因归并；任务书、切块与清单在 MLML 的 `stage2/loss_analysis/`（`BRIEF.md`、`chunk_*.txt`、`manifest.json`）。结果要存成那里的文件，报作者；修引擎之前等他同意。
+       - `loss` 的报错：「no coercion from … to …」（E1）72 条，「Clash of types」（E0）38 条，unifier 的「No type arity … :: …」43 条，一轮里选的类型冲突（E4）32 条，没有共同的上界（E2）10 条，没有一个类型适合变量的所有用处（E3）19 条。
+     - 逐条分析（作者：「先启动 Opus agent team 来逐条分析 214 条 loss」，2026-12-08 00:35 UTC 前后）：Workflow `census-loss-analysis`（run `wf_72fbd4c2-e55`），8 个 Opus agent 按报错种类各看一块，一个 agent 跨块按原因归并；任务书、切块与清单在 MLML 的 `stage2/loss_analysis/`（`BRIEF.md`、`chunk_*.txt`、`manifest.json`）；结果也在那里：归并的报告 `synthesis.md`，各块的报告 `report_*.md`，逐条的分类 `records.json`。
+       - 214 条出自六个原因；每条里引擎都照计划做，缺陷都是设计上的。
+       - 工具加的期望类型被当作 position constraint（98 条，缺陷）：`Rule_Insts.read_terms`（`of`、`where`、`rule_tac` 一族）给每个实例包一个 `_type_constraint_`，类型是定理变量的类型变为 parameter；原来的 7.3 把类型是 parameter 的 constraint 都读成等式，于是实例上插不了 coercion（例：`fixes p :: nat and x :: int`，`dvd_def[of p x]` 报 E0）。
+       - operator 自己的类型在它等待的 part 里（47 条，缺陷）：没写类型的 operator（`A ∈ sets M ⟹ M A = 0` 里的 `M`）的类型与它的 operand 共用一个 parameter 时，它所在的 part 等待，choice step 选不到它，最后被默认成函数，与它的上界 `measure` 冲突（E1）；与「再没有别的可走时」第 2 步和 P7「只有自指的 operator 会走到这里」的说法不符。
+       - choice step 看不见带 head 的界里的 parameter（59 条，设计里的报错，P7 列出的已知缺口）：多为矩阵（`mat`）；其中 38 条给变量写上类型也读不出。
+       - 一个没声明类型的变量上写的类型（8 条，10.1 第 11 条第一款）、例 9 的情形（1 条）、definition 的参数由用处定类型（1 条）：设计里的报错。
+       - 另查出一处代码与计划不符，不在这 214 条里：`declared` 把没写类型的 `fix`（`def_type` 给 `dummyT`）算作声明过类型。
+       - 修法已定（第 1 节第 23 条，作者交给一个 Fable agent 决定）。
+       - 复现文本已写成测试（`tests/Tests/Coercion_Loss.thy`，记录 `readings_loss_*.txt`，在 `Coercion_Prototype_All` 里），在未改的引擎上跑过并记录（MLML 的 `stage2/build/b16.log` 到 `b20.log`，2026-12-09）。
+         - 五件的预测都成立：`[of]`、`[where]`、locale 实例、ML 造的 batch 报 E0、E1 或 sort 的错；等待中的 operator 报 E1（L067 的替身报 E0）；`r = unbox (id b)` 是 E4；定义左边被插 coercion（`Bad arguments on lhs`、`Bad head of lhs`、`fun` 的 `Malformed definition`）；没写类型的 `fix` 读成 `n :: nat`，而没声明的 `n` 读成 `real`。对照（`h ∈ Hs ∧ h M ∧ M A = 0`、`zdvd_antisym_nonneg[of x p]`、`anyT` 的约束、递归调用上的 coercion、`inductive`、lemma 里的 `f x = x + n00`）都读得出。
+         - 与预测细节不同的两处，都不影响修法：嵌套的 `r = unbox (id (id b))` 是 E2 而不是 E4（冲突在后一轮才出现，是 P7 的第一个缺口）；Fable 说今天有一种「`em` 插在界的来处」的弱读法，`∀M∈Ms. mrel M A ⟶ M A = 0` 却是 E1，弱读法没有复现出来。
+         - 两种求解器在 `∀M∈Ms. mrel M A ⟶ M A = 0` 的 E1 报错里写的类型不同（参考版本 `'b set ⇒ _`，incremental 版本 `_ set ⇒ _`）；这一组当时只用默认求解器记录，修好之后已改回在全部设置下跑。
+         - `(p :: _::field) = c`（`p :: nat`）原版读成 `real p = c`；照第一件的规则它仍读成等式、仍报 sort 的错，是修法之后仍留下的 `loss`。
+       - 计划的设计各节已照五件改好（第 0 节、7.2、7.3、7.5 的 F8、7.6、P7、第 9 节、11.2、13.1、13.5 的 T15）。
+       - 代码已改（2026-12-09，提交为私有树 `40b4be4`）：`coercion_inference.ML`（第一件的分类、`declared`、第 2 步的一轮、F8、定义左边的 pattern），`specification.ML`（`specified_vars`），`deferred_node.ML`（导出 `dest_spine`）。两个测试 session 全部通过（MLML 的 `stage2/build/b27.log`）。
+         - T15：原来报错的文本全部读成原版的读法；仍与原版不同的只有设计如此的几段：
+           - 嵌套的 `r = unbox (id (id b))`（改动之后是 E4，一轮里选的类型冲突；改动之前是 E2）、标量写了类型的那段、只有一侧有界的 `bi = sbox {n}`、嵌套的二元应用：P7 的缺口；
+           - `(p :: _::field)`；`∀n::nat. sqrt n ≤ n - 1`；lemma 里的 `f x = x + n00`；`n < length xs ∧ (n::real) / 2 < 1`；
+           - `(λf. x ∈ msp N ⟶ fdom (f x) = I ∧ (f x) i ∈ S) g ∧ g ∈ meas N K`：P7 的 operator 一句（没有一步能给 `f` 的类型取值，它下面有 `g` 的类型，于是等待的 operator 全部变成函数，而 F5 已把第一个 `f x` 的类型定成 `fm`）；
+           - `Main` 上的 `ext[of "λH. H" "λH. g2m H"]` 反过来：原版报错，新引擎读得出（binder 规则把 coercion 放在 body 上）。
+           - 改动之前的记录在 MLML 的 `stage2/loss_tests_before/`。
+         - 别的记录只变了计数，读法一个没变：T11 一段少一轮（F8 代替了一轮）；T14 (a) 各族的轮数变少（族 13 从 N + 2 轮变成 3 轮：那条链现在由 F8 在 forced step 里定下，族 13 要测的 C3 那一轮还在）；F8 的索引使「occurrence index 的更新」等几项变多，除族 11 外都是线性的，族 11 多出 N² + N + 3（每次试探里看 `M` 的每条直接的带 head 的界登记一次，在 P11 的例外里）。增长的断言全部通过。
+         - 增量版本的 F8 起初每次都扫一遍 parameter 的 constraint，并把带 head 的 parameter 到别的 parameter 的 constraint 全部放回 worklist，族 9、11、14 的计数因此成了 Θ(N²)；改成维护一张「每个 parameter 的直接的带 head 的界，按 side 与 head」的索引之后，检查与放回都是常数时间。
+         - 变异检查照第 2 节第 21 条的退路做（一个变异体一次重建）：六个变异体，脚本与日志在 MLML 的 `stage2/mutation/`。
+       - 变异检查做完（13.5 T15）：七个变异体全部被杀掉。
+       - 代码评审（MLML 的 `stage2/review3/`，`judge.md`）：第一到三件的实现无误；要改的已照裁定改了（测试复用框架、单纯文本查性质、对照与 M3 的计数、两段 P7 限度的报错、`inductive` 的对照、`spec_patterns` 看穿 `⋀` 外的 constraint、计划的几处）。
+       - 要作者定的一件（`inductive` 的 `for` 参数）他已同意（第 1 节第 25 条），已改：`f n00 ∈ loss_s f` 读成原版的读法，别的记录不变（MLML 的 `stage2/build/b33.log`、`b34.log`）。
+       - 短的复评（`stage2/review4/judge.md`）：验收条件满足；照它补了 `loss_w` 的测试与变异体 M6（被杀掉）、计划与测试框架的两处说明。
+       - 已提交并推送（作者：「全部批准」，第 1 节第 24 条）：私有树 `40b4be4`；本仓库随后的提交带测试与计划。
+       - 下一步：第二次运行。
      - 已提交并推送（作者：「可以提交」，2026-12-08）：私有树的 census 代码（`coercion_inference.ML`、`etc/options`）是 `cd4fefc`；本仓库随后的那个提交带 T13、`tests/ROOT`、计划、`census/toplevel.patch`。
      - cslh19 上的私有树仍在 `b0fdf62`，工作区打着与 `cd4fefc` 相同的改动、未提交（`toplevel.ML` 的补丁已撤下）；下次在那边跑之前，先用 `git apply -R`（MLML 的 `stage2/cslh19/census_code.patch`）撤下工作区的改动，再 `git pull --ff-only`。
      - A 部分第一次启动因 benchmark 的 ROOT 漏写 `directories` 停下，之后在同一目录重启；跑完后核对 HOL 每个 theory 的记录数与试跑相同（`Real` 2、`Real_Vector_Spaces` 2、`Complex` 1、`Deriv` 1、`NthRoot` 1、`Transcendental` 9），每个文件只有一行 `summary`。
@@ -1860,6 +1960,25 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
     - 除了 (a) 列出的操作，还数两项：「哪个 parameter 出现在哪些 constraint 里」的索引的更新次数；7.5 的 worklist 规则看过的 constraint 条数。
       - worklist 规则看过的 obligation 与 constraint 计在一起。为判断一个被碰到的 parameter 是不是 waiting root 而读的 obligation，计在等待扫描的步数里。
     - 这两项在族 11 上不受这个界限制：那是 P11 明说的例外（一轮冲突的各次单个试探经由一个没写类型的变量的 parameter 重复工作）。族 11 的其余计数照常断言。
+- **T15 census 的 `loss`**（`Coercion_Loss.thy`，记录文件 `readings_loss_*.txt`；第 1 节第 23 条，13.3 第 2 条）：每段文本记下原版与新引擎的结果（用测试框架的 `reading_case`、`readings`）；单纯的文本另查 P2、P4、P5、P6、P10、T14 (d)（`property_failures`、`compare_all`）。先在未改的引擎上记录（2026-12-09），改动之后记录的每处变化逐条核对；读得出变成另一种读法的要报告。
+  - 工具加的期望类型（`readings_loss_instantiation.txt`）：`dvd_def[of p x]`、`add.assoc[of p "x * x"]`、`divide_self[of p]`、`LIMSEQ_iff[of "λn. n"]`（binder 规则）、`sum_mono` 与 `ext` 的 abstraction 实例、`[where …]`、没声明的实例 `y`、locale 实例 `loss_lp p`、`add.commute` 的两种顺序（P4）、`Expression` 形状的 ML batch `[TYPE(?'a), C[?'a] p, C[?'a] c]`；对照（不得变）：`zdvd_antisym_nonneg[of x p]`、ML 造的 `Const (HOL.eq, anyT) $ p $ c`、`(p :: _::field) = c`、`∀n::nat. sqrt n ≤ n - 1`；后三段读法不变，计数也与改动之前（`cd4fefc` 的引擎）相同，计数记在同一个文件里。`(p :: _::field) = c` 的计数一行是空的：引擎在生成时就报 sort 的错，在求解器之前；这一行空着本身就是检查（M2b 下求解器会跑，这一行就有内容）。
+  - 等待中的 operator（`readings_loss_waiting.txt`）：`mrel M A ∧ M A = 0`（有 `pm2m`）、`{N. N (msp N) ≤ 1}`、两层的 `Pf2 f x ∧ f x A = 0`、带 typed lower bound 的 `∀M∈Ms. mrel M A ⟶ M A = 0`、L067（`measurable_PiF`）的替身；对照：没有 `pm2m` 的 `mrel2 M A ∧ M A = 0`、`h ∈ Hs ∧ h M ∧ M A = 0`。修好之前两种求解器在带 typed lower bound 的那段的报错里写的类型不同，这一组曾只用默认求解器记录；修好之后已改回在全部设置下跑（MLML 的 `stage2/build/b29.log`）。另有一段修法之后仍留下的 `loss`：`(λf. x ∈ msp N ⟶ fdom (f x) = I ∧ (f x) i ∈ S) g ∧ g ∈ meas N K`（见下面的 M3）。
+  - 带 head 的界（`readings_loss_headed.txt`）：`r = unbox (id b)`（F8 后读得出）；`r = hd (id zs)`（covariant 的 `list`）；仍报错的（P7 写明的限度）：嵌套的 `r = unbox (id (id b))` 与 `r = unbox (bmul (bmul b b) (bmul b b))`、只有一侧有界的 `bi = sbox {n}`、标量写了类型的 `pick2 (csmult (4::nat) unit_cell) (id Cc)`。F8 在 fit trial 里不另测：两个版本的 fit trial 跑的就是含 F8 的那个 forced step 的函数，没有单独的代码路径。
+  - `Main` 上（`Tests_Main/Coercion_Loss_Main.thy`，`readings_loss_main.txt`；`Main` 没有 map function）：`ext[of "λH. H" "λH. g2m H"]`（binder 规则把 coercion 放在 body 上），`y = unbox (id b)`（F8，stand-in `small`、`big`）。
+  - 定义的左边（`readings_loss_definitions.txt`，用真命令，只用默认求解器）：`definition`、带前提的 `definition`、写出 `⋀` 的 `definition`（`loss_w`：binder 外的 constraint 看穿）、元组 λ 的 `definition`（`EC_Common` 的形状）、`abbreviation`、`fun` 的元组 pattern；没写类型的常量；对照：递归调用上的 coercion 仍插、`inductive` 规则结论里的 coercion 仍插、带 `for` 参数的 `inductive` 与 `inductive_set`（`iterates` 的形状；`f n00 ∈ loss_s f`）；`readings_loss_statement.txt`：lemma 里的 `f x = x + n00` 照 7.6。
+  - 没写类型的 fix（`readings_loss_untyped_fix.txt`，照 `lemma fixes n shows …` 用 `Proof_Context.add_fixes`）与没声明的同一段（`readings_loss_undeclared.txt`）：改动之后两者读法相同（`n :: real`）。
+  - 要杀掉的变异（第 2 节第 21 条的退路：一个变异体一次重建；脚本、变异与日志在 MLML 的 `stage2/mutation/`）：
+    - M1「position constraint 的 parameter 当作 coercion 的目标」：被 `readings_r4_cm.txt`（`x2 = r ∧ x2 = q`）杀掉。
+    - M2a「写了类型的 binder 的值域（dummy type）当作 coercion 的目标」：起初活下来（`Complex_Main` 上 `fun` 有 map function，两种读法相同）；加了 `Main` 上的 `(λH::'a grp. H) :: 'a grp ⇒ 'a mon` 之后被它杀掉。`∀n::nat. sqrt n ≤ n - 1` 的读法与计数在 M2a 下都不变（实测，`stage2/mutation/run4.out`）：记下的计数数的是选择与新建的 parameter，M2a 只多出一条 constraint，不经任何选择就解掉（读代码所得）。
+    - M2b「带 sort 的 dummy type 当作 coercion 的目标」：被 `(p :: _::field) = c` 杀掉。`anyT` 那段对照的读法在 M2b 下不变；它的计数变不变没有看到，因为第一处不同在前面的 `(p :: _::field) = c`。
+    - M3「第 2 步的候选包括另一个等待中的 obligation 的定义域或值域里的 parameter」：在读法上活下来，被计数杀掉（下面）。
+      - 它只在这种时候起作用：第 2 步时没有一个 operator 的类型可选，而某个内层应用的结果的 parameter 可由 C3 选。operator 自己的类型通常先由 C2 选中，所以已有的文本都区分不了。
+      - 为它构造的 `(λf. x ∈ msp N ⟶ fdom (f x) = I ∧ (f x) i ∈ S) g ∧ g ∈ meas N K` 照设计报 E0（P7 的 operator 一句，见 13.3 第 2 条）；M3 多出的那个候选（`f x` 的类型，作为 `(f x) i` 的 operator）只有 obligation 给的 `fun` 这一个界，C3 给它 `fun`，正是默认给的值，所以读法相同。
+      - 改用计数杀它（13.5 的计数先例 `readings_r5_waiting_counts.txt`）：这段文本的计数记在 `readings_loss_waiting.txt` 里，M3 多出一个计入的 C3 轮（默认不计轮数），被这一行杀掉（2026-12-09 重跑）。
+    - M6「`spec_patterns` 不看穿写出的 `⋀` 外的 constraint」（复评 `stage2/review4/judge.md` 所加）：被 `loss_w` 杀掉（`stage2/mutation/run5.out`）。
+    - 七个变异体全部被杀掉；M2a、M2b、M3 在评审之后的测试上重跑过（`stage2/mutation/run4.out`）。
+    - M4「F8 不检查两侧 head 相同」：被 `readings_r4_cm.txt`（`[M, G, M]`）杀掉。
+    - M5「pattern 内部允许 coercion」：被 `readings_loss_definitions.txt` 杀掉。
 - **每个测试都做变异检查**（把代码改错，测试必须失败）。下面每个变异都写明杀掉它的测试和文本；没有写明文本的还不算一项变异检查。
   - 下面列的变异检查都是在原型上跑的（把原型的那个文件在内存里改错）。引擎进补丁之后怎样做，在第 2 节第 21 条。
   - 其中能在参考版本上做的，已做成变异体在原型上跑过（现在 24 个），每个都被断言抓到（13.3）；汇总只记下每个测试文件里第一段不同的文本，所以写了两段文本的行，只确认了其中先出现的那一段。

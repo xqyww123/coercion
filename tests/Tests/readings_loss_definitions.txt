@@ -1,0 +1,36 @@
+definition loss_f :: real \<Rightarrow> real where loss_f x = x + n00
+  stock: loss_f ?x = ?x + real n00   [loss_f :: real \<Rightarrow> real]
+  new:   loss_f ?x = ?x + real n00   [loss_f :: real \<Rightarrow> real]
+definition loss_g :: int \<times> int \<Rightarrow> int where loss_g = (\<lambda>(a, b). if a mod int n00 = 0 \<and> b mod int n00 = 0 then 0 else a mod n00 + b mod n00)
+  stock: loss_g = (\<lambda>(a, b). if a mod int n00 = 0 \<and> b mod int n00 = 0 then 0 else a mod int n00 + b mod int n00)   [loss_g :: int \<times> int \<Rightarrow> int, a :: int, b :: int]
+  new:   loss_g = (\<lambda>(a, b). if a mod int n00 = 0 \<and> b mod int n00 = 0 then 0 else a mod int n00 + b mod int n00)   [loss_g :: int \<times> int \<Rightarrow> int, a :: int, b :: int]
+definition loss_c :: real \<Rightarrow> real where 0 < n00 \<Longrightarrow> loss_c x = x + n00
+  stock: 0 < n00 \<Longrightarrow> loss_c ?x = ?x + real n00   [loss_c :: real \<Rightarrow> real]
+  new:   0 < n00 \<Longrightarrow> loss_c ?x = ?x + real n00   [loss_c :: real \<Rightarrow> real]
+definition loss_u (no type) where loss_u x = x + n00 + (1::real)
+  stock: loss_u ?x = real (?x + n00) + 1   [loss_u :: nat \<Rightarrow> real]
+  new:   loss_u ?x = real (?x + n00) + 1   [loss_u :: nat \<Rightarrow> real]
+abbreviation loss_a :: real \<Rightarrow> real where loss_a x \<equiv> x + n00
+  stock: \<lambda>x. x + real n00   [x :: real]
+  new:   \<lambda>x. x + real n00   [x :: real]
+fun loss_m :: int \<times> int \<Rightarrow> int where loss_m (a, b) = a + b * n00
+  stock: loss_m (?a, ?b) = ?a + ?b * int n00   [loss_m :: int \<times> int \<Rightarrow> int]
+  new:   loss_m (?a, ?b) = ?a + ?b * int n00   [loss_m :: int \<times> int \<Rightarrow> int]
+fun loss_r :: real \<Rightarrow> nat \<Rightarrow> real, a recursive call with a coercion on an argument
+  stock: loss_r ?x 0 = ?x   [loss_r :: real \<Rightarrow> nat \<Rightarrow> real]  ||  loss_r ?x (Suc ?k) = loss_r (real ?k) ?k   [loss_r :: real \<Rightarrow> nat \<Rightarrow> real]
+  new:   loss_r ?x 0 = ?x   [loss_r :: real \<Rightarrow> nat \<Rightarrow> real]  ||  loss_r ?x (Suc ?k) = loss_r (real ?k) ?k   [loss_r :: real \<Rightarrow> nat \<Rightarrow> real]
+control: inductive loss_ev :: real \<Rightarrow> bool where loss_ev (k::nat)
+  stock: loss_ev (real ?k)   [loss_ev :: real \<Rightarrow> bool]
+  new:   loss_ev (real ?k)   [loss_ev :: real \<Rightarrow> bool]
+definition loss_w :: real \<Rightarrow> real where \<And>x. loss_w x = x + n00
+  stock: loss_w ?x = ?x + real n00   [loss_w :: real \<Rightarrow> real]
+  new:   loss_w ?x = ?x + real n00   [loss_w :: real \<Rightarrow> real]
+control: inductive_set loss_it for f, the shape of iterates
+  stock: ?x \<in> loss_it ?f \<Longrightarrow> ?f ?x \<in> loss_it ?f   [loss_it :: ('a \<Rightarrow> 'a) \<Rightarrow> 'a set]
+  new:   ?x \<in> loss_it ?f \<Longrightarrow> ?f ?x \<in> loss_it ?f   [loss_it :: ('a \<Rightarrow> 'a) \<Rightarrow> 'a set]
+control: inductive_set loss_s for f where f n00 \<in> loss_s f
+  stock: ?f (real n00) \<in> loss_s ?f   [loss_s :: (real \<Rightarrow> real) \<Rightarrow> real set]
+  new:   ?f (real n00) \<in> loss_s ?f   [loss_s :: (real \<Rightarrow> real) \<Rightarrow> real set]
+control: inductive loss_p for f where loss_p f (f n00)
+  stock: loss_p ?f (?f (real n00))   [loss_p :: (real \<Rightarrow> real) \<Rightarrow> real \<Rightarrow> bool]
+  new:   loss_p ?f (?f (real n00))   [loss_p :: (real \<Rightarrow> real) \<Rightarrow> real \<Rightarrow> bool]

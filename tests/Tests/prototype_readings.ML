@@ -17,6 +17,8 @@ sig
   val record: bool Config.T
   val settings: (string * (Proof.context -> Proof.context)) list
   val show: Proof.context -> term -> string
+  val show_terms: Proof.context -> term list -> string
+  val reading_case: Proof.context -> ('a -> string) -> string * (Proof.context -> 'a) -> string
   val conclude: string list -> unit
   val recorded_once: Proof.context -> string ->
     (Proof.context -> string list * string list) -> unit
@@ -26,11 +28,15 @@ sig
   val mirror: term -> term
   val takeovers: (string * (Proof.context -> Proof.context)) list
   val check_properties: Proof.context -> string option -> Input.source list -> unit
+  val property_failures: Proof.context -> Input.source list -> string list
+  val readings: (Proof.context -> Proof.context) -> (Proof.context -> term -> string) ->
+    Proof.context -> Input.source list -> string list
   val compare_all: Proof.context -> string -> Input.source list -> unit
   val compare_pattern_all: Proof.context -> string -> Input.source list -> unit
   val compare_batch: Proof.context -> string -> Input.source list -> unit
   val position_types: Proof.context -> string -> Input.source list -> unit
   val counts: Proof.context -> Input.source -> string
+  val term_counts: Proof.context -> term list -> string
   val compare_counts: Proof.context -> string -> Input.source list -> unit
 end;
 
@@ -83,11 +89,20 @@ fun show ctxt t =
   string_of_term ctxt t ^ "   [" ^
     commas (map (fn (x, T) => x ^ " :: " ^ string_of_typ ctxt T) (var_types t)) ^ "]";
 
+fun show_terms ctxt = space_implode "  ||  " o map (show ctxt);
+
 fun string_of_result pr (Exn.Res x) = pr x
   | string_of_result _ (Exn.Exn (ERROR msg)) = "ERROR " ^ hd (split_lines msg)
   | string_of_result _ (Exn.Exn exn) = "EXCEPTION " ^ Runtime.exn_message exn;
 
 fun engine new = Config.put Coercion_Inference.coercion_legacy (not new);
+
+(*a case: its name, then what f gives under the original inference and under the engine*)
+fun reading_case ctxt pr (name, f) =
+  cat_lines
+   [name,
+    "  stock: " ^ string_of_result pr (Exn.result f (engine false ctxt)),
+    "  new:   " ^ string_of_result pr (Exn.result f (engine true ctxt))];
 fun pattern_mode ctxt = Proof_Context.set_mode Proof_Context.mode_pattern ctxt;
 
 (*the solver "auto" with the sweeps of the reference solver on every batch, until they have read
@@ -340,15 +355,15 @@ fun unrelated ctxt =
 (*the two readings of each text*)
 fun readings mode pr ctxt texts =
   texts |> map (fn src =>
-    cat_lines
-     [Input.string_of src,
-      "  stock: " ^ string_of_result (pr ctxt) (read (mode (engine false ctxt)) src),
-      "  new:   " ^ string_of_result (pr ctxt) (read (mode (engine true ctxt)) src)]);
+    reading_case ctxt (pr ctxt)
+      (Input.string_of src, fn ctxt' => Syntax.read_term (mode ctxt') (text src)));
+
+(*the failed properties of texts, with the unrelated term of the context for P5*)
+fun property_failures ctxt = maps (failed_properties ctxt (unrelated ctxt));
 
 (*default mode, with the properties*)
 fun compare_all ctxt name texts =
-  recorded ctxt name (fn ctxt =>
-    (readings I show ctxt texts, maps (failed_properties ctxt (unrelated ctxt)) texts));
+  recorded ctxt name (fn ctxt => (readings I show ctxt texts, property_failures ctxt texts));
 
 (*pattern mode*)
 fun compare_pattern_all ctxt name texts =
@@ -358,7 +373,7 @@ fun compare_pattern_all ctxt name texts =
 fun compare_batch ctxt name srcs = check_lines ctxt name (fn ctxt =>
   let
     fun rd new = Exn.result (fn () => Syntax.read_terms (engine new ctxt) (map text srcs)) ();
-    val pr = string_of_result (space_implode "  ||  " o map (show ctxt));
+    val pr = string_of_result (show_terms ctxt);
   in
     [commas_quote (map Input.string_of srcs), "  stock: " ^ pr (rd false),
      "  new:   " ^ pr (rd true)]
@@ -382,17 +397,20 @@ fun position_types ctxt name srcs = check_lines ctxt name (fn ctxt =>
       end;
   in map types srcs end);
 
-(*the operation counts of the engine's solver on a text, on the batch that Syntax.check_terms
-  makes of it; nothing when plain type inference reads it*)
-fun counts ctxt src =
+(*the operation counts of the engine's solver on terms, on the batch that Syntax.check_terms makes
+  of them; nothing when plain type inference reads them, or when the engine's error comes before
+  its solver*)
+fun term_counts ctxt ts0 =
   let
     val new = engine true ctxt;
-    val (_, raw) = Proof_Context.prepare_sorts new [Syntax.parse_term new (text src)];
+    val (_, raw) = Proof_Context.prepare_sorts new ts0;
     val (ts, ps) = Type_Infer_Context.prepare_positions new raw;
   in
     commas (map (fn (name, n) => string_of_int n ^ " " ^ name)
       (Coercion_Inference.infer_counts new (ts @ map (Logic.mk_type o snd) ps)))
   end;
+
+fun counts ctxt src = term_counts ctxt [Syntax.parse_term (engine true ctxt) (text src)];
 
 fun compare_counts ctxt name srcs =
   check_lines ctxt name (fn ctxt =>

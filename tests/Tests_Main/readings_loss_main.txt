@@ -1,0 +1,9 @@
+ext[of "\<lambda>H. H" "\<lambda>H. g2m H"]
+  stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
+  new:   (\<And>x. g2m x = g2m x) \<Longrightarrow> g2m = g2m   [x :: ?'a1 grp, x :: ?'a1 grp, x :: ?'a1 grp]
+y = unbox (id b)
+  stock: y = s2b (unbox (id b))   [y :: big, b :: small box]
+  new:   y = s2b (unbox (id b))   [y :: big, b :: small box]
+(\<lambda>H::'a grp. H) :: 'a grp \<Rightarrow> 'a mon
+  stock: ERROR Type unification failed: Clash of types "_ grp" and "_ mon"
+  new:   ERROR Type unification failed: Clash of types "_ grp" and "_ mon"

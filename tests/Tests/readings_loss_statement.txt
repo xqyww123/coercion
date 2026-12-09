@@ -1,0 +1,3 @@
+control: lemma fixes f :: real \<Rightarrow> real shows f x = x + n00
+  stock: f x = x + real n00   [f :: real \<Rightarrow> real, x :: real]
+  new:   f (real x) = real (x + n00)   [f :: real \<Rightarrow> real, x :: nat]

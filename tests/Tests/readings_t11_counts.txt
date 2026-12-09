@@ -19,7 +19,7 @@ tsel0 (str (dot_px p) n) r = r
 ?vone = Gn \<and> sqrt k0 = 0
   1 parameters created, 2886 is the limit on created parameters, 4 rounds, 4 fit trials, 1 parameters visited for condition 3, 0 trial constraints of step 2b, 2 solves, 1 final rounds, 6 examinations
 vmul ((\<lambda>t. ldot_val t) (mk k)) y1 = r \<and> sqrt n = 0
-  0 parameters created, 5018 is the limit on created parameters, 9 rounds, 9 fit trials, 7 parameters visited for condition 3, 0 trial constraints of step 2b, 2 solves, 1 final rounds, 8 examinations
+  0 parameters created, 5018 is the limit on created parameters, 8 rounds, 8 fit trials, 6 parameters visited for condition 3, 0 trial constraints of step 2b, 2 solves, 1 final rounds, 8 examinations
 at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0
   2 parameters created, 4160 is the limit on created parameters, 3 rounds, 3 fit trials, 1 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 2 examinations
 tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r \<and> at_mon H w \<and> sqrt k0 = 0

@@ -25,7 +25,7 @@ family 2 one undeclared variable shared
   fit trials: 1 at N = 100, 1 at N = 1000
   constraint steps: 1099 at N = 100, 10999 at N = 1000
   constraint steps in trials: 501 at N = 100, 5001 at N = 1000
-  updates of the occurrence index: 401 at N = 100, 4001 at N = 1000
+  updates of the occurrence index: 602 at N = 100, 6002 at N = 1000
   constraints and obligations the worklist rule looks at: 399 at N = 100, 3999 at N = 1000
   counter, flag, property and mark updates: 702 at N = 100, 7002 at N = 1000
   heads looked at: 1697 at N = 100, 16997 at N = 1000
@@ -42,23 +42,23 @@ family 2 one undeclared variable shared
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 3 a left-associated sum, the largest type last
   subtype constraints generated: 302 at N = 100, 3002 at N = 1000
-  rounds: 100 at N = 100, 1000 at N = 1000
-  fit trials: 100 at N = 100, 1000 at N = 1000
+  rounds: 99 at N = 100, 999 at N = 1000
+  fit trials: 99 at N = 100, 999 at N = 1000
   constraint steps: 605 at N = 100, 6005 at N = 1000
-  constraint steps in trials: 303 at N = 100, 3003 at N = 1000
-  updates of the occurrence index: 300 at N = 100, 3000 at N = 1000
-  constraints and obligations the worklist rule looks at: 300 at N = 100, 3000 at N = 1000
-  counter, flag, property and mark updates: 498 at N = 100, 4998 at N = 1000
-  heads looked at: 798 at N = 100, 7998 at N = 1000
+  constraint steps in trials: 301 at N = 100, 3001 at N = 1000
+  updates of the occurrence index: 504 at N = 100, 5004 at N = 1000
+  constraints and obligations the worklist rule looks at: 299 at N = 100, 2999 at N = 1000
+  counter, flag, property and mark updates: 493 at N = 100, 4993 at N = 1000
+  heads looked at: 792 at N = 100, 7992 at N = 1000
   parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
   steps of the search of the order: 0 at N = 100, 0 at N = 1000
   constraints that enter against the order: 0 at N = 100, 0 at N = 1000
-  labels of the order written: 100 at N = 100, 1000 at N = 1000
+  labels of the order written: 99 at N = 100, 999 at N = 1000
   constraints a merge enters into the order: 0 at N = 100, 0 at N = 1000
-  constraints and obligations touched by applying a log: 704 at N = 100, 7004 at N = 1000
+  constraints and obligations touched by applying a log: 702 at N = 100, 7002 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 4233 at N = 100, 42033 at N = 1000
+  type nodes normalized: 4234 at N = 100, 42034 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 4 a list literal
@@ -67,7 +67,7 @@ family 4 a list literal
   fit trials: 101 at N = 100, 1001 at N = 1000
   constraint steps: 734 at N = 100, 7334 at N = 1000
   constraint steps in trials: 334 at N = 100, 3334 at N = 1000
-  updates of the occurrence index: 700 at N = 100, 7000 at N = 1000
+  updates of the occurrence index: 900 at N = 100, 9000 at N = 1000
   constraints and obligations the worklist rule looks at: 300 at N = 100, 3000 at N = 1000
   counter, flag, property and mark updates: 302 at N = 100, 3002 at N = 1000
   heads looked at: 311 at N = 100, 3011 at N = 1000
@@ -88,7 +88,7 @@ family 5 nested conditionals
   fit trials: 100 at N = 100, 1000 at N = 1000
   constraint steps: 901 at N = 100, 9001 at N = 1000
   constraint steps in trials: 400 at N = 100, 4000 at N = 1000
-  updates of the occurrence index: 299 at N = 100, 2999 at N = 1000
+  updates of the occurrence index: 499 at N = 100, 4999 at N = 1000
   constraints and obligations the worklist rule looks at: 299 at N = 100, 2999 at N = 1000
   counter, flag, property and mark updates: 298 at N = 100, 2998 at N = 1000
   heads looked at: 300 at N = 100, 3000 at N = 1000
@@ -109,7 +109,7 @@ family 6 a chain of undeclared variables
   fit trials: 100 at N = 100, 1000 at N = 1000
   constraint steps: 705 at N = 100, 7005 at N = 1000
   constraint steps in trials: 303 at N = 100, 3003 at N = 1000
-  updates of the occurrence index: 500 at N = 100, 5000 at N = 1000
+  updates of the occurrence index: 701 at N = 100, 7001 at N = 1000
   constraints and obligations the worklist rule looks at: 300 at N = 100, 3000 at N = 1000
   counter, flag, property and mark updates: 898 at N = 100, 8998 at N = 1000
   heads looked at: 803 at N = 100, 8003 at N = 1000
@@ -130,7 +130,7 @@ family 7a views, a forest of 10 heads
   fit trials: 1 at N = 100, 1 at N = 1000
   constraint steps: 1070 at N = 100, 10714 at N = 1000
   constraint steps in trials: 572 at N = 100, 5716 at N = 1000
-  updates of the occurrence index: 2916 at N = 100, 29150 at N = 1000
+  updates of the occurrence index: 3116 at N = 100, 31150 at N = 1000
   constraints and obligations the worklist rule looks at: 628 at N = 100, 6286 at N = 1000
   counter, flag, property and mark updates: 300 at N = 100, 3000 at N = 1000
   heads looked at: 1472 at N = 100, 14716 at N = 1000
@@ -151,7 +151,7 @@ family 7b views, a forest of 100 heads
   fit trials: 1 at N = 100, 1 at N = 1000
   constraint steps: 1472 at N = 100, 14790 at N = 1000
   constraint steps in trials: 974 at N = 100, 9792 at N = 1000
-  updates of the occurrence index: 4796 at N = 100, 48181 at N = 1000
+  updates of the occurrence index: 4996 at N = 100, 50181 at N = 1000
   constraints and obligations the worklist rule looks at: 900 at N = 100, 9013 at N = 1000
   counter, flag, property and mark updates: 300 at N = 100, 3000 at N = 1000
   heads looked at: 10874 at N = 100, 108792 at N = 1000
@@ -172,7 +172,7 @@ family 9 one region shared by the selected parameters
   fit trials: 2 at N = 100, 2 at N = 1000
   constraint steps: 1104 at N = 100, 11004 at N = 1000
   constraint steps in trials: 603 at N = 100, 6003 at N = 1000
-  updates of the occurrence index: 301 at N = 100, 3001 at N = 1000
+  updates of the occurrence index: 502 at N = 100, 5002 at N = 1000
   constraints and obligations the worklist rule looks at: 301 at N = 100, 3001 at N = 1000
   counter, flag, property and mark updates: 503 at N = 100, 5003 at N = 1000
   heads looked at: 1007 at N = 100, 10007 at N = 1000
@@ -193,7 +193,7 @@ family 10 one written type, many times
   fit trials: 1 at N = 100, 1 at N = 1000
   constraint steps: 998 at N = 100, 9998 at N = 1000
   constraint steps in trials: 400 at N = 100, 4000 at N = 1000
-  updates of the occurrence index: 200 at N = 100, 2000 at N = 1000
+  updates of the occurrence index: 400 at N = 100, 4000 at N = 1000
   constraints and obligations the worklist rule looks at: 200 at N = 100, 2000 at N = 1000
   counter, flag, property and mark updates: 100 at N = 100, 1000 at N = 1000
   heads looked at: 300 at N = 100, 3000 at N = 1000
@@ -214,7 +214,7 @@ family 11 a conflicting round
   fit trials: 103 at N = 100, 1003 at N = 1000
   constraint steps: 813 at N = 100, 8013 at N = 1000
   constraint steps in trials: 315 at N = 100, 3015 at N = 1000
-  updates of the occurrence index: 44239 at N = 100, 4042039 at N = 1000
+  updates of the occurrence index: 54342 at N = 100, 5043042 at N = 1000
   constraints and obligations the worklist rule looks at: 51997 at N = 100, 5019997 at N = 1000
   counter, flag, property and mark updates: 300 at N = 100, 3000 at N = 1000
   heads looked at: 500 at N = 100, 5000 at N = 1000
@@ -234,20 +234,20 @@ family 12a a chain that the first round links, the outer link created first
   rounds: 300 at N = 100, 3000 at N = 1000
   fit trials: 300 at N = 100, 3000 at N = 1000
   constraint steps: 1005 at N = 100, 10005 at N = 1000
-  constraint steps in trials: 703 at N = 100, 7003 at N = 1000
-  updates of the occurrence index: 1598 at N = 100, 15998 at N = 1000
-  constraints and obligations the worklist rule looks at: 800 at N = 100, 8000 at N = 1000
-  counter, flag, property and mark updates: 1893 at N = 100, 18993 at N = 1000
-  heads looked at: 3497 at N = 100, 34997 at N = 1000
+  constraint steps in trials: 303 at N = 100, 3003 at N = 1000
+  updates of the occurrence index: 2501 at N = 100, 25001 at N = 1000
+  constraints and obligations the worklist rule looks at: 700 at N = 100, 7000 at N = 1000
+  counter, flag, property and mark updates: 1795 at N = 100, 17995 at N = 1000
+  heads looked at: 3000 at N = 100, 30000 at N = 1000
   parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
-  steps of the search of the order: 196 at N = 100, 1996 at N = 1000
-  constraints that enter against the order: 98 at N = 100, 998 at N = 1000
-  labels of the order written: 495 at N = 100, 4995 at N = 1000
+  steps of the search of the order: 198 at N = 100, 1998 at N = 1000
+  constraints that enter against the order: 99 at N = 100, 999 at N = 1000
+  labels of the order written: 498 at N = 100, 4998 at N = 1000
   constraints a merge enters into the order: 0 at N = 100, 0 at N = 1000
-  constraints and obligations touched by applying a log: 1303 at N = 100, 13003 at N = 1000
+  constraints and obligations touched by applying a log: 1204 at N = 100, 12004 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 8631 at N = 100, 86031 at N = 1000
+  type nodes normalized: 9333 at N = 100, 93033 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 12b a chain that the first round links, the inner link created first
@@ -255,41 +255,41 @@ family 12b a chain that the first round links, the inner link created first
   rounds: 500 at N = 100, 5000 at N = 1000
   fit trials: 500 at N = 100, 5000 at N = 1000
   constraint steps: 1605 at N = 100, 16005 at N = 1000
-  constraint steps in trials: 903 at N = 100, 9003 at N = 1000
-  updates of the occurrence index: 2398 at N = 100, 23998 at N = 1000
-  constraints and obligations the worklist rule looks at: 1200 at N = 100, 12000 at N = 1000
-  counter, flag, property and mark updates: 4083 at N = 100, 40983 at N = 1000
-  heads looked at: 5497 at N = 100, 54997 at N = 1000
+  constraint steps in trials: 503 at N = 100, 5003 at N = 1000
+  updates of the occurrence index: 3501 at N = 100, 35001 at N = 1000
+  constraints and obligations the worklist rule looks at: 1100 at N = 100, 11000 at N = 1000
+  counter, flag, property and mark updates: 3985 at N = 100, 39985 at N = 1000
+  heads looked at: 5000 at N = 100, 50000 at N = 1000
   parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
-  steps of the search of the order: 396 at N = 100, 3996 at N = 1000
-  constraints that enter against the order: 99 at N = 100, 999 at N = 1000
-  labels of the order written: 894 at N = 100, 8994 at N = 1000
+  steps of the search of the order: 596 at N = 100, 5996 at N = 1000
+  constraints that enter against the order: 199 at N = 100, 1999 at N = 1000
+  labels of the order written: 898 at N = 100, 8998 at N = 1000
   constraints a merge enters into the order: 0 at N = 100, 0 at N = 1000
-  constraints and obligations touched by applying a log: 2103 at N = 100, 21003 at N = 1000
+  constraints and obligations touched by applying a log: 2004 at N = 100, 20004 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 15031 at N = 100, 150031 at N = 1000
+  type nodes normalized: 15733 at N = 100, 157033 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 13 one region shared along a chain
   subtype constraints generated: 204 at N = 100, 2004 at N = 1000
-  rounds: 102 at N = 100, 1002 at N = 1000
-  fit trials: 102 at N = 100, 1002 at N = 1000
-  constraint steps: 408 at N = 100, 4008 at N = 1000
-  constraint steps in trials: 204 at N = 100, 2004 at N = 1000
-  updates of the occurrence index: 402 at N = 100, 4002 at N = 1000
-  constraints and obligations the worklist rule looks at: 402 at N = 100, 4002 at N = 1000
-  counter, flag, property and mark updates: 997 at N = 100, 9997 at N = 1000
-  heads looked at: 1305 at N = 100, 13005 at N = 1000
+  rounds: 3 at N = 100, 3 at N = 1000
+  fit trials: 3 at N = 100, 3 at N = 1000
+  constraint steps: 507 at N = 100, 5007 at N = 1000
+  constraint steps in trials: 303 at N = 100, 3003 at N = 1000
+  updates of the occurrence index: 901 at N = 100, 9001 at N = 1000
+  constraints and obligations the worklist rule looks at: 303 at N = 100, 3003 at N = 1000
+  counter, flag, property and mark updates: 800 at N = 100, 8000 at N = 1000
+  heads looked at: 810 at N = 100, 8010 at N = 1000
   parameters visited for condition 3: 397 at N = 100, 3997 at N = 1000
   steps of the search of the order: 0 at N = 100, 0 at N = 1000
   constraints that enter against the order: 0 at N = 100, 0 at N = 1000
   labels of the order written: 201 at N = 100, 2001 at N = 1000
   constraints a merge enters into the order: 0 at N = 100, 0 at N = 1000
-  constraints and obligations touched by applying a log: 608 at N = 100, 6008 at N = 1000
+  constraints and obligations touched by applying a log: 509 at N = 100, 5009 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 3057 at N = 100, 30057 at N = 1000
+  type nodes normalized: 3354 at N = 100, 33054 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 14 merges into one class
@@ -298,7 +298,7 @@ family 14 merges into one class
   fit trials: 2 at N = 100, 2 at N = 1000
   constraint steps: 905 at N = 100, 9005 at N = 1000
   constraint steps in trials: 200 at N = 100, 2000 at N = 1000
-  updates of the occurrence index: 1002 at N = 100, 10002 at N = 1000
+  updates of the occurrence index: 1203 at N = 100, 12003 at N = 1000
   constraints and obligations the worklist rule looks at: 598 at N = 100, 5998 at N = 1000
   counter, flag, property and mark updates: 302 at N = 100, 3002 at N = 1000
   heads looked at: 303 at N = 100, 3003 at N = 1000
@@ -315,23 +315,23 @@ family 14 merges into one class
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 15 waiting operators
   subtype constraints generated: 802 at N = 100, 8002 at N = 1000
-  rounds: 103 at N = 100, 1003 at N = 1000
-  fit trials: 103 at N = 100, 1003 at N = 1000
+  rounds: 102 at N = 100, 1002 at N = 1000
+  fit trials: 102 at N = 100, 1002 at N = 1000
   constraint steps: 1305 at N = 100, 13005 at N = 1000
-  constraint steps in trials: 503 at N = 100, 5003 at N = 1000
-  updates of the occurrence index: 1400 at N = 100, 14000 at N = 1000
-  constraints and obligations the worklist rule looks at: 600 at N = 100, 6000 at N = 1000
-  counter, flag, property and mark updates: 1598 at N = 100, 15998 at N = 1000
-  heads looked at: 3098 at N = 100, 30998 at N = 1000
+  constraint steps in trials: 501 at N = 100, 5001 at N = 1000
+  updates of the occurrence index: 1804 at N = 100, 18004 at N = 1000
+  constraints and obligations the worklist rule looks at: 599 at N = 100, 5999 at N = 1000
+  counter, flag, property and mark updates: 1593 at N = 100, 15993 at N = 1000
+  heads looked at: 3092 at N = 100, 30992 at N = 1000
   parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
   steps of the search of the order: 0 at N = 100, 0 at N = 1000
   constraints that enter against the order: 0 at N = 100, 0 at N = 1000
-  labels of the order written: 100 at N = 100, 1000 at N = 1000
+  labels of the order written: 99 at N = 100, 999 at N = 1000
   constraints a merge enters into the order: 0 at N = 100, 0 at N = 1000
-  constraints and obligations touched by applying a log: 1604 at N = 100, 16004 at N = 1000
+  constraints and obligations touched by applying a log: 1602 at N = 100, 16002 at N = 1000
   steps of sweeps of waiting parts: 1200 at N = 100, 12000 at N = 1000
   obligation steps: 200 at N = 100, 2000 at N = 1000
-  type nodes normalized: 14333 at N = 100, 143033 at N = 1000
+  type nodes normalized: 14334 at N = 100, 143034 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 8a a chain of depth N
@@ -340,7 +340,7 @@ family 8a a chain of depth N
   fit trials: 0 at N = 100, 0 at N = 1000
   constraint steps: 906 at N = 100, 9006 at N = 1000
   constraint steps in trials: 0 at N = 100, 0 at N = 1000
-  updates of the occurrence index: 1604 at N = 100, 16004 at N = 1000
+  updates of the occurrence index: 1805 at N = 100, 18005 at N = 1000
   constraints and obligations the worklist rule looks at: 401 at N = 100, 4001 at N = 1000
   counter, flag, property and mark updates: 903 at N = 100, 9003 at N = 1000
   heads looked at: 3 at N = 100, 3 at N = 1000
@@ -366,7 +366,7 @@ family 8b N independent groups, each needing a final round
   fit trials: 2 at N = 100, 2 at N = 1000
   constraint steps: 904 at N = 100, 9004 at N = 1000
   constraint steps in trials: 400 at N = 100, 4000 at N = 1000
-  updates of the occurrence index: 1500 at N = 100, 15000 at N = 1000
+  updates of the occurrence index: 1700 at N = 100, 17000 at N = 1000
   constraints and obligations the worklist rule looks at: 700 at N = 100, 7000 at N = 1000
   counter, flag, property and mark updates: 900 at N = 100, 9000 at N = 1000
   heads looked at: 600 at N = 100, 6000 at N = 1000
@@ -392,7 +392,7 @@ family 8c N unrelated D14 forms, coercions elsewhere
   fit trials: 3 at N = 100, 3 at N = 1000
   constraint steps: 2798 at N = 100, 27998 at N = 1000
   constraint steps in trials: 1400 at N = 100, 14000 at N = 1000
-  updates of the occurrence index: 1600 at N = 100, 16000 at N = 1000
+  updates of the occurrence index: 2300 at N = 100, 23000 at N = 1000
   constraints and obligations the worklist rule looks at: 1000 at N = 100, 10000 at N = 1000
   counter, flag, property and mark updates: 1700 at N = 100, 17000 at N = 1000
   heads looked at: 2400 at N = 100, 24000 at N = 1000
@@ -414,23 +414,23 @@ family 8c N unrelated D14 forms, coercions elsewhere
   learning runs: 1 at N = 100, 1 at N = 1000
 family 8d N field accesses whose object is in the part of their result
   subtype constraints generated: 898 at N = 100, 8998 at N = 1000
-  rounds: 4 at N = 100, 4 at N = 1000
-  fit trials: 4 at N = 100, 4 at N = 1000
+  rounds: 3 at N = 100, 3 at N = 1000
+  fit trials: 3 at N = 100, 3 at N = 1000
   constraint steps: 2198 at N = 100, 21998 at N = 1000
-  constraint steps in trials: 800 at N = 100, 8000 at N = 1000
-  updates of the occurrence index: 5300 at N = 100, 53000 at N = 1000
-  constraints and obligations the worklist rule looks at: 1700 at N = 100, 17000 at N = 1000
-  counter, flag, property and mark updates: 2400 at N = 100, 24000 at N = 1000
-  heads looked at: 2600 at N = 100, 26000 at N = 1000
+  constraint steps in trials: 300 at N = 100, 3000 at N = 1000
+  updates of the occurrence index: 5400 at N = 100, 54000 at N = 1000
+  constraints and obligations the worklist rule looks at: 1600 at N = 100, 16000 at N = 1000
+  counter, flag, property and mark updates: 2000 at N = 100, 20000 at N = 1000
+  heads looked at: 1300 at N = 100, 13000 at N = 1000
   parameters visited for condition 3: 100 at N = 100, 1000 at N = 1000
   steps of the search of the order: 0 at N = 100, 0 at N = 1000
   constraints that enter against the order: 0 at N = 100, 0 at N = 1000
   labels of the order written: 400 at N = 100, 4000 at N = 1000
   constraints a merge enters into the order: 0 at N = 100, 0 at N = 1000
-  constraints and obligations touched by applying a log: 2498 at N = 100, 24998 at N = 1000
-  steps of sweeps of waiting parts: 2700 at N = 100, 27000 at N = 1000
+  constraints and obligations touched by applying a log: 2398 at N = 100, 23998 at N = 1000
+  steps of sweeps of waiting parts: 2000 at N = 100, 20000 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 43284 at N = 100, 432984 at N = 1000
+  type nodes normalized: 42784 at N = 100, 427984 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   copies solved for final rounds: 1 at N = 100, 1 at N = 1000
@@ -445,23 +445,23 @@ family 8e N D14 forms that need no coercion
   learning runs: 1 at N = 100, 1 at N = 1000
 family 8f N D14 forms whose only coercions come from the learnt decisions
   subtype constraints generated: 898 at N = 100, 8998 at N = 1000
-  rounds: 4 at N = 100, 4 at N = 1000
-  fit trials: 4 at N = 100, 4 at N = 1000
-  constraint steps: 2298 at N = 100, 22998 at N = 1000
-  constraint steps in trials: 900 at N = 100, 9000 at N = 1000
-  updates of the occurrence index: 1500 at N = 100, 15000 at N = 1000
-  constraints and obligations the worklist rule looks at: 1100 at N = 100, 11000 at N = 1000
-  counter, flag, property and mark updates: 1700 at N = 100, 17000 at N = 1000
-  heads looked at: 3100 at N = 100, 31000 at N = 1000
-  parameters visited for condition 3: 100 at N = 100, 1000 at N = 1000
+  rounds: 2 at N = 100, 2 at N = 1000
+  fit trials: 2 at N = 100, 2 at N = 1000
+  constraint steps: 2098 at N = 100, 20998 at N = 1000
+  constraint steps in trials: 200 at N = 100, 2000 at N = 1000
+  updates of the occurrence index: 2400 at N = 100, 24000 at N = 1000
+  constraints and obligations the worklist rule looks at: 700 at N = 100, 7000 at N = 1000
+  counter, flag, property and mark updates: 800 at N = 100, 8000 at N = 1000
+  heads looked at: 1300 at N = 100, 13000 at N = 1000
+  parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
   steps of the search of the order: 0 at N = 100, 0 at N = 1000
   constraints that enter against the order: 0 at N = 100, 0 at N = 1000
-  labels of the order written: 400 at N = 100, 4000 at N = 1000
+  labels of the order written: 200 at N = 100, 2000 at N = 1000
   constraints a merge enters into the order: 100 at N = 100, 1000 at N = 1000
-  constraints and obligations touched by applying a log: 2498 at N = 100, 24998 at N = 1000
-  steps of sweeps of waiting parts: 1900 at N = 100, 19000 at N = 1000
+  constraints and obligations touched by applying a log: 1998 at N = 100, 19998 at N = 1000
+  steps of sweeps of waiting parts: 700 at N = 100, 7000 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 24384 at N = 100, 243984 at N = 1000
+  type nodes normalized: 20984 at N = 100, 209984 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   copies solved for final rounds: 1 at N = 100, 1 at N = 1000
@@ -475,7 +475,7 @@ family 8g N nested field accesses, all decided at the first fixpoint, outer firs
   fit trials: 1 at N = 100, 1 at N = 1000
   constraint steps: 905 at N = 100, 9005 at N = 1000
   constraint steps in trials: 100 at N = 100, 1000 at N = 1000
-  updates of the occurrence index: 500 at N = 100, 5000 at N = 1000
+  updates of the occurrence index: 601 at N = 100, 6001 at N = 1000
   constraints and obligations the worklist rule looks at: 200 at N = 100, 2000 at N = 1000
   counter, flag, property and mark updates: 598 at N = 100, 5998 at N = 1000
   heads looked at: 703 at N = 100, 7003 at N = 1000
@@ -501,7 +501,7 @@ family 8h = 8c, the learn kind learning every time
   fit trials: 3 at N = 100, 3 at N = 1000
   constraint steps: 2798 at N = 100, 27998 at N = 1000
   constraint steps in trials: 1400 at N = 100, 14000 at N = 1000
-  updates of the occurrence index: 1600 at N = 100, 16000 at N = 1000
+  updates of the occurrence index: 2300 at N = 100, 23000 at N = 1000
   constraints and obligations the worklist rule looks at: 1000 at N = 100, 10000 at N = 1000
   counter, flag, property and mark updates: 1700 at N = 100, 17000 at N = 1000
   heads looked at: 2400 at N = 100, 24000 at N = 1000
@@ -523,23 +523,23 @@ family 8h = 8c, the learn kind learning every time
   learning runs: 2 at N = 100, 2 at N = 1000
 family 8i = 8f, the learn kind learning every time
   subtype constraints generated: 898 at N = 100, 8998 at N = 1000
-  rounds: 4 at N = 100, 4 at N = 1000
-  fit trials: 4 at N = 100, 4 at N = 1000
-  constraint steps: 2298 at N = 100, 22998 at N = 1000
-  constraint steps in trials: 900 at N = 100, 9000 at N = 1000
-  updates of the occurrence index: 1500 at N = 100, 15000 at N = 1000
-  constraints and obligations the worklist rule looks at: 1100 at N = 100, 11000 at N = 1000
-  counter, flag, property and mark updates: 1700 at N = 100, 17000 at N = 1000
-  heads looked at: 3100 at N = 100, 31000 at N = 1000
-  parameters visited for condition 3: 100 at N = 100, 1000 at N = 1000
+  rounds: 2 at N = 100, 2 at N = 1000
+  fit trials: 2 at N = 100, 2 at N = 1000
+  constraint steps: 2098 at N = 100, 20998 at N = 1000
+  constraint steps in trials: 200 at N = 100, 2000 at N = 1000
+  updates of the occurrence index: 2400 at N = 100, 24000 at N = 1000
+  constraints and obligations the worklist rule looks at: 700 at N = 100, 7000 at N = 1000
+  counter, flag, property and mark updates: 800 at N = 100, 8000 at N = 1000
+  heads looked at: 1300 at N = 100, 13000 at N = 1000
+  parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
   steps of the search of the order: 0 at N = 100, 0 at N = 1000
   constraints that enter against the order: 0 at N = 100, 0 at N = 1000
-  labels of the order written: 400 at N = 100, 4000 at N = 1000
+  labels of the order written: 200 at N = 100, 2000 at N = 1000
   constraints a merge enters into the order: 100 at N = 100, 1000 at N = 1000
-  constraints and obligations touched by applying a log: 2498 at N = 100, 24998 at N = 1000
-  steps of sweeps of waiting parts: 1900 at N = 100, 19000 at N = 1000
+  constraints and obligations touched by applying a log: 1998 at N = 100, 19998 at N = 1000
+  steps of sweeps of waiting parts: 700 at N = 100, 7000 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 24384 at N = 100, 243984 at N = 1000
+  type nodes normalized: 20984 at N = 100, 209984 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   copies solved for final rounds: 1 at N = 100, 1 at N = 1000

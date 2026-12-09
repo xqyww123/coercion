@@ -1,0 +1,3 @@
+n < length xs \<and> (n::real) / 2 < 1
+  stock: n < length xs \<and> real n / 2 < 1   [n :: nat, xs :: 'a list]
+  new:   n < real (length xs) \<and> n / 2 < 1   [n :: real, xs :: 'a list]

@@ -22,6 +22,7 @@ theory Coercion_Prototype_All
     Coercion_Prototype_T14_Check
     Coercion_Prototype_T11
     Coercion_Census
+    Coercion_Loss
 begin
 
 text \<open>Every test on \<open>Complex_Main\<close>.  The two tests on \<open>Main\<close> (\<open>Coercion_Prototype_R4_Main\<close>,
