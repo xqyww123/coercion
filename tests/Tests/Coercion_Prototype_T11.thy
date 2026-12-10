@@ -513,6 +513,29 @@ let val ctxt = Config.put Coercion_Inference.coercion_legacy false setting in
 end)
 \<close>
 
+text \<open>The whole text of a conflict at stage 0 (coercions off; section 12): plain type inference's,
+  with a node written as the user wrote it and an argument of a decided node in its place.  At an
+  application with a node in the operator (\<open>dot_px p\<close>), at an argument of a node (\<open>?vmul\<close>), inside
+  a decided application (\<open>fts\<close>, decided to \<open>tsel1 (str3 (px a)) b\<close>, a node at whose second argument
+  the argument of \<open>fts\<close> conflicts), there with a bound variable as that argument (\<open>B\<close>, a \<open>bool\<close> by
+  the conjunct before it); and without a node.\<close>
+
+ML_val \<open>
+Prototype_Readings.check_lines \<^context> "readings_t11_errors.txt" (fn setting =>
+let
+  val ctxt =
+    setting |> Config.put Coercion_Inference.coercion_legacy false
+    |> Config.put Subtyping.coercion_enabled false;
+  fun text src =
+    (case T11_Setup.read ctxt src of
+      Exn.Exn (ERROR msg) => map (prefix "  ") (split_lines msg)
+    | res => ["  " ^ T11_Setup.result ctxt res]);
+in
+  maps (fn src => Input.string_of src :: text src)
+   [\<open>dot_px p = b\<close>, \<open>vmul n b\<close>, \<open>fts p b\<close>, \<open>\<forall>B. B \<and> fts p B\<close>, \<open>n = b\<close>]
+end)
+\<close>
+
 text \<open>The audit of R1 (11.8; the draft's 4.5, by \<^file>\<open>prototype_audit.ML\<close>): every text above with
   nodes, with both solvers and in both orders of its conjuncts.  Check 1: a text that the solver
   reads is read as E(C) relative to the choices made before the decisions, solved from scratch.
