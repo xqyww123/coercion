@@ -1,117 +1,117 @@
 \<forall>z::nat. pn (lvl k0) = z
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: lvl
+  stock: \<forall>z. pn (ladd k0 z) = z   [k0 :: nat, z :: nat]
   new:   \<forall>z. pn (ladd k0 z) = z   [k0 :: nat, z :: nat]
 \<forall>z::real. on_real (lvl n)
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: lvl
+  stock: \<forall>z. on_real (ladd (real n) z)   [n :: nat, z :: real]
   new:   \<forall>z. on_real (ladd (real n) z)   [n :: nat, z :: real]
 \<forall>z::real. \<forall>w::nat. on_real (lvl w)
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: lvl
+  stock: \<forall>z w. on_real (ladd (real w) z)   [z :: real, w :: nat]
   new:   \<forall>z w. on_real (ladd (real w) z)   [z :: real, w :: nat]
 \<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = r
-  stock: ERROR T11 kind term: read by stock's inference; set coercion_prototype: tsel1
+  stock: \<forall>p m. sop1 (str3 (px p)) {m} = r   [r :: real, p :: pt, m :: nat]
   new:   \<forall>p m. sop1 (str3 (px p)) {m} = r   [r :: real, p :: pt, m :: nat]
 \<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = n
-  stock: ERROR T11 kind term: read by stock's inference; set coercion_prototype: tsel1
+  stock: \<forall>p m. sop1 (str3 (px p)) {m} = real n   [n :: nat, p :: pt, m :: nat]
   new:   \<forall>p m. sop1 (str3 (px p)) {m} = real n   [n :: nat, p :: pt, m :: nat]
 wtag s = n \<and> wpick = x
-  stock: ERROR T11 kind tagged: read by stock's inference; set coercion_prototype: wpick
+  stock: s = n \<and> pkn = x   [s :: nat, n :: nat, x :: nat]
   new:   s = n \<and> pkn = x   [s :: nat, n :: nat, x :: nat]
 wpick = x \<and> wtag s = n
-  stock: ERROR T11 kind tagged: read by stock's inference; set coercion_prototype: wpick
+  stock: pkn = x \<and> s = n   [x :: nat, s :: nat, n :: nat]
   new:   pkn = x \<and> s = n   [x :: nat, s :: nat, n :: nat]
 on_real wpick \<and> wtag s = n
-  stock: ERROR T11 kind tagged: read by stock's inference; set coercion_prototype: wpick
+  stock: on_real (real pkn) \<and> s = n   [s :: nat, n :: nat]
   new:   on_real (real pkn) \<and> s = n   [s :: nat, n :: nat]
 wtag s = i \<and> on_real wpick
-  stock: ERROR T11 kind tagged: read by stock's inference; set coercion_prototype: wpick
+  stock: s = i \<and> on_real (real_of_int pki)   [s :: int, i :: int]
   new:   s = i \<and> on_real (real_of_int pki)   [s :: int, i :: int]
 fzero = b
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: fzero
+  stock: ERROR Type unification failed: No type arity bool :: zero
   new:   ERROR Type unification failed: No type arity bool :: zero
 fzero = r \<and> sqrt k0 = 0
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: fzero
+  stock: 0 = r \<and> sqrt (real k0) = 0   [r :: real, k0 :: nat]
   new:   0 = r \<and> sqrt (real k0) = 0   [r :: real, k0 :: nat]
 fzero = y2 \<and> on_big y2
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: fzero
+  stock: ERROR Type unification failed: no type fits all uses of a variable: "big"
   new:   ERROR Type unification failed: no type fits all uses of a variable: "big"
 fpx p = n
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: fpx
+  stock: px p = n   [p :: pt, n :: nat]
   new:   px p = n   [p :: pt, n :: nat]
 on_real (fpx p)
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: fpx
+  stock: on_real (real (px p))   [p :: pt]
   new:   on_real (real (px p))   [p :: pt]
 on_real (fts p A)
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: fts
+  stock: on_real (sop1 (str3 (px p)) A)   [p :: pt, A :: nat set]
   new:   on_real (sop1 (str3 (px p)) A)   [p :: pt, A :: nat set]
 fts p A = r
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: fts
+  stock: sop1 (str3 (px p)) A = r   [p :: pt, A :: nat set, r :: real]
   new:   sop1 (str3 (px p)) A = r   [p :: pt, A :: nat set, r :: real]
 tsel0 (str2 (fpx p)) r = r \<and> sqrt k0 = 0
-  stock: ERROR T11 kind term: read by stock's inference; set coercion_prototype: tsel0
+  stock: sop (str2 (px p)) r = r \<and> sqrt (real k0) = 0   [p :: pt, r :: real, k0 :: nat]
   new:   sop (str2 (px p)) r = r \<and> sqrt (real k0) = 0   [p :: pt, r :: real, k0 :: nat]
 fts3 (fpx p) r = r \<and> sqrt k0 = 0
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: fts3, fpx
+  stock: sop (str2 (px p)) r = r \<and> sqrt (real k0) = 0   [p :: pt, r :: real, k0 :: nat]
   new:   sop (str2 (px p)) r = r \<and> sqrt (real k0) = 0   [p :: pt, r :: real, k0 :: nat]
 fts4 (fid (fpxs q)) r = r \<and> sqrt k0 = 0
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: fts4, fid, fpxs
+  stock: sop (str2 (str2 (px (pq q)))) r = r \<and> sqrt (real k0) = 0   [q :: pt2, r :: real, k0 :: nat]
   new:   sop (str2 (str2 (px (pq q)))) r = r \<and> sqrt (real k0) = 0   [q :: pt2, r :: real, k0 :: nat]
 ?vsq n = k0 \<and> pn (?vsq n) = k0
-  stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vsq, ?vsq
+  stock: pn n = k0 \<and> pn (pn n) = k0   [n :: nat, k0 :: nat]
   new:   pn n = k0 \<and> pn (pn n) = k0   [n :: nat, k0 :: nat]
 ?vsq n = k0 \<and> sqrt (?vsq n) = r
-  stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vsq, ?vsq
+  stock: pn n = k0 \<and> sqrt (real (pn n)) = r   [n :: nat, k0 :: nat, r :: real]
   new:   pn n = k0 \<and> sqrt (real (pn n)) = r   [n :: nat, k0 :: nat, r :: real]
 ?vsq n = k0 \<and> fsq n = k0
-  stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vsq
+  stock: pn n = k0 \<and> pn n = k0   [n :: nat, k0 :: nat]
   new:   pn n = k0 \<and> pn n = k0   [n :: nat, k0 :: nat]
 on_real (fsq n) \<and> ?vsq n = k0
-  stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vsq
+  stock: on_real (real (pn n)) \<and> pn n = k0   [n :: nat, k0 :: nat]
   new:   on_real (real (pn n)) \<and> pn n = k0   [n :: nat, k0 :: nat]
 ?vsq n = k0 \<and> on_real (fsq n)
-  stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vsq
+  stock: pn n = k0 \<and> on_real (real (pn n))   [n :: nat, k0 :: nat]
   new:   pn n = k0 \<and> on_real (real (pn n))   [n :: nat, k0 :: nat]
 ?vl x2 y2 = z2 \<and> ?vl x2 y2 = w2 \<and> sqrt k0 = 0
-  stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vl, ?vl
+  stock: ladd x2 y2 = z2 \<and> ladd x2 y2 = w2 \<and> sqrt (real k0) = 0   [x2 :: 'b, y2 :: 'b, z2 :: 'b, w2 :: 'b, k0 :: nat]
   new:   ladd x2 y2 = z2 \<and> ladd x2 y2 = w2 \<and> sqrt (real k0) = 0   [x2 :: 'b, y2 :: 'b, z2 :: 'b, w2 :: 'b, k0 :: nat]
 cbs n
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: cbs
+  stock: ERROR Type unification failed: a decision puts an argument of its deferred node where coercions are permitted otherwise
   new:   ERROR Type unification failed: a decision puts an argument of its deferred node where coercions are permitted otherwise
 cbs n \<and> sqrt k0 = 0
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: cbs
+  stock: ERROR Type unification failed: a decision puts an argument of its deferred node where coercions are permitted otherwise
   new:   ERROR Type unification failed: a decision puts an argument of its deferred node where coercions are permitted otherwise
 bsel (cbs n)
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: cbs
+  stock: bsel (bsel n)   [n :: nat]
   new:   bsel (bsel n)   [n :: nat]
 bsel (cbs n) \<and> sqrt k0 = 0
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: cbs
+  stock: bsel (bsel n) \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat]
   new:   bsel (bsel n) \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat]
 fall n \<and> sqrt k0 = 0
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: fall
+  stock: (\<forall>z. okp (ladd z n)) \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat, z :: nat]
   new:   (\<forall>z. okp (ladd z n)) \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat, z :: nat]
 fred
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: fred
+  stock: app2r on_real (real_of_int (THE q. pint q))   [w :: real, q :: int]
   new:   app2r on_real (real_of_int (THE q. pint q))   [w :: real, q :: int]
 fsl
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: fsl
+  stock: aps (THE q. pint q) (\<lambda>w. okp (real_of_int w) \<longrightarrow> on_real (real_of_int w))   [q :: int, w :: int]
   new:   aps (THE q. pint q) (\<lambda>w. okp (real_of_int w) \<longrightarrow> on_real (real_of_int w))   [q :: int, w :: int]
 fkn x \<and> on_real wpickf
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: fkn
+  stock: (okp x \<longrightarrow> okp pkn) \<and> on_real (real pkn)   [x :: 'b]
   new:   (okp x \<longrightarrow> okp pkn) \<and> on_real (real pkn)   [x :: 'b]
 on_real (vmul (THE z. pint z) (THE z. pint z))
-  stock: ERROR T11 kind var: read by stock's inference; set coercion_prototype: ?vmul
+  stock: on_real (real_of_int ((THE z. pint z) * (THE z. pint z)))   [z :: int, z :: int]
   new:   on_real (real_of_int ((THE z. pint z) * (THE z. pint z)))   [z :: int, z :: int]
 cwa k0 \<and> cwn (THE z. on_real z)
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: cwa, cwn
+  stock: (okp k0 \<longrightarrow> pw undefined on_real) \<and> (okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real)   [k0 :: nat, z :: real]
   new:   (okp k0 \<longrightarrow> pw undefined on_real) \<and> (okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real)   [k0 :: nat, z :: real]
 cwn (THE z. on_real z) \<and> cwa k0
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: cwn, cwa
+  stock: (okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real) \<and> (okp k0 \<longrightarrow> pw undefined on_real)   [k0 :: nat, z :: real]
   new:   (okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real) \<and> (okp k0 \<longrightarrow> pw undefined on_real)   [k0 :: nat, z :: real]
 capp2 id on_real
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: capp2
+  stock: ap3 cia (\<lambda>x. id (real_of_int x)) on_real   [x :: int]
   new:   ap3 cia (\<lambda>x. id (real_of_int x)) on_real   [x :: int]
 capp2 id on_real \<and> sqrt k0 = 0
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: capp2
+  stock: ap3 cia (\<lambda>x. id (real_of_int x)) on_real \<and> sqrt (real k0) = 0   [k0 :: nat, x :: int]
   new:   ap3 cia (\<lambda>x. id (real_of_int x)) on_real \<and> sqrt (real k0) = 0   [k0 :: nat, x :: int]
 fvr n
-  stock: ERROR T11 kind fixed: read by stock's inference; set coercion_prototype: fvr
+  stock: on_real (ladd (real n) r)   [n :: nat, r :: real]
   new:   on_real (ladd (real n) r)   [n :: nat, r :: real]

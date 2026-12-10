@@ -22,8 +22,9 @@ census, the engine's reading: on_real (dot_px p)
   calls: 1
     field: dot_px \<mapsto> px
 census, stock's reading: on_real (dot_px p)
-  ERROR T11 kind field: read by stock's inference; set coercion_prototype: dot_px
-  calls: 0
+  on_real (real (px p))   [p :: pt]
+  calls: 1
+    field: dot_px \<mapsto> px
 a later stage fails, ovl at bool: dot_px p = n \<and> ovl
   ERROR Unresolved adhoc overloading of constant ovl :: "bool" in term "px p = n \<and> ovl"
   calls: 0

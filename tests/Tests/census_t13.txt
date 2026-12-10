@@ -105,7 +105,7 @@ engine:
 gain: Coercion_Tests.Coercion_Census
 position: this command
 original:
-  error: T11 kind field: read by stock's inference; set coercion_prototype: dot_px
+  error: a batch with deferred nodes: the original has no reading
 engine:
   on_real (real (px (p::pt)))
 
