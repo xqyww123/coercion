@@ -6,7 +6,7 @@
 - 阶段 1（引擎连同 deferred node 进补丁）做完：分层见第 2 节第 20 条；node 的开销已在补丁上量过两轮（13.4 族 8）；代码评审与评审之后的改动见 13.3 第 1 条。
   - 评审留下的事项都已落定并改完：要作者定的四件（第 1 节第 18、19、20 条，第 2 节第 21 条），会话自己改的五处，以及改动的复评提出的两条。
   - build 与全部测试通过；已提交并推送：私有树 `b915bfd` 与评审之后的 `b0fdf62`（都经作者许可），本仓库 `fc3b287` 与随后带测试、计划的那个提交。
-- 现在：阶段 2（census，13.3 第 2 条）。代码与测试 T13 已写、通过，已提交并推送（私有树 `cd4fefc`，作者：「可以提交」）；试跑过；代码评审、改动、短评与复查都已做完（13.3 第 2 条）；第一次运行在 cslh19 上做完（2026-12-08 00:25 UTC）：`loss` 214、`names` 1166、`changed` 885、`gain` 0；闸门 1 的加权倍数 1.06（13.3 第 2 条）。`loss` 的逐条分析做完、修法已定（13.3 第 2 条，第 1 节第 23 条）；复现测试已在未改的引擎上跑过并记录，预测成立；计划的设计各节已改好；引擎已修，测试全部通过，变异体全部被杀掉，代码评审与短的复评已做并照裁定改完；已提交并推送（私有树 `40b4be4`，本仓库随后的提交）；下一步：第二次运行（13.3 第 2 条）。census 的运行作者已全部许可（第 1 节第 22 条）。
+- 现在：阶段 2（census，13.3 第 2 条）。代码与测试 T13 已写、通过，已提交并推送（私有树 `cd4fefc`，作者：「可以提交」）；试跑过；代码评审、改动、短评与复查都已做完（13.3 第 2 条）；第一次运行在 cslh19 上做完（2026-12-08 00:25 UTC）：`loss` 214、`names` 1166、`changed` 885、`gain` 0；闸门 1 的加权倍数 1.06（13.3 第 2 条）。`loss` 的逐条分析做完、修法已定（13.3 第 2 条，第 1 节第 23 条）；复现测试已在未改的引擎上跑过并记录，预测成立；计划的设计各节已改好；引擎已修，测试全部通过，变异体全部被杀掉，代码评审与短的复评已做并照裁定改完；已提交并推送（私有树 `40b4be4`，本仓库 `f41dc55`）；第二次运行 2026-12-09 11:54 UTC 在 cslh19 上开始，2026-12-10 07:40 UTC 停下（13.3 第 2 条）：作者把没写类型的变量的规则改成第一次用到决定（第 1 节第 27 条），细节待定（第 3 节第 25 条）。census 的运行作者已全部许可（第 1 节第 22 条）。
 - feature 仓库已推送到 GitHub（`origin/main`，2026-12-06）；还没有在 MLML 里登记。
 本文档只写当前的设计、作者的决定、待定事项。讨论与评审的文件列在第 16 节。
 
@@ -177,6 +177,16 @@
 25. **`inductive` 的 `for` 参数不算正在被定义的变量**（2026-12-09，评审 `stage2/review3/judge.md` 之后）。
     - `inductive`（与 `inductive_set`）把要定义的谓词和 `for` 参数一起交给 `Specification.read_multi_specs`，于是 `for` 参数也进了 `specified_vars`，第五件的规则在 `inductive_set` 的规则里起作用（T15：`f n00 ∈ loss_s f` 报错，原版读得出）。
     - 会话照评审的裁定建议：`Specification` 加读入函数 `read_multi_specs_for`（与 `read_multi_specs` 一样读、返回一样的形状，分开接收要定义的变量与同时固定的参数，只有前者进 `specified_vars`），`src/HOL/Tools/inductive.ML` 改一行调用它；补丁因此多一个文件。他答「同意」。
+26. **第二次运行的做法改了；具体实现与测试的事交会话自决**（2026-12-10）。
+    - 起因：`false` 下 `HOL` 自己有几个读法变了的命题，原来的 `metis` 证明不报错而不结束；`HOL` 建不起来，它的后代就都没法 build（13.3 第 2 条）。
+    - 会话的建议，他答「这里按你建议来」：
+      - 每个 session 设时间上限并开 `-v`：到时限仍在运行的证明算坏掉、不结束的证明；
+      - `HOL` 单独用 `false` 查；它的后代建在用 `true` 建好的 `HOL` heap 上，再用 `false` build，各自查自己的证明（build 判断 heap 是否过期时不看 `for content` 的选项）。
+    - 他又说「与设计、需求无关的，具体实现、测试上的事情全部交给你自决」。
+27. **没写类型的变量：第一次用到决定（原版式），推翻第 2 节第 2 条**（2026-12-10 07:40 UTC 前后，预先的决定）：「与此同时我先预先决策：改成第一次用到决定（原版式）」。
+    - 起因：第二次运行坏掉的证明里，有一类是第 2 节第 2 条的规则把没写类型的变量收窄（`IMP/Compiler.thy:30` 的 `i` 读成 `nat`，`Complex.thy:817` 的 `x` 读成 `real`）；他问这条规则为什么合理、能否像「第一次用到决定」一样让用户预测，并让会话开 Opus agent team 辩论怎样设计更好。
+    - 「与此同时」：辩论（MLML 的 `stage3/rule_debate/`）照常跑完，结果报他。
+    - 待定（第 3 节第 25 条）：「第一次」按什么次序、哪些用处算「用到」，范围（context 给出类型的 bound 变量算不算没写类型），P4 的范围怎样改。
 
 ## 2. 会话按授权所作的决定
 
@@ -185,7 +195,7 @@
 
 1. **过渡分五步，终点只有新引擎**（10.5）。
    - 在默认值翻转之前，新引擎只对「为它写的新文本」打开；本项目在过渡开始时已有的 session 与发行版一样，先普查、再改写、最后才切换。
-2. **没写类型的变量的类型规则**：常量实例先取它那些有类型的操作数之上的最小类型；然后变量取它所有用处之下的最大类型（7.6）。
+2. **没写类型的变量的类型规则**：常量实例先取它那些有类型的操作数之上的最小类型；然后变量取它所有用处之下的最大类型（7.6）。**已被作者推翻**（第 1 节第 27 条）：改成第一次用到决定；7.6 与代码在新规则定稿之前仍是这一条。
    - 例：`sqrt x = 2 ∧ x ≤ card A` 里 `x :: nat`，读成 `sqrt (real x) = 2 ∧ x ≤ card A`。
 3. **变量先于没有下界的常量实例**（7.6 的 C2 先于 C3）保留，因为它保证性质 P6。
    - 例：`0 < sqrt (n div 2) ∧ P_int n`（`P_int :: int ⇒ bool`）读成 `sqrt (real (n div 2))`，与声明 `n :: int` 后相同。
@@ -382,6 +392,16 @@
       - **已定**（第 1 节第 19 条，第 2 节第 17 条）：不放宽；复合时先照原版的做法，只有它失败时才用改名分开的做法。代码与测试记录已改（13.3 第 1 条）。
     - T4，T14 (a) 的计数文件与记录比较：**会话已定**（第 2 节第 21 条），已改。
     - T3，引擎进了 heap 之后怎样做变异检查：**会话已定**（第 2 节第 21 条）。
+25. **「第一次用到决定」的细节**（第 1 节第 27 条；辩论 MLML 的 `stage3/rule_debate/` 在跑，结果出来后会话拟条文报作者）。
+    - 「第一次」按书写次序还是 term 的结构次序（原版是后者：`∑i∈A. f i` 是 `sum (λi. f i) A`，body 先走到）。
+    - 哪些用处算「用到」：原版里与有类型的项比较（`x ≤ card A`）也算，于是比较写在前面时变量被收窄（`x ≤ card A ∧ sqrt x = 2` 读成 `nat`）。
+    - 原版的次序还决定报错还是读得出（`g x ∧ f x`，`g` 要 `real`、`f` 要 `nat`；4.2 的 `x ∈ units G ∧ is_grp G`）：新规则要不要保留这一点。
+    - 范围：只管自由变量，还是也管类型来自 context 的 bound 变量（`∀H∈S`、`let`，10.1 第 2 种）；写出的类型照旧成立（P3）。
+    - P4 的范围改成什么；7.6、第 8、9 节、测试 T1、T3 随之改。
+26. **concept D 对 node 接口的三件请求**（2026-12-10；往来与会话核到的事实在 MLML 的 `stage3/concept_d_requests.md`）。
+    - stage 0 带 node 时的类型错误缺 Operator/Operand 那段：与第 12 节不符，是实现的偏差，会话修（阶段 3 第一件）。
+    - kind 得不到最后的决定，IDE 里点不到所选的常量：concept D 请求一个回调；新的接口元素，会话拟好条文后报作者。
+    - 「所选的 term 每个参数恰好用一次」改按 abbreviation 衡量：动到 R1 的论证、第 3 节第 20 条与 `place_arguments`；会话评审后连同代价报作者。
 
 （原第 4 到 7、9、16 条，以及「别的会话托付的」第 12、13、17 条，是与会话 concept D 的往来，2026-12-05 原样移到 MLML 的 `ai-artifacts/coercion_feature_team_2026-11-30/concept_d_record.md`。其中对本 feature 有约束力的结论已写进第 11 节与第 3 节第 22、23 条。）
 
@@ -1732,9 +1752,23 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
        - 要作者定的一件（`inductive` 的 `for` 参数）他已同意（第 1 节第 25 条），已改：`f n00 ∈ loss_s f` 读成原版的读法，别的记录不变（MLML 的 `stage2/build/b33.log`、`b34.log`）。
        - 短的复评（`stage2/review4/judge.md`）：验收条件满足；照它补了 `loss_w` 的测试与变异体 M6（被杀掉）、计划与测试框架的两处说明。
        - 已提交并推送（作者：「全部批准」，第 1 节第 24 条）：私有树 `40b4be4`；本仓库随后的提交带测试与计划。
-       - 下一步：第二次运行。
+     - **第二次运行**（10.3 第 2 步，先做发行版）：2026-12-09 11:54 UTC 在 cslh19 上开始，systemd 用户服务 `coercion-census-run2`（脚本 `~/coercion-census/run2.sh`，日志 `~/coercion-census/run2.log`）。
+       - 私有树 `40b4be4`；`-o coercion_legacy=false -j 4 -o threads=4 -B HOL`（HOL 及其全部后代，即发行版里 HOL 之下的 session，证明都检查）；新的用户目录 `ISABELLE_IDENTIFIER=Isabelle2026-coercion-run2`；`LANG=C.UTF-8`。
+       - 做完之后：失败的 session 再用 `true` build 一次，分出与 coercion 推断无关的失败；剩下的失败就是 TR3 要改写的文本，连同 `changed` 记录一起报作者。
+       - 第一次启动在一小时后停掉（2026-12-09 12:55 UTC 前后）：`HOL` 本身 build 了一小时还没完，prover 占 35 GB（第一次运行里 `HOL` 只用 2 分钟）；`false` 下 `HOL` 里某段文本使引擎在时间与内存上失控。
+       - `-v` 单独 build `HOL`（服务 `coercion-hol-probe`，日志 `~/coercion-census/hol_probe.log`）查明：不是引擎失控，是读法变了的命题上原来的 `metis` 证明不再结束（跑了 29 分钟仍在跑）：`Transcendental.thy` 4624、4631、4730、4747 行的 `by (metis …)`，`Complex.thy` 818 行（命题 817 行在 `changed` 记录里，`x` 由 `complex` 变成 `real`）。
+       - 所以 10.3 的第二次运行有两处行不通：坏掉的证明不一定报错而可能不结束；`HOL` 自己的证明坏了，它的后代就 build 不了。作者批准了改过的做法（第 1 节第 26 条）。
+       - 改过的第二次运行：2026-12-10 02:29 UTC 开始，服务 `coercion-census-run2b`（脚本 `~/coercion-census/run2b.sh`，`MemoryMax=45G`，总日志 `run2b.log`）。
+         1. `HOL` 用 `false`，`-o timeout=1800 -v`（`run2_step1.log`；报错另存 `run2_step1_errors.txt`，由 `build_log -H Error`）。
+         2. `HOL` 用 `true`，`-b` 存 heap（`run2_step2.log`）。
+         3. `HOL` 的全部后代用 `false`，`-o timeout=3600 -v -B HOL`（`run2_step3.log`）；ROOT 自己设了 timeout 的 session 用它自己的。
+         - 读结果：每个 session 的报错，加上到时限仍在运行的命令（`-v` 的「running for」行）。
+         - 第 1 步的结果（30 分钟时限到）：`HOL` 有一处报错、五处不结束。报错：`Real_Vector_Spaces.thy` 2468 行「Failed to finish proof」（目标里多了 `f (real x)`）。不结束：`Transcendental.thy` 4624、4631、4730、4747 行，`Complex.thy` 818 行的 `by (metis …)`。证明是分叉执行的，一处失败不挡后面的 theory。
+         - 第 3 步之后接着补跑（脚本 `~/coercion-census/run2c.sh`）：失败而有后代的 session 用 `true` 存 heap（都通过，失败都出自 coercion 推断），再用 `false` build 它们的后代。
+         - 2026-12-10 07:40 UTC 停在第 4 轮：作者改了没写类型的变量的规则（第 1 节第 27 条），按旧规则的结果不再是 TR3 的输入。到那时失败的 session：`HOL-Analysis`、`HOL-Computational_Algebra`、`HOL-Data_Structures`、`HOL-IMP`、`HOL-Library`、`HOL-Metis_Examples`（只坏在 `sledgehammer`）、`HOL-Real_Asymp`、`HOL-Codegenerator_Test`、`HOL-Complex_Analysis`、`HOL-Decision_Procs`、`HOL-Homology`；`HOL-Number_Theory` 停时有一处不结束。日志与各 session 的报错在 MLML 的 `stage2/census2/`，与第一次运行的记录的对照由 `broken.py` 列出。
+         - 在当前引擎上重跑发行版 census 的那一步（`~/coercion-census/census2.sh`）一并取消，等新规则实现之后再跑。
      - 已提交并推送（作者：「可以提交」，2026-12-08）：私有树的 census 代码（`coercion_inference.ML`、`etc/options`）是 `cd4fefc`；本仓库随后的那个提交带 T13、`tests/ROOT`、计划、`census/toplevel.patch`。
-     - cslh19 上的私有树仍在 `b0fdf62`，工作区打着与 `cd4fefc` 相同的改动、未提交（`toplevel.ML` 的补丁已撤下）；下次在那边跑之前，先用 `git apply -R`（MLML 的 `stage2/cslh19/census_code.patch`）撤下工作区的改动，再 `git pull --ff-only`。
+     - cslh19 上的私有树已撤下工作区的 census 改动并拉到 `40b4be4`（工作区干净），feature 仓库拉到 `f41dc55`（2026-12-09）。
      - A 部分第一次启动因 benchmark 的 ROOT 漏写 `directories` 停下，之后在同一目录重启；跑完后核对 HOL 每个 theory 的记录数与试跑相同（`Real` 2、`Real_Vector_Spaces` 2、`Complex` 1、`Deriv` 1、`NthRoot` 1、`Transcendental` 9），每个文件只有一行 `summary`。
      - 代码评审（2026-12-07，MLML 的 `stage2/review/`，`judge.md`）：验收条件未满足，四条意见成立或部分成立，另查出上面「每次运行用新的 heap 目录」一条；要作者定的那一件（带 class sort 的剩余类型参数怎样打印），会话找到了不必放宽 10.3 的做法（sort 只在需要的行上打开），报了作者；其余由会话改，作者把它们交给会话自决。
      - 评审的改动已做（在第一次运行被停之后），`HOL` 与两个测试 session 通过（MLML 的 `stage2/build/b7.log` 到 `b10.log`）；T13 的记录多了四条（剩余 parameter、带 sort 的、body 里 fix 的 `X`、node 的 `gain`），原有的记录一行没变。
