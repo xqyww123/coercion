@@ -1,0 +1,67 @@
+reports enabled: true
+two kinds, nested nodes, a node found in a decided term, two nodes of ?vsq: ?vsq n = k0 \<and> fsq n = k0 \<and> on_real (dot_px (dot_pq q))
+  pn n = k0 \<and> pn n = k0 \<and> on_real (real (px (pq q)))   [n :: nat, k0 :: nat, q :: pt2]
+  calls: 3
+    field: dot_px \<mapsto> px, dot_pq \<mapsto> pq
+    fixed: fsq \<mapsto> ?vsq
+    var: ?vsq \<mapsto> pn, ?vsq \<mapsto> pn
+the attempt gives the reading: dot_px p = n
+  px p = n   [p :: pt, n :: nat]
+  calls: 1
+    field: dot_px \<mapsto> px
+the solver gives the reading: on_real (dot_px p)
+  on_real (real (px p))   [p :: pt]
+  calls: 1
+    field: dot_px \<mapsto> px
+coercions off: dot_px p = n
+  px p = n   [p :: pt, n :: nat]
+  calls: 1
+    field: dot_px \<mapsto> px
+census, the engine's reading: on_real (dot_px p)
+  on_real (real (px p))   [p :: pt]
+  calls: 1
+    field: dot_px \<mapsto> px
+census, stock's reading: on_real (dot_px p)
+  ERROR T11 kind field: read by stock's inference; set coercion_prototype: dot_px
+  calls: 0
+a later stage fails, ovl at bool: dot_px p = n \<and> ovl
+  ERROR Unresolved adhoc overloading of constant ovl :: "bool" in term "px p = n \<and> ovl"
+  calls: 0
+a later stage fails, ovl at bool, coercions off: dot_px p = n \<and> ovl
+  ERROR Unresolved adhoc overloading of constant ovl :: "bool" in term "px p = n \<and> ovl"
+  calls: 0
+stage 100 fails, a dummy pattern: dot_px p = _
+  ERROR Illegal dummy pattern(s) in term
+  calls: 0
+stage 100 fails, a dummy pattern, coercions off: dot_px p = _
+  ERROR Illegal dummy pattern(s) in term
+  calls: 0
+the inference fails, a node undecided: dot_ih b
+  ERROR T11 kind field: not decided: dot_ih
+  calls: 0
+the inference fails, a clash: dot_px p = b
+  ERROR Type unification failed: Clash of types "nat" and "bool"
+  calls: 0
+invisible: dot_px p = n
+  px p = n   [p :: pt, n :: nat]
+  calls: 0
+Deferred_Node.infer_types: dot_px p = n
+  px p = n   [p :: pt, n :: nat]  ||  TYPE(nat)   []  ||  TYPE(pt)   []  ||  TYPE(pt \<Rightarrow> nat)   []  ||  TYPE(nat \<Rightarrow> nat \<Rightarrow> bool)   []
+  calls: 0
+Coercion_Inference.infer: on_real (dot_px p)
+  on_real (real (px p))   [p :: pt]  ||  TYPE(pt)   []  ||  TYPE(pt \<Rightarrow> nat)   []  ||  TYPE(real \<Rightarrow> bool)   []
+  calls: 0
+a nested check: dot_px p = n
+  px p = n   [p :: pt, n :: nat]
+  calls: 1
+    field: dot_px \<mapsto> px
+an ambiguous parse: dot_px p = n \<and> AMBX
+  px p = n \<and> amb_ok   [p :: pt, n :: nat]
+  calls: 2
+    field: dot_px \<mapsto> px
+    field: dot_px \<mapsto> px
+an ambiguous parse, coercions off: dot_px p = n \<and> AMBX
+  px p = n \<and> amb_ok   [p :: pt, n :: nat]
+  calls: 2
+    field: dot_px \<mapsto> px
+    field: dot_px \<mapsto> px

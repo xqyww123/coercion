@@ -112,6 +112,27 @@ fun report_by name _ reason (nodes: Deferred_Node.node list) =
     | Deferred_Node.Legacy => "read by stock's inference; set coercion_prototype") ^
     ": " ^ commas (map (names o #head) nodes));
 
+(*T17: with this on, each kind registered through recording notes its calls of decided*)
+val record_decided = Attrib.setup_config_bool \<^binding>\<open>t11_record_decided\<close> (K false);
+
+val decided_log =
+  Synchronized.var "T11_Kinds.decided_log" ([]: (string * (term * term) list) list);
+
+(*the calls noted so far, the first first; the log is emptied*)
+fun take_decided_log () = Synchronized.change_result decided_log (fn log => (rev log, []));
+
+(*the kind, its calls of decided noted under record_decided: a kind with state, against the
+  guarantee of 11.2 on purpose, to observe the calls*)
+fun recording name (kind: Deferred_Node.node_kind) : Deferred_Node.node_kind =
+  {active = #active kind, recognize = #recognize kind, examine = #examine kind,
+   examine_final = #examine_final kind, report = #report kind,
+   decided = fn ctxt => fn items =>
+    (if Config.get ctxt record_decided then
+      Synchronized.change decided_log
+        (cons (name, map (fn ({head, ...}: Deferred_Node.node, t) => (head, t)) items))
+     else ();
+     #decided kind ctxt items)};
+
 
 (* the field kinds: a head stands for "x.f"; the table gives the term of f for each type of the
    object (the domain of the term's type) *)
@@ -182,7 +203,8 @@ fun field_kind name active learning heads fields : Deferred_Node.node_kind =
           map2 (fn d => fn d' => if is_wait d then d' else d) by_type
             (learn ctxt fields heads batch nodes)
       end,
-    report = report_by name}
+    report = report_by name,
+    decided = K (K [])}
   end;
 
 (*a head whose first argument, the payload, the decided term does not use (11.2), as dot_syntax's
@@ -202,7 +224,8 @@ fun payload_kind name fields field : Deferred_Node.node_kind =
       (count #recognized ctxt; (case t of Const (c, _) => c = name | _ => false)),
     examine = fn ctxt => fn _ => fn {typ, ...} => decide ctxt typ,
     examine_final = fn ctxt => fn _ => map (fn {typ, ...} => decide ctxt typ),
-    report = report_by "payload"}
+    report = report_by "payload",
+    decided = K (K [])}
   end;
 
 
@@ -241,7 +264,8 @@ fun var_kind table : Deferred_Node.node_kind =
     examine_final = fn ctxt => fn _ => fn nodes =>
       (var_count ctxt;
        map (fn {head, typ, ...} => decide_only (var_decide ctxt (cands head) typ)) nodes),
-    report = report_by "var"}
+    report = report_by "var",
+    decided = K (K [])}
   end;
 
 (*a check at stage -200 that makes each occurrence of a constant of names a schematic variable of
@@ -285,7 +309,8 @@ fun term_kind heads keys default : Deferred_Node.node_kind =
     examine = fn _ => fn _ => fn node => the_default Deferred_Node.Wait (by_term node),
     examine_final = fn _ => fn _ =>
       map (fn node => the_default (Deferred_Node.Decide default) (by_term node)),
-    report = report_by "term"}
+    report = report_by "term",
+    decided = K (K [])}
   end;
 
 
@@ -301,7 +326,8 @@ fun fixed_kind (table: (string * term) list) : Deferred_Node.node_kind =
     recognize = fn ctxt => fn t => (count #recognized ctxt; is_some (term_of t)),
     examine = fn _ => fn _ => decide,
     examine_final = fn _ => fn _ => map decide,
-    report = report_by "fixed"}
+    report = report_by "fixed",
+    decided = K (K [])}
   end;
 
 
@@ -342,7 +368,8 @@ fun tagged_kind name head final_only (table: (string * string) list) : Deferred_
       (count #recognized ctxt; (case t of Const (c, _) => c = head | _ => false)),
     examine = fn _ => fn _ => if final_only then K Deferred_Node.Wait else decide,
     examine_final = fn _ => fn _ => map decide,
-    report = report_by name}
+    report = report_by name,
+    decided = K (K [])}
   end;
 
 
@@ -363,7 +390,8 @@ fun refine_then_kind head refined decided : Deferred_Node.node_kind =
       (count #recognized ctxt; (case t of Const (c, _) => c = head | _ => false)),
     examine = fn ctxt => fn _ => answer ctxt,
     examine_final = fn ctxt => fn _ => map (answer ctxt),
-    report = report_by "refine_then"}
+    report = report_by "refine_then",
+    decided = K (K [])}
   end;
 
 end;

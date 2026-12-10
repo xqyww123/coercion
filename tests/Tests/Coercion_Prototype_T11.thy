@@ -293,23 +293,26 @@ fun stage_before ts ctxt =
         [T11_Kinds.placeholders var_names, T11_Kinds.tags \<^const_name>\<open>wtag\<close>] (ts, false);
   in if changed then SOME (ts', ctxt) else NONE end;
 
+(*every kind notes its calls of decided for T17*)
+fun add_node_kind name = Deferred_Node.add_node_kind name o T11_Kinds.recording name;
+
 val _ =
   Theory.setup (Context.theory_map
-   (Deferred_Node.add_node_kind "field"
+   (add_node_kind "field"
       (T11_Kinds.field_kind "field" T11_Kinds.field_active false field_heads fields) #>
-    Deferred_Node.add_node_kind "learn"
+    add_node_kind "learn"
       (T11_Kinds.field_kind "learn" T11_Kinds.learn_active true learn_heads fields) #>
-    Deferred_Node.add_node_kind "var" (T11_Kinds.var_kind var_table) #>
-    Deferred_Node.add_node_kind "term"
+    add_node_kind "var" (T11_Kinds.var_kind var_table) #>
+    add_node_kind "term"
       (T11_Kinds.term_kind [\<^const_name>\<open>tsel\<close>, \<^const_name>\<open>tsel0\<close>, \<^const_name>\<open>tsel1\<close>]
         term_keys (const \<^const_name>\<open>sop_d\<close>)) #>
-    Deferred_Node.add_node_kind "payload" (T11_Kinds.payload_kind \<^const_name>\<open>pdot\<close> fields "px") #>
-    Deferred_Node.add_node_kind "fixed" (T11_Kinds.fixed_kind fixed_table) #>
-    Deferred_Node.add_node_kind "tagged"
+    add_node_kind "payload" (T11_Kinds.payload_kind \<^const_name>\<open>pdot\<close> fields "px") #>
+    add_node_kind "fixed" (T11_Kinds.fixed_kind fixed_table) #>
+    add_node_kind "tagged"
       (T11_Kinds.tagged_kind "tagged" \<^const_name>\<open>wpick\<close> false tagged_table) #>
-    Deferred_Node.add_node_kind "tagged_final"
+    add_node_kind "tagged_final"
       (T11_Kinds.tagged_kind "tagged_final" \<^const_name>\<open>wpickf\<close> true tagged_table) #>
-    Deferred_Node.add_node_kind "refine_then"
+    add_node_kind "refine_then"
       (T11_Kinds.refine_then_kind \<^const_name>\<open>cref\<close> \<^typ>\<open>nat \<Rightarrow> bool\<close>
         (const \<^const_name>\<open>on_real\<close>)) #>
     Syntax_Phases.term_check' ~200 "t11_before" stage_before));
@@ -823,6 +826,111 @@ let
 in
   lines off "off" \<open>on_real (ldot_xpos (dot_px p)) \<and> tsel ?vpick r = r\<close> @
     lines on "on" \<open>on_real (pn n)\<close>
+end)
+\<close>
+
+end
+
+
+section \<open>T17: the calls of \<open>decided\<close> (11.6)\<close>
+
+text \<open>The reports of \<open>decided\<close> go out exactly when the typing report does: once for each check
+  that succeeds as a whole with reports on.  Every T11 kind notes its calls under
+  \<open>t11_record_decided\<close> (\<open>T11_Kinds.recording\<close>).  \<open>ovl\<close> has no instance at \<open>bool\<close>, so adhoc
+  overloading rejects it after stage 0; \<open>AMBX\<close> parses as \<open>amb_ok\<close> and as \<open>ovl\<close>; the check
+  \<open>t17_nested\<close> at stage 50 runs a check of its own on an unrelated term.\<close>
+
+consts amb_ok :: bool ovl :: 'a ovl_n :: nat ovl_i :: int
+
+adhoc_overloading ovl \<rightleftharpoons> ovl_n ovl_i
+
+notation (input) amb_ok (\<open>AMBX\<close>) and ovl (\<open>AMBX\<close>)
+
+ML \<open>
+structure T17 =
+struct
+
+val nested = Attrib.setup_config_bool \<^binding>\<open>t17_nested\<close> (K false);
+
+val _ =
+  Theory.setup (Context.theory_map
+    (Syntax_Phases.term_check' 50 "t17_nested" (fn _ => fn ctxt =>
+      (if Config.get ctxt nested then
+        ignore (Syntax.check_terms (Config.put nested false ctxt) [Free ("t17_unrelated", dummyT)])
+       else ();
+       NONE))));
+
+fun string_of_term ctxt = Pretty.unformatted_string_of o Syntax.pretty_term ctxt;
+
+fun string_of_call ctxt (name, items) =
+  name ^ ": " ^
+    commas (items |> map (fn (h, t) =>
+      string_of_term ctxt h ^ " \<mapsto> " ^ string_of_term ctxt t));
+
+(*as T11_Setup.result, an error's markup removed before its first line is taken: a line of a
+  marked-up message is not well-formed on its own*)
+fun result ctxt (Exn.Exn (ERROR msg)) =
+      "ERROR " ^ hd (split_lines (Protocol_Message.clean_output msg))
+  | result ctxt res = T11_Setup.result ctxt res;
+
+(*a case: its label, what read gives with the calls noted, and the calls, as a multiset*)
+fun case_lines label ctxt read =
+  let
+    val _ = T11_Kinds.take_decided_log ();
+    val result = read (Config.put T11_Kinds.record_decided true ctxt);
+    val calls = sort_strings (map (string_of_call ctxt) (T11_Kinds.take_decided_log ()));
+  in
+    [label, "  " ^ result, "  calls: " ^ string_of_int (length calls)] @
+      map (prefix "    ") calls
+  end;
+
+fun text_case label ctxt src =
+  case_lines (label ^ ": " ^ Input.string_of src) ctxt
+    (fn ctxt' => result ctxt (T11_Setup.read ctxt' src));
+
+end
+\<close>
+
+context
+  fixes p :: pt and q :: pt2 and n k0 :: nat and b :: bool
+begin
+
+ML_val \<open>
+Prototype_Readings.check_lines \<^context> "readings_t17.txt" (fn setting =>
+let
+  val on = Config.put Coercion_Inference.coercion_legacy false setting;
+  val off = Config.put Subtyping.coercion_enabled false on;
+  val census = Config.put Coercion_Inference.census;
+  fun direct label infer ctxt src =
+    T17.case_lines (label ^ ": " ^ Input.string_of src) ctxt (fn ctxt' =>
+      Exn.result (infer ctxt') (T11_Setup.batch ctxt' src)
+      |> (fn Exn.Res ts => Prototype_Readings.show_terms ctxt ts
+           | Exn.Exn exn => "EXCEPTION " ^ Runtime.exn_message exn));
+in
+  ["reports enabled: " ^ Value.print_bool (Context_Position.reports_enabled on)] @
+  T17.text_case "two kinds, nested nodes, a node found in a decided term, two nodes of ?vsq" on
+    \<open>?vsq n = k0 \<and> fsq n = k0 \<and> on_real (dot_px (dot_pq q))\<close> @
+  T17.text_case "the attempt gives the reading" on \<open>dot_px p = n\<close> @
+  T17.text_case "the solver gives the reading" on \<open>on_real (dot_px p)\<close> @
+  T17.text_case "coercions off" off \<open>dot_px p = n\<close> @
+  Isabelle_System.with_tmp_dir "t17" (fn dir =>
+    T17.text_case "census, the engine's reading" (census (File.platform_path dir) on)
+      \<open>on_real (dot_px p)\<close> @
+    T17.text_case "census, stock's reading"
+      (census (File.platform_path dir) (Config.put Coercion_Inference.coercion_legacy true on))
+      \<open>on_real (dot_px p)\<close>) @
+  T17.text_case "a later stage fails, ovl at bool" on \<open>dot_px p = n \<and> ovl\<close> @
+  T17.text_case "a later stage fails, ovl at bool, coercions off" off \<open>dot_px p = n \<and> ovl\<close> @
+  T17.text_case "stage 100 fails, a dummy pattern" on \<open>dot_px p = _\<close> @
+  T17.text_case "stage 100 fails, a dummy pattern, coercions off" off \<open>dot_px p = _\<close> @
+  T17.text_case "the inference fails, a node undecided" on \<open>dot_ih b\<close> @
+  T17.text_case "the inference fails, a clash" on \<open>dot_px p = b\<close> @
+  T17.text_case "invisible" (Context_Position.set_visible false on) \<open>dot_px p = n\<close> @
+  direct "Deferred_Node.infer_types" Deferred_Node.infer_types off \<open>dot_px p = n\<close> @
+  direct "Coercion_Inference.infer" Coercion_Inference.infer on \<open>on_real (dot_px p)\<close> @
+  T17.text_case "a nested check" (Config.put T17.nested true on) \<open>dot_px p = n\<close> @
+  T17.text_case "an ambiguous parse" on \<open>dot_px p = n \<and> AMBX\<close> @
+  T17.text_case "an ambiguous parse, coercions off" off \<open>dot_px p = n \<and> AMBX\<close>
 end)
 \<close>
 
