@@ -46,9 +46,9 @@
 - **type slot**：`Abs (x, T, b)` 里的 `T`。
 - **没有声明类型的变量**：`Proof_Context.def_type` 查不到类型、或查到的是 dummy type 的 free 或 schematic 变量，或者 binder 上没写类型的 bound 变量。
   - 查到 dummy type 的，是固定时没写类型、要随后面的文本一起定类型的变量（`lemma fixes n shows …` 的 `n`、`obtain`、`for`）。
-- **没有写类型的变量**（简称没写类型的变量）：没有声明类型，并且它的任何一次出现上也没写类型的变量。它的类型由它第一次用到定（7.2 步骤 2c、7.6 的 C0，第 1 节第 27 条）。
+- **没有写类型的变量**（简称没写类型的变量）：没有声明类型，并且它的第一次出现（阅读次序）上没写类型的变量；后面出现上写的类型是转换的目标（D3，7.2 步骤 2b）。它的类型由它第一次用到定（7.2 步骤 2c、7.6 的 C0，第 1 节第 27 条）。
 - **第一次用到给的类型**：一个没写类型的变量在步骤 2c 那一遍结束时的类型（7.3 之后的「第一次用到给的类型」一段）。
-- **阅读次序**（暂名）：walk order 改两处：一个应用里作为 abstraction 的部分（看穿 insertion point 与不写类型的 constraint；operator 也算一部分）排在别的部分之后读；紧包着 abstraction 的 insertion point 的 constraint 在 abstraction 的 body 之前读。别的同 walk order：参数内部的用处先于把参数组合起来的那个用处。只用于第一次用到那一遍；walk order、生成、node 编号都不变。
+- **阅读次序**（暂名）：walk order 改两处：一个应用里作为 abstraction 的部分（看穿 insertion point 与不写类型的 constraint；operator 也算一部分）排在别的部分之后读；紧包着 abstraction 的 insertion point 的 constraint 在 abstraction 的 body 之前读。别的同 walk order：参数内部的用处先于把参数组合起来的那个用处。只用于第一次用到那一遍与步骤 2b 找第一次出现的那一遍；walk order、生成、node 编号都不变。
 - **binder 的上下文**：一个 bound 变量的 abstraction 作用于或交给的东西，就它决定 slot 的类型而言（`∀x∈A` 的 `A`、`let x = t` 的 `t`、`map (λx. …) xs` 的 `xs`、β-redex 的参数）。
 - **类型有带类型的下界**（按 substitution 读）：它是一个有 typed lower bound 的未赋值 parameter（7.6）；或它是 `C(T1…Tn)`，按 `C` 的 map function 的 variance，某个 covariant 的 `Ti` 有带类型的下界、或某个 contravariant 的 `Ti` 有带类型的上界。「有带类型的上界」对偶；invariant 的参数两样都不算。
 - **变量的 parameter**：代入当前的 substitution 之后，出现在 free 变量的类型里、不是 term binding 的 schematic 变量的类型里、或某个 abstraction 的 type slot 里的未赋值 parameter。
@@ -251,15 +251,17 @@
 18. **小的 batch 先按扫描的方式求解**（2026-12-02；作者问「小尺寸上你可以针对性地再优化一下吗？」之后所定；数据在 13.4）。
     - 生成的 subtype constraint 不超过 256 条的 batch，先由「每一轮按定义扫一遍」的求解器（原型的参考版本）来解；它读过的量超过「10 × 生成的条数 + 256」时，从它最近的一个不动点把状态交给增量的求解器接着解。超过 256 条的 batch 一开始就用增量的求解器。
       - 这两个数是量出来的（`small_sizes/solvers_new_bounds.txt`，15 个族，N = 1 到 40）。最初取的是 64 条与「4 × 条数 + 128」；把扫描本身改省之后（下面「又改掉的几处」）重量，才改成现在的。
-      - 读过的量 = forced step 每一遍读的 constraint 条数 + 每次扫描读的 constraint 条数、变量的类型的个数、在 G 上走到的 parameter 数。
-      - 交接带上轮数和「此前各轮选中的 parameter」（第 12 节「改报成 E4」要用）。两种求解器的状态本来就能互相转换（快版本从一个生成好的状态起步）。
-      - 最近一个不动点之后扫描已经做了的那一段（做到一半的一轮，或做到一半的 final round）被丢掉，由增量的求解器重做；它的大小不超过上限。kind 的 `examine_final` 不会因此多跑：答案在备忘里（11.5）。
+      - 读过的量 = forced step 每一遍读的 constraint 条数 + 每次扫描读的 constraint 条数、变量的类型的个数、在 G 上走到的 parameter 数。C0 的检验做的扫描与 `reference_touched` 读的 constraint 算作扫描读的量；「第一次用到」那一遍读的不算，两种求解器跑的是同样的几遍。
+      - 开关 `first_use` 开着时（`stage3/impl_review/DECISION_RECHECK.md` 第 3、4 节）：在 C0 的表里有项（含等 node 的项）的每个不动点，若此前读过的量加上「表里每一项把剩下的 constraint 读 4 遍」超过上限，就从这个不动点交接。4 遍是 C0 的一项在参考版本里的读：检验的一次扫描、试取之后的一遍 forced step、`reference_touched` 的两遍。这是估计，不是上界：读得更多的 C0 照样在上限处停下（族 2 在 N = 30 时就是这样）。按上限的式子（剩下的 constraint 约等于生成的、此前读过约一遍时）：表里 3 项、constraint 不到约 80 条时留在参考版本；10 项时，constraint 多于约 10 条就交接。读法与计数不变（T14 (d)）。
+      - 交接带上「此前选中的 parameter」及选中它们的那一步（第 12 节「改报成 E4」要用）；轮数也带上，只给 trace 用。两种求解器的状态本来就能互相转换（快版本从一个生成好的状态起步）。
+      - 最近一个不动点之后扫描已经做了的那一段（做到一半的一轮，或做到一半的 final round）被丢掉，由增量的求解器重做；它的大小不超过上限。做到一半的 C0 也丢掉；它跑过的「第一次用到」那几遍不计入读过的量，最多是表里每一项一遍再加一遍。kind 的 `examine_final` 不会因此多跑：答案在备忘里（11.5）。
       - 原型的操作计数在交接时退回到那个不动点的值，只留下读过的量：这样无论在哪里交接，计数都与参考版本的相同，测试可以逐项比较（13.5 的 T14 (d)）。
     - 理由（实测）：决定谁快的是轮数，不是长度。
       - 轮数不随长度增长的文本（每条 constraint 读 1 到 10 次就解完）：扫描的方式在量过的各个长度上都比增量的快，N = 1 到 5 时约快一倍，N = 20 到 40（40 到 240 条）时快 1.2 到 3 倍，因为不必建那二十多张表。
       - 轮数随长度增长的文本（族 3、5、6、12、13、15）：扫描每一轮都把全部 constraint 读一遍，是平方的；N = 10 起增量的更快。所以要有上限和交接。
       - 上限取「每条 constraint 约 10 次读」：量出来两种方式打平的位置在每条 10 到 17 次。
     - 代价：轮数多的文本要先白扫到上限才交接，比只用增量的慢，实测 N = 10 到 40 时 1.2 到 2 倍。事先不知道轮数，这个代价免不了：上限取在两种方式打平的位置时，最坏是 2 倍。
+      - 开关 `first_use` 开着时（2026-12-10 实测，只算推断）：默认求解器大多在两者中快的那个的 1.2 倍以内；超出的是族 2 在 N = 30（3.27 对 2.25 毫秒，一项碰到 30 个 parameter，事先不知道）、族 11 在 N = 10（1.10 对 0.59）、族 18 在 N = 10（0.62 对 0.42）（13.4）。
     - 只把扫描限制在 256 条以内的原因：它还有读过的量看不见的开销，合并在 substitution 里连成的长链使每次读变贵（族 14：每次读的耗时随 N 增长，N = 40、242 条时扫描仍略快于增量的，再大就反过来）。256 条以内这一项有界。
       - 语料里超过 256 条的命题极少（13.4：AFP 的命题 99.9% 不超过 126 个词）。
     - 两条求解路径都成为正式路径，所以交接要有测试：13.5 的 T14 (d)。
@@ -413,9 +415,9 @@
     - 与原版相同的：与有类型的项比较也算用到；没有 head 的第一次用到只传下 sort 与共用；一个应用 unify 不上时，类型经 coercion 相连（2c 对这条 constraint 单独跑 F1 到 F5，剩下的能 unify 就 unify）。
     - 与原版不同的，各有理由：
       1. 等式给的类型（声明的、写在出现处或 binder 上的、position constraint、不许 coercion 处的 operand）在那一遍开始时就已知：`∀n::nat. x ≤ n ∧ sqrt x = 2` 读成 `x :: nat`。理由：4.2 第一条（原版在 body 之后才知道 binder 写的类型）、第七条，P3。
-      2. **类型有带类型的下界的变量取上下文的类型，不由第一次用到定**，各种 binder 写法都一样：实际上就是 binder 的上下文给了类型的 bound 变量（`∀x∈A`、`∑x∈A`、`let`、`map (λx. …) xs`、`case`、β-redex）。理由：由此造成的与原版的每一处不同都是 4.2 第五条（binder 由第一次用到定类型，再把 abstraction 或数据转换）；原版第一算法失败的地方（集合上的 `∑`、`⋃`）与原版相同。原版的实测（`A :: nat set`，`ns :: nat list`）与引擎的预测：
+      2. **类型有带类型的下界的变量取上下文的类型，不由第一次用到定**，各种 binder 写法都一样：实际上就是 binder 的上下文给了类型的 bound 变量（`∀x∈A`、`∑x∈A`、`let`、`map (λx. …) xs`、`case`、β-redex）。理由：由此造成的与原版的每一处不同都是 4.2 第五条（binder 由第一次用到定类型，再把 abstraction 或数据转换）；原版第一算法失败的地方（集合上的 `∑`、`⋃`）与原版相同。原版与引擎的实测（`A :: nat set`，`ns :: nat list`；引擎一列两种次序相同，`readings_t16_binders.first_use.txt`）：
 
-         | 文本 | 原版（实测） | 引擎（预测，待测） |
+         | 文本 | 原版 | 引擎 |
          |---|---|---|
          | `∀x∈A. sqrt (x - 1) ≥ 0` | `sqrt (real x - 1)` | `sqrt (real (x - 1))` |
          | `let x = hd ns in sqrt (x - 1)` | `sqrt (real x - 1)` | `sqrt (real (x - 1))` |
@@ -425,18 +427,22 @@
 
          代价：前四行的减法在 `nat` 里，原版在 `real` 里；与 binder 写了类型时一样（第 2 节第 7 条、10.1 第 1 种）。这条界定了作者的规则管到哪里，先告诉作者（第 1 节第 28 条）。
       3. 第一次用到给的类型只在能保住时取，否则由各轮定；原版这时整批换第二算法或报错（4.2 第二条，4.3 第 1 条）。各轮仍经比较收窄：`sqrt y = 2 ∧ y ≤ card A ∧ P_int y` 读成 `y :: nat`。
-      4. 不整批换算法：原版因别处失败而整批用第二算法读时，这里仍取第一次用到（4.3 第 1 条，4.2 第六条）。例：Extended_Real 上 `f (x::real) ∧ g y ∧ x = y` 预测为 `y :: ereal`、`ereal x = y`。
+         「能保住」由 C0 逐个 head 判断：条件 1 到 3、fit，以及试取之后这次试取碰到的每个 parameter 仍有可取的 head（7.6 C0）。例：`fc x ∧ fe y ∧ x = y`（`tr` 到 `tc`、`te` 有 coercion，`tc`、`te` 各自往上到 `u1`、`u2`，没有公共的上层类型；没有 `u1`、`u2` 时 fit 已看得出）：`y` 的 `te` 使 `x = y` 两边的公共类型没有可取的 head，不取，`y` 由各轮定成 `tr`，读成 `fc x ∧ fe (tr2e y) ∧ x = tr2c y`（实测；原版与开关关着报错）。
+      4. 不整批换算法：原版因别处失败而整批用第二算法读时，这里仍取第一次用到（4.3 第 1 条，4.2 第六条）。例：Extended_Real 上 `f (x::real) ∧ g y ∧ x = y` 读成 `y :: ereal`、`ereal x = y`，同原版；开关关着读成 `y :: real`、`g (ereal y)`（实测，MLML 的 `stage3/probes_review/probes_ereal.txt`）。
       5. node：第一次用到读写出了已有决定的 batch，与一个 node 的值比较的变量等它决定，所以 `p.xpos ≤ n ∧ sqrt n = 2` 读成 `n :: int`，同写成 `xpos p`（作者签收过的「不认识 node」大部分不再成立）。剩下的是功能代价 F-1（下面）。
       6. 「第一次」是阅读次序，不是原版的 walk order：binder 的范围先于 body（原版先走 body，于是在集合与 filter 上换第二算法、在 list 上读弱）。随之：在 body 里与这个 bound 变量比较的别的变量看到范围的类型（功能代价 F-2）。
       7. 第一次用到给的类型没取的变量不把类型传给别的变量（原版在这里整批换第二算法）。
     - 细节：变量按第一次出现的阅读次序一个一个取；有带类型的项流入的地方只取能取的最小类型（逆变处最大）；C0 没有自己的报错；开销在 P11。
     - **要作者签收的功能代价**（2026-12-10 修订带来的，第 1 节第 28 条）。作者 2026-12-10 都签收了：「F1 签」「F2 签」「F3 签」。
-      - F-1（原第 5 条剩下的）：一个没写类型的变量本身是记号的参数（字段访问的 object）时，它在记号决定之前定类型。例：`xs.mem n ∧ on_rl xs`（`on_rl :: real list ⇒ bool`，`n :: nat`）读成 `xs :: real list`、`mem xs (real n)`；写成 `mem xs n ∧ on_rl xs` 时 `xs :: nat list`。理由：记号要等 object 有了类型才能决定；在放宽后的 R1 之内，第 1 节第 27 条之前就有。
-      - F-2：在 body 里先与范围定了类型的 bound 变量比较的变量取范围的类型。例：`∀x∈A. sqrt x > 0 ∧ x ≤ m`（`A :: nat set`，`m` 没写类型）读成 `m :: nat`；原版（按源码推，待测）读成 `m :: real`、`real x ≤ m`。理由：`x` 是 `nat`（作者签收的第 2 条），与有类型的项比较就是用到。
+      - F-1（原第 5 条剩下的）：一个没写类型的变量本身是记号的参数（字段访问的 object）时，它在记号决定之前定类型。例：`xs.mem n ∧ on_rl xs`（`on_rl :: real list ⇒ bool`，`n :: nat`）读成 `xs :: real list`、`mem xs (real n)`；写成 `mem xs n ∧ on_rl xs` 时 `xs :: nat list`。理由：记号要等 object 有了类型才能决定；在放宽后的 R1 之内，第 1 节第 27 条之前就有（实测：开关关着同样读成 `xs :: real list`，MLML 的 `stage3/probes_review/probes_f1.txt`）。
+        - F-1 也会使文本读不出（实测）：`(q.g ∧ 2 = sqrt q) ∧ p.f = q`（`p :: point`，`p.f :: int`，字段 `g` 只在 `int` 上）报错，`q` 先由 `sqrt q` 定成 `real`；开关关着与原版（字段写明）都读成 `q :: int`；写成 `q = p.f ∧ sqrt q = 2 ∧ q.g` 时正常。作者 2026-12-10 签收：「签收」。
+      - 函数整体被转换（实测，作者 2026-12-10「接受」）：`0 = M A ∧ h M ∧ h ∈ Hs`（`Hs :: ('b msr ⇒ bool) set`，`em` 是 `msr` 到函数的 coercion）读成 `M :: 'b set ⇒ real`、`(λx. h (em x)) ∈ Hs`，因为 `M` 第一次用到是 `M A`；开关关着读成 `M :: 'b msr`、`0 = em M A`；原版报错；写成 `h ∈ Hs ∧ h M ∧ M A = 0` 时三者都是 `em M A`。
+      - F-2：在 body 里先与范围定了类型的 bound 变量比较的变量取范围的类型。例：`∀x∈A. sqrt x > 0 ∧ x ≤ m`（`A :: nat set`，`m` 没写类型）读成 `m :: nat`；原版（实测）读成 `m :: real`、`real x ≤ m`。理由：`x` 是 `nat`（作者签收的第 2 条），与有类型的项比较就是用到。
       - F-3（上面第 4 条，计划里早有，未签收）：不整批换算法。例：`SEC1v2_0.thy:2252` 里 `s = snd S` 给 `s :: nat`，结论读成 `int s = kinv ⊗ int c`；原版因别处失败整批重读，给 `s :: int`。理由：4.3 第 1 条把整批换算法列为缺陷；census 重跑数这一类。
     - 告诉作者（不签收）：P6 分三部分，其 (c) 不成立（`x = y ∧ sqrt x = 2 ∧ P_int y` 读成 `x :: real`、`y :: int`，只声明 `y :: int` 之后 `x :: int`，原版同样）；会话先前说「直接的陈述优先」更好的话收回；node 的大改造（找决定再按轮重读）已查过，不采用（它使轮里的决定逃过对最终类型的检查，并推翻第 1 节第 12 条）。
     - **作者签收**（2026-12-10，第 1 节第 28 条）：上面第 2 条（binder 的上下文给了类型的变量取那个类型，算术随之在那个类型里做）「签收」；第 1 条（等式给的类型一开始就已知）「很好，赞同」；第 3 条（保不住时由各轮定，仍经比较收窄）「接受」。第 5 条（第一次用到不认识 node：`p.xpos ≤ n ∧ sqrt n = 2` 读成 `n :: real`，写成 `xpos p` 时 `int`）解释之后「可接受」；随后的修订使它大部分不再成立，剩下的是 F-1。性能代价实现后量出再请他签收。
-    - 先在原版上实测再写进计划的（DECISION.md 第 4 节）：`f (n, y) ∧ y = m`（预测 `y :: real`）、`∀n::nat. x ≤ n ∧ sqrt x = 2`（`x :: real`）、`(∀n∈A. n ≤ m) ∧ sqrt m = 2`（`m :: nat`）、`sqrt (f i) = 2 ∧ f i ≤ card A`（`f :: nat ⇒ real`）、经 coercion 自己的类型传类型参数的一段（`y :: real`）。实现之后在引擎上测 T16 的全部文本、上表的引擎一列、第 9 节有没写类型变量的每一行（预计翻转的行列在 DECISION.md 第 4 节）。
+    - 原版的实测（DECISION.md 第 4 节要求的）：`f (n, y) ∧ y = m` 读成 `y :: real`；`∀n::nat. x ≤ n ∧ sqrt x = 2` 读成 `x :: real`；`(∀n∈A. n ≤ m) ∧ sqrt m = 2` 读成 `m :: nat`；`sqrt (f i) = 2 ∧ f i ≤ card A`（`i` 没写类型）读成 `f :: 'a ⇒ real`、`i :: 'a`；经 coercion 自己的类型传类型参数的一段读成 `y :: real`。
+    - 引擎上已测（开关开着的记录 `*.first_use.txt`）：T16 的全部文本、上表的引擎一列、第 9 节有没写类型变量的每一行。DECISION.md 第 4 节预计翻转的行都翻了；`[r, i, y]` 在两种设置下都与原版相同，本来就不翻。
 26. **concept D 对 node 接口的三件请求**（2026-12-10；往来与会话核到的事实在 MLML 的 `stage3/concept_d_requests.md`）。
     - stage 0 带 node 时的类型错误缺 Operator/Operand 那段：与第 12 节不符，是实现的偏差。**已修**（`Isabelle2026/coercion` 的 ba65a01，测试在本仓库 3b5166d 的 `readings_t11_errors.txt`）：应用处的冲突照普通类型推断报，node 写成用户写的样子，所选的 term 里的参数占位写回成那个参数。
     - kind 得不到最后的决定，IDE 里点不到所选的常量：concept D 请求一个回调。**已定**（Fable agent，2026-12-10，第 1 节第 28 条；草稿、评审与决定全文在 MLML 的 `stage3/decided_callback/`）：`node_kind` 加字段 `decided`，返回报告而不自己发；报告与 typing report 一样，在整个检查成功之后由 `check_terms` 发出（11.2、11.6、13.1、13.5 的 T17、第 14 节）。**已实现**（`Isabelle2026/coercion` 的 91a28a9，T17 在本仓库 0535588；T17 第 1 到 13 项都在，第 14 项 PIDE 下的 hover 还没做）。
@@ -475,7 +481,7 @@
     - D8 两个求解器与测试用的仪表：**留着**；改两句不对的话（11.8「都在引擎自己的路径之外」；F3 的查找在 7.5 写成规则）。
     - D9 罕见报错的记账：留着，去掉「同一轮」：`chosen` 改为 parameter ↦ 步骤，与 C0 记进 `chosen` 同一次改。
     - D10 复合 coercion：过渡期不变；TR5 时只存声明的 coercion、`transitive_coercion` 整个删掉（删掉作者批过的报错与退路，写 TR5 时再问作者）。
-    - D11 等待中的 operator 那一步：这一轮留着；它的候选过滤在 C0 之后重跑变异体 M3 来定去留；7.6 的例子换成 C0 开着时仍走到这一步的。
+    - D11 等待中的 operator 那一步：这一轮留着；它的候选过滤在 C0 之后重跑变异体 M3 来定去留；7.6 的例子已换成 C0 开着时仍走到这一步的（`M A = 0 ⟹ A ∈ sets M`）。
     - D12 `f f` 在 482 轮之后以 E6 告终：先计时（`f f`、`f (f, f)`、`x = [x]`）；都在一秒左右以内就不改，否则按深度停止并送评审；结果写进第 15 节。
     - D13（F8 只管直接的界）、D14（按末尾的 `TYPE` 认 position constraint）、D15（只有 concept 用的接口部分）、D16（`Decide` 只带 term）：留着。D15 的三件输入由 node 简化的决定定了（Fable agent 2026-12-10，MLML 的 `stage3/node_simplify/DECISION.md`）：
       - node 机制的大改造（先找决定、再按轮重读写出的文本）查过，不采用：轮里的决定会逃过对最终类型的检查，它的事后检验否掉 `vmul n r` 的正确决定，并推翻第 1 节第 12 条与「每批一次推断」。
@@ -504,6 +510,7 @@
     - 前一种做法受一件事限制：concept 改用 node 接口（11.2）之后，原版读不了含 node 的 batch（第 2 节第 9 条），所以要先问清 concept 何时改用 node。
 16. **node 接口的通用化**（起因是 concept D 2026-12-02 提出它的记号放不进原来的接口；经三份独立设计、第 8 到 11 轮评审，会话照第 23 条的准则定稿；条文在第 11 节，设计稿 `lookup_design/DESIGN.md`）。往来与评审的经过移到了 `concept_d_record.md`；下面只留现在还有用的结论。
     - R1 在现行计划下就不成立（第 8 轮评审查出，实测 `round8/probes/r8_probes.txt`）：`on_rl xs ∧ dot_mem xs n`（`on_rl :: real list ⇒ bool`，`xs` 没写类型，`n :: nat`）读成 `xs :: real list`，把决定写明之后读成 `xs :: nat list`。原因：一个决定事后加进来的下界，被此前从上方取的值满足，不报错；作者因此放宽 R1（第 1 节第 12 条，第 18、22 条）。
+      - 开关 `first_use` 开着时，写明的 `on_rl xs ∧ mem xs n` 也读成 `xs :: real list`，这一例两边相同；开关关着写明的读成 `xs :: nat list`（实测，MLML 的 `stage3/probes_review/probes_f1.txt`）。另一种次序仍不同，即 F-1（第 3 节第 25 条）。
     - 「变量的 parameter」：schematic-变量 head 的 parameter 不算；一个决定带进来的 slot 与新变量算（实测 `on_real (vmul (THE z. pint z) (THE z. pint z))` 在原型里因前一条读法不同，原型待改）。
     - 第 8 到 11 轮评审（`round8/` 到 `round11/`）：第 11 轮判定接口连同 R1 的论证通过；各轮裁定的探针凡能在今天的原型上跑的都跑过，结果与预言一致（`round8/probes/` 到 `round11/probes/`）。
     - 原型照第 11 节改：
@@ -654,17 +661,19 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 2. **声明的类型是等式**：由 7.3 表里「已声明的变量」那一行实现，不另走一遍。
    - 写在这样的变量某次出现上的类型仍是 coercion 的目标：`fixes n :: nat` 时 `(n :: real)` 读成 `real n`。
 
-   2b. **写在没有声明类型的变量上的类型**。带着作用域里的 binder 走一遍。
-   - 范围：每个没有声明类型的 free 或 schematic 变量，以及每个**不由 binder 定类型**的 abstraction。
-     - 一个 abstraction 由 binder 定类型，是指：有一个 written constraint 包着它（直接地，或隔着 position constraint 和类型是 dummy type 的 constraint），其类型是函数类型，定义域不是来自 dummy type 的 parameter。
-   - 对每个这样的变量收集它各次出现上所写的类型：每个 written constraint 的类型 `W`，只要去掉 position constraint 和类型是 dummy type 的 constraint 之后，它的 operand 就是这个变量（或那个 abstraction 的 `Bound`）。
-     - `W` 可以是工具加的 parameter：`dvd_def[of y x]`（`y` 没声明）里 `y` 取 `[of]` 给的那个 parameter，与 `x` 同类型。
-   - **相同的所写类型合并**（作为 prepare 之后的类型相等）。只剩一个时，把变量的 parameter（或 abstraction 的 type slot）与它 unify；不做试探。
-   - 有几个不同的 `W1, …, Wd` 时，候选是这样的 `Wi`：对每个 `j ≠ i`，在一个试探状态上对 `Wi <: Wj` 运行 forced step 不冲突。把 parameter 与每个候选 unify。
-     - 没有候选，或候选之间不能 unify：报错 E0，指出其中两个所写的类型。
-   - 所以有几个不同的所写类型时，变量取其中最小的那个（只有从它出发，每个写了类型的出现才都能经 coercion 到达）；其余的在各自的出现处是转换，因为每个 written constraint 仍是 coercion 的目标（7.3）。
-     - 例：`(n::nat) > 0 ⟹ ln (n::real) > 0` 读成 `n :: nat`、`ln (real n)`。
-   - 含 parameter 的所写类型按类型 unify：`(xs :: _ list)` 与 `(xs :: real list)` 得 `real list`。
+   2b. **写在没有声明类型的变量上的类型**（D3，第 3 节第 27 条）：第一次出现处写的类型就是变量的类型，生成（7.3）时与变量的 parameter（bound 变量：它的 type slot）unify，同声明，没有退路；「第一次」是第一次用到那一遍的阅读次序。生成之前按阅读次序把 batch 走一遍，找出每个变量第一次出现处写的类型：生成照 walk order 走，不知道哪一处在阅读次序里最先。写在以后出现处的类型是 coercion 的目标。
+   - bound 变量：写在 binder 上的类型，否则写在 body 里第一次出现处的类型，是 slot 的类型；两处都没写时按 binder 的上下文（第 3 节第 25 条第 2 点），否则第一次用到（2c）。
+   - 例：`(n::nat) > 0 ⟹ ln (n::real) > 0` 读成 `n :: nat`、`ln (real n)`。对调成 `ln (n::real) > 0 ⟹ (n::nat) > 0` 是 E1：`no coercion from "real" to "nat"`；原版与开关关着读成 `n :: nat`（实测，MLML 的 `stage3/probes_review/probes_d3_ln.txt`；D3 的功能代价 (a)，作者签收）。
+   - 测试用的开关 `first_use` 关着时是原来的步骤 2b：带着作用域里的 binder 走一遍。
+     - 范围：每个没有声明类型的 free 或 schematic 变量，以及每个**不由 binder 定类型**的 abstraction。
+       - 一个 abstraction 由 binder 定类型，是指：有一个 written constraint 包着它（直接地，或隔着 position constraint 和类型是 dummy type 的 constraint），其类型是函数类型，定义域不是来自 dummy type 的 parameter。
+     - 对每个这样的变量收集它各次出现上所写的类型：每个 written constraint 的类型 `W`，只要去掉 position constraint 和类型是 dummy type 的 constraint 之后，它的 operand 就是这个变量（或那个 abstraction 的 `Bound`）。
+       - `W` 可以是工具加的 parameter：`dvd_def[of y x]`（`y` 没声明）里 `y` 取 `[of]` 给的那个 parameter，与 `x` 同类型。
+     - **相同的所写类型合并**（作为 prepare 之后的类型相等）。只剩一个时，把变量的 parameter（或 abstraction 的 type slot）与它 unify；不做试探。
+     - 有几个不同的 `W1, …, Wd` 时，候选是这样的 `Wi`：对每个 `j ≠ i`，在一个试探状态上对 `Wi <: Wj` 运行 forced step 不冲突。把 parameter 与每个候选 unify。
+       - 没有候选，或候选之间不能 unify：报错 E0，指出其中两个所写的类型。
+     - 所以有几个不同的所写类型时，变量取其中最小的那个（只有从它出发，每个写了类型的出现才都能经 coercion 到达）；其余的在各自的出现处是转换，因为每个 written constraint 仍是 coercion 的目标（7.3）。上面的 `ln` 例两种次序都读成 `n :: nat`（实测）。
+     - 含 parameter 的所写类型按类型 unify：`(xs :: _ list)` 与 `(xs :: real list)` 得 `real list`。
    - ML 里构造的 `Free ("x", T)`（没有声明类型）prepare 成 `C[T](Free x)`；解析出来的 `(x :: T)` 是 `C[T](C[?pos](Free x))`。两者都使 `x` 的类型是 `T`。
 
    2c. **没写类型的变量第一次用到给的类型**（第 1 节第 27 条；第 3 节第 25 条，Fable agent 2026-12-10）：在生成之后算，见 7.3 之后「第一次用到给的类型」一段；取值在 7.6 的 C0。
@@ -716,14 +725,15 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
   - 只看位置，不认常量的名字（第 1 节第 13 条、第 2 节第 14 条）：`≡` 与 `=` 一样。
   - `inductive` 的规则里不起作用：结论的 head 是被定义的谓词本身，`a1` 不是被定义的谓词；`inductive_set` 的结论的 head 是 `Set.member`，`a1` 是元素，也不是被定义的集合。
   - 为此 `for` 参数不算正在被定义的变量：`inductive` 经 `Specification.read_multi_specs_for` 分开交出要定义的谓词与 `for` 参数，只有前者进 `specified_vars`（第 1 节第 25 条）。
-  - lemma 里没有这条数据：同样的文字在第一次用到决定之后预计读成 `f x = x + real c0`（`x` 第一次用到是 `f` 的参数，`real`；待测）。
+  - lemma 里没有这条数据：同样的文字在第一次用到决定之后读成 `f x = x + real c0`（`x` 第一次用到是 `f` 的参数，`real`），同原版（实测，`readings_loss_statement`，以 `n00 :: nat` 代 `c0`）。
   - 不覆盖：locale 的 `defines`、`axiomatization`（另有读法）；`primcorec` 的 destructor 形式（`sel (f x) = …`）；`fixrec`（左边在 `Rep_cfun` 之下）。没写类型的常量的参数类型照旧由用处定（如 `ok_fun_72`，留给 TR3）。
 - **insertion point 一共四种**：允许 coercion 的 operand；written constraint 的 operand；所写函数类型的值域不是来自 dummy type 的 parameter 时，其下 abstraction 的 body；类型得到非 `fun` 的 head 的 operator（F7）。
 
-**第一次用到给的类型（步骤 2c）**（第 1 节第 27 条；第 3 节第 25 条，Fable agent 2026-12-10，同日按辩论与 node 简化修订，`stage3/rule_debate/DECISION.md` 2.2）。只在仅测试用的开关（暂名 `Coercion_Inference.first_use`，默认开）开着时做；关着时引擎就是改动之前的。
+**第一次用到给的类型（步骤 2c）**（第 1 节第 27 条；第 3 节第 25 条，Fable agent 2026-12-10，同日按辩论与 node 简化修订，`stage3/rule_debate/DECISION.md` 2.2）。只在仅测试用的开关（暂名 `Coercion_Inference.first_use`，默认开）开着时做；关着时引擎就是改动之前的，只差 D9 去掉的「同一轮」（第 3 节第 27 条，第 12 节「改报成 E4」；只在带 node 的 batch 上看得出）。
 - 何时：C0 每次要第一次用到给的类型时跑这一遍（7.6 C0 的步骤 B）。在一份副本上做；不改生成，不改 Pure。
   - 读的是带 insertion point 的工作 batch，照写出函数不约化地写出：未决的 node 是 head 作用于参数（head 不透明，node 自己 operand 处的 insertion point 照读）；已决定的 node 是 `(λy⃗. body) a⃗`，每个参数在写下处一次，`body` 里参数落到的每一处有它的 insertion point；没用到的参数在 node 处给一条 constraint：它的类型对 head 的那个 operand 类型。
-  - 出发的 substitution 只含等式：生成之后的 substitution；表不空期间，一个决定的生成或一个 `Refine` 造的等式也记进去；C0 取的类型也记进去。forced step 与各轮给的类型不进去。
+    - 现在是过渡的做法（`stage3/rule_debate/DECISION.md` 2.2 允许）：已决定的 node 照现有的写出函数写成 body 里代入了参数的样子，每个参数在它落到的每一处读，次序是 body 的次序。与上面不约化的写法相比，body 丢掉、重复或调换参数，或在某个参数落到之前 body 里先有别的 insertion point 或新变量时，阅读次序不同。去掉「恰好用一次」（第 3 节第 26 条）时一并换成不约化的写出函数。
+  - 出发的 substitution 只含等式：生成之后的 substitution；一个决定的生成或一个 `Refine` 造的等式也记进去；C0 取的类型也记进去。forced step 与各轮给的类型不进去。
   - 次序：阅读次序（第 0 节）。`Ball A (λx. …)`、`sum (λx. …) A`、`map (λx. …) xs`、`Let t (λx. …)`、`case_prod (λa b. …) p`、`(λx. b) t`：先读范围的 constraint，再读包着 abstraction 的 constraint（给 slot 类型），再读 body。
   - 跳过：一边（按副本读）含「第一次用到给的类型没取的变量」的类型里的 parameter 的 constraint。
 - 范围：`variable_types` 收集的每个 free 或 schematic 变量（所以不含 term binding，也不含作 node head 的 schematic 变量），以及每个 type slot，其类型仍含未赋值的 parameter。部分写了类型的（`xs :: _ list`）也在内。
@@ -732,7 +742,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
   - obligation `(type(t), ?d, ?r)`：`type(t)` 在副本里是 parameter 时 unify 成 `?d ⇒ ?r`；否则用 F7，得到的按上一条处理。
   - 副本里别的都不做：没有 F6、F8、选择、检查 node；计数防护不在这里结束推断，那条 constraint 留着不动。
 - 结果：C0 这次要试的各项在副本最终 substitution 下的类型；其中剩下的 parameter 换成真状态里同 sort 的新 parameter（各变量之间同一个换成同一个）。副本丢掉。
-- 例（手算，待测）：`0 ≤ i ⟹ (xs @ ys) !! i = (if i < size xs …)` 给 `i ↦ int`；`x ≤ card A ∧ sqrt x = 2` 给 `nat`，对调给 `real`；`f (n, y) ∧ y = m` 给 `y ↦ real`；`∀x∈A. sqrt x > 0 ∧ x ≤ m`（`A :: nat set`）给 `x ↦ nat`、`m ↦ nat`（范围先读）。
+- 例（实测，开关开着的记录）：`0 ≤ i ⟹ (xs @ ys) !! i = (if i < size xs …)` 给 `i ↦ int`；`x ≤ card A ∧ sqrt x = 2` 给 `nat`，对调给 `real`；`f (n, y) ∧ y = m` 给 `y ↦ real`；`∀x∈A. sqrt x > 0 ∧ x ≤ m`（`A :: nat set`）给 `x ↦ nat`、`m ↦ nat`（范围先读）。
 
 ### 7.4 防护
 
@@ -823,13 +833,17 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
   - 用户的说法：(1) 声明了或写了类型的变量就是那个类型。(2) 别的变量取文本第一次给它的类型，文本按次序读、bound 变量的范围先于 body；与当时类型已知的项比较或组合也算；所以 binder 的上下文有类型的 bound 变量取那个类型。(3) 那个类型到不了它别的某个用处、或会转换流入的东西时，取能到达它全部用处的最大类型（比较按那个项的类型算），并且不把类型传给别的变量。(4) 字段访问与记号在常量知道之后当作写出来；与它的值比较的变量等它。
 - 步骤 C 里加一项的做法（`T` 是这个变量的类型按 substitution 读，`F` 是它第一次用到给的类型），在试探状态上由外向里加：
      - `T` 是未赋值的 parameter `p`、`F` 的 head 是 `h`：`h` 要是 `p` 在试探状态当时的候选 head（下面「取值」的条件 1 到 3：条件 1 用 `p` 之下能到达的全部 typed lower bound 与它的 head set，条件 3 两个方向都查），然后 `p` 取 `h` 作用于新 parameter，跑 forced step（快版本应用日志），再把 `F` 的参数加到这些新 parameter 上。
+       - 试取之后的检查：这一步碰到的每个有 typed bound 的 parameter，要仍有通过条件 1 到 3 的 head，否则不取（第 3 节第 25 条第 3 点的 `fc x ∧ fe y ∧ x = y`）。
+       - 「碰到的」：这一步新加、仍留着的 constraint 顶上的 parameter；这一步给顶上的 parameter 定了带 head 的类型、仍留着的 constraint 另一端的 parameter；每次合并留下的 parameter。
+       - 不用「应用日志」碰到的 parameter：两个求解器合并的方向相反，那个集合因版本而异。快版本从这一步的日志读，参考版本按值比较前后的 constraint，T14 (b) 比较两者。
+       - 下面与 `F` 的参数 unify 的那一步没有条件，不查。
      - `T` 与 `F` 的 head 相同：参数逐对加；head 不同：不取。
      - `F` 是 parameter：`T` 与它 unify，没有条件（这传下 sort 与共用）。
      - 任何时候 forced step 冲突：不取。E6 照常结束推断。
 - C0 不报错；waiting part 的条件对它不适用（它的值来自文本，不来自界；试探照样保护它），等 node 的部分照步骤 A 不取。
 - 例：`0 < sqrt (n - 1) ∧ P_int (n - 1)`：第一次用到给 `real`，在 `?m2 <: int` 处 `real` 不是候选（条件 1 到 3 不成立），不取；各轮读成 `n :: int`，没有报错（只做 fit trial 时这是 E2）。
 - 例：`sqrt y = 2 ∧ y ≤ card A ∧ P_int y`：第一次用到给 `real`，不取；用处是 `real`、`nat`、`int`，取 `nat`。
-- 例：`0 < sqrt (n - 1) ∧ P_int n`：一种顺序由 C0 定，另一种由各轮定，读法相同，都是 `sqrt (real (n - 1))`，与原版相同。
+- 例：`0 < sqrt (n - 1) ∧ P_int n`：一种顺序由 C0 定，另一种由各轮定，读法相同，都是 `sqrt (real (n - 1))`；原版对调成 `P_int n ∧ …` 时与此相同，照写的次序读成 `sqrt (real n - 1)`（实测）。
 - 例：`x ∈ units G ∧ is_grp G`：`G :: _ grp` 是第一个不动点上 F5 给的（替身里没有 coercion 进 `grp`），两种顺序都读成 `G :: 'a grp`（原版一种顺序报错）。
 
 **各步**对整个状态一起做，按下面的次序：每一轮取 C1、C2、C3 里第一个在任何地方能选出 parameter 的那一步，并把它选中的全部赋值。
@@ -844,7 +858,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
      - C1、C2、C3 照上面的条件在候选里选，只是不看「不在 waiting part 里」这一条；三步里第一个选出候选的那一步把它选中的全部赋值，取值与报错同普通的一轮；obligation 给的 typed upper bound `fun` 照常算。然后 forced step，回到 C1。
      - 只有 obligation 给的 `fun` 这一个 typed bound 的候选取 `fun`，F7 把它与 `?d ⇒ ?r` unify：这正是原来的默认的结果。
      - 一个候选也选不出时，全部等待中的 obligation 同时取 `type(t) = ?d ⇒ ?r`；forced step；回到 C1。
-     - 例：`A ∈ sets M ⟹ M A = 0`（`M`、`A` 没写类型，`emeasure` 是到 `fun` 的 coercion，`measure_pmf` 是到 `measure` 的 coercion）：`?M <: ?y measure`、`?A <: ?y set`，`?y` 把 `?M` 连进等待的 part。这一轮里 C2 从 `?M` 的上界 `measure` 与 `fun` 选出 `measure`，F7 经 `emeasure` 解决 obligation，读成 `emeasure M A = 0`。
+     - 例：`M A = 0 ⟹ A ∈ sets M`（`M`、`A` 没写类型，`emeasure` 是到 `fun` 的 coercion，`measure_pmf` 是到 `measure` 的 coercion）：`?M <: ?y measure`、`?A <: ?y set`，`?y` 把 `?M` 连进等待的 part。`M` 第一次用到是作 operator，给的函数类型的 head `fun` 不在 `?M` 的 head set 里（`fun` 到不了 `measure`），C0 不取。这一轮里 C2 从 `?M` 的上界 `measure` 与 `fun` 选出 `measure`，F7 经 `emeasure` 解决 obligation，读成 `emeasure M A = 0`；原版报错（实测，T16，`readings_t16_waiting*.first_use.txt`）。照 `A ∈ sets M ⟹ M A = 0` 的次序，C0 取 `M` 第一次用到给的 `measure`，不走到这一步，读法相同。
      - 这一步只在原来要用默认的地方才走，所以不走默认就能读出的文本读法不变。
      - 两个版本都用一次 G 的扫描来选这一轮（同 T14 (c) 的 `rounds_by_sweep` 模式）：只有一份实现。不看等待标记的就绪条件本可以从增量版本维护的数据读出，但每轮仍要读每个等待中的 obligation，省不掉对 k 轮的那个因子；这一步很少走到（P11）。
   3. **C4**：剩下的 parameter 都没有 typed bound；把 G 的每个 weakly connected part 各自 unify（原版的 `unify_params`）。
@@ -888,8 +902,9 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
   - 给一个 parameter 赋值：赋成任何类型，不论是哪一步做的（forced step、choice step、为 examination 的答案生成的约束、等待的 operator 取函数类型、C4，以及带 sort 的 unification，它会把 parameter 赋成一个新建的 parameter）；
   - 加入、解决或决定一个 operator obligation 或 deferred node。
   - 合并就是把一个 parameter 赋成另一个 parameter。
-- **维护的数据**是：标志、计数器、head set、ready set、waiting part 的标记。
+- **维护的数据**是：标志、计数器、head set、ready set、waiting part 的标记；开关 `first_use` 开着时另有 C0 的 region 汇总（下面）。
 - **试探只记日志**：fit trial、步骤 2b 的试探、以及一轮的合并赋值在确认 fit 之前，都不更新维护的数据。
+  - 例外是 C0 的试探：它在检验之前应用日志（7.6 C0），因为检验读维护的数据；试探丢掉时，更新过的维护数据随那个状态值一起丢掉（状态是持久的）。
   - 每次改动往状态里的一份日志追加一项，花常数时间（一次赋值是一项，不管有多少 constraint 含这个 parameter）。
     - 「去掉一条 constraint」的那一项带着这条 constraint 本身：重新扫 waiting part 时要用它里面的 parameter。
   - 丢掉副本就丢掉了它的日志。
@@ -945,6 +960,13 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
   - C4 不改变等待：走到它时已经没有 waiting root。
   - 第一个不动点上没有 waiting root 时，那一遍什么都不标。
 - 一个 parameter 在 C1 里被选中时，它 below 所有有 typed lower bound 的 parameter 都已赋值，所以它的 typed lower bound 恰好是它直接的带 head 的前驱，条件 1 的取值不需要走图。
+- **C0 的检验读的 region 汇总**（开关 `first_use` 开着时；`stage3/impl_review/DECISION.md` 2.2）：
+  - 一个未赋值的 parameter 的汇总是三样：它上方各 parameter 的 (sort, head set) 对；它下方各 parameter 的 (sort, head set) 对；它下方各 parameter 的直接的 typed lower bound 的 head。C0 的条件 1 与条件 3 只读这些。
+  - C0 的一次检验要用某个 parameter 的汇总而它还没有时，沿持有的 constraint 递归地算出并记下。所以一个 parameter 有汇总时，持有的 constraint 另一端的各 parameter 也都有。
+  - 应用日志时，汇总所读的东西一变就丢掉：一条持有的 constraint 进入或离开，一个 typed lower bound 进入，一个 head set 缩小，一个 parameter 被赋值。丢掉沿持有的 constraint 往上（上方的汇总）或往下（下方的汇总）走，走到没有汇总的 parameter 为止。没有任何汇总时应用日志不做这些；开关关着时从来没有汇总。
+  - 一次没取的试探里算出的汇总随那次试探丢掉。
+  - 各轮的条件 3 在一轮之内用同一个计算，只是不留下。
+  - T14 (b) 在每个不动点把留着的每份汇总与扫描算出的 region 比较，并在每次检验里把 C0 的检验与扫描算的比较。
 - **要检查的 node 靠一张索引找到**，不在每个不动点把全部 node 过一遍（检查的条件在 11.4）：
   - 维护的数据里有一张索引：一个未赋值的 parameter 出现在哪些未决 node 的类型里。
     - 它在应用日志时更新：被赋值的 parameter 的条目移到它的值里的 parameter 上；新的 node 进入；已决定的 node 离开。试探不维护它。
@@ -953,6 +975,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
     - 类型里含有日志赋了值的 parameter 的 node（经由上一次应用时的索引找到）；
     - 被一次决定标记的 node（11.4）；
     - 类型里含有「被日志碰到的 parameter」的 node（上面「等待」里的定义）。
+  - 这些 node 从上一次检查起累积，检查时读出并清空：C0 的试探之内日志可能应用好几次，每次碰到的 node 都留到下一次检查。
   - 一个不动点只在这些 node 里按 11.4 的条件挑出要检查的。「不出现在任何剩余的 subtype constraint 里、也不在 waiting part 里」从「哪个 parameter 出现在哪些 constraint 里」的索引和 waiting part 的标记读出。
     - 为什么这四种就够：一个 parameter 离开它最后一条 constraint，只在那条 constraint 被去掉时，那时它被日志碰到；它不在任何 constraint 里而离开 waiting part，只在它原是 waiting root 而不再是时，那时它也被碰到。
   - `Refine` 没有自己的日志项：它经由自己那次 unification 的赋值进入维护的数据。
@@ -992,7 +1015,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 - C1：`?e := 'a grp`。C2：变量的 parameter `?h` 的 typed upper bound 是 `mon`（经 `?i`）和 `grp`，两者之下最大的 head 是 `grp`。C1：`?i := grp`。C3：`?a := grp`。
 - 没有 `o2g` 时（第 0 节的 stand-in，即第 9 节实测的情形）没有边指向 `grp`：C1 的第一轮之后 F5 就给出 `?h := 'a grp` 和 `?a := 'a grp`，读法相同。
 - 读成 `∀H. units (g2m (id H)) = {} ⟶ H = K`，`H` 是 group，两种顺序都是。原版在这个顺序下 `H` 是 monoid，对调后是 group（实测）。
-- 有了 C0（第 1 节第 27 条；推算，待重测）：`H` 是没写类型的 bound 变量，第一次用到（`units (id H)`）给 `'a mon`，`H = K` 经 `g2m K` 到得了，fit；读成 `∀H. units (id H) = {} ⟶ H = g2m K`。对调后 `'a grp`，读法同上一行。两种顺序同原版；上面的各轮只在 C0 不 fit 时走。
+- 有了 C0（第 1 节第 27 条；实测）：`H` 是没写类型的 bound 变量，第一次用到（`units (id H)`）给 `'a mon`，`H = K` 经 `g2m K` 到得了，fit；读成 `∀H. units (id H) = {} ⟶ H = g2m K`。对调后 `'a grp`，读法同上一行。两种顺序同原版；上面的各轮只在 C0 不 fit 时走。
 
 **例 3，为什么变量先于常量实例**。`0 < sqrt (n - 1) ∧ P_int n`，`n` 没写类型，`P_int :: int ⇒ bool`。
 - C0：`n` 第一次用到给 `real`（`sqrt` 经 `-` 给的），`P_int n` 要 `int`，不 fit，所以由下面的各轮定。
@@ -1007,7 +1030,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 **例 5，写在没声明变量上的类型**。`(x::real) = 2 ∧ x ≤ card A`，`x`、`A` 没声明。
 - 步骤 2b：`x` 有一个所写的类型 `real`，`?x = real`。
 - C1：`=` 的实例取 `real`，`≤` 的实例取 `real`（`real` 与 `nat` 之上最小）。
-- 读成 `x = 2 ∧ x ≤ real (card A)`，`x :: real`，两种顺序都是。原版对调后 `x :: nat`（实测）。
+- 读成 `x = 2 ∧ x ≤ real (card A)`，`x :: real`。对调后第一次出现没写类型，由第一次用到 `x ≤ card A` 定成 `nat`，后面写的 `real` 是转换的目标（D3）：`x ≤ card A ∧ 2 = real x`。两种顺序都同原版（实测）。
 
 **例 6，类型来自上下文的 operator**。`∀M∈Ms. M A = 0 ⟶ M = N`，`Ms :: 'a measure set`，`N :: 'a measure`，`emeasure` 登记为到 `fun` 的 coercion。
 - `M` 的 type slot `?p` 有下界 `'a measure`。`M A` 是 `?p` 上的 obligation，它等待，并给 `?p` 算一个上界 `fun`。
@@ -1026,8 +1049,8 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 **例 9，同一轮里互相冲突的最小值**。`x = q ∧ x = r`，`q :: rat`，`r :: real`，`x` 没声明。
 - C1 第一轮同时选中两个 `=` 的实例，最小候选分别是 `rat` 和 `real`。合起来：`?x <: rat`，F5 使 `?x := rat`，然后 `rat <: real` 没有 coercion，冲突。各自单独都 fit：E4，两种顺序都是。原版也报错（实测）。
 - 读法是存在的（`x` 取 `rat`、`real`、`int`、`nat`、`complex` 都行）。按第 1 节第 5 条，这里报错并要求写类型是可接受的；`(x::real) = q ∧ x = r` 读得出。
-- 有了 C0（第 1 节第 27 条；推算，待重测）：`x` 第一次用到（`x = q`）给 `rat`，fit（第二个 `=` 的实例只有下界，forced step 不冲突），读成 `x :: rat`，第二个 `=` 在两者之上的 `complex`；对调后 `x :: real`。不再报 E4；上面的 E4 只在 `x` 不经 C0 定类型时出现。
-- 这种地方，文本读不读得出、读成什么，可以依赖比较对象嵌套得多深，但不依赖书写先后（两行都由原型实测）：
+- 有了 C0（第 1 节第 27 条；实测）：`x` 第一次用到（`x = q`）给 `rat`，fit（第二个 `=` 的实例只有下界，forced step 不冲突），读成 `x :: rat`，第二个 `=` 在两者之上的 `complex`；对调后 `x :: real`。不再报 E4；上面的 E4 只在 `x` 不经 C0 定类型时出现。
+- 只靠各轮时（开关关着），这种地方文本读不读得出、读成什么，可以依赖比较对象嵌套得多深，但不依赖书写先后（两行都由原型实测）。有了 C0，两行都读成 `x :: rat`（`x` 第一次用到在 `q` 那一侧），读法随书写先后变（实测）：
   - `x = q ∧ x = r + 0` 读成 `x :: rat`。第一轮给第一个 `=` 的实例 `rat`，同时给 `+` 的实例 `real`；没有边指向 `rat`，F5 于是定下 `x := rat`；第二轮给第二个 `=` 的实例 `complex`。
   - `x = q + 0 ∧ x = r` 读成 `x :: real`。第一轮给 `+` 的实例 `rat`，给第二个 `=` 的实例 `real`；第二轮里条件 3 为第一个 `=` 排除 `rat`（`x` 的 head set 这时是 {`real`, `int`, `nat`}），它于是得到 `complex`；C2 给 `x := real`。
 
@@ -1044,36 +1067,42 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
   - 有活动的 node kind 时：能处理 node 的推断在 stage 0（关着 coercion）读得出的 batch（含 final round），在 −100（开着 coercion）读成相同的 term，按构造成立。
     - 条件：−100 与 0 之间没有别的 term check（在 `Complex_Main` 上实测没有）；没有 kind 的答案依赖 `coercion_enabled`。
   - 对 concept 的推论：它在 stage −200 的那一步单独就能使之可类型化的文本，读法不变。
-- **P3 写出来的类型成立**。变量的类型是它声明的类型，或 binder 上写的类型，或（两者都没有时）它各次出现上所写类型里最小的那个（其余的是转换）。`(t :: T)` 的类型是 `T`。有论证。
+- **P3 写出来的类型成立**。变量的类型是它声明的类型，或 binder 上写的类型，或（两者都没有时）它第一次出现上写的类型（D3，第 3 节第 27 条）；别的出现上写的类型是转换的目标。第一次出现没写类型时，由第一次用到定（7.6 的 C0）。`(t :: T)` 的类型是 `T`。有论证。
   - P3 说的是推断给出的类型。`fun` 的 map function 转换一个 abstraction 时，插入会收缩那个 redex（7.7），bound 变量于是绑定在 coercion 的源类型上，也就是上下文的类型；它的 binder 或某次出现上写了类型时也一样。
   - 例（原型实测）：`map (λH :: 'a mon. units H = {}) Gs`（`Gs :: 'a grp list`，CM）读成 `map (λH. units (g2m H) = {}) Gs`，`H :: 'a grp`。命题是所写的那个 abstraction 与 coercion 的复合，含义不变；打印出的 binder 类型不是所写的。
   - 类型写在某次出现上时也一样（原型实测）：`∀H∈S. units (H :: 'a mon) = {}`（`S :: 'a grp set`，CM）读成 `∀H∈S. units (g2m H) = {}`，`H :: 'a grp`。
 - **P4 读法不依赖书写先后**（合取项、`=` 的两侧、`if` 的分支、batch 里的 term）。有论证；测试 T3 检查。
-  - 例外（第 1 节第 27 条）：没写类型的变量取它在 walk order 里第一次用到给的类型（7.6 的 C0），所以它的类型、连同由它而定的读法，随先后变（`x ≤ card A ∧ sqrt x = 2` 是 `nat`，对调后是 `real`）。每个变量都声明了或写了类型的文本，P4 照旧成立；C0 里不 fit、由各轮定类型的变量也不随先后变。
+  - 例外（第 1 节第 27 条）：没写类型的变量取它在阅读次序里第一次用到给的类型（7.6 的 C0），所以它的类型、连同由它而定的读法，随先后变（`x ≤ card A ∧ sqrt x = 2` 是 `nat`，对调后是 `real`）。每个变量都声明了或写了类型的文本，P4 照旧成立；C0 里不 fit、由各轮定类型的变量也不随先后变。
   - list 的元素的次序不在其内：list 是嵌套的项，元素换位置就是换了嵌套的层（第 2 节第 14 条）。
   - 别的右结合的构造子链不在其内：set 字面量对称，只是因为 `set` 在 HOL 里没有 map function（第 14 节）；在声明了这样一个 map function 的 theory 里，coercion 落在哪里、没写类型的元素取什么类型，可以随嵌套而变，同任何子项一样。
   - 引擎自己的各步（包括一个 final round 里应用哪些答案）不依赖书写先后；kind 的回答也不依赖（11.2 对 `examine_final` 的保证），只有 kind 自己数据里的先后除外（11.1 的 (X3)）。
   - 不管的：`Type_Infer.finish` 给剩余类型变量起的名字；几个错误里报哪一个；一个报错里各个 node 的列出次序（按 walk order，例如「没定下来」的报错）。
 - **P5 batch 里一个 term 只经由共用的 free 变量、schematic 变量或 parameter 影响另一个**。有论证。
-- **P6 把引擎选出的类型声明出来，读法不变**。有论证；条件：取上确界、下确界的地方它们唯一。原版没有这条性质（实测）。
-  - 对 C0 赋的类型：声明之后它是生成时的等式，C0 是在第一个不动点赋同一个值；forced step 是汇合的（7.5），所以两边到同一个不动点，之后相同。
+- **P6 把引擎选出的类型声明出来，读法不变**。分三部分（`stage3/rule_debate/DECISION.md` 1.5）。原版没有这条性质（实测）。
+  - (a) 把各个没写类型的变量选出的类型一起声明出来，读法不变。有论证；条件：取上确界、下确界的地方它们唯一。
+    - 对 C0 赋的类型：声明之后它是生成时的等式，C0 赋的是同一个值；forced step 是汇合的（7.5），所以两边到同一个不动点，之后相同。C0 在第一个不动点取值时，论证到此完整。
+    - 带 deferred node 的文本上是猜想：等 node 的项在后面的不动点才取（7.6 C0 步骤 A），此前 node 的检查在声明了的那一次里看到更多已定的类型，接口不保证 kind 据此作同样的决定。T6 在每段测试文本上检验它。
+  - (b) 只声明 C0 取了类型的某一个变量，读法不变：猜想，只对跑一遍、且第一次用到给的类型里没有剩下的 parameter 的情形有论证；T6 检验。
+  - (c) 只声明一个第一次用到给的类型没取的变量：与它相连的变量可能变，不成立，原版同样。例：`x = y ∧ sqrt x = 2 ∧ P_int y` 读成 `x :: real`、`y :: int`；只声明 `y :: int` 之后读成 `x :: int`。
 - **P7 有读法就找得到**。
   - 「读法」指：insertion point 处的 coercion，由登记的 coercion 和 map function 构成，每个 parameter 一个类型，每个变量的类型如 P3 所说。
   - **不带类型参数的 head**：有论证，条件是（对出现的每个 sort）coercion graph 的每个 weakly connected part 是一个 lattice。这也是原始论文证明完备性的条件。
     - `Complex_Main` 只因为 `rat` 而不满足（`rat` 与 `nat`、`int`、`real` 没有公共下界）。view 构成的森林里只要某个 head 有两个孩子就不满足。
-    - `HOL-Library.Extended_Real` 也不满足：`complex` 与 `ereal` 都在 `real` 之上，却没有公共的上层类型。所以 `f x ∧ g y ∧ x = y`（`f :: complex ⇒ bool`，`g :: ereal ⇒ bool`）是 E4，虽然 `x, y :: real` 是一种读法。
+    - `HOL-Library.Extended_Real` 也不满足：`complex` 与 `ereal` 都在 `real` 之上，却没有公共的上层类型。`f x ∧ g y ∧ x = y`（`f :: complex ⇒ bool`，`g :: ereal ⇒ bool`）在这里读得出：`x` 取第一次用到给的 `complex`，`y` 的 `ereal` 保不住，由各轮定成 `real`（原版报错）。
     - 不满足的地方，同一轮的取值可能冲突：有读法却报 E4。这样的文本都涉及一个没写类型的变量，给它写上类型冲突就消失。
+    - C0 逐个 head 取第一次用到给的类型，候选同样经条件 1 到 3 与 fit。满足这个条件时，取它不会丢掉读法：一个在所有带类型的下界之上、所有带类型的上界之下的 head，使每对界仍有序。
+      - 不满足时，只靠 fit 的 forced step 看不出某些取值保不住：forced step 只在一个下界的 head 没有往上的 coercion 时才把 parameter 定成它。上一条的 `complex` 往上没有 coercion，`x = y` 两边的公共类型被定成 `complex`，`ereal` 随即冲突，看得出；`fc x ∧ fe y ∧ x = y`（`tr` 到 `tc`、`te` 有 coercion，`tc`、`te` 各自往上到 `u1`、`u2`）里 `tc` 往上还有 `u1`，公共类型不被定死，只靠 fit 时 `y` 会取 `te`，之后 E4。
+      - 所以 C0 试取之后，还查这次试取碰到的每个 parameter 仍有可取的 head（7.6 C0）；这段文本照写的次序读成 `x :: tc`、`y :: tr`（实测）。一般的非 lattice 情形不保证：两个 parameter 各自有可取的 head、合起来却没有，仍会有读法却报 E4。
     - 条件 3 和 fit trial 能在这些条件之外找到读法（例 7、例 10）。
   - **带类型参数的 head**：是猜想。已知的缺口，结果都是报错，从不是另一种读法：
     - 现在判定 fit 的，之后可能因为某个 invariant 参数被后面的步骤定下而不 fit；不回溯。
     - fit trial 相互影响的同时选择：任何顺序下都是 E4。
-    - 兄弟 view 共用一个没写类型的变量（`H = G ∧ H = R`）：E4。
     - F8 补上直接的界（`C(As) <: ?x <: C(Bs)`）；经一串 parameter 才连上的、只有一侧带 head 的，仍是上面的缺口。
     - 规模（第一次 census，13.3 第 2 条）：214 条 `loss` 里 59 条出自这里，多为矩阵（`mat`）；其中 38 条给变量写上类型也读不出，用户要写出 coercion。F8 之后剩下多少，第二次运行后量出来报作者，再谈改 G。
     - 这里的报错不建议用户给变量写类型，当每个变量都已有类型时（第 12 节）。
   - **operator**：类型未定的 operator 等待。再没有别的可走时，它的类型从它自己的 typed bound 里选，obligation 给的 `fun` 也算（7.6「再没有别的可走时」第 2 步）；只有选不出时（它的类型是另一个等待中的 operator 的结果，或它下面有未赋值的 parameter 挡着）才取「它是函数」。
   - 不满足条件的地方引擎报错；它从不搜索。
-  - C0 只在 fit 时赋值，不 fit 的留给各轮，所以不因第一次用到而失去读法；缺口同上面第一条：fit 只看 forced step，之后的各轮仍可能冲突，不回溯。同时赋值冲突时的 E4 是另一处有读法却报错的地方。
+  - C0 只在 fit 时赋值，不 fit 的留给各轮，所以不因第一次用到而失去读法；缺口同上面第一条：fit 只看 forced step，之后的各轮仍可能冲突，不回溯。
 - **P8 终止**。由 7.4 的个数防护保证：不创建 parameter 的一段过程不可能无限进行。
   - F1 和 F2 使 constraint 变小；F4、F6 和 unification 给 parameter 赋值或把它们合并；带 sort 的 unification 只在严格扩大一个 sort 时才创建 parameter；每个 obligation 只解决一次；每个 choice step 都给一个 parameter 赋值；每个 final round 要么决定一个 node，要么以报错告终。
   - 有读法的文本远在防护之下，这一点是论证，不是证明。
@@ -1095,7 +1124,15 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
       - 例（13.4 的族 11，实测）：`M = A1 ∧ … ∧ M = AN`，`M` 没写类型，一轮冲突，N 次单个试探，每次都给 `M` 赋值：这两项是 Θ(N²)（「occurrence index 的更新」N = 100 时约 5.4 万、N = 1000 时约 504 万，其中 F8 的索引占 N² + N + 3；「worklist 规则看过的」约 5.2 万与 502 万），别的计数都是线性的。
     - 再没有别的可走时，在等待的 operator 的类型之间做的一轮（7.6）：每轮把整个状态扫一遍（两个版本都是）。这样的轮只沿一条互相挡着的等待 operator 的链一轮接一轮，互不相干的在同一轮里；k 轮连续花 Θ(k × 状态的大小)，不加维护的数据就没有对 k 线性的做法。没有族量它；扫描读过的量照常计数。
     - 条件 3 每轮花「这一轮各 region 的并」乘以其中不同的 (sort, head set) 对的个数，后者不超过 batch 里的 sort 数乘以 H。一个 parameter 在好几轮里被走到，只会经由一个被许多 constraint 共用的 parameter。
-    - 步骤 2b：一个变量上 d 个不同的所写类型要 d² 个试探 constraint（含 `_` 的所写类型每次出现各算一个）。
+    - 步骤 2b（开关 `first_use` 关着时）：一个变量上 d 个不同的所写类型要 d² 个试探 constraint（含 `_` 的所写类型每次出现各算一个）。开关开着时（D3）是生成之前按阅读次序的一遍，线性。
+    - 第一次用到（开关开着时；`stage3/rule_debate/DECISION.md` 2.5，`stage3/impl_review/DECISION.md` 2.1、2.2）：
+      - 那一遍（7.3）：写出并读一次 batch，每个 insertion point 一次 unification 的尝试。
+      - 每有一个第一次用到给的类型没取的变量，那一遍从头再跑一次，C0 的试探也从表的第一项重来：V 个没写类型的变量最坏是 V 遍、约 V²/2 次试探。
+        - 13.4 的族 17（每个变量的都不取）：那一遍读过的 insertion point 在 N = 100 与 1000 时是 59800 与 5998000，读过的类型节点是 130838 与 12558488（实测）。T14 (a) 把这两项列为例外，并在 N = 30 与 300 上量这一族：5340 与 539400 个 insertion point，12993 与 1142538 个类型节点；别的计数都是线性的（实测，`counts_t14a.first_use.txt`）。
+        - 曾试过只重跑「没取的变量所在的那部分」并让试探从检查点接着走：只在没取的变量分属不同部分时是线性的，代码多出约 150 行，并在计数防护的边界上与整遍重跑不一致；评审之后撤回（`stage3/impl_review/`）。
+      - 有 node 的 batch：表里的项每次不再等 node 时，那一遍再跑一次；有项在等、又有未决的 node 时，每个不动点把各 part 扫一遍。
+      - 一个决定或一个 `Refine` 的等式，在真状态与那一遍出发的 substitution 里各应用一次。
+      - C0 的检验：快版本读 region 汇总（7.6「这些轮怎样计算」）。在一次试探之内，一份汇总在它读的东西每变一次时最多算一次；没取的项连同那次试探里算的汇总一起丢掉，所以各次重跑之间重复的走动在上面「V 遍、约 V²/2 次试探」之内。参考版本每次检验把整个状态扫一遍。
     - F6：与拓扑序一致的进入每条 O(1)；一个 part 里 m 次进入总共 O(m^{3/2})。m 把合并造成的进入也算在内。
       - O(m^{3/2}) 是论文对「只增加边」证明的、搜索走过的 constraint 条数的上界（它的 Theorem 3.3）。合并会把被赋值的 parameter 的 constraint 从拓扑序里拿出来再放进去，论文的证明不覆盖这种情形；这里把每次重新进入当作一次新增来计，是估计，不是证明。
       - 每一步挑「最低的向前」与「最高的向后」parameter 用有序的表，和别的表操作一样带一个对数因子；论文第 4 节的 soft threshold 能去掉这个因子，表本身是函数式的时候没有意义。
@@ -1127,16 +1164,19 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 
 「Main」指没有登记 map function；「CM」指 `Complex_Main`（登记了 `list`、`fun`、`prod` 的 map function）。
 `G K :: 'a grp`、`M :: 'a mon`、`x :: 'a`、`b :: bool`、`S :: 'a grp set` 在用到处视为已声明。
-两列的每一格都是实测的：「原版」是原版读出的 term，「新引擎」是原型的参考版本读出的 term（测试 theory 与读法文件见 13.3）。
+两列的每一格都是实测的：「原版」是原版读出的 term，「新引擎」是引擎读出的 term（测试 theory 与读法文件见 13.3、13.5）。有没写类型变量的行是开关 `Coercion_Inference.first_use` 开着时的读法（记录 `*.first_use.txt`）；其余的行两种设置相同。
 - 每段文本都从带位置的源读（同 theory 里的文本一样），不是从 ML 字符串读：两者在 mixfix 常量外面有没有 position constraint 上不同（第 0 节），原版的读法会因此不同（4.3 第 18 条）。
 - 写着「两种顺序」或用「/」分开两种顺序的行，两种顺序都测了。
 - `Main` 上的格子在只镜像 `Main` 的基础 theory 上测；其余在镜像 `Complex_Main` 的基础 theory 上测。
-- **规则改了，待重测**（第 1 节第 27 条）：凡有没写类型的变量的行，「新引擎」一列是按旧规则（第 2 节第 2 条，没有 C0）实测的；C0 实现之后全部重测、改写这一列。照 7.6 推算（未实测）的几行：
-  - `[r, i, y]` / `[y, r, i]`：`y :: int` / `y :: real`（第一次用到，fit），同原版；旧规则两种都是 `real`。
-  - `∀H. units (id H) = {} ⟶ H = K`，两种顺序：`H :: 'a mon`（`H = g2m K`）/ `H :: 'a grp`，同原版；旧规则两种都是 `'a grp`。
-  - `lemma fixes f :: "real ⇒ real" shows "f x = x + c0"`：`x` 第一次用到是 `f x`，`real`，读成 `f x = x + real c0`，同原版。
-  - 不变：`x ∈ units G ∧ is_grp G` 与 `∀H. x ∈ units H ∧ is_grp H` 的两种顺序（第一次用到给 `'a mon` 时不 fit，C2 取 `'a grp`）；`0 < sqrt (n - 1) ∧ P_int n` 与 `0 < sqrt (n div 2) ∧ P_int n`（第一次用到给 `real`，不 fit，`n :: int`）。
-  - `z < 1 ∧ f z`：`z` 取 `complex`（fit 只看 forced step），然后 `<` 的实例没有容许 `ord` 的类型：仍报错，类别可能由 E4 变成 E5。
+- **有没写类型的变量的行按「第一次用到」重测过**（第 1 节第 27 条；开关开着的记录 `*.first_use.txt`）。与只靠各轮时（开关关着）不同的：
+  - `∀H. units (id H) = {} ⟶ H = K`，两种顺序：`H :: 'a mon`（`H = g2m K`）/ `H :: 'a grp`，同原版；开关关着两种都是 `'a grp`。
+  - `lemma fixes f :: "real ⇒ real" shows "f x = x + c0"`：`x` 第一次用到是 `f x`，`real`，读成 `f x = x + real c0`，同原版；开关关着读成 `x :: nat`、`f (real x) = real (x + c0)`。
+  - 其余见表；表里有没写类型变量的行，「新引擎」一列都是开关开着时的读法。
+- 两种设置下都不变的：
+  - `[r, i, y]` / `[y, r, i]`：`y :: int` / `y :: real`，同原版。
+  - `x ∈ units G ∧ is_grp G` 与 `∀H. x ∈ units H ∧ is_grp H` 的两种顺序：`G`（`H` 的位置）在第一个不动点上由 F5 取 `'a grp`（没有 coercion 进 `grp`），C0 因此不取第一次用到给的 `'a mon`。
+  - `0 < sqrt (n - 1) ∧ P_int n` 与 `0 < sqrt (n div 2) ∧ P_int n`。
+  - `z < 1 ∧ f z`：两种顺序都是 E4（`rat`、`real` 都是最大的候选）。照写的次序，`z` 第一次用到是 `z < 1`，没有 head，只传下 sort `ord`；对调后第一次用到给 `complex`，不是 `ord`（条件 2），不取。
 
 | 文本 | 原版 | 新引擎 |
 |---|---|---|
@@ -1153,24 +1193,24 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 | `units (if b then G else M)` | 报错 | `units (if b then g2m G else M)` |
 | `[M, G]`、`{M, G}`，Main | 报错 | `[M, g2m G]`、`{M, g2m G}` |
 | `[M, G]` / `[G, M]`，CM | `M # map g2m [G]` / 报错 | `M # map g2m [G]`（与原版相同）/ `[g2m G, M]` |
-| `[r, i, y]` / `[y, r, i]`（`r :: real`，`i :: int`，`y` 没声明），CM | `y :: int` / `y :: real` | `[r, real_of_int i, y]` / `[y, r, real_of_int i]`，都是 `y :: real` |
+| `[r, i, y]` / `[y, r, i]`（`r :: real`，`i :: int`，`y` 没声明），CM | `y :: int` / `y :: real` | 相同 |
 | `map units [G]`，Main / CM | 报错 / `map units (map g2m [G])` | `map units [g2m G]` / `map (λx. units (g2m x)) [G]` |
 | ``units ` {G}``，Main / CM | 报错 / 报错 | ``units ` {g2m G}`` / ``(λx. units (g2m x)) ` {G}`` |
 | `∀H∈S. units H = {} ⟶ H = K`，CM | `∀x∈S. units (g2m x) = {} ⟶ g2m x = g2m K` | `∀H∈S. units (g2m H) = {} ⟶ H = K` |
 | `let H = K in …`、`map (λH. …) Gs`、`f (λH. …)`、`(λH. …) G`，CM | 同上，悄悄变弱 | `H :: 'a grp`；`g2m` 只在 `H` 遇到 monoid 位置处 |
-| `∀H. units (id H) = {} ⟶ H = K`，CM，两种顺序 | `H :: 'a mon` / `H :: 'a grp` | 都是 `H :: 'a grp` |
+| `∀H. units (id H) = {} ⟶ H = K`，CM，两种顺序 | `H :: 'a mon` / `H :: 'a grp` | 相同（`H = g2m K` / `units (g2m (id H))`） |
 | batch：`units (id G) = {}` 与 `inverse n = z`（`n :: nat`，`z :: real`） | 报错 | `units (g2m (id G)) = {}` 与 `inverse (real n) = z` |
 | `is_grp R`（`R :: 'a rng`，只有 `r2m`） | 报错 | E1 |
-| `(x::real) = 2 ∧ x ≤ card A` / 对调，CM | `x :: real` / `x :: nat` | 都是 `x :: real`，`x ≤ real (card A)` |
+| `(x::real) = 2 ∧ x ≤ card A` / 对调，CM | `x :: real` / `x :: nat` | 相同（D3：对调后第一次出现没写类型） |
 | `(xs :: real list) ≠ [] ∧ hd xs ≤ card A`，CM | `xs :: real list` | 相同 |
 | `definition f :: "real ⇒ real" where "f (x::real) = x + c0"`（`c0 :: nat`），CM | `f x = x + real c0` | 相同 |
 | `definition f :: "real ⇒ real" where "f x = x + c0"`（`c0 :: nat`），CM | `f x = x + real c0` | 相同（定义的左边是 pattern，7.3） |
-| `lemma fixes f :: "real ⇒ real" shows "f x = x + c0"`（`c0 :: nat`），CM | `f x = x + real c0` | `f (real x) = real (x + c0)`，`x :: nat`（7.6；读 lemma 时左边不是 pattern） |
+| `lemma fixes f :: "real ⇒ real" shows "f x = x + c0"`（`c0 :: nat`），CM | `f x = x + real c0` | 相同（`x` 第一次用到是 `f x`；读 lemma 时左边不是 pattern） |
 | `dvd_def[of p x]`（`p :: nat`，`x :: int`），CM | `int p dvd x = (∃k. x = int p * k)` | 相同（工具加的期望类型是 coercion 的目标，7.3） |
 | `divide_self[of p]`（`p :: nat`），CM | `real p ≠ 0 ⟹ real p / real p = 1` | 相同 |
 | `(p :: _::field) = c`（`p :: nat`，`c :: real`），CM | `real p = c` | 报错：`nat` 不属于 `field`（dummy type 的 constraint 是等式） |
-| `(y::int)^2 mod (p::nat) = 0 ⟹ even (p::int) ⟹ y < p`，两种顺序，CM | `p :: nat`，`int p` | 相同 |
-| `n < length xs ∧ (n::real) / 2 < 1`，CM | `n :: nat`，`real n / 2 < 1` | `n :: real`，`n < real (length xs)` |
+| `(y::int)^2 mod (p::nat) = 0 ⟹ even (p::int) ⟹ y < p`，两种顺序，CM | `p :: nat`，`int p` | 照写的次序相同；前提对调后 E1：没有从 `int` 到 `nat` 的 coercion（D3，作者签收） |
+| `n < length xs ∧ (n::real) / 2 < 1`，CM | `n :: nat`，`real n / 2 < 1` | 相同（D3） |
 | `(k::int) < length xs ⟹ xs ! k = y`，CM | `k :: nat`，`int k < int (length xs)` | E1，在 `xs ! k`：没有从 `int` 到 `nat` 的 coercion |
 | `units (H :: 'a mon) = {} ∧ is_grp H` / `∀H. units (H :: 'a mon) = {} ∧ is_grp H` | 报错 / 报错 | 都是 E1，在 `is_grp H` |
 | `∀H∈S. units (H :: 'a mon) = {}`，CM / Main | `∀x∈S. units (g2m x) = {}` / 报错 | `∀H∈S. units (g2m H) = {}`，`H :: 'a grp` / E0 |
@@ -1192,23 +1232,23 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 | `0 < sqrt (n - 1) ∧ P_int n` / 对调，`n` 没声明，CM | `sqrt (real n - 1)` / `sqrt (real (n - 1))` | 都是 `sqrt (real (n - 1))`，`n :: int` |
 | `0 < sqrt (n div 2) ∧ P_int n`，CM | `sqrt (real n / 2)`；声明 `n :: int` 后 `sqrt (real (n div 2))` | `sqrt (real (n div 2))`，`n :: int` |
 | `(if b then p else q) = r`（例 10） | 报错 | `(if b then l1m2 p else l2m2 q) = kkm2 r` |
-| `x = q ∧ x = r` / 对调（`q :: rat`，`r :: real`），CM | 报错 | 都是 E4 |
-| `x = q ∧ x = r + 0` / `x = q + 0 ∧ x = r`，CM | 报错 | `x :: rat` / `x :: real` |
-| `H = G ∧ H = R`（`R :: 'a rng`，`H` 没声明） | 报错 | E4 |
+| `x = q ∧ x = r` / 对调（`q :: rat`，`r :: real`），CM | 报错 | `x = q ∧ complex_of_rat x = complex_of_real r`，`x :: rat` / `x :: real` |
+| `x = q ∧ x = r + 0` / `x = q + 0 ∧ x = r`，CM | 报错 | 都是 `x :: rat` |
+| `H = G ∧ H = R`（`R :: 'a rng`，`H` 没声明） | 报错 | `H = G ∧ g2m H = r2m R`，`H :: 'a grp`；对调后 `H :: 'a rng` |
 | `M1 = M2`（`M1 :: ('r, 'v) module`，`M2 :: ('r, 'w) module`，view 丢掉第二个参数） | 报错 | `module.group M1 = module.group M2` |
-| `M = A1 ∧ M = A2`（同一个 view），`M` 没声明 / `M :: 'r group` | 报错 / 读得出 | E4 / `M = module.group A1 ∧ M = module.group A2` |
+| `M = A1 ∧ M = A2`（同一个 view），`M` 没声明 / `M :: 'r group` | 报错 / 读得出 | `M = A1 ∧ module.group M = module.group A2`，`M :: ('r, 'v) module`（对调后 `('r, 'w) module`）/ `M = module.group A1 ∧ M = module.group A2` |
 | `[G, M1, M2]` / `[M1, M2, G]`（同一个 view，`G :: 'r group`） | 报错 / 报错 | `[G, module.group M1, module.group M2]` / `[module.group M1, module.group M2, G]` |
 | `∀n :: small. on_big n ⟶ n = c`，CM | `∀x. on_big (s2b x) ⟶ s2b x = s2b c` | `∀n. on_big (s2b n) ⟶ n = c` |
-| `∀H. on_big (id H) ⟶ H = c`（`c :: small`），CM | `H :: big`，`H = s2b c` | `on_big (s2b (id H))`，`H :: small` |
+| `∀H. on_big (id H) ⟶ H = c`（`c :: small`），CM | `H :: big`，`H = s2b c` | 相同 |
 | `map g ns`（`g :: real ⇒ real`，`ns :: nat list`），CM | `map g (map real ns)` | `map (λx. g (real x)) ns` |
 | `case ns of [] ⇒ (0::real) \| n # _ ⇒ n`，CM | `… ⇒ real n` | 相同 |
 | `∀n::nat. sqrt n ≤ n - 1 ∧ 0 < Suc n`，CM | `real (n - 1)` | 相同 |
 | `(xs :: real list) ≠ [] ∧ g xs c`（`g :: 'b list ⇒ 'b ⇒ bool`，`c :: complex`），CM | `g (map complex_of_real xs) c` | 相同 |
 | `(x::real) ≥ 0 ⟹ x ≤ card A ⟹ sqrt x ≤ sqrt (card A)`；`∀x. (x::real) ≥ 0 ⟶ x ≤ card A`，CM | `x :: real` | 相同 |
-| `f x ∧ g y ∧ x = y`（`f :: tc ⇒ bool`，`g :: te ⇒ bool`；`tr → tc`、`tr → te`，`tc`、`te` 之上没有别的） | 报错 | E4：给 `x` 和 `y` 选的类型互相冲突 |
-| 同上，另有 `tc → u1`、`te → u2` | 报错 | E4（第 12 节「改报成 E4」的规则；没有这条规则时是 E2） |
-| `x = a ∧ x = b` / 对调（`a :: ra`，`b :: re`；`ra → cc0`、`re → cc0`、`k1 → ra`、`k2 → re`；`x` 没声明） | 报错 | 都是 E4（同一条规则的另一个方向；没有它时是 E3） |
-| `f x ∧ g y ∧ x = y`（`f :: complex ⇒ bool`，`g :: ereal ⇒ bool`），在 `HOL-Library.Extended_Real` 上 / 把 `x` 写成 `x::real` | 报错 / 读得出 | E4 / `f (complex_of_real x) ∧ g (ereal y) ∧ x = y`，`y :: real`，与原版相同 |
+| `f x ∧ g y ∧ x = y`（`f :: tc ⇒ bool`，`g :: te ⇒ bool`；`tr → tc`、`tr → te`，`tc`、`te` 之上没有别的） | 报错 | `f x ∧ g (tr2e y) ∧ x = tr2c y`，`x :: tc`，`y :: tr` |
+| 同上，另有 `tc → u1`、`te → u2` | 报错 | 同上一行，`x :: tc`，`y :: tr`（C0 试取后的检查，7.6）；对调后 `y :: te`，`x :: tr`；开关关着是 E4（第 12 节「改报成 E4」的规则；没有这条规则时是 E2） |
+| `x = a ∧ x = b` / 对调（`a :: ra`，`b :: re`；`ra → cc0`、`re → cc0`、`k1 → ra`、`k2 → re`；`x` 没声明） | 报错 | `x = a ∧ ra2c x = re2c b`，`x :: ra` / `x = b ∧ re2c x = ra2c a`，`x :: re` |
+| `f x ∧ g y ∧ x = y`（`f :: complex ⇒ bool`，`g :: ereal ⇒ bool`），在 `HOL-Library.Extended_Real` 上 / 把 `x` 写成 `x::real` | 报错 / 读得出 | `f x ∧ g (ereal y) ∧ x = complex_of_real y`，`x :: complex`，`y :: real` / `x::real` 写在最后一次出现上时 `ereal x = y`，`y :: ereal`（D3；原版 `y :: real`）；写在第一次出现上时也是 `ereal x = y`，同原版；没写类型时对调后 `y :: ereal`，`x :: real` |
 | `0 < sqrt (hd ns - 1) ∧ P_int (hd ns)`（`ns` 没声明），CM | `sqrt (hd (map real ns) - 1)`；声明 `ns :: int list` 后 `sqrt (real (hd ns - 1))` | `sqrt (real (hd ns - 1))`，`ns :: int list` |
 | `0 < sqrt (the_elem A - 1) ∧ P_int (the_elem A)`（`A` 没声明），CM | `sqrt (real (the_elem A) - 1)`；声明 `A :: int set` 后 `sqrt (real (the_elem A - 1))` | `sqrt (real (the_elem A - 1))`，`A :: int set` |
 | `a = c` / `c = a`（`a :: ta`，`c :: tc`；coercion `a2b :: ta ⇒ tb` 声明在一个 parent 里，`b2c :: tb ⇒ tc` 在另一个里） | 报错 / 报错 | `b2c (a2b a) = c` / `c = b2c (a2b a)` |
@@ -1221,9 +1261,9 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 | `r # n # ns` / `n # r # ns`（`n :: nat`，`ns :: nat list`），CM | `r # map real (n # ns)` / `real n # r # map real ns` | 相同 |
 | `r # ([i, y] :: int list)`，CM | `r # map real_of_int [i, y]`，`y :: int` | 相同 |
 | `[G, M, G]`，CM | 报错 | `g2m G # M # map g2m [G]` |
-| `f x ∧ P_real x ∧ x = n0`（`f`、`x` 没写类型，`n0 :: nat`；有到 `fun` 的 coercion） | `x :: real`，`x = real n0` | `f x ∧ P_real (real x) ∧ x = n0`，`x :: nat`，`f :: nat ⇒ bool` |
+| `f x ∧ P_real x ∧ x = n0`（`f`、`x` 没写类型，`n0 :: nat`；有到 `fun` 的 coercion） | `x :: real`，`x = real n0` | 相同（`f :: real ⇒ bool`） |
 | `f n + k = r`（`n k :: nat`，`r :: real`，`f` 没写类型；有到 `fun` 的 coercion） | `real (f n + k) = r`，`f :: nat ⇒ nat` | 相同 |
-| `M = H ∧ units (if b then H else G) = {}` / 两个合取项对调（`H` 没写类型） | `H :: 'a mon`，`units (if b then H else g2m G)` / `H :: 'a grp`，`M = g2m H` | 都是 `H :: 'a grp`：`M = g2m H ∧ units (g2m (if b then H else G)) = {}` |
+| `M = H ∧ units (if b then H else G) = {}` / 两个合取项对调（`H` 没写类型） | `H :: 'a mon`，`units (if b then H else g2m G)` / `H :: 'a grp`，`M = g2m H` | 相同 |
 | `(λH. units H = {} ⟶ H = K) K`，CM，pattern 模式 | 三个 redex；最外面的 binder 是 `'a mon`，参数是 `g2m K` | 只有用户写的那个 redex；binder 是 `'a grp`，参数是 `K` |
 
 `HOL/ex/Coercion_Examples.thy`（在 `Main` 上，自带 map function 与 coercion `nat_of_bool`、`int`）：
@@ -1254,12 +1294,12 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
    - 与 coercion 不可交换的运算含义改变：`nat`/`int` 上的 `n - 1`、`div`、`mod`；非单射 coercion 之下的 `=`。
    - 可交换的运算只是 term 变了（`1 / (real x + 1)` 变成 `1 / real (n + 1)`）；依赖旧 term 的 `by metis` 会失败（实测）。
    - bound 变量保留它写的名字，不再是 map function 的 `x`；按名字 `x` 引用它的证明脚本会坏。
-2. **没写类型、类型来自上下文的 binder**：上下文在 walk order 里先于 body 时（`∀n∈S`、`∃n∈S`、`let`），bound 变量取上下文的类型，不再取 body 里第一次使用处的类型（7.2 步骤 2c）。
-   - 上下文在 body 之后时（`map (λn. …) ns`、β-redex、多态函数的 λ 参数），同原版，由 body 里第一次用到定类型（C0）；它到不了上下文时不 fit，由各轮定。
+2. **没写类型、类型来自上下文的 binder**（`∀n∈S`、`∃n∈S`、`let`、`map (λn. …) ns`、β-redex、`case`）：bound 变量取上下文的类型，不再取 body 里第一次用到的类型（第 3 节第 25 条第 2 点，作者签收）。算术随之在上下文的类型里做。
+   - 例（实测，`ns :: nat list`）：`map (λx. sqrt (x - 1)) ns` 读成 `map (λx. sqrt (real (x - 1))) ns`，原版 `x :: real`；`(λx. sqrt (x - 1)) (hd ns)` 读成 `sqrt (real (hd ns - 1))`，原版 `sqrt (real (hd ns) - 1)`。
 3. **没有声明类型、用在几种类型上的变量**：同原版，取第一次用到的类型（7.6 的 C0，第 1 节第 27 条）。与原版不同的地方：
-   - 写在后一次出现上、原来当作转换用的类型，现在是变量的类型（`n < length xs ∧ (n::real) / 2 < 1`，步骤 2b）。
+   - 第一次出现上写的类型是变量的类型，后面出现上写的类型是转换的目标（D3）；第一次写的类型比后面写的大时报 E1，原版读得出（`even (p::int) ⟹ (y::int)^2 mod (p::nat) = 0 ⟹ y < p`，作者签收）。
    - 第一次用到的类型到不了它别的某个用处时，取能到达全部用处的最大类型；原版在这里第一算法失败，整批由第二算法重读，或报错（`x ∈ units G ∧ is_grp G` 的一种顺序）。
-   - 「第一次」是 walk order：同原版第一算法，但不随一处冲突把整批换成另一个算法。
+   - 「第一次」是阅读次序（binder 的范围先于 body，第 0 节）：同原版第一算法，但不随一处冲突把整批换成另一个算法。
 4. **coercion 从数据移到函数上**：`map g ns` 读成 `map (λx. g (real x)) ns`，不再是 `map g (map real ns)`。含义相同，term 不同。
    - binder 上写了类型的 abstraction 也一样：`map (λH :: 'a mon. units H = {}) Gs` 读成 `map (λH. units (g2m H) = {}) Gs`，打印出的 `H` 是上下文的类型 `'a grp`（P3）。
 5. **coercion 移出多态常量**：`on_big (s2b (id H))`，不再是 `on_big (id (s2b H))`。
@@ -1680,20 +1720,20 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 
 每个报错都以 `Type unification failed` 开头，同今天。每个都指明用户的 term（用 7.2 的记录），并以 Isabelle 通常形式的应用结尾。报错文本只在真正报错时构造，从不在 7.1 的尝试或 fit trial 里构造。
 
-- **E0** 等式冲突：原版的文本（「Clash of types …」）；步骤 2b 的：`the types written on x, "real" and "rat", have no least one`。
+- **E0** 等式冲突：原版的文本（「Clash of types …」）；开关 `first_use` 关着时步骤 2b 的：`the types written on x, "real" and "rat", have no least one`。
 - **E1** 没有 coercion：`no coercion from "_ rng" to "_ grp"`；对 operator：`operator not of function type`。
 - **E2** 没有公共的上层类型：`no common supertype of "'a grp" and "'b set"`，带上给出下界的每个 term。
 - **E3** 没有公共的下层类型：`no type of H fits all its uses`，然后列出每处用法。
-- **E4** 没有唯一的选择：歧义（`the type of z is ambiguous: …`），或选择互相冲突（`the types chosen for x ("tc") and y ("te") leave no type for x = y`）；C0 同时赋值冲突（`the types of the first uses of x ("tc") and y ("te") conflict`，指出两处第一次用到）。
+- **E4** 没有唯一的选择：歧义（`the type of z is ambiguous: …`），或选择互相冲突（`the types chosen for x ("tc") and y ("te") leave no type for x = y`）。C0 没有自己的报错（7.6）。
 - **E5** sort：`no supertype of "nat" of sort inverse`（及对偶）。
 - **E6** 防护：`Coercion inference stopped: these constraints require types of unbounded depth`。
 - **E7** deferred node：kind 的文本（`report`，node 没定下来）；应用了 `Decide` 的 final round 之后的冲突；last check 的文本。
-- **E2、E3 改报成 E4 的情形**：一个 E2，如果它有互相冲突的下界，并且这些下界全是 C2 或 C3 的同一轮赋的值；一个 E3，如果它有互相冲突的上界，并且这些上界全是 C1 的同一轮赋的值。它们说的是规则选出的类型，不是用户写的类型，所以报成「选择互相冲突」。
+- **E2、E3 改报成 E4 的情形**：一个 E2，如果它有互相冲突的下界，并且这些下界全是 C0、C2 或 C3 赋的值；一个 E3，如果它有互相冲突的上界，并且这些上界全是 C0 或 C1 赋的值（不论是哪一轮，第 3 节第 27 条 D9）。它们说的是规则选出的类型，不是用户写的类型，所以报成「选择互相冲突」。
   - C1 的值作为下界彼此冲突，或 C2、C3 的值作为上界彼此冲突，是用户自己的文本里的冲突，保持原来的类别。
   - 「互相冲突的下界」指：被选中的 parameter 的那些 typed lower bound，各自与另外某一个的 head 之上（含相等）没有公共的 head。上界对偶（之下没有公共的 head）。
-  - 「某一轮赋的值」指：这个界在 constraint 里写的是一个 parameter，它（或与它 unify 了的 parameter）是那一轮选中的。这一轮的 forced step 连带定下的类型不算。
+  - 「某一步赋的值」指：这个界在 constraint 里写的是一个 parameter，它（或与它 unify 了的 parameter）是那一步选中的（C0 取了类型的，或 C1 到 C3 某一轮选中的）。那一步的 forced step 连带定下的类型不算，C0 试探里 forced step 定下的也不算。
     - constraint 只在读的时候代入 substitution，从不被它改写；F2 与 F3 由一条 constraint 造出的 constraint，取的是原来两侧里写着的参数类型（同 `Type_Infer.deref`，只看最外层），所以这个 parameter 一直写在那里。
-  - 所以求解器给每个被选中过的 parameter 记下选中它的那一轮和那一步。
+  - 所以求解器给每个被选中过的 parameter 记下选中它的那一步（C0、C1、C2 或 C3）。轮数只出现在 trace 里。
 - 报错里列出的几项（相冲突的取值、有歧义的候选）按它们在文本里的先后排（7.2 的记录），不按 parameter 的编号：编号会随合并的方向变。
 - 没有报错提到算法内部的步骤。以上文本是初稿，属于用户可见的文字。
 
@@ -1957,6 +1997,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
    - (8f) 唯一的 coercion 来自学到的决定的 D14 形，数 learning run 的次数（一次）；
    - (8g) N 层嵌套的字段访问，在第一个不动点上从外到里全部决定；
    - (8h)、(8i) 是 (8c)、(8f) 换成「每次调用都跑 learning run」的 kind。
+   - (8j) 只在开关 `first_use` 开着时：N 个 (8e) 的 D14 形，各与一个没写类型的变量比较（`… ≤ nk ∧ on_real nk`）：变量等 node 决定之后，C0 才取它们的类型。
    - (8c)、(8e)、(8f) 和 dot_syntax 的常见形式对照 11.1 的已批数字来量；超过的报给作者（第 3 节第 11 条）。
      - (8c) 与 (8f) 的两种 kind 都要量（连同 (8h)、(8i)），直到第 3 节第 8 条的「last check 的开销」定下。
      - **原型上的计时**（2026-12-06，后台 agent 照 `interface_impl/BRIEF_timing.md` 做，会话核对；作者决定现阶段接受，进补丁后在补丁上重量，第 1 节第 15 条）：
@@ -2007,6 +2048,8 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
     - 族 3 的那个和要 N 轮 C1；这 N 轮里 2N 个 waiting part 一直带着标记，而每轮碰到的都是别的 part，所以它们不被重新扫。
     - 然后一轮 C2 给每个 `?fi` 取 head `fun`，F7 解决各个 obligation。
     - 没有那个和，普通类型推断就读得出这段文本，引擎不运行。
+16. 只用于 T14 (a)、开关 `first_use` 开着时：`on_real (a1 + … + aN + r) ∧ on_real n0`（族 3 的和，`ai` 都没写类型）：C0 一个接一个地取它们第一次用到给的 `real`，各次检验读同一个 region（汇总，7.6）。
+17. 只用于 T14 (a)、开关开着时：`on_real x1 ∧ pint x1 ∧ … ∧ on_real xN ∧ pint xN`：第一次用到给 `real`，`pint` 要 `int`，一个都不取；每个变量让那一遍重跑一次（P11 的例外），所以在 N = 30 与 300 上量。
 
 **怎样计时**：term 事先解析好；机器空闲；预热一次后取 5 个样本的中位数；每个样本重复调用直到至少过去 20 ms。一个比值两边的样本交替着取，让两边碰到同样的负载。
 
@@ -2050,6 +2093,15 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
   - 判定所缺的数：语料里需要 coercion 的命题占比 p。这些命题上的倍数为 r 时，加权平均是 1 + p × (r − 1)。
     - 按整个检查的中位数 r = 2.7，p 不超过约 12% 时通过；按最差的族 r = 3.9，p 不超过约 7% 时通过。
     - p 由 census 量出（阶段 2）；那时用语料里每个 batch 的实际大小和实际插入的 coercion 数来算，不用上面的中位数。
+- **第一次用到的计时**（2026-12-10，最终引擎；开关 `first_use` 开、关、原版三方；量法同上，整个检查，默认求解器，N = 1 到 1000，负载 1.2 到 1.5；数据与量法在 MLML 的 `stage3/timing_first_use/`，`timing_run3.txt`、`solvers/solvers_run3.txt`）。作者 2026-12-11 签收了下面的代价，连同族 17、18 的平方增长：「签收性能代价」。
+  - 没有没写类型变量的族（1、3、4、5、7a、7b、10、12a、13、8b、8e、8g）：开对关 0.95 到 1.08（族 4 在 N = 100 有一格 1.22，这一族不走第一次用到，是噪声）。
+  - 有没写类型的变量、第一次用到给的类型取了的族（2、6、9、12b、14、15、16、8a、8c、8d、8f、8j）：
+    - N = 1：0.97 到 1.39，多花至多 0.08 毫秒（族 8d：0.285 对 0.205 毫秒）。
+    - N = 3 到 30：至多约 2 倍（族 15 在 N = 3：0.450 对 0.244；族 8d 在 N = 10：2.98 对 1.49；族 2 在 N = 30：3.91 对 1.82 毫秒）。
+    - N = 100 到 1000：1.04 到 1.45（族 6 在 N = 1000：289 对 198 毫秒）。
+  - 第一次用到给的类型不取的族（17、18）：每个这样的变量让那一遍整遍重跑（P11）。N = 3 时 1.3 倍，N = 10 时 2 到 3 倍，N = 100 时约 4 倍，N = 1000 时约 11.5 倍（族 17：4.60 秒对 0.39 秒；原版 0.39 秒）。
+  - 对原版：族 3、4、5、13、15 上 N ≥ 10 起原版慢得多（族 3 在 N = 100：6.3 对 2282 毫秒）；族 2、6、12a、12b、14、16 上 N = 10 到 300 时原版快 1.5 到 3.5 倍，开关关着时已是如此。
+  - 按求解器拆开（只算推断，`solvers_run3.txt`）：快版本开对关 1.1 到 1.4（族 17、18 除外）；参考版本随 N 平方增长（C0 每项把整个状态扫一遍）；默认求解器按第 2 节第 18 条的预估交接后，大多在两者中快的那个的 1.2 倍以内，超出的是族 2 在 N = 30（1.45）、族 11 在 N = 10（1.85）、族 18 在 N = 10（1.46）。
 - 开销不随 N 增长这一点由 T14 (a)（操作计数）检验，不靠计时：计时在各次运行之间相差可达 1.73 倍，而且整个检查的时间会因为类型推断之外的原因增长（实测）。
 - 原版第二算法的实测：N = 100 时 3 到 4 秒；族 2 在 N = 300 时约为第一算法的 200 多倍。
 
@@ -2066,7 +2118,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
   - 第一次用到给的类型 fit 时，变量取它（`0 ≤ i ⟹ (xs @ ys) !! i = …` 读成 `i :: int`；`x ≤ card A ∧ sqrt x = 2` 与对调：`nat` 与 `real`）；
   - 不 fit 时由各轮定，两种顺序相同（`0 < sqrt (n - 1) ∧ P_int n`；`x ∈ units G ∧ is_grp G`）；
   - binder 的上下文先于 body（`∀H∈S. units H = {} ⟶ H = K` 是 `H :: 'a grp`），上下文在后时由 body 定（β-redex）；
-  - C0 同时赋值冲突时报 E4；
+  - C0 没有自己的报错：`fc x ∧ fe y ∧ x = y`（`tc → u1`、`te → u2`）两种次序都读得出（记录 `readings_t16_errors.first_use.txt`）；
   - P6：把 C0 给的类型用 `fixes` 声明出来，读法不变（并入 T6）。
   - 变异体：C0 不做试探就赋值；C0 放在各轮之后；2c 遇到冲突时 unify 一侧；2c 不先把 abstraction 的 slot 与上下文 unify。
   - 原来用 `sqrt y = 2 ∧ y ≤ card A` 杀「C2 排在 C1 之前」的那段（13.5 末尾的清单）：这段文本现在由 C0 定类型，换成一段 C0 不 fit 的（如 `sqrt y = 2 ∧ y ≤ card A ∧ P_int y`：C1 在前是 `nat`，C2 在前是 `int`）。
@@ -2133,7 +2185,8 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 - **T14 开销，确定性的**：
   - (a) 求解器数它的基本操作（constraint 的步数、计数器与性质的更新、head 的查找、region 遍历访问的 parameter 数、试探的步数、环检查的步数、等待扫描的步数、应用日志时碰到的 constraint 与 obligation 数、合并造成的进入拓扑序的次数、F7 试过的 obligation 数、按 substitution 读过的类型节点数）；对 13.4 的每个族，N = 1000 时每条 subtype constraint 的计数不超过 N = 100 时的 1.2 倍。
     - 全部计数另与记录文件 `counts_t14a.txt` 逐行比较（第 2 节第 21 条）。
-    - 有的族还要断言某项计数达到一个数，以保证它确实做了设它来做的工作：族 12「不与拓扑序一致的新增」至少 N − 2 次；族 14「合并造成的进入拓扑序」至少 N 次；族 15「等待扫描的步数」至少 N 步。
+    - 有的族还要断言某项计数达到一个数，以保证它确实做了设它来做的工作：族 12「不与拓扑序一致的新增」至少 N − 2 次；族 14「合并造成的进入拓扑序」至少 N 次；族 15「等待扫描的步数」至少 N 步；族 16 至少取 N 个第一次用到给的类型；族 17 至少 N 遍；(8j) 至少 2 遍、取 2N 个。
+    - 例外（P11）：族 11 的两项；族 17 的「那一遍读过的 insertion point」与「读过的类型节点」，它在 N = 30 与 300 上量。族 16、17 与 (8j) 只在开关 `first_use` 开着时跑。
   - (b) 在一个仅测试用的设置下（ML 层的 `Config`，不对用户可见，第 2 节第 20 条），求解器同时运行参考版本的代码（它被带进 `coercion_inference.ML`）。
     - 在它到达的每个不动点（fit trial、步骤 2b 的试探、final round 的副本里的也算），把 forced step 完整地过一遍、再跑一次 Tarjan 算法，都找不到可做的事。
     - 在每次选择之前的不动点，对 G 扫一遍算出的 waiting part、标志、计数器、以及正在处理的那一步的 ready set，与维护的相同；剩余的每条两个 parameter 之间的 constraint 都与维护的拓扑序一致。
@@ -2305,12 +2358,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
       - 这个变异只在「交接落在选出那些界的一轮与发现冲突的一轮之间」时改变结果。
       - 小尺寸的改动（第 2 节第 18 条）之后它曾漏网：那时只按读数交接，对这段文本只有读数是 41 或 42 时才落在那个区间里，八个 k 都不在其中（重跑全部变异体时发现，2026-12-03）。加了按不动点交接之后被抓到。
     - 交接时操作计数不退回到最近的不动点：T11 的计数（实测：八段文本各在某个上限处多算，如 `filter (λH. dot_parent H ≠ H) Hg` 读过 48 之后交接时是 4 轮、5 次 fit trial，而不是 3 轮、3 次）。
-    - 交接之后轮数从 0 重新编号：没有文本抓到（实测：全部测试通过），按下面的分析，不带 node 的 batch 上也不会有。
-      - 轮数只有一处用：第 12 节「改报成 E4」的规则要求相冲突的各个界「由同一轮选出」。这个变异只在「它们由两轮选出、两轮又都是那条规则认的那一步」时改变结果（参考版本报 E2 或 E3，变异下两轮编号相同而报成 E4）。
-      - 上界由两轮 C1 选出的情形不会冲突：后一轮选的时候，条件 3 已经看到前一轮给下方那个 parameter 留下的上界，只留下与它有公共子类型的候选。
-      - 下界由两轮 C2 或 C3 选出的情形：前一轮之后，取下界的那个 parameter 已有带类型的下界；它没有被 C1 选走，只能是它所在的 part 在等待，而后一轮要选的那个 parameter 与它在同一个 part 里，也选不了。
-      - 这个论证靠「两个 parameter 在同一条 constraint 里就在同一个 part」；一个 node 的决定可以在两轮之间新生成 constraint，带 node 的 batch 不在论证之内。
-      - 所以交接照样带上轮数（它也是 trace 里的轮号），但这一项不做成变异体；「改报成 E4」规则里的「同一轮」本身也因此没有测试能区分。
+    - 交接之后轮数从 0 重新编号：不做成变异体。D9 之后「改报成 E4」的规则不看轮数（第 12 节），轮数只出现在 trace 里，重新编号不改变任何读法或报错。
   - `batch ()` 把调用方 kind 自己的 node 也换成 free 变量：T11，`(λt. ldot_xpos t) (mk k) + r`（实测）。
 
 ## 14. 方案有意不做的事
@@ -2346,7 +2394,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 - 开销（P11）：原型的快版本数过操作（13.3），没有计时。
   - F6 的 O(m^{3/2}) 对有合并的序列只是估计（P11）；测过的会用到搜索的文本只有族 12 和几段带环的短文本。
 - 带类型参数的 head 上的完备性（P7）是猜想。
-- 没写类型的变量的读法依赖 walk order（第 1 节第 27 条，P4 的例外）；walk order 在一些记号上不同于书写次序（`∑i∈A. f i`）。
+- 没写类型的变量的读法依赖阅读次序（第 0 节；第 1 节第 27 条，P4 的例外）。阅读次序定义在 term 的结构上，记号展开后的结构可能与书写次序不同；binder 的范围先于 body，所以 `∑i∈A. f i` 与书写次序一致。
 - R1 是论证加审计，不是按构造成立。
 - 改写的工作量要到 census 第一次运行之后才知道。
 - 7.6「这些轮怎样计算」是快版本唯一的规格。原型的快版本照它写成，在全部测试上与参考版本逐个不动点对照相同（T14 (b)、(c)）；这些测试没有覆盖 deferred node（阶段 0b）。
