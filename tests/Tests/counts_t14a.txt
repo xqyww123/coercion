@@ -1,6 +1,7 @@
 family 1 unrelated conjuncts
   subtype constraints generated: 398 at N = 100, 3998 at N = 1000
   rounds: 0 at N = 100, 0 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 0 at N = 100, 0 at N = 1000
   constraint steps: 598 at N = 100, 5998 at N = 1000
   constraint steps in trials: 0 at N = 100, 0 at N = 1000
@@ -22,6 +23,7 @@ family 1 unrelated conjuncts
 family 2 one undeclared variable shared
   subtype constraints generated: 598 at N = 100, 5998 at N = 1000
   rounds: 1 at N = 100, 1 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 1 at N = 100, 1 at N = 1000
   constraint steps: 1099 at N = 100, 10999 at N = 1000
   constraint steps in trials: 501 at N = 100, 5001 at N = 1000
@@ -43,6 +45,7 @@ family 2 one undeclared variable shared
 family 3 a left-associated sum, the largest type last
   subtype constraints generated: 302 at N = 100, 3002 at N = 1000
   rounds: 99 at N = 100, 999 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 99 at N = 100, 999 at N = 1000
   constraint steps: 605 at N = 100, 6005 at N = 1000
   constraint steps in trials: 301 at N = 100, 3001 at N = 1000
@@ -64,6 +67,7 @@ family 3 a left-associated sum, the largest type last
 family 4 a list literal
   subtype constraints generated: 300 at N = 100, 3000 at N = 1000
   rounds: 101 at N = 100, 1001 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 101 at N = 100, 1001 at N = 1000
   constraint steps: 734 at N = 100, 7334 at N = 1000
   constraint steps in trials: 334 at N = 100, 3334 at N = 1000
@@ -85,6 +89,7 @@ family 4 a list literal
 family 5 nested conditionals
   subtype constraints generated: 501 at N = 100, 5001 at N = 1000
   rounds: 100 at N = 100, 1000 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 100 at N = 100, 1000 at N = 1000
   constraint steps: 901 at N = 100, 9001 at N = 1000
   constraint steps in trials: 400 at N = 100, 4000 at N = 1000
@@ -106,6 +111,7 @@ family 5 nested conditionals
 family 6 a chain of undeclared variables
   subtype constraints generated: 402 at N = 100, 4002 at N = 1000
   rounds: 100 at N = 100, 1000 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 100 at N = 100, 1000 at N = 1000
   constraint steps: 705 at N = 100, 7005 at N = 1000
   constraint steps in trials: 303 at N = 100, 3003 at N = 1000
@@ -127,6 +133,7 @@ family 6 a chain of undeclared variables
 family 7a views, a forest of 10 heads
   subtype constraints generated: 498 at N = 100, 4998 at N = 1000
   rounds: 1 at N = 100, 1 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 1 at N = 100, 1 at N = 1000
   constraint steps: 1070 at N = 100, 10714 at N = 1000
   constraint steps in trials: 572 at N = 100, 5716 at N = 1000
@@ -148,6 +155,7 @@ family 7a views, a forest of 10 heads
 family 7b views, a forest of 100 heads
   subtype constraints generated: 498 at N = 100, 4998 at N = 1000
   rounds: 1 at N = 100, 1 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 1 at N = 100, 1 at N = 1000
   constraint steps: 1472 at N = 100, 14790 at N = 1000
   constraint steps in trials: 974 at N = 100, 9792 at N = 1000
@@ -169,6 +177,7 @@ family 7b views, a forest of 100 heads
 family 9 one region shared by the selected parameters
   subtype constraints generated: 501 at N = 100, 5001 at N = 1000
   rounds: 2 at N = 100, 2 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 2 at N = 100, 2 at N = 1000
   constraint steps: 1104 at N = 100, 11004 at N = 1000
   constraint steps in trials: 603 at N = 100, 6003 at N = 1000
@@ -190,6 +199,7 @@ family 9 one region shared by the selected parameters
 family 10 one written type, many times
   subtype constraints generated: 598 at N = 100, 5998 at N = 1000
   rounds: 1 at N = 100, 1 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 1 at N = 100, 1 at N = 1000
   constraint steps: 998 at N = 100, 9998 at N = 1000
   constraint steps in trials: 400 at N = 100, 4000 at N = 1000
@@ -211,6 +221,7 @@ family 10 one written type, many times
 family 11 a conflicting round
   subtype constraints generated: 498 at N = 100, 4998 at N = 1000
   rounds: 0 at N = 100, 0 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 103 at N = 100, 1003 at N = 1000
   constraint steps: 813 at N = 100, 8013 at N = 1000
   constraint steps in trials: 315 at N = 100, 3015 at N = 1000
@@ -232,6 +243,7 @@ family 11 a conflicting round
 family 12a a chain that the first round links, the outer link created first
   subtype constraints generated: 302 at N = 100, 3002 at N = 1000
   rounds: 300 at N = 100, 3000 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 300 at N = 100, 3000 at N = 1000
   constraint steps: 1005 at N = 100, 10005 at N = 1000
   constraint steps in trials: 303 at N = 100, 3003 at N = 1000
@@ -253,6 +265,7 @@ family 12a a chain that the first round links, the outer link created first
 family 12b a chain that the first round links, the inner link created first
   subtype constraints generated: 502 at N = 100, 5002 at N = 1000
   rounds: 500 at N = 100, 5000 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 500 at N = 100, 5000 at N = 1000
   constraint steps: 1605 at N = 100, 16005 at N = 1000
   constraint steps in trials: 503 at N = 100, 5003 at N = 1000
@@ -274,6 +287,7 @@ family 12b a chain that the first round links, the inner link created first
 family 13 one region shared along a chain
   subtype constraints generated: 204 at N = 100, 2004 at N = 1000
   rounds: 3 at N = 100, 3 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 3 at N = 100, 3 at N = 1000
   constraint steps: 507 at N = 100, 5007 at N = 1000
   constraint steps in trials: 303 at N = 100, 3003 at N = 1000
@@ -295,6 +309,7 @@ family 13 one region shared along a chain
 family 14 merges into one class
   subtype constraints generated: 602 at N = 100, 6002 at N = 1000
   rounds: 2 at N = 100, 2 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 2 at N = 100, 2 at N = 1000
   constraint steps: 905 at N = 100, 9005 at N = 1000
   constraint steps in trials: 200 at N = 100, 2000 at N = 1000
@@ -316,6 +331,7 @@ family 14 merges into one class
 family 15 waiting operators
   subtype constraints generated: 802 at N = 100, 8002 at N = 1000
   rounds: 102 at N = 100, 1002 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 102 at N = 100, 1002 at N = 1000
   constraint steps: 1305 at N = 100, 13005 at N = 1000
   constraint steps in trials: 501 at N = 100, 5001 at N = 1000
@@ -337,6 +353,7 @@ family 15 waiting operators
 family 8a a chain of depth N
   subtype constraints generated: 402 at N = 100, 4002 at N = 1000
   rounds: 0 at N = 100, 0 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 0 at N = 100, 0 at N = 1000
   constraint steps: 906 at N = 100, 9006 at N = 1000
   constraint steps in trials: 0 at N = 100, 0 at N = 1000
@@ -363,6 +380,7 @@ family 8a a chain of depth N
 family 8b N independent groups, each needing a final round
   subtype constraints generated: 502 at N = 100, 5002 at N = 1000
   rounds: 2 at N = 100, 2 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 2 at N = 100, 2 at N = 1000
   constraint steps: 904 at N = 100, 9004 at N = 1000
   constraint steps in trials: 400 at N = 100, 4000 at N = 1000
@@ -389,6 +407,7 @@ family 8b N independent groups, each needing a final round
 family 8c N unrelated D14 forms, coercions elsewhere
   subtype constraints generated: 898 at N = 100, 8998 at N = 1000
   rounds: 3 at N = 100, 3 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 3 at N = 100, 3 at N = 1000
   constraint steps: 2798 at N = 100, 27998 at N = 1000
   constraint steps in trials: 1400 at N = 100, 14000 at N = 1000
@@ -415,6 +434,7 @@ family 8c N unrelated D14 forms, coercions elsewhere
 family 8d N field accesses whose object is in the part of their result
   subtype constraints generated: 898 at N = 100, 8998 at N = 1000
   rounds: 3 at N = 100, 3 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 3 at N = 100, 3 at N = 1000
   constraint steps: 2198 at N = 100, 21998 at N = 1000
   constraint steps in trials: 300 at N = 100, 3000 at N = 1000
@@ -446,6 +466,7 @@ family 8e N D14 forms that need no coercion
 family 8f N D14 forms whose only coercions come from the learnt decisions
   subtype constraints generated: 898 at N = 100, 8998 at N = 1000
   rounds: 2 at N = 100, 2 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 2 at N = 100, 2 at N = 1000
   constraint steps: 2098 at N = 100, 20998 at N = 1000
   constraint steps in trials: 200 at N = 100, 2000 at N = 1000
@@ -472,6 +493,7 @@ family 8f N D14 forms whose only coercions come from the learnt decisions
 family 8g N nested field accesses, all decided at the first fixpoint, outer first
   subtype constraints generated: 502 at N = 100, 5002 at N = 1000
   rounds: 1 at N = 100, 1 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 1 at N = 100, 1 at N = 1000
   constraint steps: 905 at N = 100, 9005 at N = 1000
   constraint steps in trials: 100 at N = 100, 1000 at N = 1000
@@ -498,6 +520,7 @@ family 8g N nested field accesses, all decided at the first fixpoint, outer firs
 family 8h = 8c, the learn kind learning every time
   subtype constraints generated: 898 at N = 100, 8998 at N = 1000
   rounds: 3 at N = 100, 3 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 3 at N = 100, 3 at N = 1000
   constraint steps: 2798 at N = 100, 27998 at N = 1000
   constraint steps in trials: 1400 at N = 100, 14000 at N = 1000
@@ -524,6 +547,7 @@ family 8h = 8c, the learn kind learning every time
 family 8i = 8f, the learn kind learning every time
   subtype constraints generated: 898 at N = 100, 8998 at N = 1000
   rounds: 2 at N = 100, 2 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 2 at N = 100, 2 at N = 1000
   constraint steps: 2098 at N = 100, 20998 at N = 1000
   constraint steps in trials: 200 at N = 100, 2000 at N = 1000

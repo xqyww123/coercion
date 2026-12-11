@@ -1,0 +1,18 @@
+r = unbox (id b)
+  stock: complex_of_real r = unbox (id b)   [r :: real, b :: complex box]
+  new:   complex_of_real r = unbox (id b)   [r :: real, b :: complex box]
+r = unbox (id (id b))
+  stock: complex_of_real r = unbox (id (id b))   [r :: real, b :: complex box]
+  new:   ERROR Type unification failed: the types chosen in one round conflict: "_" := "Coercion_Loss.box", "_" := "Real.real"
+r = hd (id zs)
+  stock: complex_of_real r = hd (id zs)   [r :: real, zs :: complex list]
+  new:   complex_of_real r = hd (id zs)   [r :: real, zs :: complex list]
+pick2 (csmult (4::nat) unit_cell) (id Cc)
+  stock: pick2 (csmult (complex_of_nat 4) unit_cell) (id Cc)   []
+  new:   ERROR Type unification failed: no common supertype of "nat cell", "complex cell"
+bi = sbox {n}
+  stock: bi = sbox {int n}   [bi :: int box, n :: nat]
+  new:   ERROR Type unification failed: the types chosen in one round conflict: "_" := "Nat.nat", "_" := "Coercion_Loss.box"
+r = unbox (bmul (bmul b b) (bmul b b))
+  stock: complex_of_real r = unbox (bmul (bmul b b) (bmul b b))   [r :: real, b :: complex box]
+  new:   ERROR Type unification failed: the types chosen in one round conflict: "_" := "Coercion_Loss.box", "_" := "Coercion_Loss.box", "_" := "Real.real"

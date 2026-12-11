@@ -1,0 +1,54 @@
+dvd_def[of p x]
+  stock: (int p dvd x) = (\<exists>k. x = int p * k)   [p :: nat, x :: int, k :: int]
+  new:   (int p dvd x) = (\<exists>k. x = int p * k)   [p :: nat, x :: int, k :: int]
+add.assoc[of p "x * x"]
+  stock: int p + x * x + ?c = int p + (x * x + ?c)   [p :: nat, x :: int]
+  new:   int p + x * x + ?c = int p + (x * x + ?c)   [p :: nat, x :: int]
+divide_self[of p]
+  stock: real p \<noteq> 0 \<Longrightarrow> real p / real p = 1   [p :: nat]
+  new:   real p \<noteq> 0 \<Longrightarrow> real p / real p = 1   [p :: nat]
+LIMSEQ_iff[of "\<lambda>n. n"]
+  stock: real \<longlonglongrightarrow> ?L = (\<forall>r>0. \<exists>no. \<forall>n\<ge>no. norm (real n - ?L) < r)   [x :: nat, r :: real, no :: nat, n :: nat]
+  new:   real \<longlonglongrightarrow> ?L = (\<forall>r>0. \<exists>no. \<forall>n\<ge>no. norm (real n - ?L) < r)   [n :: nat, r :: real, no :: nat, n :: nat]
+sum_mono[of A "\<lambda>i. c / 2" "\<lambda>i. g i"]
+  stock: (\<And>i. i \<in> A \<Longrightarrow> c / 2 \<le> real (g i)) \<Longrightarrow> (\<Sum>i\<in>A. c / 2) \<le> (\<Sum>i\<in>A. real (g i))   [A :: nat set, c :: real, g :: nat \<Rightarrow> nat, i :: nat, i :: nat, i :: nat]
+  new:   (\<And>i. i \<in> A \<Longrightarrow> c / 2 \<le> real (g i)) \<Longrightarrow> (\<Sum>i\<in>A. c / 2) \<le> (\<Sum>i\<in>A. real (g i))   [A :: nat set, c :: real, g :: nat \<Rightarrow> nat, i :: nat, i :: nat, i :: nat]
+ext[of "\<lambda>n. g n" "\<lambda>_. c"]
+  stock: (\<And>x. real (g x) = c) \<Longrightarrow> (\<lambda>x. real (g x)) = (\<lambda>x. c)   [g :: nat \<Rightarrow> nat, c :: real, x :: nat, x :: nat, x :: nat]
+  new:   (\<And>x. real (g x) = c) \<Longrightarrow> (\<lambda>x. real (g x)) = (\<lambda>x. c)   [g :: nat \<Rightarrow> nat, c :: real, x :: nat, x :: nat, x :: nat]
+dvd_def[where b = p and a = x]
+  stock: (int p dvd x) = (\<exists>k. x = int p * k)   [p :: nat, x :: int, k :: int]
+  new:   (int p dvd x) = (\<exists>k. x = int p * k)   [p :: nat, x :: int, k :: int]
+dvd_def[of y x], y undeclared
+  stock: (y dvd x) = (\<exists>k. x = y * k)   [y :: int, x :: int, k :: int]
+  new:   (y dvd x) = (\<exists>k. x = y * k)   [y :: int, x :: int, k :: int]
+loss_lp p
+  stock: loss_lp (real p)   [p :: nat]
+  new:   loss_lp (real p)   [p :: nat]
+control: zdvd_antisym_nonneg[of x p]
+  stock: 0 \<le> x \<Longrightarrow> 0 \<le> int p \<Longrightarrow> x dvd int p \<Longrightarrow> int p dvd x \<Longrightarrow> x = int p   [x :: int, p :: nat]
+  new:   0 \<le> x \<Longrightarrow> 0 \<le> int p \<Longrightarrow> x dvd int p \<Longrightarrow> int p dvd x \<Longrightarrow> x = int p   [x :: int, p :: nat]
+add.commute[of p x]
+  stock: int p + x = x + int p   [p :: nat, x :: int]
+  new:   int p + x = x + int p   [p :: nat, x :: int]
+add.commute[of x p]
+  stock: x + int p = int p + x   [x :: int, p :: nat]
+  new:   x + int p = int p + x   [x :: int, p :: nat]
+ML batch [TYPE(?'a), C[?'a] p, C[?'a] c]
+  stock: TYPE(real)   []  ||  real p   [p :: nat]  ||  c   [c :: real]
+  new:   TYPE(real)   []  ||  real p   [p :: nat]  ||  c   [c :: real]
+control: ML term Const (HOL.eq, anyT) $ p $ c
+  stock: real p = c   [p :: nat, c :: real]
+  new:   real p = c   [p :: nat, c :: real]
+(p :: _::field) = c
+  stock: real p = c   [p :: nat, c :: real]
+  new:   ERROR Type unification failed: No type arity nat :: field
+\<forall>n::nat. sqrt n \<le> n - 1
+  stock: \<forall>x. sqrt (real x) \<le> real x - 1   [x :: nat]
+  new:   \<forall>n. sqrt (real n) \<le> real (n - 1)   [n :: nat]
+counts of control: ML term Const (HOL.eq, anyT) $ p $ c
+  0 parameters created, 1955 is the limit on created parameters, 1 rounds, 0 rounds among the operators' types, 1 fit trials, 0 parameters visited for condition 3, 0 first-use passes, 0 insertion points read by first-use passes, 0 first-use types tested, 0 first-use types taken
+counts of (p :: _::field) = c
+  
+counts of \<forall>n::nat. sqrt n \<le> n - 1
+  0 parameters created, 8670 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 1 parameters visited for condition 3, 0 first-use passes, 0 insertion points read by first-use passes, 0 first-use types tested, 0 first-use types taken

@@ -1,0 +1,2 @@
+undefined x0 y0 = k0 \<and> P_real n0
+  4 parameters created, 9435 is the limit on created parameters, 4 rounds, 0 rounds among the operators' types, 4 fit trials, 1 parameters visited for condition 3, 0 first-use passes, 0 insertion points read by first-use passes, 0 first-use types tested, 0 first-use types taken

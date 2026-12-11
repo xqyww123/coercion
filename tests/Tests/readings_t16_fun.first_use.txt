@@ -1,0 +1,12 @@
+sqrt (f i) = 2 \<and> f i \<le> card A
+  stock: sqrt (f i) = 2 \<and> f i \<le> real (card A)   [f :: 'a \<Rightarrow> real, i :: 'a, A :: 'b set]
+  new:   sqrt (f i) = 2 \<and> f i \<le> real (card A)   [f :: 'a \<Rightarrow> real, i :: 'a, A :: 'b set]
+f i \<le> card A \<and> sqrt (f i) = 2
+  stock: f i \<le> card A \<and> sqrt (real (f i)) = 2   [f :: 'a \<Rightarrow> nat, i :: 'a, A :: 'b set]
+  new:   f i \<le> card A \<and> sqrt (real (f i)) = 2   [f :: 'a \<Rightarrow> nat, i :: 'a, A :: 'b set]
+sqrt (f i) = 2 \<and> f i \<le> card A, in the other order (P4 not asserted: first use took a type)
+  new:   f i \<le> card A \<and> 2 = sqrt (real (f i))   [f :: 'a \<Rightarrow> nat, i :: 'a, A :: 'b set]
+  first-use types taken: 3 as written, 3 in the other order
+f i \<le> card A \<and> sqrt (f i) = 2, in the other order (P4 not asserted: first use took a type)
+  new:   2 = sqrt (f i) \<and> f i \<le> real (card A)   [f :: 'a \<Rightarrow> real, i :: 'a, A :: 'b set]
+  first-use types taken: 3 as written, 3 in the other order

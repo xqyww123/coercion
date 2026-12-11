@@ -1,0 +1,33 @@
+k \<le> a \<Longrightarrow> mb a k = c, with k :: nat declared
+  stock: k \<le> a \<Longrightarrow> mb (real a) k = c   [k :: nat, a :: nat, c :: real]
+  new:   k \<le> a \<Longrightarrow> mb (real a) k = c   [k :: nat, a :: nat, c :: real]
+x = y \<and> sqrt x = 2 \<and> P_int y, with y :: int declared
+  stock: x = y \<and> sqrt (real_of_int x) = 2 \<and> P_int y   [x :: int, y :: int, P_int :: int \<Rightarrow> bool]
+  new:   x = y \<and> sqrt (real_of_int x) = 2 \<and> P_int y   [x :: int, y :: int, P_int :: int \<Rightarrow> bool]
+0 \<le> i \<Longrightarrow> (xs @ ys) !! i = (if i < size xs then xs !! i else ys !! (i - size xs))
+  i :: int declared alone: same
+  xs :: 'a list declared alone: same
+  ys :: 'a list declared alone: same
+x \<le> card A \<and> sqrt x = 2
+  x :: nat declared alone: same
+  A :: 'a set declared alone: same
+sqrt x = 2 \<and> x \<le> card A
+  x :: real declared alone: same
+  A :: 'a set declared alone: same
+sqrt (f i) = 2 \<and> f i \<le> card A
+  f :: 'a \<Rightarrow> real declared alone: same
+  i :: 'a declared alone: same
+  A :: 'c set declared alone: same
+f i \<le> card A \<and> sqrt (f i) = 2
+  f :: 'a \<Rightarrow> nat declared alone: same
+  i :: 'a declared alone: same
+  A :: 'c set declared alone: same
+sqrt (hd ns) = 2 \<and> hd ns \<le> card A
+  ns :: real list declared alone: same
+  A :: 'a set declared alone: same
+hd ns \<le> card A \<and> sqrt (hd ns) = 2
+  ns :: nat list declared alone: same
+  A :: 'a set declared alone: same
+P_int y \<and> y \<le> card A \<and> sqrt y = 2
+  y :: int declared alone: same
+  A :: 'a set declared alone: same

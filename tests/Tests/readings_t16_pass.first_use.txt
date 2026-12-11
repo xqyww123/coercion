@@ -1,0 +1,12 @@
+f (n, y) \<and> y = m
+  stock: f (case (n, y) of (x, y) \<Rightarrow> (real x, y)) \<and> y = real m   [f :: real \<times> real \<Rightarrow> bool, n :: nat, y :: real, m :: nat, x :: nat, y :: real]
+  new:   f (case (n, y) of (x, xa) \<Rightarrow> (real x, xa)) \<and> y = real m   [f :: real \<times> real \<Rightarrow> bool, n :: nat, y :: real, m :: nat, x :: nat]
+mon_op G y \<and> y = m
+  stock: mon_op (g2m G) y \<and> y = real m   [G :: real grp, y :: real, m :: nat]
+  new:   mon_op (g2m G) y \<and> y = real m   [G :: real grp, y :: real, m :: nat]
+f (n, y) \<and> y = m, in the other order (P4 not asserted: first use took a type)
+  new:   m = y \<and> f (case (n, y) of (x, y) \<Rightarrow> (real x, real y))   [m :: nat, y :: nat, f :: real \<times> real \<Rightarrow> bool, n :: nat, x :: nat, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+mon_op G y \<and> y = m, in the other order (P4 not asserted: first use took a type)
+  new:   m = y \<and> mon_op (g2m G) (real y)   [m :: nat, y :: nat, G :: real grp]
+  first-use types taken: 1 as written, 1 in the other order

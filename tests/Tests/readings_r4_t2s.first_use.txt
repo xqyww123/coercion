@@ -1,0 +1,9 @@
+w = c \<and> on_other w
+  stock: ERROR Type unification failed: Clash of types "small" and "other"
+  new:   m2b w = s2b c \<and> on_other (m2o w)   [w :: mid, c :: small]
+id w = c \<and> on_other w
+  stock: ERROR Type unification failed: Clash of types "small" and "other"
+  new:   m2b (id w) = s2b c \<and> on_other (m2o w)   [w :: mid, c :: small]
+p3 = c \<and> p3 = m \<and> on_other p3
+  stock: ERROR Type unification failed: Clash of types "mid" and "small"
+  new:   m2b p3 = s2b c \<and> p3 = m \<and> on_other (m2o p3)   [p3 :: mid, c :: small, m :: mid]

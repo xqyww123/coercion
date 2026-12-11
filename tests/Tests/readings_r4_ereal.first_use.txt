@@ -1,0 +1,12 @@
+fx x0 \<and> fy y0 \<and> x0 = y0
+  stock: ERROR Type unification failed: Clash of types "ereal" and "complex"
+  new:   fx x0 \<and> fy (ereal y0) \<and> x0 = complex_of_real y0   [x0 :: complex, y0 :: real]
+fx x0 \<and> fy y0 \<and> (x0::real) = y0
+  stock: fx (complex_of_real x0) \<and> fy (ereal y0) \<and> x0 = y0   [x0 :: real, y0 :: real]
+  new:   fx (complex_of_real x0) \<and> fy y0 \<and> ereal x0 = y0   [x0 :: real, y0 :: ereal]
+fx x0 \<and> fy y0 \<and> x0 = y0, in the other order (P4 not asserted: first use took a type)
+  new:   (y0 = ereal x0 \<and> fy y0) \<and> fx (complex_of_real x0)   [y0 :: ereal, x0 :: real]
+  first-use types taken: 1 as written, 1 in the other order
+fx x0 \<and> fy y0 \<and> (x0::real) = y0, in the other order (P4 not asserted: first use took a type)
+  new:   (y0 = x0 \<and> fy (ereal y0)) \<and> fx (complex_of_real x0)   [y0 :: real, x0 :: real]
+  first-use types taken: 1 as written, 1 in the other order

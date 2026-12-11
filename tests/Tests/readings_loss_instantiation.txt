@@ -47,8 +47,8 @@ control: ML term Const (HOL.eq, anyT) $ p $ c
   stock: \<forall>x. sqrt (real x) \<le> real x - 1   [x :: nat]
   new:   \<forall>n. sqrt (real n) \<le> real (n - 1)   [n :: nat]
 counts of control: ML term Const (HOL.eq, anyT) $ p $ c
-  0 parameters created, 1955 is the limit on created parameters, 1 rounds, 1 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b
+  0 parameters created, 1955 is the limit on created parameters, 1 rounds, 0 rounds among the operators' types, 1 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b
 counts of (p :: _::field) = c
   
 counts of \<forall>n::nat. sqrt n \<le> n - 1
-  0 parameters created, 8670 is the limit on created parameters, 2 rounds, 2 fit trials, 1 parameters visited for condition 3, 0 trial constraints of step 2b
+  0 parameters created, 8670 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 1 parameters visited for condition 3, 0 trial constraints of step 2b

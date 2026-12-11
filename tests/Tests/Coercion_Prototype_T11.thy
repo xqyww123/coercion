@@ -337,7 +337,7 @@ fun read ctxt src = Exn.result (fn () => Syntax.read_term ctxt (Syntax.implode_i
   the reference version; the solver of the context counts the same, and so does the solver "auto"
   wherever its incremental solver takes over (T14 (d)), but for the parameters visited for
   condition 3, which the two versions count differently (13.3)*)
-fun counts ctxt srcs = Prototype_Readings.recorded ctxt "readings_t11_counts.txt" (fn ctxt =>
+fun counts ctxt name srcs = Prototype_Readings.recorded ctxt name (fn ctxt =>
   let
     val ctxt' = Config.put Coercion_Inference.coercion_legacy false ctxt;
     val reference = Config.put Coercion_Inference.solver "reference" ctxt';
@@ -451,8 +451,9 @@ text \<open>The interface of 11.2 to 11.4 as the draft \<^verbatim>\<open>lookup
     type (\<open>vmul\<close> with \<open>THE\<close>; \<open>fall\<close>; \<open>fsl\<close>, whose slot \<open>w\<close> C2 sets to \<open>real\<close>, from
     above, before C3 sets the instance of \<open>THE\<close> below it to \<open>int\<close>: \<open>okp\<close> is used at \<open>real\<close>;
     were the slot no variable's type, C3 would set that instance first, and C1 would set the slot
-    to \<open>int\<close>.  \<open>fred\<close> reads the same either way: its slot \<open>w\<close> is under an operand that
-    forbids coercions);
+    to \<open>int\<close>.  With the switch first_use on, \<open>w\<close> takes the type of its binder's range,
+    \<open>int\<close>, and \<open>okp\<close> is used at \<open>int\<close>.  \<open>fred\<close> reads the same either way: its slot \<open>w\<close>
+    is under an operand that forbids coercions);
   \<^item> stage 0 and the attempt of 7.1 walk the decided application (round 10's probes 1 and 6:
     \<open>cwa\<close> and \<open>cwn\<close>, \<open>capp2\<close>);
   \<^item> the key of the memo holds the answers of \<open>inst\<close> (\<open>fkn x \<and> on_real wpickf\<close>: the attempt's
@@ -725,7 +726,7 @@ text \<open>The solves: one, and a copy solved for each final round.  \<open>tse
   the second decides \<open>wpickf\<close>: three final rounds.\<close>
 
 ML_val \<open>
-T11_Setup.counts \<^context>
+T11_Setup.counts \<^context> "readings_t11_counts.txt"
  [\<open>on_real (dot_px p)\<close>,
   \<open>on_real (dot_px (dot_pq q))\<close>,
   \<open>sqrt (?vpick b) = r\<close>,

@@ -1,0 +1,15 @@
+sqrt (fx (\<lambda>u. g2 (fcx u) (unbx (id (cbx u)))))
+  stock: sqrt (fx (\<lambda>u. g2 (fcx (complex_of_real u)) (unbx (id (cbx u)))))   [u :: real]
+  new:   sqrt (fx (\<lambda>u. g2 (fcx (complex_of_real u)) (unbx (id (cbx u)))))   [u :: real]
+on_big (qqg (id G) (appw on_mid (selg G)))
+  stock: on_big (m2b (qqg (id G) (appw on_mid (selg G))))   [G :: mid grp]
+  new:   on_big (m2b (qqg (id G) (appw on_mid (selg G))))   [G :: mid grp]
+on_r (id (unbx (id (mkbx2 (id n0) (\<lambda>v. on_r (id v))))))
+  stock: on_r (real (id (unbx (id (mkbx2 (id n0) (\<lambda>x. on_r (id (real x))))))))   [n0 :: nat, x :: nat]
+  new:   on_r (real (id (unbx (id (mkbx2 (id n0) (\<lambda>v. on_r (real (id v))))))))   [n0 :: nat, v :: nat]
+on_big (qqg (id G) (appw on_mid (selg G))), in the other order (P4 not asserted: first use took a type)
+  new:   on_big (m2b (qqg (id G) (appw on_mid (selg G))))   [G :: mid grp]
+  first-use types taken: 1 as written, 1 in the other order
+on_r (id (unbx (id (mkbx2 (id n0) (\<lambda>v. on_r (id v)))))), in the other order (P4 not asserted: first use took a type)
+  new:   on_r (real (id (unbx (id (mkbx2 (id n0) (\<lambda>v. on_r (real (id v))))))))   [n0 :: nat, v :: nat]
+  first-use types taken: 1 as written, 1 in the other order

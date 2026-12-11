@@ -1,0 +1,40 @@
+dot_px p = b
+  Type unification failed: Clash of types "bool" and "nat"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (=) (dot_px p) :: nat \<Rightarrow> bool
+  Operand:   b :: bool
+  
+vmul n b
+  Type unification failed: Clash of types "bool" and "nat"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  ?vmul n :: nat \<Rightarrow> nat
+  Operand:   b :: bool
+  
+fts p b
+  Type unification failed: Clash of types "bool" and "_ set"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  tsel1 (str3 (px p)) :: nat set \<Rightarrow> real
+  Operand:   b :: bool
+  
+\<forall>B. B \<and> fts p B
+  Type unification failed: Clash of types "bool" and "_ set"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  tsel1 (str3 (px p)) :: nat set \<Rightarrow> real
+  Operand:   B :: bool
+  
+n = b
+  Type unification failed: Clash of types "bool" and "nat"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (=) n :: nat \<Rightarrow> bool
+  Operand:   b :: bool
+  

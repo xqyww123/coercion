@@ -1,0 +1,9 @@
+on_other (id (if b then w else c))
+  stock: ERROR Type unification failed: Clash of types "small" and "other"
+  new:   ERROR Type unification failed: no common supertype of "big"
+on_other (id (pick H w)) \<and> H = Gb
+  stock: ERROR Type unification failed: Clash of types "big" and "other"
+  new:   ERROR Type unification failed: no common supertype of "other grp", "big grp"
+on_other (id (pick H w)) \<and> H = Gb, in the other order (P4 not asserted: first use took a type)
+  new:   ERROR Type unification failed: no common supertype of "big grp", "other grp"
+  first-use types taken: 2 as written, 1 in the other order

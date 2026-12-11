@@ -1,0 +1,9 @@
+(\<lambda> x . x = (3::nat)) True
+  stock: nat_of_bool True = 3   [x :: nat]   redexes: binder type nat, argument nat_of_bool True
+  new:   nat_of_bool True = 3   [x :: bool]   redexes: binder type bool, argument True
+bnn nb
+  stock: bnn (nat_of_bool \<circ> nb \<circ> nat_of_bool)   [f :: bool \<Rightarrow> nat, g :: bool \<Rightarrow> nat, h :: nat \<Rightarrow> bool]   redexes: binder type bool \<Rightarrow> nat, argument nat_of_bool
+  new:   bnn (nat_of_bool \<circ> nb \<circ> nat_of_bool)   []   redexes: none
+bnn ab
+  stock: bnn (nat_of_bool \<circ> ab \<circ> (\<lambda>uu. uu))   [f :: bool \<Rightarrow> bool, g :: bool \<Rightarrow> nat, h :: bool \<Rightarrow> bool, uu :: bool]   redexes: binder type bool \<Rightarrow> bool, argument \<lambda>uu. uu
+  new:   bnn (nat_of_bool \<circ> ab \<circ> (\<lambda>uu. uu))   [uu :: bool]   redexes: none

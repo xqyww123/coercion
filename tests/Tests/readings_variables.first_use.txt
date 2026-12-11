@@ -1,0 +1,24 @@
+M = H \<and> units (if b then H else G) = {}
+  stock: M = H \<and> units (if b then H else g2m G) = {}   [M :: 'a mon, H :: 'a mon, b :: bool, G :: 'a grp]
+  new:   M = H \<and> units (if b then H else g2m G) = {}   [M :: 'a mon, H :: 'a mon, b :: bool, G :: 'a grp]
+H = M \<and> units (if b then H else G) = {}
+  stock: H = M \<and> units (if b then H else g2m G) = {}   [H :: 'a mon, M :: 'a mon, b :: bool, G :: 'a grp]
+  new:   H = M \<and> units (if b then H else g2m G) = {}   [H :: 'a mon, M :: 'a mon, b :: bool, G :: 'a grp]
+units (if b then H else G) = {} \<and> M = H
+  stock: units (g2m (if b then H else G)) = {} \<and> M = g2m H   [b :: bool, H :: 'a grp, G :: 'a grp, M :: 'a mon]
+  new:   units (g2m (if b then H else G)) = {} \<and> M = g2m H   [b :: bool, H :: 'a grp, G :: 'a grp, M :: 'a mon]
+units (if b then G else H) = {}
+  stock: units (g2m (if b then G else H)) = {}   [b :: bool, G :: 'a grp, H :: 'a grp]
+  new:   units (g2m (if b then G else H)) = {}   [b :: bool, G :: 'a grp, H :: 'a grp]
+M = H \<and> units (if b then H else G) = {}, in the other order (P4 not asserted: first use took a type)
+  new:   {} = units (g2m (if b then G else H)) \<and> g2m H = M   [b :: bool, G :: 'a grp, H :: 'a grp, M :: 'a mon]
+  first-use types taken: 1 as written, 1 in the other order
+H = M \<and> units (if b then H else G) = {}, in the other order (P4 not asserted: first use took a type)
+  new:   {} = units (g2m (if b then G else H)) \<and> M = g2m H   [b :: bool, G :: 'a grp, H :: 'a grp, M :: 'a mon]
+  first-use types taken: 1 as written, 1 in the other order
+units (if b then H else G) = {} \<and> M = H, in the other order (P4 not asserted: first use took a type)
+  new:   H = M \<and> {} = units (if b then g2m G else H)   [H :: 'a mon, M :: 'a mon, b :: bool, G :: 'a grp]
+  first-use types taken: 1 as written, 1 in the other order
+units (if b then G else H) = {}, in the other order (P4 not asserted: first use took a type)
+  new:   {} = units (g2m (if b then H else G))   [b :: bool, H :: 'a grp, G :: 'a grp]
+  first-use types taken: 1 as written, 1 in the other order

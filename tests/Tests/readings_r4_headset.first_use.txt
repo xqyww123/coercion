@@ -1,0 +1,6 @@
+y3 = m \<and> y3 = id t
+  stock: ERROR Type unification failed: Clash of types "tiny" and "mid"
+  new:   y3 = m \<and> m2b y3 = s2b (t2s (id t))   [y3 :: mid, m :: mid, t :: tiny]
+y3 = m \<and> y3 = id t, in the other order (P4 not asserted: first use took a type)
+  new:   id t = y3 \<and> m2b m = s2b (t2s y3)   [t :: tiny, y3 :: tiny, m :: mid]
+  first-use types taken: 1 as written, 1 in the other order

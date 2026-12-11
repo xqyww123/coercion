@@ -1,0 +1,12 @@
+\<forall>H. units (id H) = {} \<longrightarrow> H = K
+  stock: \<forall>H. units (id H) = {} \<longrightarrow> H = g2m K   [K :: 'a grp, H :: 'a mon]
+  new:   \<forall>H. units (id H) = {} \<longrightarrow> H = g2m K   [K :: 'a grp, H :: 'a mon]
+\<forall>H. H = K \<longrightarrow> units (id H) = {}
+  stock: \<forall>H. H = K \<longrightarrow> units (g2m (id H)) = {}   [K :: 'a grp, H :: 'a grp]
+  new:   \<forall>H. H = K \<longrightarrow> units (g2m (id H)) = {}   [K :: 'a grp, H :: 'a grp]
+\<forall>H. units (id H) = {} \<longrightarrow> H = K, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>H. {} = units (id H) \<longrightarrow> g2m K = H   [K :: 'a grp, H :: 'a mon]
+  first-use types taken: 1 as written, 1 in the other order
+\<forall>H. H = K \<longrightarrow> units (id H) = {}, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>H. K = H \<longrightarrow> {} = units (g2m (id H))   [K :: 'a grp, H :: 'a grp]
+  first-use types taken: 1 as written, 1 in the other order

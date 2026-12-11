@@ -1,0 +1,21 @@
+(\<lambda>H. units H = {} \<longrightarrow> H = K) K
+  stock: units (g2m K) = {} \<longrightarrow> g2m K = g2m K   [K :: 'a grp, H :: 'a mon, uu :: 'a grp, uu :: 'a grp]   redexes: binder type 'a mon, argument g2m K, binder type 'a grp, argument K, binder type 'a grp, argument K
+  new:   units (g2m K) = {} \<longrightarrow> K = K   [K :: 'a grp, H :: 'a grp]   redexes: binder type 'a grp, argument K
+map (\<lambda>H :: 'a mon. units H = {}) Gs
+  stock: map (\<lambda>H. units H = {}) (map g2m Gs)   [Gs :: 'a grp list, H :: 'a mon, uu :: 'a grp]   redexes: none
+  new:   map (\<lambda>H. units (g2m H) = {}) Gs   [Gs :: 'a grp list, H :: 'a grp]   redexes: none
+map units [G]
+  stock: map units (map g2m [G])   [G :: 'a grp, uu :: 'a grp]   redexes: none
+  new:   map (\<lambda>x. units (g2m x)) [G]   [G :: 'a grp, x :: 'a grp]   redexes: none
+units ` {G}
+  stock: ERROR Type unification failed: Clash of types "_ grp" and "_ mon"
+  new:   (\<lambda>x. units (g2m x)) ` {G}   [G :: 'a grp, x :: 'a grp]   redexes: none
+[M, G]
+  stock: M # map g2m [G]   [M :: 'a mon, G :: 'a grp, uu :: 'a grp]   redexes: none
+  new:   M # map g2m [G]   [M :: 'a mon, G :: 'a grp]   redexes: none
+map g ns
+  stock: map g (map real ns)   [g :: real \<Rightarrow> real, ns :: nat list]   redexes: none
+  new:   map (\<lambda>x. g (real x)) ns   [g :: real \<Rightarrow> real, ns :: nat list, x :: nat]   redexes: none
+\<lambda>H :: 'a grp. units H
+  stock: \<lambda>x. units (g2m x)   [f :: 'a grp \<Rightarrow> 'a mon, g :: 'a set \<Rightarrow> 'a set, h :: 'a mon \<Rightarrow> 'a set, x :: 'a grp, uu :: 'a grp, uu :: 'a set, H :: 'a mon]   redexes: binder type 'a grp \<Rightarrow> 'a mon, argument g2m
+  new:   \<lambda>H. units (g2m H)   [H :: 'a grp]   redexes: none

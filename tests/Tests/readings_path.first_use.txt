@@ -1,0 +1,36 @@
+on0 (v1 (v2 x))
+  stock: on0 (v1 (v2 x))   [x :: (nat, int) t2]
+  new:   on0 (v1 (v2 x))   [x :: (nat, int) t2]
+on0 y
+  stock: on0 (v1 (v2 y))   [y :: (nat, nat) t2]
+  new:   on0 (v1 (v2 y))   [y :: (nat, nat) t2]
+on0 x
+  stock: ERROR Type unification failed: Clash of types "(_, _) t2" and "(_, _) t0"
+  new:   on0 (v1 (v2 x))   [x :: (nat, int) t2]
+on0 (id x)
+  stock: ERROR Type unification failed: Clash of types "(_, _) t2" and "(_, _) t0"
+  new:   on0 (v1 (v2 (id x)))   [x :: (nat, int) t2]
+on0 x' \<and> x' = x
+  stock: ERROR Type unification failed: Clash of types "(_, _) t2" and "(_, _) t0"
+  new:   on0 x' \<and> x' = v1 (v2 x)   [x' :: (nat, nat) t0, x :: (nat, int) t2]
+on_u0 u
+  stock: on_u0 (w1 (w2 u))   [u :: (nat, int) u2]
+  new:   on_u0 (w1 (w2 u))   [u :: (nat, int) u2]
+on_k0 z1
+  stock: on_k0 (c1 z1)   [z1 :: k1]
+  new:   on_k0 (c1 z1)   [z1 :: k1]
+on_k0 z2
+  stock: on_k0 (d z2)   [z2 :: k2]
+  new:   on_k0 (d z2)   [z2 :: k2]
+on_k0 z3
+  stock: on_k0 (c1 (c2 (c3 z3)))   [z3 :: k3]
+  new:   on_k0 (d (c3 z3))   [z3 :: k3]
+on_k0 (if b then z3 else z1)
+  stock: on_k0 (c1 (if b then c2 (c3 z3) else z1))   [b :: bool, z3 :: k3, z1 :: k1]
+  new:   on_k0 (c1 (if b then c2 (c3 z3) else z1))   [b :: bool, z3 :: k3, z1 :: k1]
+on0 x' \<and> x' = x, in the other order (P4 not asserted: first use took a type)
+  new:   x = x' \<and> on0 (v1 (v2 x'))   [x :: (nat, int) t2, x' :: (nat, int) t2]
+  first-use types taken: 1 as written, 1 in the other order
+on_k0 (if b then z3 else z1), in the other order (P4 not asserted: first use took a type)
+  new:   on_k0 (c1 (if b then z1 else c2 (c3 z3)))   [b :: bool, z1 :: k1, z3 :: k3]
+  first-use types taken: 1 as written, 1 in the other order

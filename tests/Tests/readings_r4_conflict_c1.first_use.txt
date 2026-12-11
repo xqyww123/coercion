@@ -1,0 +1,12 @@
+x9 = a \<and> x9 = b
+  stock: ERROR Type unification failed: Clash of types "re" and "ra"
+  new:   x9 = a \<and> ra2c x9 = re2c b   [x9 :: ra, a :: ra, b :: re]
+x9 = b \<and> x9 = a
+  stock: ERROR Type unification failed: Clash of types "ra" and "re"
+  new:   x9 = b \<and> re2c x9 = ra2c a   [x9 :: re, b :: re, a :: ra]
+x9 = a \<and> x9 = b, in the other order (P4 not asserted: first use took a type)
+  new:   b = x9 \<and> ra2c a = re2c x9   [b :: re, x9 :: re, a :: ra]
+  first-use types taken: 1 as written, 1 in the other order
+x9 = b \<and> x9 = a, in the other order (P4 not asserted: first use took a type)
+  new:   a = x9 \<and> re2c b = ra2c x9   [a :: ra, x9 :: ra, b :: re]
+  first-use types taken: 1 as written, 1 in the other order

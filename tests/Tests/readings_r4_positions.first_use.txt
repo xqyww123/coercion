@@ -1,0 +1,6 @@
+\<lambda>H :: 'a grp. units H
+  new:       \<lambda>H. units (g2m H)   [H :: 'a grp]
+  positions: 'a grp, 'a mon \<Rightarrow> 'a set, 'a grp
+((\<lambda>x9. x9 + 1) :: nat \<Rightarrow> real)
+  new:       \<lambda>x9. real (x9 + 1)   [x9 :: nat]
+  positions: nat, nat, nat \<Rightarrow> nat \<Rightarrow> nat, nat

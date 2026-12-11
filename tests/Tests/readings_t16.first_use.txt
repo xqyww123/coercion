@@ -1,0 +1,114 @@
+0 \<le> i \<Longrightarrow> (xs @ ys) !! i = (if i < size xs then xs !! i else ys !! (i - size xs))
+  stock: 0 \<le> i \<Longrightarrow> (xs @ ys) !! i = (if i < int (length xs) then xs !! i else ys !! (i - int (length xs)))   [i :: int, xs :: 'a list, ys :: 'a list]
+  new:   0 \<le> i \<Longrightarrow> (xs @ ys) !! i = (if i < int (length xs) then xs !! i else ys !! (i - int (length xs)))   [i :: int, xs :: 'a list, ys :: 'a list]
+x \<le> card A \<and> sqrt x = 2
+  stock: x \<le> card A \<and> sqrt (real x) = 2   [x :: nat, A :: 'a set]
+  new:   x \<le> card A \<and> sqrt (real x) = 2   [x :: nat, A :: 'a set]
+sqrt x = 2 \<and> x \<le> card A
+  stock: sqrt x = 2 \<and> x \<le> real (card A)   [x :: real, A :: 'a set]
+  new:   sqrt x = 2 \<and> x \<le> real (card A)   [x :: real, A :: 'a set]
+sqrt (f i) = 2 \<and> f i \<le> card A
+  stock: sqrt (f i) = 2 \<and> f i \<le> real (card A)   [f :: 'a \<Rightarrow> real, i :: 'a, A :: 'c set]
+  new:   sqrt (f i) = 2 \<and> f i \<le> real (card A)   [f :: 'a \<Rightarrow> real, i :: 'a, A :: 'c set]
+f i \<le> card A \<and> sqrt (f i) = 2
+  stock: f i \<le> card A \<and> sqrt (real (f i)) = 2   [f :: 'a \<Rightarrow> nat, i :: 'a, A :: 'c set]
+  new:   f i \<le> card A \<and> sqrt (real (f i)) = 2   [f :: 'a \<Rightarrow> nat, i :: 'a, A :: 'c set]
+sqrt (hd ns) = 2 \<and> hd ns \<le> card A
+  stock: sqrt (hd ns) = 2 \<and> hd ns \<le> real (card A)   [ns :: real list, A :: 'a set]
+  new:   sqrt (hd ns) = 2 \<and> hd ns \<le> real (card A)   [ns :: real list, A :: 'a set]
+hd ns \<le> card A \<and> sqrt (hd ns) = 2
+  stock: hd ns \<le> card A \<and> sqrt (real (hd ns)) = 2   [ns :: nat list, A :: 'a set]
+  new:   hd ns \<le> card A \<and> sqrt (real (hd ns)) = 2   [ns :: nat list, A :: 'a set]
+0 < sqrt (n - 1) \<and> P_int (n - 1)
+  stock: 0 < sqrt (real_of_int n - 1) \<and> P_int (n - 1)   [n :: int, P_int :: int \<Rightarrow> bool]
+  new:   0 < sqrt (real_of_int (n - 1)) \<and> P_int (n - 1)   [n :: int, P_int :: int \<Rightarrow> bool]
+P_int (n - 1) \<and> 0 < sqrt (n - 1)
+  stock: P_int (n - 1) \<and> 0 < sqrt (real_of_int (n - 1))   [P_int :: int \<Rightarrow> bool, n :: int]
+  new:   P_int (n - 1) \<and> 0 < sqrt (real_of_int (n - 1))   [P_int :: int \<Rightarrow> bool, n :: int]
+0 < sqrt (hd ns - 1) \<and> P_int (hd ns)
+  stock: 0 < sqrt (hd (map real_of_int ns) - 1) \<and> P_int (hd ns)   [ns :: int list, P_int :: int \<Rightarrow> bool]
+  new:   0 < sqrt (real_of_int (hd ns - 1)) \<and> P_int (hd ns)   [ns :: int list, P_int :: int \<Rightarrow> bool]
+P_int (hd ns) \<and> 0 < sqrt (hd ns - 1)
+  stock: P_int (hd ns) \<and> 0 < sqrt (real_of_int (hd ns - 1))   [P_int :: int \<Rightarrow> bool, ns :: int list]
+  new:   P_int (hd ns) \<and> 0 < sqrt (real_of_int (hd ns - 1))   [P_int :: int \<Rightarrow> bool, ns :: int list]
+sqrt y = 2 \<and> y \<le> card A \<and> P_int y
+  stock: sqrt (real y) = 2 \<and> y \<le> card A \<and> P_int (int y)   [y :: nat, A :: 'a set, P_int :: int \<Rightarrow> bool]
+  new:   sqrt (real y) = 2 \<and> y \<le> card A \<and> P_int (int y)   [y :: nat, A :: 'a set, P_int :: int \<Rightarrow> bool]
+P_int y \<and> y \<le> card A \<and> sqrt y = 2
+  stock: P_int y \<and> y \<le> int (card A) \<and> sqrt (real_of_int y) = 2   [P_int :: int \<Rightarrow> bool, y :: int, A :: 'a set]
+  new:   P_int y \<and> y \<le> int (card A) \<and> sqrt (real_of_int y) = 2   [P_int :: int \<Rightarrow> bool, y :: int, A :: 'a set]
+\<forall>n::nat. x \<le> n \<and> sqrt x = 2
+  stock: \<forall>xa. x \<le> real xa \<and> sqrt x = 2   [x :: real, x :: nat]
+  new:   \<forall>n. x \<le> n \<and> sqrt (real x) = 2   [x :: nat, n :: nat]
+\<exists>X. \<forall>n. fr (X n) \<notin> As m0 \<and> max n (X n) + 1 \<le> X (Suc n)
+  stock: \<exists>X. \<forall>n. fr (X n) \<notin> As m0 \<and> max (real n) (X n) + 1 \<le> X (Suc n)   [fr :: real \<Rightarrow> 'b, As :: nat \<Rightarrow> 'b set, m0 :: nat, X :: nat \<Rightarrow> real, n :: nat]
+  new:   \<exists>X. \<forall>n. fr (X n) \<notin> As m0 \<and> max (real n) (X n) + 1 \<le> X (Suc n)   [fr :: real \<Rightarrow> 'b, As :: nat \<Rightarrow> 'b set, m0 :: nat, X :: nat \<Rightarrow> real, n :: nat]
+k \<le> a \<Longrightarrow> mb a k = c
+  stock: real k \<le> a \<Longrightarrow> mb a k = c   [k :: nat, a :: real, c :: real]
+  new:   real k \<le> a \<Longrightarrow> mb a k = c   [k :: nat, a :: real, c :: real]
+x \<le> y \<and> sqrt x = 2 \<and> Suc x = k \<and> P_int y
+  stock: int x \<le> y \<and> sqrt (real x) = 2 \<and> Suc x = k \<and> P_int y   [x :: nat, y :: int, k :: nat, P_int :: int \<Rightarrow> bool]
+  new:   int x \<le> y \<and> sqrt (real x) = 2 \<and> Suc x = k \<and> P_int y   [x :: nat, y :: int, k :: nat, P_int :: int \<Rightarrow> bool]
+x = y \<and> sqrt x = 2 \<and> P_int y
+  stock: x = real_of_int y \<and> sqrt x = 2 \<and> P_int y   [x :: real, y :: int, P_int :: int \<Rightarrow> bool]
+  new:   x = real_of_int y \<and> sqrt x = 2 \<and> P_int y   [x :: real, y :: int, P_int :: int \<Rightarrow> bool]
+sqrt z = 2 \<and> sqrt y = 2 \<and> P_int y
+  stock: sqrt z = 2 \<and> sqrt (real_of_int y) = 2 \<and> P_int y   [z :: real, y :: int, P_int :: int \<Rightarrow> bool]
+  new:   sqrt z = 2 \<and> sqrt (real_of_int y) = 2 \<and> P_int y   [z :: real, y :: int, P_int :: int \<Rightarrow> bool]
+0 \<le> i \<Longrightarrow> (xs @ ys) !! i = (if i < size xs then xs !! i else ys !! (i - size xs)), in the other order (P4 not asserted: first use took a type)
+  new:   0 \<le> i \<Longrightarrow> (if i < length xs then ys !! int (i - length xs) else xs !! int i) = (xs @ ys) !! int i   [i :: nat, xs :: 'a list, ys :: 'a list]
+  first-use types taken: 3 as written, 3 in the other order
+x \<le> card A \<and> sqrt x = 2, in the other order (P4 not asserted: first use took a type)
+  new:   2 = sqrt x \<and> x \<le> real (card A)   [x :: real, A :: 'a set]
+  first-use types taken: 2 as written, 2 in the other order
+sqrt x = 2 \<and> x \<le> card A, in the other order (P4 not asserted: first use took a type)
+  new:   x \<le> card A \<and> 2 = sqrt (real x)   [x :: nat, A :: 'a set]
+  first-use types taken: 2 as written, 2 in the other order
+sqrt (f i) = 2 \<and> f i \<le> card A, in the other order (P4 not asserted: first use took a type)
+  new:   f i \<le> card A \<and> 2 = sqrt (real (f i))   [f :: 'a \<Rightarrow> nat, i :: 'a, A :: 'c set]
+  first-use types taken: 3 as written, 3 in the other order
+f i \<le> card A \<and> sqrt (f i) = 2, in the other order (P4 not asserted: first use took a type)
+  new:   2 = sqrt (f i) \<and> f i \<le> real (card A)   [f :: 'a \<Rightarrow> real, i :: 'a, A :: 'c set]
+  first-use types taken: 3 as written, 3 in the other order
+sqrt (hd ns) = 2 \<and> hd ns \<le> card A, in the other order (P4 not asserted: first use took a type)
+  new:   hd ns \<le> card A \<and> 2 = sqrt (real (hd ns))   [ns :: nat list, A :: 'a set]
+  first-use types taken: 2 as written, 2 in the other order
+hd ns \<le> card A \<and> sqrt (hd ns) = 2, in the other order (P4 not asserted: first use took a type)
+  new:   2 = sqrt (hd ns) \<and> hd ns \<le> real (card A)   [ns :: real list, A :: 'a set]
+  first-use types taken: 2 as written, 2 in the other order
+0 < sqrt (n - 1) \<and> P_int (n - 1), in the other order (P4 not asserted: first use took a type)
+  new:   P_int (n - 1) \<and> 0 < sqrt (real_of_int (n - 1))   [P_int :: int \<Rightarrow> bool, n :: int]
+  first-use types taken: 0 as written, 1 in the other order
+P_int (n - 1) \<and> 0 < sqrt (n - 1), in the other order (P4 not asserted: first use took a type)
+  new:   0 < sqrt (real_of_int (n - 1)) \<and> P_int (n - 1)   [n :: int, P_int :: int \<Rightarrow> bool]
+  first-use types taken: 1 as written, 0 in the other order
+0 < sqrt (hd ns - 1) \<and> P_int (hd ns), in the other order (P4 not asserted: first use took a type)
+  new:   P_int (hd ns) \<and> 0 < sqrt (real_of_int (hd ns - 1))   [P_int :: int \<Rightarrow> bool, ns :: int list]
+  first-use types taken: 0 as written, 1 in the other order
+P_int (hd ns) \<and> 0 < sqrt (hd ns - 1), in the other order (P4 not asserted: first use took a type)
+  new:   0 < sqrt (real_of_int (hd ns - 1)) \<and> P_int (hd ns)   [ns :: int list, P_int :: int \<Rightarrow> bool]
+  first-use types taken: 1 as written, 0 in the other order
+sqrt y = 2 \<and> y \<le> card A \<and> P_int y, in the other order (P4 not asserted: first use took a type)
+  new:   (P_int y \<and> y \<le> int (card A)) \<and> 2 = sqrt (real_of_int y)   [P_int :: int \<Rightarrow> bool, y :: int, A :: 'a set]
+  first-use types taken: 1 as written, 2 in the other order
+P_int y \<and> y \<le> card A \<and> sqrt y = 2, in the other order (P4 not asserted: first use took a type)
+  new:   (2 = sqrt (real y) \<and> y \<le> card A) \<and> P_int (int y)   [y :: nat, A :: 'a set, P_int :: int \<Rightarrow> bool]
+  first-use types taken: 2 as written, 1 in the other order
+\<forall>n::nat. x \<le> n \<and> sqrt x = 2, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>n. 2 = sqrt x \<and> x \<le> real n   [x :: real, n :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+\<exists>X. \<forall>n. fr (X n) \<notin> As m0 \<and> max n (X n) + 1 \<le> X (Suc n), in the other order (P4 not asserted: first use took a type)
+  new:   \<exists>X. \<forall>n. max n (X n) + 1 \<le> X (Suc n) \<and> fr (real (X n)) \<notin> As m0   [fr :: real \<Rightarrow> 'b, As :: nat \<Rightarrow> 'b set, m0 :: nat, X :: nat \<Rightarrow> nat, n :: nat]
+  first-use types taken: 1 as written, 2 in the other order
+k \<le> a \<Longrightarrow> mb a k = c, in the other order (P4 not asserted: first use took a type)
+  new:   real k \<le> a \<Longrightarrow> c = mb a k   [k :: nat, a :: real, c :: real]
+  first-use types taken: 2 as written, 2 in the other order
+x \<le> y \<and> sqrt x = 2 \<and> Suc x = k \<and> P_int y, in the other order (P4 not asserted: first use took a type)
+  new:   ((P_int y \<and> k = Suc x) \<and> 2 = sqrt (real x)) \<and> int x \<le> y   [P_int :: int \<Rightarrow> bool, y :: int, k :: nat, x :: nat]
+  first-use types taken: 2 as written, 3 in the other order
+x = y \<and> sqrt x = 2 \<and> P_int y, in the other order (P4 not asserted: first use took a type)
+  new:   (P_int y \<and> 2 = sqrt x) \<and> real_of_int y = x   [P_int :: int \<Rightarrow> bool, y :: int, x :: real]
+  first-use types taken: 1 as written, 2 in the other order
+sqrt z = 2 \<and> sqrt y = 2 \<and> P_int y, in the other order (P4 not asserted: first use took a type)
+  new:   (P_int y \<and> 2 = sqrt (real_of_int y)) \<and> 2 = sqrt z   [P_int :: int \<Rightarrow> bool, y :: int, z :: real]
+  first-use types taken: 1 as written, 2 in the other order

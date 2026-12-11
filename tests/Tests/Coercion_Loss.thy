@@ -42,11 +42,11 @@ fun instance locale srcs ctxt =
     val ((propss, _, _, _, _), _) = Expression.read_goal_expression expr ctxt;
   in flat propss end;
 
-(*a command on a local theory of the theory of ctxt, under the switch of ctxt*)
+(*a command on a local theory of the theory of ctxt, under the switches of ctxt*)
 fun on_theory f ctxt =
   Named_Target.theory_init (Proof_Context.theory_of ctxt)
-  |> Config.put Coercion_Inference.coercion_legacy
-    (Config.get ctxt Coercion_Inference.coercion_legacy)
+  |> fold (fn switch => Config.put switch (Config.get ctxt switch))
+    [Coercion_Inference.coercion_legacy, Coercion_Inference.first_use]
   |> f;
 
 fun spec src = ((Binding.empty_atts, text src), [], []);
@@ -107,7 +107,8 @@ let
       Free ("p", \<^typ>\<open>nat\<close>) $ Free ("c", \<^typ>\<open>real\<close>);
 in
 Prototype_Readings.recorded \<^context> "readings_loss_instantiation.txt" (fn ctxt =>
- (map (Loss_Readings.both ctxt)
+ Prototype_Readings.with_properties ctxt texts
+  (map (Loss_Readings.both ctxt)
    [("dvd_def[of p x]", Loss_Readings.inst_of @{thm dvd_def} [SOME \<open>p\<close>, SOME \<open>x\<close>]),
     ("add.assoc[of p \"x * x\"]",
       Loss_Readings.inst_of @{thm add.assoc} [SOME \<open>p\<close>, SOME \<open>x * x\<close>]),
@@ -133,11 +134,11 @@ Prototype_Readings.recorded \<^context> "readings_loss_instantiation.txt" (fn ct
       end),
     ("control: ML term Const (HOL.eq, anyT) $ p $ c", fn ctxt =>
       [Syntax.check_term ctxt any_eq])] @
-  Prototype_Readings.readings I Prototype_Readings.show ctxt texts @
-  map (Loss_Readings.counts ctxt)
-   [("control: ML term Const (HOL.eq, anyT) $ p $ c", K [any_eq])] @
-  map (fn src => Loss_Readings.counts ctxt (Input.string_of src, Loss_Readings.parsed src)) texts,
-  Prototype_Readings.property_failures ctxt texts))
+   Prototype_Readings.readings I Prototype_Readings.show ctxt texts @
+   map (Loss_Readings.counts ctxt)
+    [("control: ML term Const (HOL.eq, anyT) $ p $ c", K [any_eq])] @
+   map (fn src => Loss_Readings.counts ctxt (Input.string_of src, Loss_Readings.parsed src))
+    texts))
 end
 \<close>
 
@@ -171,9 +172,11 @@ context
 begin
 
 text \<open>The last text, an operator bound by \<open>\<lambda>f\<close> and applied to \<open>g\<close>, ends in an error by design
-  (P7, the operator line): no step can choose the type of \<open>f\<close>, below which the type of \<open>g\<close> lies, so
-  the waiting operators all become functions, while F5 has made the type of the first \<open>f x\<close> an
-  \<open>fm\<close>.  Its counts tell the round among the operators' types apart from the default.  The batch
+  with the switch first_use off (P7, the operator line): no step can choose the type of \<open>f\<close>, below
+  which the type of \<open>g\<close> lies, so the waiting operators all become functions, while F5 has made the
+  type of the first \<open>f x\<close> an \<open>fm\<close>.  With the switch on, C0 gives \<open>g\<close> the type of its first use,
+  and the text reads as the original reads it.  Its counts tell the round among the operators'
+  types apart from the default.  The batch
   after the texts is the statement of \<open>measurable_PiF\<close> (\<open>HOL-Probability.Fin_Map\<close>, record L067)
   with stand-ins.\<close>
 
@@ -189,17 +192,56 @@ let
        \<open>(\<lambda>f. x \<in> msp N \<longrightarrow> fdom (f x) = I \<and> (f x) i \<in> S) g \<and> g \<in> meas N K\<close>];
 in
 Prototype_Readings.recorded \<^context> "readings_loss_waiting.txt" (fn ctxt =>
- (Prototype_Readings.readings I Prototype_Readings.show ctxt texts @
-  map (Loss_Readings.both ctxt)
+ Prototype_Readings.with_properties ctxt texts
+  (Prototype_Readings.readings I Prototype_Readings.show ctxt texts @
+   map (Loss_Readings.both ctxt)
      [("the statement of measurable_PiF", fn ctxt =>
         Syntax.read_props ctxt (map Loss_Readings.text
          [\<open>\<And>x. x \<in> msp N \<Longrightarrow> fdom (f x) \<in> I \<and> (\<forall>i\<in>fdom (f x). (f x) i \<in> msp (M i))\<close>,
           \<open>\<And>J S. J \<in> I \<Longrightarrow> (\<And>i. i \<in> J \<Longrightarrow> S i \<in> msets (M i)) \<Longrightarrow>
             f -` (Pi2 J S) \<inter> msp N \<in> msets N\<close>,
           \<open>f \<in> meas N (PiF2 I M)\<close>]))] @
-  [Loss_Readings.counts ctxt
-    (Input.string_of (List.last texts), Loss_Readings.parsed (List.last texts))],
-  Prototype_Readings.property_failures ctxt texts))
+   [Loss_Readings.counts ctxt
+     (Input.string_of (List.last texts), Loss_Readings.parsed (List.last texts))]))
+end
+\<close>
+
+text \<open>T16 (13.5), with the switch \<open>Coercion_Inference.first_use\<close> on only: the plan's example
+  of 7.6 "when nothing else can move", step 2, \<open>A \<in> sets M \<Longrightarrow> M A = 0\<close> (\<open>msets\<close> for \<open>sets\<close>;
+  \<open>em\<close> and \<open>pm2m\<close> stand for the coercions \<open>emeasure\<close> and \<open>measure_pmf\<close>), and its other order.
+  As written, C0 takes the first-use type of \<open>M\<close>, an \<open>msr\<close>, and step 2 is not reached.  In the
+  other order the first use of \<open>M\<close> is as an operator, C0 does not take that function type, and
+  the round of step 2 among the operators' types makes \<open>M\<close> an \<open>msr\<close>: \<open>em M A\<close> (MLML
+  \<^verbatim>\<open>stage3/first_use_review/DECISION.md\<close> 2.6).  The second record says for each text
+  whether the solver reached step 2, by the count of rounds among the operators' types.\<close>
+
+ML_val \<open>
+let
+  val texts = [\<open>A \<in> msets M \<Longrightarrow> M A = 0\<close>, \<open>M A = 0 \<Longrightarrow> A \<in> msets M\<close>];
+  val first_use = Prototype_Readings.first_use_only \<^context>;
+  fun step_2 ctxt src =
+    let
+      val counts =
+        Prototype_Readings.solver_counts Coercion_Inference.infer_counts ctxt
+          [Syntax.parse_term ctxt (Loss_Readings.text src)];
+    in
+      (case AList.lookup (op =) counts "rounds among the operators' types" of
+        SOME k => k > 0
+      | NONE => false)
+    end;
+  fun reached b = "step 2 " ^ (if b then "reached" else "not reached");
+in
+  Prototype_Readings.compare_all first_use "readings_t16_waiting.txt" texts;
+  Prototype_Readings.recorded_once first_use "readings_t16_waiting_step2.txt" (fn ctxt =>
+    let
+      val results =
+        (texts ~~ [false, true]) |> map (fn (src, expected) =>
+          let val (s, b) = (Input.string_of src, step_2 ctxt src) in
+            (s ^ ": " ^ reached b,
+             if b = expected then []
+             else [s ^ ": " ^ reached b ^ ", predicted " ^ reached expected])
+          end);
+    in (map #1 results, maps #2 results) end)
 end
 \<close>
 

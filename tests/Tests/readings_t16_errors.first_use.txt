@@ -1,0 +1,12 @@
+z < 1 \<and> f z
+  stock: ERROR Type unification failed: No type arity complex :: ord
+  new:   ERROR Type unification failed: ambiguous type: "Rat.rat", "Real.real" are all greatest candidates
+fc x \<and> fe y \<and> x = y
+  stock: ERROR Type unification failed: Clash of types "te" and "tc"
+  new:   fc x \<and> fe (tr2e y) \<and> x = tr2c y   [x :: tc, y :: tr]
+z < 1 \<and> f z, in the other order (P4 not asserted: first use took a type)
+  new:   ERROR Type unification failed: ambiguous type: "Rat.rat", "Real.real" are all greatest candidates
+  first-use types taken: 1 as written, 0 in the other order
+fc x \<and> fe y \<and> x = y, in the other order (P4 not asserted: first use took a type)
+  new:   (y = tr2e x \<and> fe y) \<and> fc (tr2c x)   [y :: te, x :: tr]
+  first-use types taken: 1 as written, 1 in the other order

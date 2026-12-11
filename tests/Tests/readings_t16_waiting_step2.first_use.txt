@@ -1,0 +1,2 @@
+A \<in> msets M \<Longrightarrow> M A = 0: step 2 not reached
+M A = 0 \<Longrightarrow> A \<in> msets M: step 2 reached

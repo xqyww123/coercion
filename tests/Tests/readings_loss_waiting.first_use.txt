@@ -1,0 +1,47 @@
+mrel M A \<and> M A = 0
+  stock: mrel M A \<and> em M A = 0   [M :: 'a msr, A :: 'a set]
+  new:   mrel M A \<and> em M A = 0   [M :: 'a msr, A :: 'a set]
+{N. N (msp N) \<le> 1}
+  stock: {N. em N (msp N) \<le> 1}   [N :: 'a msr]
+  new:   {N. em N (msp N) \<le> 1}   [N :: 'a msr]
+mrel2 M A \<and> M A = 0
+  stock: mrel2 M A \<and> em2 M A = 0   [M :: 'a ms2, A :: 'a set]
+  new:   mrel2 M A \<and> em2 M A = 0   [M :: 'a ms2, A :: 'a set]
+Pf2 f x \<and> f x A = 0
+  stock: Pf2 f x \<and> em2 (f x) A = 0   [f :: 'a \<Rightarrow> 'a ms2, x :: 'a, A :: 'a set]
+  new:   Pf2 f x \<and> em2 (f x) A = 0   [f :: 'a \<Rightarrow> 'a ms2, x :: 'a, A :: 'a set]
+\<forall>M\<in>Ms. mrel M A \<longrightarrow> M A = 0
+  stock: \<forall>M\<in>Ms. mrel M A \<longrightarrow> em M A = 0   [Ms :: 'b msr set, A :: 'b set, M :: 'b msr]
+  new:   \<forall>M\<in>Ms. mrel M A \<longrightarrow> em M A = 0   [Ms :: 'b msr set, A :: 'b set, M :: 'b msr]
+h \<in> Hs \<and> h M \<and> M A = 0
+  stock: h \<in> Hs \<and> h M \<and> em M A = 0   [h :: 'b msr \<Rightarrow> bool, Hs :: ('b msr \<Rightarrow> bool) set, M :: 'b msr, A :: 'b set]
+  new:   h \<in> Hs \<and> h M \<and> em M A = 0   [h :: 'b msr \<Rightarrow> bool, Hs :: ('b msr \<Rightarrow> bool) set, M :: 'b msr, A :: 'b set]
+(\<lambda>f. x \<in> msp N \<longrightarrow> fdom (f x) = I \<and> (f x) i \<in> S) g \<and> g \<in> meas N K
+  stock: (x \<in> msp N \<longrightarrow> fdom (g x) = I \<and> fproj (g x) i \<in> S) \<and> g \<in> meas N K   [x :: 'a, N :: 'a msr, g :: 'a \<Rightarrow> ('c, 'd) fm, I :: 'c set, i :: 'c, S :: 'd set, K :: ('c, 'd) fm msr]
+  new:   (x \<in> msp N \<longrightarrow> fdom (g x) = I \<and> fproj (g x) i \<in> S) \<and> g \<in> meas N K   [x :: 'a, N :: 'a msr, g :: 'a \<Rightarrow> ('c, 'd) fm, I :: 'c set, i :: 'c, S :: 'd set, K :: ('c, 'd) fm msr]
+the statement of measurable_PiF
+  stock: \<And>x. x \<in> msp N \<Longrightarrow> fdom (f x) \<in> I \<and> (\<forall>i\<in>fdom (f x). fproj (f x) i \<in> msp (M i))   [N :: 'a msr, f :: 'a \<Rightarrow> ('c, 'd) fm, I :: 'c set set, M :: 'c \<Rightarrow> 'd msr, x :: 'a, i :: 'c]  ||  \<And>J S. J \<in> I \<Longrightarrow> (\<And>i. i \<in> J \<Longrightarrow> S i \<in> msets (M i)) \<Longrightarrow> f -` Pi2 J S \<inter> msp N \<in> msets N   [I :: 'c set set, M :: 'c \<Rightarrow> 'd msr, f :: 'a \<Rightarrow> ('c, 'd) fm, N :: 'a msr, J :: 'c set, S :: 'c \<Rightarrow> 'd set, i :: 'c]  ||  f \<in> meas N (PiF2 I M)   [f :: 'a \<Rightarrow> ('c, 'd) fm, N :: 'a msr, I :: 'c set set, M :: 'c \<Rightarrow> 'd msr]
+  new:   \<And>x. x \<in> msp N \<Longrightarrow> fdom (f x) \<in> I \<and> (\<forall>i\<in>fdom (f x). fproj (f x) i \<in> msp (M i))   [N :: 'a msr, f :: 'a \<Rightarrow> ('c, 'd) fm, I :: 'c set set, M :: 'c \<Rightarrow> 'd msr, x :: 'a, i :: 'c]  ||  \<And>J S. J \<in> I \<Longrightarrow> (\<And>i. i \<in> J \<Longrightarrow> S i \<in> msets (M i)) \<Longrightarrow> f -` Pi2 J S \<inter> msp N \<in> msets N   [I :: 'c set set, M :: 'c \<Rightarrow> 'd msr, f :: 'a \<Rightarrow> ('c, 'd) fm, N :: 'a msr, J :: 'c set, S :: 'c \<Rightarrow> 'd set, i :: 'c]  ||  f \<in> meas N (PiF2 I M)   [f :: 'a \<Rightarrow> ('c, 'd) fm, N :: 'a msr, I :: 'c set set, M :: 'c \<Rightarrow> 'd msr]
+counts of (\<lambda>f. x \<in> msp N \<longrightarrow> fdom (f x) = I \<and> (f x) i \<in> S) g \<and> g \<in> meas N K
+  17 parameters created, 30020 is the limit on created parameters, 0 rounds, 0 rounds among the operators' types, 0 fit trials, 0 parameters visited for condition 3, 1 first-use passes, 49 insertion points read by first-use passes, 8 first-use types tested, 8 first-use types taken
+mrel M A \<and> M A = 0, in the other order (P4 not asserted: first use took a type)
+  new:   0 = em M A \<and> mrel M A   [M :: 'a msr, A :: 'a set]
+  first-use types taken: 2 as written, 1 in the other order
+{N. N (msp N) \<le> 1}, in the other order (P4 not asserted: first use took a type)
+  new:   {N. em N (msp N) \<le> 1}   [N :: 'a msr]
+  first-use types taken: 1 as written, 1 in the other order
+mrel2 M A \<and> M A = 0, in the other order (P4 not asserted: first use took a type)
+  new:   0 = em2 M A \<and> mrel2 M A   [M :: 'a ms2, A :: 'a set]
+  first-use types taken: 2 as written, 1 in the other order
+Pf2 f x \<and> f x A = 0, in the other order (P4 not asserted: first use took a type)
+  new:   0 = em2 (f x) A \<and> Pf2 f x   [f :: 'a \<Rightarrow> 'a ms2, x :: 'a, A :: 'a set]
+  first-use types taken: 3 as written, 2 in the other order
+\<forall>M\<in>Ms. mrel M A \<longrightarrow> M A = 0, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>M\<in>Ms. mrel M A \<longrightarrow> 0 = em M A   [Ms :: 'b msr set, A :: 'b set, M :: 'b msr]
+  first-use types taken: 2 as written, 2 in the other order
+h \<in> Hs \<and> h M \<and> M A = 0, in the other order (P4 not asserted: first use took a type)
+  new:   (0 = M A \<and> h M) \<and> (\<lambda>x. h (em x)) \<in> Hs   [M :: 'b set \<Rightarrow> real, A :: 'b set, h :: ('b set \<Rightarrow> real) \<Rightarrow> bool, Hs :: ('b msr \<Rightarrow> bool) set, x :: 'b msr]
+  first-use types taken: 3 as written, 3 in the other order
+(\<lambda>f. x \<in> msp N \<longrightarrow> fdom (f x) = I \<and> (f x) i \<in> S) g \<and> g \<in> meas N K, in the other order (P4 not asserted: first use took a type)
+  new:   ERROR Type unification failed: Clash of types "(_, _) fm" and "_ \<Rightarrow> _"
+  first-use types taken: 8 as written, 6 in the other order

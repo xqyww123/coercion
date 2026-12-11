@@ -1,0 +1,3 @@
+"units (id G) = {}", "inverse n0 = z0"
+  stock: ERROR Type unification failed: No type arity nat :: inverse
+  new:   units (g2m (id G)) = {}   [G :: 'a grp]  ||  inverse (real n0) = z0   [n0 :: nat, z0 :: real]

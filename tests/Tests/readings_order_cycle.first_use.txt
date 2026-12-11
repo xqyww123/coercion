@@ -1,0 +1,30 @@
+on_r (fxa (\<lambda>u. u) (id n0)) \<and> on_r n0
+  stock: on_r (real (fxa (\<lambda>u. u) (id n0))) \<and> on_r (real n0)   [n0 :: nat, u :: nat]
+  new:   on_r (real (fxa (\<lambda>u. u) (id n0))) \<and> on_r (real n0)   [n0 :: nat, u :: nat]
+on_r (fx (\<lambda>u. fx (\<lambda>w. g2 (anyp w) (if c then w else u)))) \<and> on_r n0
+  stock: on_r (fx (\<lambda>u. fx (\<lambda>w. g2 (anyp w) (if c then w else u)))) \<and> on_r (real n0)   [c :: bool, n0 :: nat, u :: real, w :: real]
+  new:   on_r (fx (\<lambda>u. fx (\<lambda>w. g2 (anyp w) (if c then w else u)))) \<and> on_r (real n0)   [c :: bool, n0 :: nat, u :: real, w :: real]
+on_r (fx (\<lambda>u. id u)) \<and> on_r n0
+  stock: on_r (fx id) \<and> on_r (real n0)   [n0 :: nat, u :: real]
+  new:   on_r (fx id) \<and> on_r (real n0)   [n0 :: nat, u :: real]
+on_r (fx (\<lambda>u. id (id u))) \<and> on_r n0
+  stock: on_r (fx (\<lambda>u. id (id u))) \<and> on_r (real n0)   [n0 :: nat, u :: real]
+  new:   on_r (fx (\<lambda>u. id (id u))) \<and> on_r (real n0)   [n0 :: nat, u :: real]
+on_r (fx (\<lambda>u. id (id (id u)))) \<and> on_r n0
+  stock: on_r (fx (\<lambda>u. id (id (id u)))) \<and> on_r (real n0)   [n0 :: nat, u :: real]
+  new:   on_r (fx (\<lambda>u. id (id (id u)))) \<and> on_r (real n0)   [n0 :: nat, u :: real]
+on_r (fxa (\<lambda>u. u) (id n0)) \<and> on_r n0, in the other order (P4 not asserted: first use took a type)
+  new:   on_r (real n0) \<and> on_r (real (fxa (\<lambda>u. u) (id n0)))   [n0 :: nat, u :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+on_r (fx (\<lambda>u. fx (\<lambda>w. g2 (anyp w) (if c then w else u)))) \<and> on_r n0, in the other order (P4 not asserted: first use took a type)
+  new:   on_r (real n0) \<and> on_r (fx (\<lambda>u. fx (\<lambda>w. g2 (anyp w) (if c then u else w))))   [n0 :: nat, c :: bool, u :: real, w :: real]
+  first-use types taken: 2 as written, 2 in the other order
+on_r (fx (\<lambda>u. id u)) \<and> on_r n0, in the other order (P4 not asserted: first use took a type)
+  new:   on_r (real n0) \<and> on_r (fx id)   [n0 :: nat, u :: real]
+  first-use types taken: 1 as written, 1 in the other order
+on_r (fx (\<lambda>u. id (id u))) \<and> on_r n0, in the other order (P4 not asserted: first use took a type)
+  new:   on_r (real n0) \<and> on_r (fx (\<lambda>u. id (id u)))   [n0 :: nat, u :: real]
+  first-use types taken: 1 as written, 1 in the other order
+on_r (fx (\<lambda>u. id (id (id u)))) \<and> on_r n0, in the other order (P4 not asserted: first use took a type)
+  new:   on_r (real n0) \<and> on_r (fx (\<lambda>u. id (id (id u))))   [n0 :: nat, u :: real]
+  first-use types taken: 1 as written, 1 in the other order

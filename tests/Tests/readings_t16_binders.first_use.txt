@@ -1,0 +1,120 @@
+\<forall>H\<in>S. units H = {} \<longrightarrow> H = K
+  stock: \<forall>x\<in>S. units (g2m x) = {} \<longrightarrow> g2m x = g2m K   [S :: 'a grp set, K :: 'a grp, x :: 'a grp]
+  new:   \<forall>H\<in>S. units (g2m H) = {} \<longrightarrow> H = K   [S :: 'a grp set, K :: 'a grp, H :: 'a grp]
+map (\<lambda>H. units H = {} \<longrightarrow> H = K) Gs
+  stock: map (\<lambda>H. units H = {} \<longrightarrow> H = g2m K) (map g2m Gs)   [K :: 'a grp, Gs :: 'a grp list, H :: 'a mon, uu :: 'a grp]
+  new:   map (\<lambda>H. units (g2m H) = {} \<longrightarrow> H = K) Gs   [K :: 'a grp, Gs :: 'a grp list, H :: 'a grp]
+let H = K in units H = {} \<longrightarrow> H = K
+  stock: let x = K in units (g2m x) = {} \<longrightarrow> g2m x = g2m K   [K :: 'a grp, x :: 'a grp]
+  new:   let H = K in units (g2m H) = {} \<longrightarrow> H = K   [K :: 'a grp, H :: 'a grp]
+(\<lambda>H. units H = {} \<longrightarrow> H = K) K
+  stock: units (g2m K) = {} \<longrightarrow> g2m K = g2m K   [K :: 'a grp]
+  new:   units (g2m K) = {} \<longrightarrow> K = K   [K :: 'a grp]
+\<forall>H. units (id H) = {} \<longrightarrow> H = K
+  stock: \<forall>H. units (id H) = {} \<longrightarrow> H = g2m K   [K :: 'a grp, H :: 'a mon]
+  new:   \<forall>H. units (id H) = {} \<longrightarrow> H = g2m K   [K :: 'a grp, H :: 'a mon]
+\<forall>x\<in>A. sqrt (x - 1) \<ge> 0
+  stock: \<forall>x\<in>A. 0 \<le> sqrt (real x - 1)   [A :: nat set, x :: nat]
+  new:   \<forall>x\<in>A. 0 \<le> sqrt (real (x - 1))   [A :: nat set, x :: nat]
+\<Sum>x\<in>A. sqrt (x - 1)
+  stock: \<Sum>x\<in>A. sqrt (real (x - 1))   [A :: nat set, x :: nat]
+  new:   \<Sum>x\<in>A. sqrt (real (x - 1))   [A :: nat set, x :: nat]
+\<Union>x\<in>A. {sqrt (x - 1)}
+  stock: \<Union>x\<in>A. {sqrt (real (x - 1))}   [A :: nat set, x :: nat]
+  new:   \<Union>x\<in>A. {sqrt (real (x - 1))}   [A :: nat set, x :: nat]
+map (\<lambda>x. sqrt (x - 1)) ns
+  stock: map (\<lambda>x. sqrt (x - 1)) (map real ns)   [ns :: nat list, x :: real]
+  new:   map (\<lambda>x. sqrt (real (x - 1))) ns   [ns :: nat list, x :: nat]
+let x = hd ns in sqrt (x - 1)
+  stock: let x = hd ns in sqrt (real x - 1)   [ns :: nat list, x :: nat]
+  new:   let x = hd ns in sqrt (real (x - 1))   [ns :: nat list, x :: nat]
+(\<lambda>x. sqrt (x - 1)) (hd ns)
+  stock: sqrt (real (hd ns) - 1)   [ns :: nat list]
+  new:   sqrt (real (hd ns - 1))   [ns :: nat list]
+case np of (x, z) \<Rightarrow> 0 \<le> sqrt (x - z)
+  stock: case np of (x, z) \<Rightarrow> 0 \<le> sqrt (real (x - z))   [np :: nat \<times> nat, x :: nat, z :: nat]
+  new:   case np of (x, z) \<Rightarrow> 0 \<le> sqrt (real (x - z))   [np :: nat \<times> nat, x :: nat, z :: nat]
+\<forall>xs\<in>set xss. sqrt (hd xs) > 0
+  stock: \<forall>x\<in>set xss. 0 < sqrt (hd (map real x))   [xss :: nat list list, x :: nat list]
+  new:   \<forall>xs\<in>set xss. 0 < sqrt (real (hd xs))   [xss :: nat list list, xs :: nat list]
+(\<forall>n\<in>A. n \<le> m) \<and> sqrt m = 2
+  stock: (\<forall>n\<in>A. n \<le> m) \<and> sqrt (real m) = 2   [A :: nat set, m :: nat, n :: nat]
+  new:   (\<forall>n\<in>A. n \<le> m) \<and> sqrt (real m) = 2   [A :: nat set, m :: nat, n :: nat]
+\<forall>x\<in>A. sqrt x > 0 \<and> x \<le> m
+  stock: \<forall>x\<in>A. 0 < sqrt (real x) \<and> real x \<le> m   [A :: nat set, m :: real, x :: nat]
+  new:   \<forall>x\<in>A. 0 < sqrt (real x) \<and> x \<le> m   [A :: nat set, m :: nat, x :: nat]
+\<forall>x\<in>A. x \<le> m \<and> sqrt m = 2
+  stock: \<forall>x\<in>A. real x \<le> m \<and> sqrt m = 2   [A :: nat set, m :: real, x :: nat]
+  new:   \<forall>x\<in>A. x \<le> m \<and> sqrt (real m) = 2   [A :: nat set, m :: nat, x :: nat]
+sqrt x = 2 \<and> x \<in> A
+  stock: sqrt (real x) = 2 \<and> x \<in> A   [x :: nat, A :: nat set]
+  new:   sqrt (real x) = 2 \<and> x \<in> A   [x :: nat, A :: nat set]
+(\<forall>x\<in>S1. sqrt (x - 1) \<ge> 0) \<and> S1 = A
+  stock: (\<forall>x\<in>S1. 0 \<le> sqrt (real (x - 1))) \<and> S1 = A   [S1 :: nat set, A :: nat set, x :: nat]
+  new:   (\<forall>x\<in>S1. 0 \<le> sqrt (real (x - 1))) \<and> S1 = A   [S1 :: nat set, A :: nat set, x :: nat]
+(\<forall>H\<in>S1. units H = {} \<longrightarrow> H = K) \<and> S1 = T
+  stock: ERROR Type unification failed: Clash of types "_ grp" and "_ mon"
+  new:   (\<forall>H\<in>S1. units (g2m H) = {} \<longrightarrow> H = K) \<and> S1 = T   [S1 :: 'a grp set, K :: 'a grp, T :: 'a grp set, H :: 'a grp]
+\<forall>X\<in>Fs. X k0 = n0
+  stock: \<forall>X\<in>Fs. X k0 = real n0   [Fs :: (nat \<Rightarrow> real) set, k0 :: nat, n0 :: nat, X :: nat \<Rightarrow> real]
+  new:   \<forall>X\<in>Fs. X k0 = real n0   [Fs :: (nat \<Rightarrow> real) set, k0 :: nat, n0 :: nat, X :: nat \<Rightarrow> real]
+\<forall>H\<in>S. units H = {} \<longrightarrow> H = K, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>H\<in>S. {} = units (g2m H) \<longrightarrow> K = H   [S :: 'a grp set, K :: 'a grp, H :: 'a grp]
+  first-use types taken: 1 as written, 1 in the other order
+map (\<lambda>H. units H = {} \<longrightarrow> H = K) Gs, in the other order (P4 not asserted: first use took a type)
+  new:   map (\<lambda>H. {} = units (g2m H) \<longrightarrow> K = H) Gs   [K :: 'a grp, Gs :: 'a grp list, H :: 'a grp]
+  first-use types taken: 1 as written, 1 in the other order
+let H = K in units H = {} \<longrightarrow> H = K, in the other order (P4 not asserted: first use took a type)
+  new:   let H = K in {} = units (g2m H) \<longrightarrow> K = H   [K :: 'a grp, H :: 'a grp]
+  first-use types taken: 1 as written, 1 in the other order
+(\<lambda>H. units H = {} \<longrightarrow> H = K) K, in the other order (P4 not asserted: first use took a type)
+  new:   {} = units (g2m K) \<longrightarrow> K = K   [K :: 'a grp]
+  first-use types taken: 1 as written, 1 in the other order
+\<forall>H. units (id H) = {} \<longrightarrow> H = K, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>H. {} = units (id H) \<longrightarrow> g2m K = H   [K :: 'a grp, H :: 'a mon]
+  first-use types taken: 1 as written, 1 in the other order
+\<forall>x\<in>A. sqrt (x - 1) \<ge> 0, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>x\<in>A. 0 \<le> sqrt (real (x - 1))   [A :: nat set, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+\<Sum>x\<in>A. sqrt (x - 1), in the other order (P4 not asserted: first use took a type)
+  new:   \<Sum>x\<in>A. sqrt (real (x - 1))   [A :: nat set, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+\<Union>x\<in>A. {sqrt (x - 1)}, in the other order (P4 not asserted: first use took a type)
+  new:   \<Union>x\<in>A. {sqrt (real (x - 1))}   [A :: nat set, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+map (\<lambda>x. sqrt (x - 1)) ns, in the other order (P4 not asserted: first use took a type)
+  new:   map (\<lambda>x. sqrt (real (x - 1))) ns   [ns :: nat list, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+let x = hd ns in sqrt (x - 1), in the other order (P4 not asserted: first use took a type)
+  new:   let x = hd ns in sqrt (real (x - 1))   [ns :: nat list, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+(\<lambda>x. sqrt (x - 1)) (hd ns), in the other order (P4 not asserted: first use took a type)
+  new:   sqrt (real (hd ns - 1))   [ns :: nat list]
+  first-use types taken: 1 as written, 1 in the other order
+case np of (x, z) \<Rightarrow> 0 \<le> sqrt (x - z), in the other order (P4 not asserted: first use took a type)
+  new:   case np of (x, z) \<Rightarrow> 0 \<le> sqrt (real (x - z))   [np :: nat \<times> nat, x :: nat, z :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+\<forall>xs\<in>set xss. sqrt (hd xs) > 0, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>xs\<in>set xss. 0 < sqrt (real (hd xs))   [xss :: nat list list, xs :: nat list]
+  first-use types taken: 1 as written, 1 in the other order
+(\<forall>n\<in>A. n \<le> m) \<and> sqrt m = 2, in the other order (P4 not asserted: first use took a type)
+  new:   2 = sqrt m \<and> (\<forall>n\<in>A. real n \<le> m)   [m :: real, A :: nat set, n :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+\<forall>x\<in>A. sqrt x > 0 \<and> x \<le> m, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>x\<in>A. x \<le> m \<and> 0 < sqrt (real x)   [A :: nat set, m :: nat, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+\<forall>x\<in>A. x \<le> m \<and> sqrt m = 2, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>x\<in>A. 2 = sqrt m \<and> real x \<le> m   [A :: nat set, m :: real, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+sqrt x = 2 \<and> x \<in> A, in the other order (P4 not asserted: first use took a type)
+  new:   x \<in> A \<and> 2 = sqrt (real x)   [x :: nat, A :: nat set]
+  first-use types taken: 0 as written, 1 in the other order
+(\<forall>x\<in>S1. sqrt (x - 1) \<ge> 0) \<and> S1 = A, in the other order (P4 not asserted: first use took a type)
+  new:   A = S1 \<and> (\<forall>x\<in>S1. 0 \<le> sqrt (real (x - 1)))   [A :: nat set, S1 :: nat set, x :: nat]
+  first-use types taken: 0 as written, 2 in the other order
+(\<forall>H\<in>S1. units H = {} \<longrightarrow> H = K) \<and> S1 = T, in the other order (P4 not asserted: first use took a type)
+  new:   T = S1 \<and> (\<forall>H\<in>S1. {} = units (g2m H) \<longrightarrow> K = H)   [T :: 'a grp set, S1 :: 'a grp set, K :: 'a grp, H :: 'a grp]
+  first-use types taken: 0 as written, 2 in the other order
+\<forall>X\<in>Fs. X k0 = n0, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>X\<in>Fs. real n0 = X k0   [Fs :: (nat \<Rightarrow> real) set, n0 :: nat, k0 :: nat, X :: nat \<Rightarrow> real]
+  first-use types taken: 1 as written, 1 in the other order

@@ -1,0 +1,153 @@
+\<forall>z::nat. pn (lvl k0) = z
+  stock: \<forall>z. pn (ladd k0 z) = z   [k0 :: nat, z :: nat]
+  new:   \<forall>z. pn (ladd k0 z) = z   [k0 :: nat, z :: nat]
+\<forall>z::real. on_real (lvl n)
+  stock: \<forall>z. on_real (ladd (real n) z)   [n :: nat, z :: real]
+  new:   \<forall>z. on_real (ladd (real n) z)   [n :: nat, z :: real]
+\<forall>z::real. \<forall>w::nat. on_real (lvl w)
+  stock: \<forall>z w. on_real (ladd (real w) z)   [z :: real, w :: nat]
+  new:   \<forall>z w. on_real (ladd (real w) z)   [z :: real, w :: nat]
+\<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = r
+  stock: \<forall>p m. sop1 (str3 (px p)) {m} = r   [r :: real, p :: pt, m :: nat]
+  new:   \<forall>p m. sop1 (str3 (px p)) {m} = r   [r :: real, p :: pt, m :: nat]
+\<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = n
+  stock: \<forall>p m. sop1 (str3 (px p)) {m} = real n   [n :: nat, p :: pt, m :: nat]
+  new:   \<forall>p m. sop1 (str3 (px p)) {m} = real n   [n :: nat, p :: pt, m :: nat]
+wtag s = n \<and> wpick = x
+  stock: s = n \<and> pkn = x   [s :: nat, n :: nat, x :: nat]
+  new:   s = n \<and> pkn = x   [s :: nat, n :: nat, x :: nat]
+wpick = x \<and> wtag s = n
+  stock: pkn = x \<and> s = n   [x :: nat, s :: nat, n :: nat]
+  new:   pkn = x \<and> s = n   [x :: nat, s :: nat, n :: nat]
+on_real wpick \<and> wtag s = n
+  stock: on_real (real pkn) \<and> s = n   [s :: nat, n :: nat]
+  new:   on_real (real pkn) \<and> s = n   [s :: nat, n :: nat]
+wtag s = i \<and> on_real wpick
+  stock: s = i \<and> on_real (real_of_int pki)   [s :: int, i :: int]
+  new:   s = i \<and> on_real (real_of_int pki)   [s :: int, i :: int]
+fzero = b
+  stock: ERROR Type unification failed: No type arity bool :: zero
+  new:   ERROR Type unification failed: No type arity bool :: zero
+fzero = r \<and> sqrt k0 = 0
+  stock: 0 = r \<and> sqrt (real k0) = 0   [r :: real, k0 :: nat]
+  new:   0 = r \<and> sqrt (real k0) = 0   [r :: real, k0 :: nat]
+fzero = y2 \<and> on_big y2
+  stock: ERROR Type unification failed: no type fits all uses of a variable: "big"
+  new:   ERROR Type unification failed: no type fits all uses of a variable: "big"
+fpx p = n
+  stock: px p = n   [p :: pt, n :: nat]
+  new:   px p = n   [p :: pt, n :: nat]
+on_real (fpx p)
+  stock: on_real (real (px p))   [p :: pt]
+  new:   on_real (real (px p))   [p :: pt]
+on_real (fts p A)
+  stock: on_real (sop1 (str3 (px p)) A)   [p :: pt, A :: nat set]
+  new:   on_real (sop1 (str3 (px p)) A)   [p :: pt, A :: nat set]
+fts p A = r
+  stock: sop1 (str3 (px p)) A = r   [p :: pt, A :: nat set, r :: real]
+  new:   sop1 (str3 (px p)) A = r   [p :: pt, A :: nat set, r :: real]
+tsel0 (str2 (fpx p)) r = r \<and> sqrt k0 = 0
+  stock: sop (str2 (px p)) r = r \<and> sqrt (real k0) = 0   [p :: pt, r :: real, k0 :: nat]
+  new:   sop (str2 (px p)) r = r \<and> sqrt (real k0) = 0   [p :: pt, r :: real, k0 :: nat]
+fts3 (fpx p) r = r \<and> sqrt k0 = 0
+  stock: sop (str2 (px p)) r = r \<and> sqrt (real k0) = 0   [p :: pt, r :: real, k0 :: nat]
+  new:   sop (str2 (px p)) r = r \<and> sqrt (real k0) = 0   [p :: pt, r :: real, k0 :: nat]
+fts4 (fid (fpxs q)) r = r \<and> sqrt k0 = 0
+  stock: sop (str2 (str2 (px (pq q)))) r = r \<and> sqrt (real k0) = 0   [q :: pt2, r :: real, k0 :: nat]
+  new:   sop (str2 (str2 (px (pq q)))) r = r \<and> sqrt (real k0) = 0   [q :: pt2, r :: real, k0 :: nat]
+?vsq n = k0 \<and> pn (?vsq n) = k0
+  stock: pn n = k0 \<and> pn (pn n) = k0   [n :: nat, k0 :: nat]
+  new:   pn n = k0 \<and> pn (pn n) = k0   [n :: nat, k0 :: nat]
+?vsq n = k0 \<and> sqrt (?vsq n) = r
+  stock: pn n = k0 \<and> sqrt (real (pn n)) = r   [n :: nat, k0 :: nat, r :: real]
+  new:   pn n = k0 \<and> sqrt (real (pn n)) = r   [n :: nat, k0 :: nat, r :: real]
+?vsq n = k0 \<and> fsq n = k0
+  stock: pn n = k0 \<and> pn n = k0   [n :: nat, k0 :: nat]
+  new:   pn n = k0 \<and> pn n = k0   [n :: nat, k0 :: nat]
+on_real (fsq n) \<and> ?vsq n = k0
+  stock: on_real (real (pn n)) \<and> pn n = k0   [n :: nat, k0 :: nat]
+  new:   on_real (real (pn n)) \<and> pn n = k0   [n :: nat, k0 :: nat]
+?vsq n = k0 \<and> on_real (fsq n)
+  stock: pn n = k0 \<and> on_real (real (pn n))   [n :: nat, k0 :: nat]
+  new:   pn n = k0 \<and> on_real (real (pn n))   [n :: nat, k0 :: nat]
+?vl x2 y2 = z2 \<and> ?vl x2 y2 = w2 \<and> sqrt k0 = 0
+  stock: ladd x2 y2 = z2 \<and> ladd x2 y2 = w2 \<and> sqrt (real k0) = 0   [x2 :: 'b, y2 :: 'b, z2 :: 'b, w2 :: 'b, k0 :: nat]
+  new:   ladd x2 y2 = z2 \<and> ladd x2 y2 = w2 \<and> sqrt (real k0) = 0   [x2 :: 'b, y2 :: 'b, z2 :: 'b, w2 :: 'b, k0 :: nat]
+cbs n
+  stock: ERROR Type unification failed: a decision puts an argument of its deferred node where coercions are permitted otherwise
+  new:   ERROR Type unification failed: a decision puts an argument of its deferred node where coercions are permitted otherwise
+cbs n \<and> sqrt k0 = 0
+  stock: ERROR Type unification failed: a decision puts an argument of its deferred node where coercions are permitted otherwise
+  new:   ERROR Type unification failed: a decision puts an argument of its deferred node where coercions are permitted otherwise
+bsel (cbs n)
+  stock: bsel (bsel n)   [n :: nat]
+  new:   bsel (bsel n)   [n :: nat]
+bsel (cbs n) \<and> sqrt k0 = 0
+  stock: bsel (bsel n) \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat]
+  new:   bsel (bsel n) \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat]
+fall n \<and> sqrt k0 = 0
+  stock: (\<forall>z. okp (ladd z n)) \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat, z :: nat]
+  new:   (\<forall>z. okp (ladd z n)) \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat, z :: nat]
+fred
+  stock: app2r on_real (real_of_int (THE q. pint q))   [w :: real, q :: int]
+  new:   app2r on_real (real_of_int (THE q. pint q))   [w :: real, q :: int]
+fsl
+  stock: aps (THE q. pint q) (\<lambda>w. okp w \<longrightarrow> on_real (real_of_int w))   [q :: int, w :: int]
+  new:   aps (THE q. pint q) (\<lambda>w. okp w \<longrightarrow> on_real (real_of_int w))   [q :: int, w :: int]
+fkn x \<and> on_real wpickf
+  stock: (okp x \<longrightarrow> okp pkn) \<and> on_real (real pkn)   [x :: 'b]
+  new:   (okp x \<longrightarrow> okp pkn) \<and> on_real (real pkn)   [x :: 'b]
+on_real (vmul (THE z. pint z) (THE z. pint z))
+  stock: on_real (real_of_int ((THE z. pint z) * (THE z. pint z)))   [z :: int, z :: int]
+  new:   on_real (real_of_int ((THE z. pint z) * (THE z. pint z)))   [z :: int, z :: int]
+cwa k0 \<and> cwn (THE z. on_real z)
+  stock: (okp k0 \<longrightarrow> pw undefined on_real) \<and> (okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real)   [k0 :: nat, z :: real]
+  new:   (okp k0 \<longrightarrow> pw undefined on_real) \<and> (okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real)   [k0 :: nat, z :: real]
+cwn (THE z. on_real z) \<and> cwa k0
+  stock: (okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real) \<and> (okp k0 \<longrightarrow> pw undefined on_real)   [k0 :: nat, z :: real]
+  new:   (okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real) \<and> (okp k0 \<longrightarrow> pw undefined on_real)   [k0 :: nat, z :: real]
+capp2 id on_real
+  stock: ap3 cia (\<lambda>x. id (real_of_int x)) on_real   [x :: int]
+  new:   ap3 cia (\<lambda>x. id (real_of_int x)) on_real   [x :: int]
+capp2 id on_real \<and> sqrt k0 = 0
+  stock: ap3 cia (\<lambda>x. id (real_of_int x)) on_real \<and> sqrt (real k0) = 0   [k0 :: nat, x :: int]
+  new:   ap3 cia (\<lambda>x. id (real_of_int x)) on_real \<and> sqrt (real k0) = 0   [k0 :: nat, x :: int]
+fvr n
+  stock: on_real (ladd (real n) r)   [n :: nat, r :: real]
+  new:   on_real (ladd (real n) r)   [n :: nat, r :: real]
+\<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = n, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>p m. real n = sop1 (str3 (px p)) {m}   [n :: nat, p :: pt, m :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+on_real wpick \<and> wtag s = n, in the other order (P4 not asserted: first use took a type)
+  new:   n = s \<and> on_real (real pkn)   [n :: nat, s :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+wtag s = i \<and> on_real wpick, in the other order (P4 not asserted: first use took a type)
+  new:   on_real (real_of_int pki) \<and> i = s   [i :: int, s :: int]
+  first-use types taken: 1 as written, 1 in the other order
+fzero = y2 \<and> on_big y2, in the other order (P4 not asserted: first use took a type)
+  new:   ERROR Type unification failed: no type fits all uses of a variable: "big"
+  first-use types taken: 1 as written, 0 in the other order
+?vl x2 y2 = z2 \<and> ?vl x2 y2 = w2 \<and> sqrt k0 = 0, in the other order (P4 not asserted: first use took a type)
+  new:   (0 = sqrt (real k0) \<and> w2 = ladd x2 y2) \<and> z2 = ladd x2 y2   [k0 :: nat, w2 :: 'b, x2 :: 'b, y2 :: 'b, z2 :: 'b]
+  first-use types taken: 6 as written, 6 in the other order
+fall n \<and> sqrt k0 = 0, in the other order (P4 not asserted: first use took a type)
+  new:   0 = sqrt (real k0) \<and> (\<forall>z. okp (ladd z n))   [k0 :: nat, n :: nat, z :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+fred, in the other order (P4 not asserted: first use took a type)
+  new:   app2r on_real (real_of_int (THE q. pint q))   [w :: real, q :: int]
+  first-use types taken: 1 as written, 1 in the other order
+fsl, in the other order (P4 not asserted: first use took a type)
+  new:   aps (THE q. pint q) (\<lambda>w. okp w \<longrightarrow> on_real (real_of_int w))   [q :: int, w :: int]
+  first-use types taken: 2 as written, 2 in the other order
+fkn x \<and> on_real wpickf, in the other order (P4 not asserted: first use took a type)
+  new:   on_real (real pkn) \<and> (okp x \<longrightarrow> okp pkn)   [x :: 'b]
+  first-use types taken: 1 as written, 1 in the other order
+on_real (vmul (THE z. pint z) (THE z. pint z)), in the other order (P4 not asserted: first use took a type)
+  new:   on_real (real_of_int ((THE z. pint z) * (THE z. pint z)))   [z :: int, z :: int]
+  first-use types taken: 2 as written, 2 in the other order
+cwa k0 \<and> cwn (THE z. on_real z), in the other order (P4 not asserted: first use took a type)
+  new:   (okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real) \<and> (okp k0 \<longrightarrow> pw undefined on_real)   [k0 :: nat, z :: real]
+  first-use types taken: 1 as written, 1 in the other order
+cwn (THE z. on_real z) \<and> cwa k0, in the other order (P4 not asserted: first use took a type)
+  new:   (okp k0 \<longrightarrow> pw undefined on_real) \<and> (okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real)   [k0 :: nat, z :: real]
+  first-use types taken: 1 as written, 1 in the other order

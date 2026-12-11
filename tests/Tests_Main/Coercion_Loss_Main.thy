@@ -34,14 +34,14 @@ let
     \<open>(\<lambda>H::'a grp. H) :: 'a grp \<Rightarrow> 'a mon\<close>];
 in
 Prototype_Readings.recorded \<^context> "readings_loss_main.txt" (fn ctxt =>
- (Prototype_Readings.reading_case ctxt (Prototype_Readings.show ctxt)
-   ("ext[of \"\<lambda>H. H\" \"\<lambda>H. g2m H\"]", fn ctxt =>
+ Prototype_Readings.with_properties ctxt texts
+  (Prototype_Readings.reading_case ctxt (Prototype_Readings.show ctxt)
+    ("ext[of \"\<lambda>H. H\" \"\<lambda>H. g2m H\"]", fn ctxt =>
       Thm.prop_of
         (Rule_Insts.of_rule ctxt
           ([SOME (Syntax.implode_input \<open>\<lambda>H. H\<close>),
             SOME (Syntax.implode_input \<open>\<lambda>H. g2m H\<close>)], []) [] @{thm ext})) ::
-  Prototype_Readings.readings I Prototype_Readings.show ctxt texts,
-  Prototype_Readings.property_failures ctxt texts))
+   Prototype_Readings.readings I Prototype_Readings.show ctxt texts))
 end
 \<close>
 

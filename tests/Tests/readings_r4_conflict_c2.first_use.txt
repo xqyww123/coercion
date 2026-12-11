@@ -1,0 +1,6 @@
+fc x8 \<and> fe y8 \<and> x8 = y8
+  stock: ERROR Type unification failed: Clash of types "te" and "tc"
+  new:   fc x8 \<and> fe (tr2e y8) \<and> x8 = tr2c y8   [x8 :: tc, y8 :: tr]
+fc x8 \<and> fe y8 \<and> x8 = y8, in the other order (P4 not asserted: first use took a type)
+  new:   (y8 = tr2e x8 \<and> fe y8) \<and> fc (tr2c x8)   [y8 :: te, x8 :: tr]
+  first-use types taken: 1 as written, 1 in the other order

@@ -1,0 +1,96 @@
+(x1::real) = 2 \<and> x1 \<le> card A
+  stock: x1 = 2 \<and> x1 \<le> real (card A)   [x1 :: real, A :: 'c set]
+  new:   x1 = 2 \<and> x1 \<le> real (card A)   [x1 :: real, A :: 'c set]
+x1 \<le> card A \<and> (x1::real) = 2
+  stock: x1 \<le> card A \<and> real x1 = 2   [x1 :: nat, A :: 'c set]
+  new:   x1 \<le> card A \<and> real x1 = 2   [x1 :: nat, A :: 'c set]
+sqrt y = 2 \<and> y \<le> card A
+  stock: sqrt y = 2 \<and> y \<le> real (card A)   [y :: real, A :: 'c set]
+  new:   sqrt y = 2 \<and> y \<le> real (card A)   [y :: real, A :: 'c set]
+y \<le> card A \<and> sqrt y = 2
+  stock: y \<le> card A \<and> sqrt (real y) = 2   [y :: nat, A :: 'c set]
+  new:   y \<le> card A \<and> sqrt (real y) = 2   [y :: nat, A :: 'c set]
+0 < sqrt (n - 1) \<and> P_int n
+  stock: 0 < sqrt (real_of_int n - 1) \<and> P_int n   [n :: int, P_int :: int \<Rightarrow> bool]
+  new:   0 < sqrt (real_of_int (n - 1)) \<and> P_int n   [n :: int, P_int :: int \<Rightarrow> bool]
+P_int n \<and> 0 < sqrt (n - 1)
+  stock: P_int n \<and> 0 < sqrt (real_of_int (n - 1))   [P_int :: int \<Rightarrow> bool, n :: int]
+  new:   P_int n \<and> 0 < sqrt (real_of_int (n - 1))   [P_int :: int \<Rightarrow> bool, n :: int]
+0 < sqrt (n div 2) \<and> P_int n
+  stock: 0 < sqrt (real_of_int n / 2) \<and> P_int n   [n :: int, P_int :: int \<Rightarrow> bool]
+  new:   0 < sqrt (real_of_int (n div 2)) \<and> P_int n   [n :: int, P_int :: int \<Rightarrow> bool]
+(k::int) < length xs \<Longrightarrow> xs ! k = y1
+  stock: int k < int (length xs) \<Longrightarrow> xs ! k = y1   [k :: nat, xs :: 'b list, y1 :: 'b]
+  new:   ERROR Type unification failed: no coercion from "int" to "nat"
+n < length xs \<and> (n::real) / 2 < 1
+  stock: n < length xs \<and> real n / 2 < 1   [n :: nat, xs :: 'b list]
+  new:   n < length xs \<and> real n / 2 < 1   [n :: nat, xs :: 'b list]
+i = inverse 2
+  stock: real_of_int i = inverse 2   [i :: int]
+  new:   real_of_int i = inverse 2   [i :: int]
+x2 = q \<and> x2 = r
+  stock: ERROR Type unification failed: Clash of types "real" and "rat"
+  new:   x2 = q \<and> complex_of_rat x2 = complex_of_real r   [x2 :: rat, q :: rat, r :: real]
+x2 = q \<and> x2 = r + 0
+  stock: ERROR Type unification failed: Clash of types "real" and "rat"
+  new:   x2 = q \<and> complex_of_rat x2 = complex_of_real (r + 0)   [x2 :: rat, q :: rat, r :: real]
+x2 = q + 0 \<and> x2 = r
+  stock: ERROR Type unification failed: Clash of types "real" and "rat"
+  new:   x2 = q + 0 \<and> complex_of_rat x2 = complex_of_real r   [x2 :: rat, q :: rat, r :: real]
+z < 1 \<and> f z
+  stock: ERROR Type unification failed: No type arity complex :: ord
+  new:   ERROR Type unification failed: ambiguous type: "Rat.rat", "Real.real" are all greatest candidates
+\<forall>n :: small. on_big n \<longrightarrow> n = c
+  stock: \<forall>x. on_big (s2b x) \<longrightarrow> s2b x = s2b c   [c :: small, x :: small]
+  new:   \<forall>n. on_big (s2b n) \<longrightarrow> n = c   [c :: small, n :: small]
+\<forall>H. on_big (id H) \<longrightarrow> H = c
+  stock: \<forall>H. on_big (id H) \<longrightarrow> H = s2b c   [c :: small, H :: big]
+  new:   \<forall>H. on_big (id H) \<longrightarrow> H = s2b c   [c :: small, H :: big]
+map g ns
+  stock: map g ns   [g :: 'c \<Rightarrow> 'd, ns :: 'c list]
+  new:   map g ns   [g :: 'c \<Rightarrow> 'd, ns :: 'c list]
+(xs1 :: real list) \<noteq> [] \<and> hd xs1 \<le> card A
+  stock: xs1 \<noteq> [] \<and> hd xs1 \<le> real (card A)   [xs1 :: real list, A :: 'c set]
+  new:   xs1 \<noteq> [] \<and> hd xs1 \<le> real (card A)   [xs1 :: real list, A :: 'c set]
+(x1::real) = 2 \<and> x1 \<le> card A, in the other order (P4 not asserted: first use took a type)
+  new:   x1 \<le> card A \<and> 2 = real x1   [x1 :: nat, A :: 'c set]
+  first-use types taken: 1 as written, 2 in the other order
+x1 \<le> card A \<and> (x1::real) = 2, in the other order (P4 not asserted: first use took a type)
+  new:   2 = x1 \<and> x1 \<le> real (card A)   [x1 :: real, A :: 'c set]
+  first-use types taken: 2 as written, 1 in the other order
+sqrt y = 2 \<and> y \<le> card A, in the other order (P4 not asserted: first use took a type)
+  new:   y \<le> card A \<and> 2 = sqrt (real y)   [y :: nat, A :: 'c set]
+  first-use types taken: 2 as written, 2 in the other order
+y \<le> card A \<and> sqrt y = 2, in the other order (P4 not asserted: first use took a type)
+  new:   2 = sqrt y \<and> y \<le> real (card A)   [y :: real, A :: 'c set]
+  first-use types taken: 2 as written, 2 in the other order
+0 < sqrt (n - 1) \<and> P_int n, in the other order (P4 not asserted: first use took a type)
+  new:   P_int n \<and> 0 < sqrt (real_of_int (n - 1))   [P_int :: int \<Rightarrow> bool, n :: int]
+  first-use types taken: 0 as written, 1 in the other order
+P_int n \<and> 0 < sqrt (n - 1), in the other order (P4 not asserted: first use took a type)
+  new:   0 < sqrt (real_of_int (n - 1)) \<and> P_int n   [n :: int, P_int :: int \<Rightarrow> bool]
+  first-use types taken: 1 as written, 0 in the other order
+0 < sqrt (n div 2) \<and> P_int n, in the other order (P4 not asserted: first use took a type)
+  new:   P_int n \<and> 0 < sqrt (real_of_int (n div 2))   [P_int :: int \<Rightarrow> bool, n :: int]
+  first-use types taken: 0 as written, 1 in the other order
+n < length xs \<and> (n::real) / 2 < 1, in the other order (P4 not asserted: first use took a type)
+  new:   n / 2 < 1 \<and> n < real (length xs)   [n :: real, xs :: 'b list]
+  first-use types taken: 1 as written, 0 in the other order
+x2 = q \<and> x2 = r, in the other order (P4 not asserted: first use took a type)
+  new:   r = x2 \<and> complex_of_rat q = complex_of_real x2   [r :: real, x2 :: real, q :: rat]
+  first-use types taken: 1 as written, 1 in the other order
+x2 = q \<and> x2 = r + 0, in the other order (P4 not asserted: first use took a type)
+  new:   r + 0 = x2 \<and> complex_of_rat q = complex_of_real x2   [r :: real, x2 :: real, q :: rat]
+  first-use types taken: 1 as written, 1 in the other order
+x2 = q + 0 \<and> x2 = r, in the other order (P4 not asserted: first use took a type)
+  new:   r = x2 \<and> complex_of_rat (q + 0) = complex_of_real x2   [r :: real, x2 :: real, q :: rat]
+  first-use types taken: 1 as written, 1 in the other order
+z < 1 \<and> f z, in the other order (P4 not asserted: first use took a type)
+  new:   ERROR Type unification failed: ambiguous type: "Rat.rat", "Real.real" are all greatest candidates
+  first-use types taken: 1 as written, 0 in the other order
+\<forall>H. on_big (id H) \<longrightarrow> H = c, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>H. on_big (id H) \<longrightarrow> s2b c = H   [c :: small, H :: big]
+  first-use types taken: 1 as written, 1 in the other order
+(xs1 :: real list) \<noteq> [] \<and> hd xs1 \<le> card A, in the other order (P4 not asserted: first use took a type)
+  new:   hd xs1 \<le> card A \<and> [] \<noteq> map real xs1   [xs1 :: nat list, A :: 'c set]
+  first-use types taken: 1 as written, 2 in the other order

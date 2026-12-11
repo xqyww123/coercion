@@ -1,0 +1,138 @@
+(1::nat) = True
+  stock: 1 = nat_of_bool True   []
+  new:   1 = nat_of_bool True   []
+True = (1::nat)
+  stock: ((\<lambda>uu. uu) \<circ> (=) \<circ> nat_of_bool) True 1   [uu :: nat \<Rightarrow> bool]
+  new:   nat_of_bool True = 1   []
+(1::nat) = (True = (1::nat))
+  stock: ((\<lambda>h. (\<lambda>uu. uu) \<circ> h \<circ> nat_of_bool) \<circ> (=) \<circ> (\<lambda>uu. uu)) 1 (((\<lambda>uu. uu) \<circ> (=) \<circ> nat_of_bool) True 1)   [h :: nat \<Rightarrow> bool, uu :: bool, uu :: nat, uu :: nat \<Rightarrow> bool]
+  new:   1 = nat_of_bool (nat_of_bool True = 1)   []
+(=) (True = (1::nat))
+  stock: (=) (((\<lambda>uu. uu) \<circ> (=) \<circ> nat_of_bool) True 1)   [uu :: nat \<Rightarrow> bool]
+  new:   (=) (nat_of_bool True = 1)   []
+[1::nat,True]
+  stock: 1 # map nat_of_bool [True]   []
+  new:   1 # map nat_of_bool [True]   []
+[True,1::nat]
+  stock: [nat_of_bool True, 1]   []
+  new:   [nat_of_bool True, 1]   []
+[1::nat] = [True]
+  stock: [1] = map nat_of_bool [True]   []
+  new:   [1] = map nat_of_bool [True]   []
+[True] = [1::nat]
+  stock: ((\<lambda>uu. uu) \<circ> (=) \<circ> map nat_of_bool) [True] [1]   [uu :: nat list \<Rightarrow> bool]
+  new:   map nat_of_bool [True] = [1]   []
+[[True]] = [[1::nat]]
+  stock: ((\<lambda>uu. uu) \<circ> (=) \<circ> map (map nat_of_bool)) [[True]] [[1]]   [uu :: nat list list \<Rightarrow> bool]
+  new:   map (map nat_of_bool) [[True]] = [[1]]   []
+[[[[[[[[[[True]]]]]]]]]] = [[[[[[[[[[1::nat]]]]]]]]]]
+  stock: ((\<lambda>uu. uu) \<circ> (=) \<circ> map (map (map (map (map (map (map (map (map (map nat_of_bool)))))))))) [[[[[[[[[[True]]]]]]]]]] [[[[[[[[[[1]]]]]]]]]]   [uu :: nat list list list list list list list list list list \<Rightarrow> bool]
+  new:   map (map (map (map (map (map (map (map (map (map nat_of_bool))))))))) [[[[[[[[[[True]]]]]]]]]] = [[[[[[[[[[1]]]]]]]]]]   []
+[[True],[42::nat]] = rev [[True]]
+  stock: ((\<lambda>h. (\<lambda>uu. uu) \<circ> h \<circ> map (map nat_of_bool)) \<circ> (=) \<circ> (\<lambda>uu. uu)) [map nat_of_bool [True], [42]] (rev [[True]])   [h :: nat list list \<Rightarrow> bool, uu :: bool, uu :: nat list list]
+  new:   [map nat_of_bool [True], [42]] = map (map nat_of_bool) (rev [[True]])   []
+rev [10000::nat] = [False, 420000::nat, True]
+  stock: rev [10000] = nat_of_bool False # 420000 # map nat_of_bool [True]   []
+  new:   rev [10000] = nat_of_bool False # 420000 # map nat_of_bool [True]   []
+\<lambda> x . x = (3::nat)
+  stock: \<lambda>x. x = 3   [x :: nat]
+  new:   \<lambda>x. x = 3   [x :: nat]
+(\<lambda> x . x = (3::nat)) True
+  stock: nat_of_bool True = 3   []
+  new:   nat_of_bool True = 3   []
+map (\<lambda> x . x = (3::nat))
+  stock: map (\<lambda>x. x = 3)   [x :: nat]
+  new:   map (\<lambda>x. x = 3)   [x :: nat]
+map (\<lambda> x . x = (3::nat)) [True,1::nat]
+  stock: map (\<lambda>x. x = 3) [nat_of_bool True, 1]   [x :: nat]
+  new:   map (\<lambda>x. x = 3) [nat_of_bool True, 1]   [x :: nat]
+bnn nb
+  stock: bnn (nat_of_bool \<circ> nb \<circ> nat_of_bool)   []
+  new:   bnn (nat_of_bool \<circ> nb \<circ> nat_of_bool)   []
+bnn ab
+  stock: bnn (nat_of_bool \<circ> ab \<circ> (\<lambda>uu. uu))   [uu :: bool]
+  new:   bnn (nat_of_bool \<circ> ab \<circ> (\<lambda>uu. uu))   [uu :: bool]
+\<lambda> x . x = (3::int)
+  stock: \<lambda>x. x = 3   [x :: int]
+  new:   \<lambda>x. x = 3   [x :: int]
+map (\<lambda> x . x = (3::int)) [True]
+  stock: map (\<lambda>x. x = 3) (map (\<lambda>uu. int (nat_of_bool uu)) [True])   [x :: int, uu :: bool]
+  new:   map (\<lambda>x. int (nat_of_bool x) = 3) [True]   [x :: bool]
+map (\<lambda> x . x = (3::int)) [True,1::nat]
+  stock: map (\<lambda>x. ((\<lambda>uu. uu) \<circ> (=) \<circ> int) x 3) [nat_of_bool True, 1]   [x :: nat, uu :: int \<Rightarrow> bool]
+  new:   map (\<lambda>x. int x = 3) [nat_of_bool True, 1]   [x :: nat]
+map (\<lambda> x . x = (3::int)) [True,1::nat,1::int]
+  stock: map (\<lambda>x. x = 3) [int (nat_of_bool True), int 1, 1]   [x :: int]
+  new:   map (\<lambda>x. x = 3) [int (nat_of_bool True), int 1, 1]   [x :: int]
+[1::nat,True,1::int,False]
+  stock: int 1 # int (nat_of_bool True) # 1 # map (\<lambda>uu. int (nat_of_bool uu)) [False]   [uu :: bool]
+  new:   int 1 # int (nat_of_bool True) # 1 # map (\<lambda>uu. int (nat_of_bool uu)) [False]   [uu :: bool]
+map (map (\<lambda> x . x = (3::int))) [[True],[1::nat],[True,1::int]]
+  stock: map (map (\<lambda>x. x = 3)) [map (\<lambda>uu. int (nat_of_bool uu)) [True], map int [1], [int (nat_of_bool True), 1]]   [x :: int, uu :: bool]
+  new:   map (map (\<lambda>x. x = 3)) [map (\<lambda>uu. int (nat_of_bool uu)) [True], map int [1], [int (nat_of_bool True), 1]]   [x :: int, uu :: bool]
+[id, cbool, cnat, cint]
+  stock: [id, (\<lambda>uu. int (nat_of_bool uu)) \<circ> cbool \<circ> (\<lambda>uu. uu), int \<circ> cnat \<circ> (\<lambda>uu. uu), cint]   [uu :: bool, uu :: int, uu :: int]
+  new:   [id, (\<lambda>uu. int (nat_of_bool uu)) \<circ> cbool \<circ> (\<lambda>uu. uu), int \<circ> cnat \<circ> (\<lambda>uu. uu), cint]   [uu :: bool, uu :: int, uu :: int]
+flip funfun
+  stock: flip funfun   []
+  new:   flip funfun   []
+map funfun [id,cnat,cint,cbool]
+  stock: map funfun (id # (int \<circ> cnat \<circ> (\<lambda>uu. uu)) # cint # map (\<lambda>h. (\<lambda>uu. int (nat_of_bool uu)) \<circ> h \<circ> (\<lambda>uu. uu)) [cbool])   [uu :: int, h :: int \<Rightarrow> bool, uu :: bool, uu :: int]
+  new:   map funfun (id # (int \<circ> cnat \<circ> (\<lambda>uu. uu)) # cint # map (\<lambda>h. (\<lambda>uu. int (nat_of_bool uu)) \<circ> h \<circ> (\<lambda>uu. uu)) [cbool])   [uu :: int, h :: int \<Rightarrow> bool, uu :: bool, uu :: int]
+map (flip funfun True)
+  stock: map (flip funfun True)   []
+  new:   map (flip funfun True)   []
+map (flip funfun True) [id,cnat,cint,cbool]
+  stock: map (flip funfun True) (((\<lambda>uu. int (nat_of_bool uu)) \<circ> id \<circ> (\<lambda>uu. uu)) # (int \<circ> cnat \<circ> (\<lambda>uu. uu)) # cint # map (\<lambda>h. (\<lambda>uu. int (nat_of_bool uu)) \<circ> h \<circ> (\<lambda>uu. uu)) [cbool])   [uu :: bool, uu :: bool, uu :: bool, h :: bool \<Rightarrow> bool, uu :: bool, uu :: bool]
+  new:   map (flip funfun True) (((\<lambda>uu. int (nat_of_bool uu)) \<circ> id \<circ> (\<lambda>uu. uu)) # (int \<circ> cnat \<circ> (\<lambda>uu. uu)) # cint # map (\<lambda>h. (\<lambda>uu. int (nat_of_bool uu)) \<circ> h \<circ> (\<lambda>uu. uu)) [cbool])   [uu :: bool, uu :: bool, uu :: bool, h :: bool \<Rightarrow> bool, uu :: bool, uu :: bool]
+ii (aaa (1::nat) True)
+  stock: ii (int (aaa 1 (nat_of_bool True)))   []
+  new:   ii (int (aaa 1 (nat_of_bool True)))   []
+map ii nlist
+  stock: map ii (map int nlist)   []
+  new:   map ((\<lambda>uu. uu) \<circ> ii \<circ> int) nlist   [uu :: int]
+ilil nlist
+  stock: ilil (map int nlist)   []
+  new:   ilil (map int nlist)   []
+(xs::nat list)
+  stock: map nat_of_bool xs   []
+  new:   map nat_of_bool xs   []
+int (1::nat)
+  stock: int 1   []
+  new:   int 1   []
+((True::nat)::int)
+  stock: int (nat_of_bool True)   []
+  new:   int (nat_of_bool True)   []
+1::nat
+  stock: 1   []
+  new:   1   []
+nat 1
+  stock: nat 1   []
+  new:   nat 1   []
+(g (1::nat)) + (h 2)
+  stock: g (int 1) + int (h 2)   []
+  new:   g (int 1) + int (h 2)   []
+g 1
+  stock: g 1   []
+  new:   g 1   []
+1+(1::nat)
+  stock: 1 + 1   []
+  new:   1 + 1   []
+((1::int) + (1::nat),(1::int))
+  stock: (1 + int 1, 1)   []
+  new:   (1 + int 1, 1)   []
+ys=[[[[[1::nat]]]]]
+  stock: ((\<lambda>uu. uu) \<circ> (=) \<circ> map (map (map (map (map nat_of_bool))))) ys [[[[[1]]]]]   [uu :: nat list list list list list \<Rightarrow> bool]
+  new:   map (map (map (map (map nat_of_bool)))) ys = [[[[[1]]]]]   []
+z :: (nat, nat, bool) F
+  stock: Fmap nat_of_bool z   []
+  new:   Fmap nat_of_bool z   []
+(\<lambda> x . x = (3::nat)) True, in the other order (P4 not asserted: first use took a type)
+  new:   3 = nat_of_bool True   []
+  first-use types taken: 1 as written, 1 in the other order
+map (\<lambda> x . x = (3::int)) [True], in the other order (P4 not asserted: first use took a type)
+  new:   map (\<lambda>x. 3 = int (nat_of_bool x)) [True]   [x :: bool]
+  first-use types taken: 1 as written, 1 in the other order
+map (map (\<lambda> x . x = (3::int))) [[True],[1::nat],[True,1::int]], in the other order (P4 not asserted: first use took a type)
+  new:   map (map ((=) 3)) [map (\<lambda>uu. int (nat_of_bool uu)) [True], map int [1], [int (nat_of_bool True), 1]]   [x :: int, uu :: bool]
+  first-use types taken: 1 as written, 1 in the other order

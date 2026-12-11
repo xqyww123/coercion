@@ -1,0 +1,66 @@
+dot_xpos p \<le> n \<and> sqrt n = 2
+  stock: xpos p \<le> n \<and> sqrt (real_of_int n) = 2   [p :: point, n :: int]
+  new:   xpos p \<le> n \<and> sqrt (real_of_int n) = 2   [p :: point, n :: int]
+sqrt n = 2 \<and> dot_xpos p \<le> n
+  stock: sqrt n = 2 \<and> real_of_int (xpos p) \<le> n   [n :: real, p :: point]
+  new:   sqrt n = 2 \<and> real_of_int (xpos p) \<le> n   [n :: real, p :: point]
+xpos p \<le> n \<and> sqrt n = 2
+  stock: xpos p \<le> n \<and> sqrt (real_of_int n) = 2   [p :: point, n :: int]
+  new:   xpos p \<le> n \<and> sqrt (real_of_int n) = 2   [p :: point, n :: int]
+sqrt n = 2 \<and> xpos p \<le> n
+  stock: sqrt (real_of_int n) = 2 \<and> xpos p \<le> n   [n :: int, p :: point]
+  new:   sqrt n = 2 \<and> real_of_int (xpos p) \<le> n   [n :: real, p :: point]
+dot_px pp = y \<and> sqrt y = 2
+  stock: px pp = y \<and> sqrt (real y) = 2   [pp :: pt, y :: nat]
+  new:   px pp = y \<and> sqrt (real y) = 2   [pp :: pt, y :: nat]
+q = dot_fi p \<and> sqrt q = 2 \<and> dot_gi q
+  stock: q = f_point p \<and> sqrt (real_of_int q) = 2 \<and> g_int q   [q :: int, p :: point]
+  new:   q = f_point p \<and> sqrt (real_of_int q) = 2 \<and> g_int q   [q :: int, p :: point]
+q = dot_fi p \<and> sqrt q = 2 \<and> dot_gi q \<and> vmul k0 r = s
+  stock: q = f_point p \<and> sqrt (real_of_int q) = 2 \<and> g_int q \<and> real k0 * r = real s   [q :: int, p :: point, k0 :: nat, r :: real, s :: nat]
+  new:   q = f_point p \<and> sqrt (real_of_int q) = 2 \<and> g_int q \<and> real k0 * r = real s   [q :: int, p :: point, k0 :: nat, r :: real, s :: nat]
+(\<lambda>t. ldot_xpos t) (mk k) \<le> n \<and> sqrt n = 2
+  stock: xpos (mk k) \<le> n \<and> sqrt (real_of_int n) = 2   [k :: int, n :: int]
+  new:   xpos (mk k) \<le> n \<and> sqrt (real_of_int n) = 2   [k :: int, n :: int]
+dot_mem xs k0 \<and> on_rl xs
+  stock: mem xs (real k0) \<and> on_rl xs   [xs :: real list, k0 :: nat]
+  new:   mem xs (real k0) \<and> on_rl xs   [xs :: real list, k0 :: nat]
+mem xs k0 \<and> on_rl xs
+  stock: mem xs k0 \<and> on_rl (map real xs)   [xs :: nat list, k0 :: nat]
+  new:   mem xs k0 \<and> on_rl (map real xs)   [xs :: nat list, k0 :: nat]
+H = G \<and> dot_parent H = y \<and> sqrt k0 = 0
+  stock: H = G \<and> parent H = y \<and> sqrt (real k0) = 0   [H :: 'a grp, G :: 'a grp, y :: 'a mon, k0 :: nat]
+  new:   H = G \<and> parent H = y \<and> sqrt (real k0) = 0   [H :: 'a grp, G :: 'a grp, y :: 'a mon, k0 :: nat]
+dot_xpos p \<le> n \<and> sqrt n = 2, in the other order (P4 not asserted: first use took a type)
+  new:   2 = sqrt n \<and> real_of_int (xpos p) \<le> n   [n :: real, p :: point]
+  first-use types taken: 1 as written, 1 in the other order
+sqrt n = 2 \<and> dot_xpos p \<le> n, in the other order (P4 not asserted: first use took a type)
+  new:   xpos p \<le> n \<and> 2 = sqrt (real_of_int n)   [p :: point, n :: int]
+  first-use types taken: 1 as written, 1 in the other order
+xpos p \<le> n \<and> sqrt n = 2, in the other order (P4 not asserted: first use took a type)
+  new:   2 = sqrt n \<and> real_of_int (xpos p) \<le> n   [n :: real, p :: point]
+  first-use types taken: 1 as written, 1 in the other order
+sqrt n = 2 \<and> xpos p \<le> n, in the other order (P4 not asserted: first use took a type)
+  new:   xpos p \<le> n \<and> 2 = sqrt (real_of_int n)   [p :: point, n :: int]
+  first-use types taken: 1 as written, 1 in the other order
+dot_px pp = y \<and> sqrt y = 2, in the other order (P4 not asserted: first use took a type)
+  new:   2 = sqrt y \<and> y = real (px pp)   [y :: real, pp :: pt]
+  first-use types taken: 1 as written, 1 in the other order
+q = dot_fi p \<and> sqrt q = 2 \<and> dot_gi q, in the other order (P4 not asserted: first use took a type)
+  new:   ERROR T11 kind t16_field: not decided: dot_gi
+  first-use types taken: 1 as written, 0 in the other order
+q = dot_fi p \<and> sqrt q = 2 \<and> dot_gi q \<and> vmul k0 r = s, in the other order (P4 not asserted: first use took a type)
+  new:   ERROR T11 kind t16_field: not decided: dot_gi
+  first-use types taken: 2 as written, 0 in the other order
+(\<lambda>t. ldot_xpos t) (mk k) \<le> n \<and> sqrt n = 2, in the other order (P4 not asserted: first use took a type)
+  new:   2 = sqrt n \<and> real_of_int (xpos (mk k)) \<le> n   [n :: real, k :: int]
+  first-use types taken: 4 as written, 4 in the other order
+dot_mem xs k0 \<and> on_rl xs, in the other order (P4 not asserted: first use took a type)
+  new:   on_rl xs \<and> mem xs (real k0)   [xs :: real list, k0 :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+mem xs k0 \<and> on_rl xs, in the other order (P4 not asserted: first use took a type)
+  new:   on_rl xs \<and> mem xs (real k0)   [xs :: real list, k0 :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+H = G \<and> dot_parent H = y \<and> sqrt k0 = 0, in the other order (P4 not asserted: first use took a type)
+  new:   (0 = sqrt (real k0) \<and> y = parent H) \<and> G = H   [k0 :: nat, y :: 'a mon, H :: 'a grp, G :: 'a grp]
+  first-use types taken: 2 as written, 2 in the other order

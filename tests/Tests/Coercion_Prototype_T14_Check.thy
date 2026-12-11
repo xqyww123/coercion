@@ -9,7 +9,8 @@ text \<open>T14 (b) and (c) on texts that no recorded test has.  Each is read by
   parameter of \<open>x\<close> below the instance of \<open>+\<close>; \<open>int\<close> has a coercion into it, so
   F5 does not give \<open>x\<close> a type): the counters count constraints, not parameters.
   In the second text C1 selects a parameter with two direct typed lower bounds, the first of them
-  the lower one: the candidates of a round are those of a sweep.\<close>
+  the lower one: the candidates of a round are those of a sweep.  Both texts are read with the
+  switch \<open>Coercion_Inference.first_use\<close> off and on.\<close>
 
 consts
   pr_real :: "real \<Rightarrow> bool"
@@ -17,17 +18,16 @@ consts
 
 ML_val \<open>
 let
-  val ctxt = Config.put Coercion_Inference.coercion_legacy false \<^context>;
-  fun read solver check src =
+  fun read ctxt solver check src =
     Exn.result (fn () =>
       Syntax.read_term
         (ctxt |> Config.put Coercion_Inference.solver solver
           |> Config.put Coercion_Inference.check_mode check)
         (Syntax.implode_input src)) ();
-  fun failures src =
-    let val reference = read "reference" "none" src in
+  fun failures ctxt src =
+    let val reference = read ctxt "reference" "none" src in
       ["against_sweep", "rounds_by_sweep"] |> map_filter (fn check =>
-        let val fast = read "fast" check src in
+        let val fast = read ctxt "fast" check src in
           if Prototype_Readings.same_result ctxt (reference, fast) then NONE
           else
             SOME (Input.string_of src ^ ": the incremental version with " ^ check ^ " reads " ^
@@ -36,7 +36,10 @@ let
         end)
     end;
 in
-  Prototype_Readings.conclude (maps failures [\<open>pr_real (x + x) \<and> pr_int x\<close>, \<open>(n::nat) = (i::int)\<close>])
+  Prototype_Readings.conclude
+    (Prototype_Readings.each_first_use
+      (Config.put Coercion_Inference.coercion_legacy false \<^context>) (fn ctxt =>
+        maps (failures ctxt) [\<open>pr_real (x + x) \<and> pr_int x\<close>, \<open>(n::nat) = (i::int)\<close>]))
 end
 \<close>
 

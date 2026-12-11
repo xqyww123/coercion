@@ -1,2 +1,2 @@
 undefined x0 y0 = k0 \<and> P_real n0
-  4 parameters created, 9435 is the limit on created parameters, 4 rounds, 4 fit trials, 1 parameters visited for condition 3, 0 trial constraints of step 2b
+  4 parameters created, 9435 is the limit on created parameters, 4 rounds, 0 rounds among the operators' types, 4 fit trials, 1 parameters visited for condition 3, 0 trial constraints of step 2b

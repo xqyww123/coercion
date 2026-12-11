@@ -1,0 +1,16 @@
+dot_xpos p \<le> n \<and> sqrt n = 2
+  0 parameters created, 3250 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 1 parameters visited for condition 3, 1 first-use passes, 19 insertion points read by first-use passes, 1 first-use types tested, 1 first-use types taken, 1 solves, 0 final rounds, 2 examinations
+sqrt n = 2 \<and> dot_xpos p \<le> n
+  0 parameters created, 3250 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 1 parameters visited for condition 3, 1 first-use passes, 19 insertion points read by first-use passes, 1 first-use types tested, 1 first-use types taken, 1 solves, 0 final rounds, 2 examinations
+dot_px pp = y \<and> sqrt y = 2
+  0 parameters created, 3250 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 1 parameters visited for condition 3, 1 first-use passes, 19 insertion points read by first-use passes, 1 first-use types tested, 1 first-use types taken, 1 solves, 0 final rounds, 2 examinations
+q = dot_fi p \<and> sqrt q = 2 \<and> dot_gi q
+  0 parameters created, 4264 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 1 parameters visited for condition 3, 1 first-use passes, 24 insertion points read by first-use passes, 1 first-use types tested, 1 first-use types taken, 1 solves, 0 final rounds, 3 examinations
+q = dot_fi p \<and> sqrt q = 2 \<and> dot_gi q \<and> vmul k0 r = s
+  0 parameters created, 6630 is the limit on created parameters, 3 rounds, 0 rounds among the operators' types, 3 fit trials, 1 parameters visited for condition 3, 1 first-use passes, 37 insertion points read by first-use passes, 2 first-use types tested, 2 first-use types taken, 1 solves, 0 final rounds, 4 examinations
+(\<lambda>t. ldot_xpos t) (mk k) \<le> n \<and> sqrt n = 2
+  0 parameters created, 4160 is the limit on created parameters, 5 rounds, 0 rounds among the operators' types, 5 fit trials, 2 parameters visited for condition 3, 3 first-use passes, 70 insertion points read by first-use passes, 4 first-use types tested, 4 first-use types taken, 2 solves, 2 final rounds, 5 examinations
+dot_mem xs k0 \<and> on_rl xs
+  1 parameters created, 2054 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 0 parameters visited for condition 3, 1 first-use passes, 10 insertion points read by first-use passes, 1 first-use types tested, 1 first-use types taken, 1 solves, 0 final rounds, 5 examinations
+H = G \<and> dot_parent H = y \<and> sqrt k0 = 0
+  4 parameters created, 4576 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 1 parameters visited for condition 3, 2 first-use passes, 49 insertion points read by first-use passes, 2 first-use types tested, 2 first-use types taken, 1 solves, 0 final rounds, 2 examinations

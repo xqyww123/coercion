@@ -1,0 +1,135 @@
+on_real (dot_px p)
+  stock: on_real (real (px p))   [p :: pt]
+  new:   on_real (real (px p))   [p :: pt]
+on_real (dot_px (dot_pq q))
+  stock: on_real (real (px (pq q)))   [q :: pt2]
+  new:   on_real (real (px (pq q)))   [q :: pt2]
+(\<lambda>t. ldot_xpos t) (mk k) + r
+  stock: real_of_int (xpos (mk k)) + r   [k :: int, r :: real]
+  new:   real_of_int (xpos (mk k)) + r   [k :: int, r :: real]
+(\<lambda>t. ldot_xpos t) (mk k) < sqrt 2
+  stock: real_of_int (xpos (mk k)) < sqrt 2   [k :: int]
+  new:   real_of_int (xpos (mk k)) < sqrt 2   [k :: int]
+(\<lambda>t. dot_ih t) ns
+  stock: ERROR T11 kind field: not decided: dot_ih
+  new:   ERROR T11 kind field: not decided: dot_ih
+dot_mem xs r
+  stock: mem (map real xs) r   [xs :: nat list, r :: real]
+  new:   mem (map real xs) r   [xs :: nat list, r :: real]
+sqrt (?vpick b) = r
+  stock: sqrt (real (pb b)) = r   [b :: bool, r :: real]
+  new:   sqrt (real (pb b)) = r   [b :: bool, r :: real]
+prd (dot_f x) \<and> x = dot_g y \<and> is_mon x
+  stock: prd (gf x) \<and> x = yg y \<and> is_mon (g2m x)   [x :: 'a grp, y :: 'a yt]
+  new:   prd (gf x) \<and> x = yg y \<and> is_mon (g2m x)   [x :: 'a grp, y :: 'a yt]
+vmul n r
+  stock: real n * r   [n :: nat, r :: real]
+  new:   real n * r   [n :: nat, r :: real]
+vmul M G
+  stock: msub (g2m G) M   [G :: 'a grp, M :: 'a mon]
+  new:   msub (g2m G) M   [G :: 'a grp, M :: 'a mon]
+filter (\<lambda>H. dot_parent H \<noteq> H) Hg
+  stock: filter (\<lambda>H. parent H \<noteq> g2m H) Hg   [Hg :: 'a grp list, H :: 'a grp]
+  new:   filter (\<lambda>H. parent H \<noteq> g2m H) Hg   [Hg :: 'a grp list, H :: 'a grp]
+map (\<lambda>p. dot_px p) ps = rs
+  stock: map real (map px ps) = rs   [ps :: pt list, rs :: real list, p :: pt]
+  new:   map real (map px ps) = rs   [ps :: pt list, rs :: real list, p :: pt]
+filter (\<lambda>H. p0 \<in> dot_carrier H \<and> p0 = q0) Hs
+  stock: filter (\<lambda>H. real p0 \<in> gcarrier H \<and> p0 = q0) Hs   [p0 :: nat, q0 :: nat, Hs :: real grp list, H :: real grp]
+  new:   filter (\<lambda>H. real p0 \<in> gcarrier H \<and> p0 = q0) Hs   [p0 :: nat, q0 :: nat, Hs :: real grp list, H :: real grp]
+filter (\<lambda>H. K \<in> dot_subs H \<and> K = G) Hg
+  stock: filter (\<lambda>H. g2m K \<in> subs H \<and> K = G) Hg   [K :: 'a grp, G :: 'a grp, Hg :: 'a grp list, H :: 'a grp]
+  new:   filter (\<lambda>H. g2m K \<in> subs H \<and> K = G) Hg   [K :: 'a grp, G :: 'a grp, Hg :: 'a grp list, H :: 'a grp]
+vmul ((\<lambda>t. ldot_val t) (mk k)) y1
+  stock: pval (mk k) * y1   [k :: int, y1 :: real]
+  new:   pval (mk k) * y1   [k :: int, y1 :: real]
+vmul ((\<lambda>t. ldot_val t) (mk k)) y1 = r \<and> sqrt n = 0
+  stock: pval (mk k) * y1 = r \<and> sqrt (real n) = 0   [k :: int, y1 :: real, r :: real, n :: nat]
+  new:   pval (mk k) * y1 = r \<and> sqrt (real n) = 0   [k :: int, y1 :: real, r :: real, n :: nat]
+on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot_xpos t) (mk j) + r2)
+  stock: on_real (real_of_int (xpos (mk k)) + r) \<and> on_real (real_of_int (xpos (mk j)) + r2)   [k :: int, r :: real, j :: int, r2 :: real]
+  new:   on_real (real_of_int (xpos (mk k)) + r) \<and> on_real (real_of_int (xpos (mk j)) + r2)   [k :: int, r :: real, j :: int, r2 :: real]
+y1 = ?vpick x1 \<and> y1 = G \<and> y1 = R
+  stock: ERROR T11 kind var: not decided: ?vpick
+  new:   ERROR T11 kind var: not decided: ?vpick
+tsel (str (dot_px p) n) r = r
+  stock: sop (str (px p) (real n)) r = r   [p :: pt, n :: nat, r :: real]
+  new:   sop (str (px p) (real n)) r = r   [p :: pt, n :: nat, r :: real]
+tsel0 (str (dot_px p) n) r = r
+  stock: sop (str (px p) (real n)) r = r   [p :: pt, n :: nat, r :: real]
+  new:   sop (str (px p) (real n)) r = r   [p :: pt, n :: nat, r :: real]
+tsel (str2 (vmul a1 b1)) r = r \<and> sqrt k0 = 0
+  stock: ERROR T11 kind var: not decided: ?vmul
+  new:   ERROR T11 kind var: not decided: ?vmul
+tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0
+  stock: ERROR Type unification failed: the last check of the deferred nodes rejects a decision
+  new:   ERROR Type unification failed: the last check of the deferred nodes rejects a decision
+?vone = Gn \<and> sqrt k0 = 0
+  stock: one_ng = Gn \<and> sqrt (real k0) = 0   [Gn :: nat grp, k0 :: nat]
+  new:   one_ng = Gn \<and> sqrt (real k0) = 0   [Gn :: nat grp, k0 :: nat]
+dot_px p = n
+  stock: px p = n   [p :: pt, n :: nat]
+  new:   px p = n   [p :: pt, n :: nat]
+(\<lambda>t. ldot_xpos t) (mk k) = i
+  stock: xpos (mk k) = i   [k :: int, i :: int]
+  new:   xpos (mk k) = i   [k :: int, i :: int]
+vmul G K = G
+  stock: gmul G K = G   [G :: 'a grp, K :: 'a grp]
+  new:   gmul G K = G   [G :: 'a grp, K :: 'a grp]
+at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0
+  stock: at_mon H w \<and> prd (gf H) \<and> sqrt (real k0) = 0   [H :: 'b grp, w :: 'b mon, k0 :: nat]
+  new:   at_mon H w \<and> prd (gf H) \<and> sqrt (real k0) = 0   [H :: 'b grp, w :: 'b mon, k0 :: nat]
+dot_mem fs (\<lambda>n::nat. n)
+  stock: mem fs real   [fs :: (nat \<Rightarrow> real) list, n :: nat]
+  new:   mem fs real   [fs :: (nat \<Rightarrow> real) list, n :: nat]
+bsel (dot_mem xs r)
+  stock: ERROR Type unification failed: Clash of types "real" and "nat"
+  new:   ERROR Type unification failed: Clash of types "real" and "nat"
+prd (dot_f (if b then G else M))
+  stock: prd (mf (if b then g2m G else M))   [b :: bool, G :: 'a grp, M :: 'a mon]
+  new:   prd (mf (if b then g2m G else M))   [b :: bool, G :: 'a grp, M :: 'a mon]
+tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r \<and> at_mon H w \<and> sqrt k0 = 0
+  stock: sop2 (str2 (sop1 (str3 (px p)) (gf H))) r = r \<and> at_mon H w \<and> sqrt (real k0) = 0   [p :: pt, H :: nat grp, r :: real, w :: nat mon, k0 :: nat]
+  new:   sop2 (str2 (sop1 (str3 (px p)) (gf H))) r = r \<and> at_mon H w \<and> sqrt (real k0) = 0   [p :: pt, H :: nat grp, r :: real, w :: nat mon, k0 :: nat]
+on_real (pdot pl p)
+  stock: on_real (real (px p))   [p :: pt]
+  new:   on_real (real (px p))   [p :: pt]
+(\<lambda>t. ldot_xpos t) (mk k) + r, in the other order (P4 not asserted: first use took a type)
+  new:   real_of_int (xpos (mk k)) + r   [k :: int, r :: real]
+  first-use types taken: 2 as written, 2 in the other order
+(\<lambda>t. ldot_xpos t) (mk k) < sqrt 2, in the other order (P4 not asserted: first use took a type)
+  new:   real_of_int (xpos (mk k)) < sqrt 2   [k :: int]
+  first-use types taken: 2 as written, 2 in the other order
+prd (dot_f x) \<and> x = dot_g y \<and> is_mon x, in the other order (P4 not asserted: first use took a type)
+  new:   (is_mon x \<and> g2m (yg y) = x) \<and> prd (mf x)   [x :: 'a mon, y :: 'a yt]
+  first-use types taken: 1 as written, 1 in the other order
+filter (\<lambda>H. dot_parent H \<noteq> H) Hg, in the other order (P4 not asserted: first use took a type)
+  new:   filter (\<lambda>H. g2m H \<noteq> parent H) Hg   [Hg :: 'a grp list, H :: 'a grp]
+  first-use types taken: 2 as written, 2 in the other order
+map (\<lambda>p. dot_px p) ps = rs, in the other order (P4 not asserted: first use took a type)
+  new:   rs = map real (map px ps)   [rs :: real list, ps :: pt list, p :: pt]
+  first-use types taken: 1 as written, 1 in the other order
+filter (\<lambda>H. p0 \<in> dot_carrier H \<and> p0 = q0) Hs, in the other order (P4 not asserted: first use took a type)
+  new:   filter (\<lambda>H. q0 = p0 \<and> real p0 \<in> gcarrier H) Hs   [q0 :: nat, p0 :: nat, Hs :: real grp list, H :: real grp]
+  first-use types taken: 1 as written, 1 in the other order
+filter (\<lambda>H. K \<in> dot_subs H \<and> K = G) Hg, in the other order (P4 not asserted: first use took a type)
+  new:   filter (\<lambda>H. G = K \<and> g2m K \<in> subs H) Hg   [G :: 'a grp, K :: 'a grp, Hg :: 'a grp list, H :: 'a grp]
+  first-use types taken: 1 as written, 1 in the other order
+vmul ((\<lambda>t. ldot_val t) (mk k)) y1 = r \<and> sqrt n = 0, in the other order (P4 not asserted: first use took a type)
+  new:   0 = sqrt (real n) \<and> r = pval (mk k) * y1   [n :: nat, r :: real, k :: int, y1 :: real]
+  first-use types taken: 4 as written, 4 in the other order
+on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot_xpos t) (mk j) + r2), in the other order (P4 not asserted: first use took a type)
+  new:   on_real (real_of_int (xpos (mk j)) + r2) \<and> on_real (real_of_int (xpos (mk k)) + r)   [j :: int, r2 :: real, k :: int, r :: real]
+  first-use types taken: 4 as written, 4 in the other order
+tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0, in the other order (P4 not asserted: first use took a type)
+  new:   ERROR Type unification failed: the last check of the deferred nodes rejects a decision
+  first-use types taken: 2 as written, 2 in the other order
+at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0, in the other order (P4 not asserted: first use took a type)
+  new:   (0 = sqrt (real k0) \<and> prd (gf H)) \<and> at_mon H w   [k0 :: nat, H :: 'b grp, w :: 'b mon]
+  first-use types taken: 2 as written, 2 in the other order
+tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r \<and> at_mon H w \<and> sqrt k0 = 0, in the other order (P4 not asserted: first use took a type)
+  new:   (0 = sqrt (real k0) \<and> at_mon H w) \<and> r = sop2 (str2 (sop1 (str3 (px p)) (gf H))) r   [k0 :: nat, H :: nat grp, w :: nat mon, r :: real, p :: pt]
+  first-use types taken: 2 as written, 2 in the other order
+on_real (pdot pl p), in the other order (P4 not asserted: first use took a type)
+  new:   on_real (real (px p))   [p :: pt]
+  first-use types taken: 1 as written, 1 in the other order

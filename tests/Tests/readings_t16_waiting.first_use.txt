@@ -1,0 +1,12 @@
+A \<in> msets M \<Longrightarrow> M A = 0
+  stock: A \<in> msets M \<Longrightarrow> em M A = 0   [A :: 'a set, M :: 'a msr]
+  new:   A \<in> msets M \<Longrightarrow> em M A = 0   [A :: 'a set, M :: 'a msr]
+M A = 0 \<Longrightarrow> A \<in> msets M
+  stock: ERROR Type unification failed: Clash of types "_ \<Rightarrow> _" and "_ msr"
+  new:   em M A = 0 \<Longrightarrow> A \<in> msets M   [M :: 'a msr, A :: 'a set]
+A \<in> msets M \<Longrightarrow> M A = 0, in the other order (P4 not asserted: first use took a type)
+  new:   A \<in> msets M \<Longrightarrow> 0 = em M A   [A :: 'a set, M :: 'a msr]
+  first-use types taken: 2 as written, 2 in the other order
+M A = 0 \<Longrightarrow> A \<in> msets M, in the other order (P4 not asserted: first use took a type)
+  new:   0 = em M A \<Longrightarrow> A \<in> msets M   [M :: 'a msr, A :: 'a set]
+  first-use types taken: 1 as written, 1 in the other order

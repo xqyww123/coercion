@@ -1,0 +1,6 @@
+0 < sqrt (n - ?x) \<and> P_int n
+  stock: 0 < sqrt (real_of_int n - 1) \<and> P_int n   [n :: int, P_int__ :: int \<Rightarrow> bool]
+  new:   0 < sqrt (real_of_int (n - 1)) \<and> P_int n   [n :: int, P_int__ :: int \<Rightarrow> bool]
+0 < sqrt (n - ?x) \<and> P_int n, in the other order (P4 not asserted: first use took a type)
+  new:   P_int n \<and> 0 < sqrt (real_of_int (n - 1))   [P_int__ :: int \<Rightarrow> bool, n :: int]
+  first-use types taken: 0 as written, 1 in the other order

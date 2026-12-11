@@ -1,0 +1,18 @@
+f (x, n) \<and> x \<le> card A
+  stock: f (case (x, n) of (x, y) \<Rightarrow> (x, int y)) \<and> x \<le> real (card A)   [f :: real \<times> int \<Rightarrow> bool, x :: real, n :: nat, A :: 'a set, x :: real, y :: nat]
+  new:   f (case (x, n) of (x, y) \<Rightarrow> (x, int y)) \<and> x \<le> real (card A)   [f :: real \<times> int \<Rightarrow> bool, x :: real, n :: nat, A :: 'a set, x :: real, y :: nat]
+\<forall>k<n. sqrt k \<le> sqrt (n - 1)
+  stock: \<forall>k<n. sqrt (real k) \<le> sqrt (real (n - 1))   [n :: nat, k :: nat]
+  new:   \<forall>k<n. sqrt (real k) \<le> sqrt (real (n - 1))   [n :: nat, k :: nat]
+i \<in> {0..<n} \<Longrightarrow> 0 \<le> sqrt i
+  stock: i \<in> {0..<n} \<Longrightarrow> 0 \<le> sqrt (real i)   [i :: nat, n :: nat]
+  new:   i \<in> {0..<n} \<Longrightarrow> 0 \<le> sqrt (real i)   [i :: nat, n :: nat]
+f (x, n) \<and> x \<le> card A, in the other order (P4 not asserted: first use took a type)
+  new:   x \<le> card A \<and> f (case (x, n) of (x, y) \<Rightarrow> (real x, int y))   [x :: nat, A :: 'a set, f :: real \<times> int \<Rightarrow> bool, n :: nat, x :: nat, y :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+\<forall>k<n. sqrt k \<le> sqrt (n - 1), in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>k<n. sqrt (real k) \<le> sqrt (real (n - 1))   [n :: nat, k :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+i \<in> {0..<n} \<Longrightarrow> 0 \<le> sqrt i, in the other order (P4 not asserted: first use took a type)
+  new:   i \<in> {0..<n} \<Longrightarrow> 0 \<le> sqrt (real i)   [i :: nat, n :: nat]
+  first-use types taken: 1 as written, 1 in the other order

@@ -1,0 +1,6 @@
+n < length xs \<and> (n::real) / 2 < 1
+  stock: n < length xs \<and> real n / 2 < 1   [n :: nat, xs :: 'a list]
+  new:   n < length xs \<and> real n / 2 < 1   [n :: nat, xs :: 'a list]
+n < length xs \<and> (n::real) / 2 < 1, in the other order (P4 not asserted: first use took a type)
+  new:   n / 2 < 1 \<and> n < real (length xs)   [n :: real, xs :: 'a list]
+  first-use types taken: 2 as written, 1 in the other order

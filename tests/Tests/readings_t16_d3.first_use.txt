@@ -1,0 +1,54 @@
+n < length xs \<and> (n::real) / 2 < 1
+  stock: n < length xs \<and> real n / 2 < 1   [n :: nat, xs :: 'b list]
+  new:   n < length xs \<and> real n / 2 < 1   [n :: nat, xs :: 'b list]
+x \<le> card A \<and> (x::real) = 2
+  stock: x \<le> card A \<and> real x = 2   [x :: nat, A :: 'b set]
+  new:   x \<le> card A \<and> real x = 2   [x :: nat, A :: 'b set]
+(y::int)^2 mod (p::nat) = 0 \<Longrightarrow> even (p::int) \<Longrightarrow> y < p
+  stock: y\<^sup>2 mod int p = 0 \<Longrightarrow> even (int p) \<Longrightarrow> y < int p   [y :: int, p :: nat]
+  new:   y\<^sup>2 mod int p = 0 \<Longrightarrow> even (int p) \<Longrightarrow> y < int p   [y :: int, p :: nat]
+even (p::int) \<Longrightarrow> (y::int)^2 mod (p::nat) = 0 \<Longrightarrow> y < p
+  stock: even (int p) \<Longrightarrow> y\<^sup>2 mod int p = 0 \<Longrightarrow> y < int p   [p :: nat, y :: int]
+  new:   ERROR Type unification failed: no coercion from "int" to "nat"
+(n::nat) > 0 \<Longrightarrow> ln (n::real) > 0
+  stock: 0 < n \<Longrightarrow> 0 < ln (real n)   [n :: nat]
+  new:   0 < n \<Longrightarrow> 0 < ln (real n)   [n :: nat]
+ln (n::real) > 0 \<Longrightarrow> (n::nat) > 0
+  stock: 0 < ln (real n) \<Longrightarrow> 0 < n   [n :: nat]
+  new:   ERROR Type unification failed: no coercion from "real" to "nat"
+(k::int) < length xs \<Longrightarrow> xs ! k = y
+  stock: int k < int (length xs) \<Longrightarrow> xs ! k = y   [k :: nat, xs :: 'b list, y :: 'b]
+  new:   ERROR Type unification failed: no coercion from "int" to "nat"
+xs ! k = y \<Longrightarrow> (k::int) < length xs
+  stock: xs ! k = y \<Longrightarrow> int k < int (length xs)   [xs :: 'b list, k :: nat, y :: 'b]
+  new:   xs ! k = y \<Longrightarrow> int k < int (length xs)   [xs :: 'b list, k :: nat, y :: 'b]
+P x \<and> (x::real) = 2 \<and> P_int x
+  stock: P x \<and> real_of_int x = 2 \<and> P_int x   [P :: int \<Rightarrow> bool, x :: int, P_int :: int \<Rightarrow> bool]
+  new:   P x \<and> real_of_int x = 2 \<and> P_int x   [P :: int \<Rightarrow> bool, x :: int, P_int :: int \<Rightarrow> bool]
+(xs :: _ list) \<noteq> [] \<and> hd (xs :: real list) \<le> card A
+  stock: xs \<noteq> [] \<and> hd xs \<le> real (card A)   [xs :: real list, A :: 'b set]
+  new:   xs \<noteq> [] \<and> hd xs \<le> real (card A)   [xs :: real list, A :: 'b set]
+\<forall>H\<in>S. units (H::'a mon) = {}
+  stock: \<forall>x\<in>S. units (g2m x) = {}   [S :: 'a grp set, x :: 'a grp]
+  new:   \<forall>H\<in>S. units (g2m H) = {}   [S :: 'a grp set, H :: 'a grp]
+\<forall>H. units (H::'a mon) = {} \<and> is_grp H
+  stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
+  new:   ERROR Type unification failed: no coercion from "'a mon" to "_ grp"
+n < length xs \<and> (n::real) / 2 < 1, in the other order (P4 not asserted: first use took a type)
+  new:   n / 2 < 1 \<and> n < real (length xs)   [n :: real, xs :: 'b list]
+  first-use types taken: 2 as written, 1 in the other order
+x \<le> card A \<and> (x::real) = 2, in the other order (P4 not asserted: first use took a type)
+  new:   2 = x \<and> x \<le> real (card A)   [x :: real, A :: 'b set]
+  first-use types taken: 2 as written, 1 in the other order
+xs ! k = y \<Longrightarrow> (k::int) < length xs, in the other order (P4 not asserted: first use took a type)
+  new:   y = xs ! k \<Longrightarrow> int k < int (length xs)   [y :: 'b, xs :: 'b list, k :: nat]
+  first-use types taken: 3 as written, 3 in the other order
+P x \<and> (x::real) = 2 \<and> P_int x, in the other order (P4 not asserted: first use took a type)
+  new:   (P_int x \<and> 2 = real_of_int x) \<and> P x   [P_int :: int \<Rightarrow> bool, x :: int, P :: int \<Rightarrow> bool]
+  first-use types taken: 1 as written, 2 in the other order
+(xs :: _ list) \<noteq> [] \<and> hd (xs :: real list) \<le> card A, in the other order (P4 not asserted: first use took a type)
+  new:   hd xs \<le> real (card A) \<and> [] \<noteq> xs   [xs :: real list, A :: 'b set]
+  first-use types taken: 2 as written, 1 in the other order
+\<forall>H. units (H::'a mon) = {} \<and> is_grp H, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>H. is_grp H \<and> {} = units (g2m H)   [H :: 'a grp]
+  first-use types taken: 0 as written, 1 in the other order

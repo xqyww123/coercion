@@ -1,0 +1,6 @@
+0 < sqrt (n - 1) \<and> P_int n: by C0 in one order, by the rounds in the other
+  as written:  0 < sqrt (real_of_int (n - 1)) \<and> P_int n   [n :: int, P_int :: int \<Rightarrow> bool]   (first-use types taken: 0)
+  other order: P_int n \<and> 0 < sqrt (real_of_int (n - 1))   [P_int :: int \<Rightarrow> bool, n :: int]   (first-use types taken: 1)
+x \<in> units G \<and> is_grp G: by F5
+  as written:  x \<in> units (g2m G) \<and> is_grp G   [x :: 'a, G :: 'a grp]   (first-use types taken: 0)
+  other order: is_grp G \<and> x \<in> units (g2m G)   [G :: 'a grp, x :: 'a]   (first-use types taken: 1)
