@@ -1,0 +1,30 @@
+y = csmult r Cc
+  stock: y = csmult (complex_of_real r) Cc   [y :: complex cell, r :: real]
+  new:   y = csmult (complex_of_real r) Cc   [y :: complex cell, r :: real]
+y = csmult (r * \<i>) unit_cell
+  stock: y = csmult (complex_of_real r * \<i>) unit_cell   [y :: complex cell, r :: real]
+  new:   y = csmult (complex_of_real r * \<i>) unit_cell   [y :: complex cell, r :: real]
+y = id (csmult r Cc)
+  stock: y = id (csmult (complex_of_real r) Cc)   [y :: complex cell, r :: real]
+  new:   y = id (csmult (complex_of_real r) Cc)   [y :: complex cell, r :: real]
+y = csmult (pick2 n r) unit_cell
+  stock: y = csmult (pick2 (real n) r) unit_cell   [y :: real cell, n :: nat, r :: real]
+  new:   y = csmult (pick2 (real n) r) unit_cell   [y :: real cell, n :: nat, r :: real]
+y = id (csmult (pick2 n r) unit_cell)
+  stock: y = id (csmult (pick2 (real n) r) unit_cell)   [y :: real cell, n :: nat, r :: real]
+  new:   y = id (csmult (pick2 (real n) r) unit_cell)   [y :: real cell, n :: nat, r :: real]
+y = csmult r Cc, in the other order (P4 not asserted: first use took a type)
+  new:   csmult (complex_of_real r) Cc = y   [r :: real, y :: complex cell]
+  first-use types taken: 1 as written, 1 in the other order
+y = csmult (r * \<i>) unit_cell, in the other order (P4 not asserted: first use took a type)
+  new:   csmult (complex_of_real r * \<i>) unit_cell = y   [r :: real, y :: complex cell]
+  first-use types taken: 1 as written, 1 in the other order
+y = id (csmult r Cc), in the other order (P4 not asserted: first use took a type)
+  new:   id (csmult (complex_of_real r) Cc) = y   [r :: real, y :: complex cell]
+  first-use types taken: 1 as written, 1 in the other order
+y = csmult (pick2 n r) unit_cell, in the other order (P4 not asserted: first use took a type)
+  new:   csmult (pick2 (real n) r) unit_cell = y   [n :: nat, r :: real, y :: real cell]
+  first-use types taken: 1 as written, 1 in the other order
+y = id (csmult (pick2 n r) unit_cell), in the other order (P4 not asserted: first use took a type)
+  new:   id (csmult (pick2 (real n) r) unit_cell) = y   [n :: nat, r :: real, y :: real cell]
+  first-use types taken: 1 as written, 1 in the other order

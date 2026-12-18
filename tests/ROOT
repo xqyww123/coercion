@@ -7,9 +7,11 @@ session Coercion_Tests in "Tests" = HOL +
   description "
     The tests on Complex_Main: the recorded readings of stock and of the engine, properties P2,
     P4, P5, P6, P10 and T14 (d), T11 (deferred nodes, with the audit of R1), T13 (the census),
-    T14 (a), (b), (c), T15 (the texts of the census's loss records), T16 (first use).
+    T14 (a), (b), (c), T15 (the texts of the census's loss records), T16 (first use), and the
+    texts that decide the rules of first use (Coercion_Redesign).
     Every test runs with the test-only switch Coercion_Inference.first_use off and on, each with a
-    recorded file of its own (on: .first_use before the extension); T16 runs only with it on.
+    recorded file of its own (on: .first_use before the extension); a test of first use alone runs
+    only with it on (Prototype_Readings.first_use_only): T16, Coercion_Redesign and a few counts.
     With each, every test runs under the reference solver and the five variants of the
     prototype's mutation runs (Prototype_Readings.recorded), except a test whose reading no
     setting reaches, which runs once (Prototype_Readings.recorded_once), the check modes of T14,

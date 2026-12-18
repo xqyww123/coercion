@@ -130,8 +130,17 @@ z :: (nat, nat, bool) F
 (\<lambda> x . x = (3::nat)) True, in the other order (P4 not asserted: first use took a type)
   new:   3 = nat_of_bool True   []
   first-use types taken: 1 as written, 1 in the other order
+map (\<lambda> x . x = (3::nat)) [True,1::nat], in the other order (P4 not asserted: first use took a type)
+  new:   map ((=) 3) [nat_of_bool True, 1]   [x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
 map (\<lambda> x . x = (3::int)) [True], in the other order (P4 not asserted: first use took a type)
   new:   map (\<lambda>x. 3 = int (nat_of_bool x)) [True]   [x :: bool]
+  first-use types taken: 1 as written, 1 in the other order
+map (\<lambda> x . x = (3::int)) [True,1::nat], in the other order (P4 not asserted: first use took a type)
+  new:   map (\<lambda>x. 3 = int x) [nat_of_bool True, 1]   [x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+map (\<lambda> x . x = (3::int)) [True,1::nat,1::int], in the other order (P4 not asserted: first use took a type)
+  new:   map ((=) 3) [int (nat_of_bool True), int 1, 1]   [x :: int]
   first-use types taken: 1 as written, 1 in the other order
 map (map (\<lambda> x . x = (3::int))) [[True],[1::nat],[True,1::int]], in the other order (P4 not asserted: first use took a type)
   new:   map (map ((=) 3)) [map (\<lambda>uu. int (nat_of_bool uu)) [True], map int [1], [int (nat_of_bool True), 1]]   [x :: int, uu :: bool]

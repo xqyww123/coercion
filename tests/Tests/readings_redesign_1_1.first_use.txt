@@ -1,0 +1,18 @@
+nth_prime \<in> O(\<lambda>n. (n + 1) * ln (n + 1) + (n + 1) * ln (12 / exp 1))
+  stock: (\<lambda>x. real (nth_prime x)) \<in> O(\<lambda>x. (real x + 1) * ln (real x + 1) + (real x + 1) * ln (12 / exp 1))   [x :: nat, x :: nat]
+  new:   (\<lambda>x. real (nth_prime x)) \<in> O(\<lambda>n. real (n + 1) * ln (real (n + 1)) + real (n + 1) * ln (12 / exp 1))   [x :: nat, n :: nat]
+(\<lambda>n::nat. -ln (1 - 1 / n) - 1 / n) \<in> O(\<lambda>n. 1 / n ^ 2)
+  stock: (\<lambda>n. - ln (1 - 1 / real n) - 1 / real n) \<in> O(\<lambda>x. 1 / (real x)\<^sup>2)   [n :: nat, x :: nat]
+  new:   (\<lambda>n. - ln (1 - 1 / real n) - 1 / real n) \<in> O(\<lambda>n. 1 / real (n\<^sup>2))   [n :: nat, n :: nat]
+(\<lambda>n. harm n - (ln n + euler_mascheroni + 1 / (2 * n))) \<in> O(\<lambda>n. 1 / n ^ 2)
+  stock: (\<lambda>n. harm n - (ln (real n) + euler_mascheroni + 1 / real (2 * n))) \<in> O(\<lambda>n. 1 / real (n\<^sup>2))   [euler_mascheroni :: real, n :: nat, n :: nat]
+  new:   (\<lambda>n. harm n - (ln (real n) + euler_mascheroni + 1 / real (2 * n))) \<in> O(\<lambda>n. 1 / real (n\<^sup>2))   [euler_mascheroni :: real, n :: nat, n :: nat]
+nth_prime \<in> O(\<lambda>n. (n + 1) * ln (n + 1) + (n + 1) * ln (12 / exp 1)), in the other order (P4 not asserted: first use took a type)
+  new:   (\<lambda>x. real (nth_prime x)) \<in> O(\<lambda>n. real (n + 1) * ln (real (n + 1)) + real (n + 1) * ln (12 / exp 1))   [x :: nat, n :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+(\<lambda>n::nat. -ln (1 - 1 / n) - 1 / n) \<in> O(\<lambda>n. 1 / n ^ 2), in the other order (P4 not asserted: first use took a type)
+  new:   (\<lambda>n. - ln (1 - 1 / real n) - 1 / real n) \<in> O(\<lambda>n. 1 / real (n\<^sup>2))   [n :: nat, n :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+(\<lambda>n. harm n - (ln n + euler_mascheroni + 1 / (2 * n))) \<in> O(\<lambda>n. 1 / n ^ 2), in the other order (P4 not asserted: first use took a type)
+  new:   (\<lambda>n. harm n - (ln (real n) + euler_mascheroni + 1 / real (2 * n))) \<in> O(\<lambda>n. 1 / real (n\<^sup>2))   [euler_mascheroni :: real, n :: nat, n :: nat]
+  first-use types taken: 3 as written, 3 in the other order

@@ -1,0 +1,24 @@
+f x \<and> g y \<and> x = y
+  stock: ERROR Type unification failed: Clash of types "ereal" and "complex"
+  new:   f x \<and> g (ereal y) \<and> x = complex_of_real y   [f :: complex \<Rightarrow> bool, x :: complex, g :: ereal \<Rightarrow> bool, y :: real]
+f x \<and> g y \<and> id x = y
+  stock: ERROR Type unification failed: Clash of types "ereal" and "complex"
+  new:   f x \<and> g (ereal y) \<and> id x = complex_of_real y   [f :: complex \<Rightarrow> bool, x :: complex, g :: ereal \<Rightarrow> bool, y :: real]
+f (x::real) \<and> g y \<and> x = y
+  stock: f (complex_of_real x) \<and> g y \<and> ereal x = y   [f :: complex \<Rightarrow> bool, x :: real, g :: ereal \<Rightarrow> bool, y :: ereal]
+  new:   f (complex_of_real x) \<and> g y \<and> ereal x = y   [f :: complex \<Rightarrow> bool, x :: real, g :: ereal \<Rightarrow> bool, y :: ereal]
+(h \<longlongrightarrow> \<infinity>) at_top \<and> (h (x::real) :: real) > 0
+  stock: ((\<lambda>x. ereal (h x)) \<longlongrightarrow> \<infinity>) at_top \<and> 0 < h x   [h :: real \<Rightarrow> real, x :: real, x :: real]
+  new:   ((\<lambda>x. ereal (h x)) \<longlongrightarrow> \<infinity>) at_top \<and> 0 < h x   [h :: real \<Rightarrow> real, x :: real, x :: real]
+f x \<and> g y \<and> x = y, in the other order (P4 not asserted: first use took a type)
+  new:   (y = ereal x \<and> g y) \<and> f (complex_of_real x)   [y :: ereal, x :: real, g :: ereal \<Rightarrow> bool, f :: complex \<Rightarrow> bool]
+  first-use types taken: 1 as written, 1 in the other order
+f x \<and> g y \<and> id x = y, in the other order (P4 not asserted: first use took a type)
+  new:   (y = ereal (id x) \<and> g y) \<and> f (complex_of_real x)   [y :: ereal, x :: real, g :: ereal \<Rightarrow> bool, f :: complex \<Rightarrow> bool]
+  first-use types taken: 1 as written, 1 in the other order
+f (x::real) \<and> g y \<and> x = y, in the other order (P4 not asserted: first use took a type)
+  new:   (y = ereal x \<and> g y) \<and> f (complex_of_real x)   [y :: ereal, x :: real, g :: ereal \<Rightarrow> bool, f :: complex \<Rightarrow> bool]
+  first-use types taken: 1 as written, 1 in the other order
+(h \<longlongrightarrow> \<infinity>) at_top \<and> (h (x::real) :: real) > 0, in the other order (P4 not asserted: first use took a type)
+  new:   0 < h x \<and> ((\<lambda>x. ereal (h x)) \<longlongrightarrow> \<infinity>) at_top   [h :: real \<Rightarrow> real, x :: real, x :: real]
+  first-use types taken: 1 as written, 1 in the other order

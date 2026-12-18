@@ -1,0 +1,12 @@
+S = {x, n0, r} \<and> z = x + n0
+  stock: S = {real x, real n0, r} \<and> z = x + n0   [S :: real set, x :: nat, n0 :: nat, r :: real, z :: nat]
+  new:   S = {x, real n0, r} \<and> z = x + real n0   [S :: real set, x :: real, n0 :: nat, r :: real, z :: real]
+S = {r, n0, x} \<and> z = x + n0
+  stock: S = {r, real n0, real x} \<and> z = x + n0   [S :: real set, r :: real, n0 :: nat, x :: nat, z :: nat]
+  new:   S = {r, real n0, x} \<and> z = x + real n0   [S :: real set, r :: real, n0 :: nat, x :: real, z :: real]
+S = {x, n0, r} \<and> z = x + n0, in the other order (P4 not asserted: first use took a type)
+  new:   x + n0 = z \<and> {r, real n0, real x} = S   [x :: nat, n0 :: nat, z :: nat, r :: real, S :: real set]
+  first-use types taken: 3 as written, 3 in the other order
+S = {r, n0, x} \<and> z = x + n0, in the other order (P4 not asserted: first use took a type)
+  new:   x + n0 = z \<and> {real x, real n0, r} = S   [x :: nat, n0 :: nat, z :: nat, r :: real, S :: real set]
+  first-use types taken: 3 as written, 3 in the other order

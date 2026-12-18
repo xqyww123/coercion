@@ -1,0 +1,87 @@
+(\<forall>x\<in>S. ln (x - 1) = 0) \<and> S = An
+  stock: (\<forall>x\<in>S. ln (real (x - 1)) = 0) \<and> S = An   [S :: nat set, An :: nat set, x :: nat]
+  new:   (\<forall>x\<in>S. ln (real (x - 1)) = 0) \<and> S = An   [S :: nat set, An :: nat set, x :: nat]
+fc x \<and> fe y \<and> x = y
+  stock: ERROR Type unification failed: Clash of types "te" and "tc"
+  new:   fc x \<and> fe (tr2e y) \<and> x = tr2c y   [x :: tc, y :: tr]
+y = csmult r Cc
+  stock: y = csmult (complex_of_real r) Cc   [y :: complex cell, r :: real]
+  new:   y = csmult (complex_of_real r) Cc   [y :: complex cell, r :: real]
+x powr i = 1 \<and> nat i = 2
+  stock: x powr real_of_int i = 1 \<and> nat i = 2   [x :: real, i :: int]
+  new:   x powr real_of_int i = 1 \<and> nat i = 2   [x :: real, i :: int]
+0 < sqrt (n - 1) \<and> P_int (n - 1)
+  stock: 0 < sqrt (real_of_int n - 1) \<and> P_int (n - 1)   [n :: int]
+  new:   0 < sqrt (real_of_int (n - 1)) \<and> P_int (n - 1)   [n :: int]
+sqrt y = 2 \<and> y \<le> card A \<and> P_int y
+  stock: sqrt (real y) = 2 \<and> y \<le> card A \<and> P_int (int y)   [y :: nat, A :: 'a set]
+  new:   sqrt (real y) = 2 \<and> y \<le> card A \<and> P_int (int y)   [y :: nat, A :: 'a set]
+0 < sqrt (n - 1) \<and> P_int n
+  stock: 0 < sqrt (real_of_int n - 1) \<and> P_int n   [n :: int]
+  new:   0 < sqrt (real_of_int (n - 1)) \<and> P_int n   [n :: int]
+P_int n \<and> 0 < sqrt (n - 1)
+  stock: P_int n \<and> 0 < sqrt (real_of_int (n - 1))   [n :: int]
+  new:   P_int n \<and> 0 < sqrt (real_of_int (n - 1))   [n :: int]
+x \<in> units G \<and> is_grp G
+  stock: ERROR Type unification failed: Clash of types "_ Coercion_Redesign.mon" and "_ Coercion_Redesign.grp"
+  new:   x \<in> Coercion_Redesign.units (Coercion_Redesign.g2m G) \<and> Coercion_Redesign.is_grp G   [x :: 'd, G :: 'd Coercion_Redesign.grp]
+is_grp G \<and> x \<in> units G
+  stock: Coercion_Redesign.is_grp G \<and> x \<in> Coercion_Redesign.units (Coercion_Redesign.g2m G)   [G :: 'd Coercion_Redesign.grp, x :: 'd]
+  new:   Coercion_Redesign.is_grp G \<and> x \<in> Coercion_Redesign.units (Coercion_Redesign.g2m G)   [G :: 'd Coercion_Redesign.grp, x :: 'd]
+sqrt x = 2 \<and> x \<le> card A
+  stock: sqrt x = 2 \<and> x \<le> real (card A)   [x :: real, A :: 'a set]
+  new:   sqrt x = 2 \<and> x \<le> real (card A)   [x :: real, A :: 'a set]
+x \<le> card A \<and> sqrt x = 2
+  stock: x \<le> card A \<and> sqrt (real x) = 2   [x :: nat, A :: 'a set]
+  new:   x \<le> card A \<and> sqrt (real x) = 2   [x :: nat, A :: 'a set]
+0 < sqrt (n div 2) \<and> P_int n
+  stock: 0 < sqrt (real_of_int n / 2) \<and> P_int n   [n :: int]
+  new:   0 < sqrt (real_of_int (n div 2)) \<and> P_int n   [n :: int]
+\<forall>n::nat. sqrt n \<le> n - 1
+  stock: \<forall>x. sqrt (real x) \<le> real x - 1   [x :: nat]
+  new:   \<forall>n. sqrt (real n) \<le> real (n - 1)   [n :: nat]
+x = q \<and> x = r
+  stock: ERROR Type unification failed: Clash of types "real" and "rat"
+  new:   x = q \<and> complex_of_rat x = complex_of_real r   [x :: rat, q :: rat, r :: real]
+(\<forall>x\<in>S. ln (x - 1) = 0) \<and> S = An, in the other order (P4 not asserted: first use took a type)
+  new:   An = S \<and> (\<forall>x\<in>S. 0 = ln (real (x - 1)))   [An :: nat set, S :: nat set, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+fc x \<and> fe y \<and> x = y, in the other order (P4 not asserted: first use took a type)
+  new:   (y = tr2e x \<and> fe y) \<and> fc (tr2c x)   [y :: te, x :: tr]
+  first-use types taken: 1 as written, 1 in the other order
+y = csmult r Cc, in the other order (P4 not asserted: first use took a type)
+  new:   csmult (complex_of_real r) Cc = y   [r :: real, y :: complex cell]
+  first-use types taken: 1 as written, 1 in the other order
+x powr i = 1 \<and> nat i = 2, in the other order (P4 not asserted: first use took a type)
+  new:   2 = nat i \<and> 1 = x powr real_of_int i   [i :: int, x :: real]
+  first-use types taken: 2 as written, 2 in the other order
+0 < sqrt (n - 1) \<and> P_int (n - 1), in the other order (P4 not asserted: first use took a type)
+  new:   P_int (n - 1) \<and> 0 < sqrt (real_of_int (n - 1))   [n :: int]
+  first-use types taken: 0 as written, 1 in the other order
+sqrt y = 2 \<and> y \<le> card A \<and> P_int y, in the other order (P4 not asserted: first use took a type)
+  new:   (P_int y \<and> y \<le> int (card A)) \<and> 2 = sqrt (real_of_int y)   [y :: int, A :: 'a set]
+  first-use types taken: 0 as written, 1 in the other order
+0 < sqrt (n - 1) \<and> P_int n, in the other order (P4 not asserted: first use took a type)
+  new:   P_int n \<and> 0 < sqrt (real_of_int (n - 1))   [n :: int]
+  first-use types taken: 0 as written, 1 in the other order
+P_int n \<and> 0 < sqrt (n - 1), in the other order (P4 not asserted: first use took a type)
+  new:   0 < sqrt (real_of_int (n - 1)) \<and> P_int n   [n :: int]
+  first-use types taken: 1 as written, 0 in the other order
+x \<in> units G \<and> is_grp G, in the other order (P4 not asserted: first use took a type)
+  new:   Coercion_Redesign.is_grp G \<and> x \<in> Coercion_Redesign.units (Coercion_Redesign.g2m G)   [G :: 'd Coercion_Redesign.grp, x :: 'd]
+  first-use types taken: 1 as written, 2 in the other order
+is_grp G \<and> x \<in> units G, in the other order (P4 not asserted: first use took a type)
+  new:   x \<in> Coercion_Redesign.units (Coercion_Redesign.g2m G) \<and> Coercion_Redesign.is_grp G   [x :: 'd, G :: 'd Coercion_Redesign.grp]
+  first-use types taken: 2 as written, 1 in the other order
+sqrt x = 2 \<and> x \<le> card A, in the other order (P4 not asserted: first use took a type)
+  new:   x \<le> card A \<and> 2 = sqrt (real x)   [x :: nat, A :: 'a set]
+  first-use types taken: 1 as written, 1 in the other order
+x \<le> card A \<and> sqrt x = 2, in the other order (P4 not asserted: first use took a type)
+  new:   2 = sqrt x \<and> x \<le> real (card A)   [x :: real, A :: 'a set]
+  first-use types taken: 1 as written, 1 in the other order
+0 < sqrt (n div 2) \<and> P_int n, in the other order (P4 not asserted: first use took a type)
+  new:   P_int n \<and> 0 < sqrt (real_of_int (n div 2))   [n :: int]
+  first-use types taken: 0 as written, 1 in the other order
+x = q \<and> x = r, in the other order (P4 not asserted: first use took a type)
+  new:   r = x \<and> complex_of_rat q = complex_of_real x   [r :: real, x :: real, q :: rat]
+  first-use types taken: 1 as written, 1 in the other order

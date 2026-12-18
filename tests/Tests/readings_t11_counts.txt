@@ -9,7 +9,7 @@ filter (\<lambda>H. dot_parent H \<noteq> H) Hg
 map (\<lambda>p. dot_px p) ps = rs
   1 parameters created, 2730 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 5 examinations
 filter (\<lambda>H. p0 \<in> dot_carrier H \<and> p0 = q0) Hs
-  3 parameters created, 4428 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 6 examinations
+  3 parameters created, 4428 is the limit on created parameters, 3 rounds, 0 rounds among the operators' types, 3 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 6 examinations
 filter (\<lambda>H. K \<in> dot_subs H \<and> K = G) Hg
   5 parameters created, 4420 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 6 examinations
 tsel (str (dot_px p) n) r = r

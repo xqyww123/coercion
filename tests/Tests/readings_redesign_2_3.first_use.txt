@@ -1,0 +1,60 @@
+fc x \<and> fe y \<and> x = y
+  stock: ERROR Type unification failed: Clash of types "te" and "tc"
+  new:   fc x \<and> fe (tr2e y) \<and> x = tr2c y   [x :: tc, y :: tr]
+fc x \<and> fe y \<and> id x = y
+  stock: ERROR Type unification failed: Clash of types "te" and "tc"
+  new:   ERROR Type unification failed: no common supertype of "tc", "te"
+on_tu x \<and> (if bb then x else q2) = r2
+  stock: ERROR Type unification failed: Clash of types "l2" and "tu"
+  new:   ERROR Type unification failed: no common supertype of "tu", "l2"
+(if bb then x else q2) = r2 \<and> on_tu x
+  stock: ERROR Type unification failed: Clash of types "kk" and "l2"
+  new:   (if bb then l0m2 x else l2m2 q2) = kkm2 r2 \<and> on_tu (l0tu x)   [bb :: bool, x :: l0, q2 :: l2, r2 :: kk]
+on_tu x \<and> (if bb then x else q2) = r2 \<and> sqrt z = 2 \<and> z \<le> card A
+  stock: ERROR Type unification failed: Clash of types "l2" and "tu"
+  new:   ERROR Type unification failed: no common supertype of "tu", "l2"
+on_tu x \<and> (if bb then x else q2) = r2 \<and> x2 = q \<and> x2 = r
+  stock: ERROR Type unification failed: Clash of types "l2" and "tu"
+  new:   ERROR Type unification failed: no common supertype of "tu", "l2"
+x = r \<and> (x + 1) mod 2 = 0
+  stock: real_of_int x = r \<and> (x + 1) mod 2 = 0   [x :: int, r :: real]
+  new:   real_of_int x = r \<and> (x + 1) mod 2 = 0   [x :: int, r :: real]
+x = r \<and> (x + 1) mod 2 = 0 \<and> sqrt y = 2 \<and> y \<le> card A
+  stock: real_of_int x = r \<and> (x + 1) mod 2 = 0 \<and> sqrt (real y) = 2 \<and> y \<le> card A   [x :: int, r :: real, y :: nat, A :: 'a set]
+  new:   real_of_int x = r \<and> (x + 1) mod 2 = 0 \<and> sqrt y = 2 \<and> y \<le> real (card A)   [x :: int, r :: real, y :: real, A :: 'a set]
+x = r \<and> (x + 1) mod 2 = 0 \<and> sqrt z = 2 \<and> z \<le> card A
+  stock: real_of_int x = r \<and> (x + 1) mod 2 = 0 \<and> sqrt (real z) = 2 \<and> z \<le> card A   [x :: int, r :: real, z :: nat, A :: 'a set]
+  new:   real_of_int x = r \<and> (x + 1) mod 2 = 0 \<and> sqrt z = 2 \<and> z \<le> real (card A)   [x :: int, r :: real, z :: real, A :: 'a set]
+x = y \<and> x mod 2 = 0 \<and> sqrt y = 2
+  stock: real_of_int x = y \<and> x mod 2 = 0 \<and> sqrt y = 2   [x :: int, y :: real]
+  new:   real_of_int x = y \<and> x mod 2 = 0 \<and> sqrt y = 2   [x :: int, y :: real]
+fc x \<and> fe y \<and> x = y, in the other order (P4 not asserted: first use took a type)
+  new:   (y = tr2e x \<and> fe y) \<and> fc (tr2c x)   [y :: te, x :: tr]
+  first-use types taken: 1 as written, 1 in the other order
+fc x \<and> fe y \<and> id x = y, in the other order (P4 not asserted: first use took a type)
+  new:   (y = tr2e (id x) \<and> fe y) \<and> fc (tr2c x)   [y :: te, x :: tr]
+  first-use types taken: 2 as written, 1 in the other order
+on_tu x \<and> (if bb then x else q2) = r2, in the other order (P4 not asserted: first use took a type)
+  new:   kkm2 r2 = (if bb then l2m2 q2 else l0m2 x) \<and> on_tu (l0tu x)   [r2 :: kk, bb :: bool, q2 :: l2, x :: l0]
+  first-use types taken: 1 as written, 0 in the other order
+(if bb then x else q2) = r2 \<and> on_tu x, in the other order (P4 not asserted: first use took a type)
+  new:   ERROR Type unification failed: no common supertype of "l2", "tu"
+  first-use types taken: 0 as written, 1 in the other order
+on_tu x \<and> (if bb then x else q2) = r2 \<and> sqrt z = 2 \<and> z \<le> card A, in the other order (P4 not asserted: first use took a type)
+  new:   ((z \<le> card A \<and> 2 = sqrt (real z)) \<and> kkm2 r2 = (if bb then l2m2 q2 else l0m2 x)) \<and> on_tu (l0tu x)   [z :: nat, A :: 'a set, r2 :: kk, bb :: bool, q2 :: l2, x :: l0]
+  first-use types taken: 2 as written, 1 in the other order
+on_tu x \<and> (if bb then x else q2) = r2 \<and> x2 = q \<and> x2 = r, in the other order (P4 not asserted: first use took a type)
+  new:   ((r = x2 \<and> complex_of_rat q = complex_of_real x2) \<and> kkm2 r2 = (if bb then l2m2 q2 else l0m2 x)) \<and> on_tu (l0tu x)   [r :: real, x2 :: real, q :: rat, r2 :: kk, bb :: bool, q2 :: l2, x :: l0]
+  first-use types taken: 2 as written, 1 in the other order
+x = r \<and> (x + 1) mod 2 = 0, in the other order (P4 not asserted: first use took a type)
+  new:   0 = (x + 1) mod 2 \<and> r = real_of_int x   [x :: int, r :: real]
+  first-use types taken: 0 as written, 1 in the other order
+x = r \<and> (x + 1) mod 2 = 0 \<and> sqrt y = 2 \<and> y \<le> card A, in the other order (P4 not asserted: first use took a type)
+  new:   ((y \<le> card A \<and> 2 = sqrt (real y)) \<and> 0 = (x + 1) mod 2) \<and> r = real_of_int x   [y :: nat, A :: 'a set, x :: int, r :: real]
+  first-use types taken: 1 as written, 2 in the other order
+x = r \<and> (x + 1) mod 2 = 0 \<and> sqrt z = 2 \<and> z \<le> card A, in the other order (P4 not asserted: first use took a type)
+  new:   ((z \<le> card A \<and> 2 = sqrt (real z)) \<and> 0 = (x + 1) mod 2) \<and> r = real_of_int x   [z :: nat, A :: 'a set, x :: int, r :: real]
+  first-use types taken: 1 as written, 2 in the other order
+x = y \<and> x mod 2 = 0 \<and> sqrt y = 2, in the other order (P4 not asserted: first use took a type)
+  new:   (2 = sqrt y \<and> 0 = x mod 2) \<and> y = real_of_int x   [y :: real, x :: int]
+  first-use types taken: 2 as written, 2 in the other order

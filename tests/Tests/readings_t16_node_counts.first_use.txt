@@ -13,4 +13,4 @@ q = dot_fi p \<and> sqrt q = 2 \<and> dot_gi q \<and> vmul k0 r = s
 dot_mem xs k0 \<and> on_rl xs
   1 parameters created, 2054 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 0 parameters visited for condition 3, 1 first-use passes, 10 insertion points read by first-use passes, 1 first-use types tested, 1 first-use types taken, 1 solves, 0 final rounds, 5 examinations
 H = G \<and> dot_parent H = y \<and> sqrt k0 = 0
-  4 parameters created, 4576 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 1 parameters visited for condition 3, 2 first-use passes, 49 insertion points read by first-use passes, 2 first-use types tested, 2 first-use types taken, 1 solves, 0 final rounds, 2 examinations
+  4 parameters created, 4576 is the limit on created parameters, 3 rounds, 0 rounds among the operators' types, 3 fit trials, 1 parameters visited for condition 3, 2 first-use passes, 49 insertion points read by first-use passes, 2 first-use types tested, 2 first-use types taken, 1 solves, 0 final rounds, 2 examinations

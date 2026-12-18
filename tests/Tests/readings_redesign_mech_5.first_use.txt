@@ -1,0 +1,72 @@
+cm2 on_real n0 x
+  stock: cm2 on_real (real n0) x   [n0 :: nat, x :: real]
+  new:   cm2 (\<lambda>x. on_real (real x)) n0 x   [n0 :: nat, x :: nat, x :: nat]
+cm2 on_real x n0
+  stock: cm2 on_real x (real n0)   [x :: real, n0 :: nat]
+  new:   cm2 (\<lambda>x. on_real (real x)) x n0   [x :: nat, n0 :: nat, x :: nat]
+cm2 on_int r x
+  stock: ERROR Type unification failed: Clash of types "real" and "int"
+  new:   ERROR Type unification failed: no common supertype of "real"
+cm2 on_int x r
+  stock: ERROR Type unification failed: Clash of types "real" and "int"
+  new:   ERROR Type unification failed: no common supertype of "real"
+y = n0 / 2
+  stock: y = real n0 / 2   [y :: real, n0 :: nat]
+  new:   y = real n0 / 2   [y :: real, n0 :: nat]
+y = 2 / n0
+  stock: y = 2 / real n0   [y :: real, n0 :: nat]
+  new:   y = 2 / real n0   [y :: real, n0 :: nat]
+{x, n0} \<union> {x + m0, r} = S
+  stock: {real x, real n0} \<union> {real (x + m0), r} = S   [x :: nat, n0 :: nat, m0 :: nat, r :: real, S :: real set]
+  new:   {x, real n0} \<union> {x + real m0, r} = S   [x :: real, n0 :: nat, m0 :: nat, r :: real, S :: real set]
+{x + m0, r} \<union> {x, n0} = S
+  stock: {real (x + m0), r} \<union> {real x, real n0} = S   [x :: nat, m0 :: nat, r :: real, n0 :: nat, S :: real set]
+  new:   {real (x + m0), r} \<union> {real x, real n0} = S   [x :: nat, m0 :: nat, r :: real, n0 :: nat, S :: real set]
+c3cg r x (x * n0)
+  stock: c3cg r x (x * real n0)   [r :: real, x :: real, n0 :: nat]
+  new:   c3cg r (real x) (real (x * n0))   [r :: real, x :: nat, n0 :: nat]
+c6ar y (n0, y) r
+  stock: c6ar y (case (n0, y) of (x, y) \<Rightarrow> (real x, y)) r   [y :: real, n0 :: nat, r :: real, x :: nat, y :: real]
+  new:   c6ar y (case (n0, y) of (x, xa) \<Rightarrow> (real x, xa)) r   [y :: real, n0 :: nat, r :: real, x :: nat]
+c6ra y (y, n0) r
+  stock: c6ra y (case (y, n0) of (x, y) \<Rightarrow> (x, real y)) r   [y :: real, n0 :: nat, r :: real, x :: real, y :: nat]
+  new:   c6ra y (case (y, n0) of (x, y) \<Rightarrow> (x, real y)) r   [y :: real, n0 :: nat, r :: real, x :: real, y :: nat]
+xs = [(if bb then z else x) mod 2, x mod 2 + n0, n0 + i0]
+  stock: xs = [(if bb then z else int x) mod 2, int (x mod 2 + n0), int n0 + i0]   [xs :: int list, bb :: bool, z :: int, x :: nat, n0 :: nat, i0 :: int]
+  new:   xs = [int ((if bb then z else x) mod 2), int (x mod 2 + n0), int n0 + i0]   [xs :: int list, bb :: bool, z :: nat, x :: nat, n0 :: nat, i0 :: int]
+cm2 on_real n0 x, in the other order (P4 not asserted: first use took a type)
+  new:   cm2 (\<lambda>x. on_real (real x)) n0 x   [n0 :: nat, x :: nat, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+cm2 on_real x n0, in the other order (P4 not asserted: first use took a type)
+  new:   cm2 (\<lambda>x. on_real (real x)) x n0   [x :: nat, n0 :: nat, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+cm2 on_int r x, in the other order (P4 not asserted: first use took a type)
+  new:   ERROR Type unification failed: no common supertype of "real"
+  first-use types taken: 1 as written, 1 in the other order
+cm2 on_int x r, in the other order (P4 not asserted: first use took a type)
+  new:   ERROR Type unification failed: no common supertype of "real"
+  first-use types taken: 1 as written, 1 in the other order
+y = n0 / 2, in the other order (P4 not asserted: first use took a type)
+  new:   real n0 / 2 = y   [n0 :: nat, y :: real]
+  first-use types taken: 1 as written, 1 in the other order
+y = 2 / n0, in the other order (P4 not asserted: first use took a type)
+  new:   2 / real n0 = y   [n0 :: nat, y :: real]
+  first-use types taken: 1 as written, 1 in the other order
+{x, n0} \<union> {x + m0, r} = S, in the other order (P4 not asserted: first use took a type)
+  new:   S = {real n0, x} \<union> {r, x + real m0}   [S :: real set, n0 :: nat, x :: real, r :: real, m0 :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+{x + m0, r} \<union> {x, n0} = S, in the other order (P4 not asserted: first use took a type)
+  new:   S = {r, real (x + m0)} \<union> {real n0, real x}   [S :: real set, r :: real, x :: nat, m0 :: nat, n0 :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+c3cg r x (x * n0), in the other order (P4 not asserted: first use took a type)
+  new:   c3cg r (real x) (real (x * n0))   [r :: real, x :: nat, n0 :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c6ar y (n0, y) r, in the other order (P4 not asserted: first use took a type)
+  new:   c6ar y (case (n0, y) of (x, xa) \<Rightarrow> (real x, xa)) r   [y :: real, n0 :: nat, r :: real, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c6ra y (y, n0) r, in the other order (P4 not asserted: first use took a type)
+  new:   c6ra y (case (y, n0) of (x, y) \<Rightarrow> (x, real y)) r   [y :: real, n0 :: nat, r :: real, x :: real, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+xs = [(if bb then z else x) mod 2, x mod 2 + n0, n0 + i0], in the other order (P4 not asserted: first use took a type)
+  new:   [int ((if bb then x else z) mod 2), int (x mod 2 + n0), int n0 + i0] = xs   [bb :: bool, x :: nat, z :: nat, n0 :: nat, i0 :: int, xs :: int list]
+  first-use types taken: 3 as written, 3 in the other order

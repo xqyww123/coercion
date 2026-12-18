@@ -1,0 +1,54 @@
+c3dst c d < 1 \<and> c3on_pt c \<and> c3on_pt d
+  stock: c3dst (case c of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) (case d of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) < 1 \<and> c3on_pt c \<and> c3on_pt d   [c :: int \<times> int, d :: int \<times> int, x :: int, y :: int, x :: int, y :: int]
+  new:   c3dst (case c of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) (case d of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) < 1 \<and> c3on_pt c \<and> c3on_pt d   [c :: int \<times> int, d :: int \<times> int, x :: int, y :: int, x :: int, y :: int]
+let (c0, c1) = c3pp in c3dst c0 c1 < 1 \<and> c3cpp (c0, c1)
+  stock: let (c0, c1) = c3pp in c3dst (case c0 of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) (case c1 of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) < 1 \<and> c3cpp (c0, c1)   [c0 :: int \<times> int, c1 :: int \<times> int, x :: int, y :: int, x :: int, y :: int]
+  new:   let (c0, c1) = c3pp in c3dst (case c0 of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) (case c1 of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) < 1 \<and> c3cpp (c0, c1)   [c0 :: int \<times> int, c1 :: int \<times> int, x :: int, y :: int, x :: int, y :: int]
+n \<noteq> 0 \<Longrightarrow> \<bar>(\<Sum>p | c3pr p \<and> p \<le> n. ln p / of_nat p) - ln n\<bar> \<le> 7
+  stock: n \<noteq> 0 \<Longrightarrow> \<bar>(\<Sum>p | c3pr p \<and> p \<le> n. ln (real p) / real p) - ln (real n)\<bar> \<le> 7   [n :: nat, p :: nat, p :: nat]
+  new:   n \<noteq> 0 \<Longrightarrow> \<bar>(\<Sum>p | c3pr p \<and> p \<le> n. ln (real p) / real p) - ln (real n)\<bar> \<le> 7   [n :: nat, p :: nat, p :: nat]
+{e0} = \<Union>{{x} |x. x \<in> \<rat>}
+  stock: {e0} = \<Union> {{c3r2tx x} |x. x \<in> \<rat>}   [e0 :: c3tx, uu_ :: c3tx set, x :: real]
+  new:   {e0} = \<Union> {{c3r2tx x} |x. x \<in> \<rat>}   [e0 :: c3tx, uu_ :: c3tx set, x :: real]
+y = csmult (r * \<i>) unit_cell
+  stock: y = csmult (complex_of_real r * \<i>) unit_cell   [y :: complex cell, r :: real]
+  new:   y = csmult (complex_of_real r * \<i>) unit_cell   [y :: complex cell, r :: real]
+Cc = pick2 (csmult q unit_cell) unit_cell
+  stock: Cc = pick2 (csmult (complex_of_rat q) unit_cell) unit_cell   [q :: rat]
+  new:   Cc = pick2 (csmult (complex_of_rat q) unit_cell) unit_cell   [q :: rat]
+bi = sbox {n0}
+  stock: bi = sbox {int n0}   [bi :: int box, n0 :: nat]
+  new:   bi = sbox {int n0}   [bi :: int box, n0 :: nat]
+sbox {r} = sbox {n0}
+  stock: sbox {r} = sbox {real n0}   [r :: real, n0 :: nat]
+  new:   sbox {r} = sbox {real n0}   [r :: real, n0 :: nat]
+(n::nat) > 0 \<Longrightarrow> ln (n::real) > 0
+  stock: 0 < n \<Longrightarrow> 0 < ln (real n)   [n :: nat]
+  new:   0 < n \<Longrightarrow> 0 < ln (real n)   [n :: nat]
+ln (n::real) > 0 \<Longrightarrow> (n::nat) > 0
+  stock: 0 < ln (real n) \<Longrightarrow> 0 < n   [n :: nat]
+  new:   ERROR Type unification failed: no coercion from "real" to "nat"
+n < length xs \<and> (n::real) / 2 < 1
+  stock: n < length xs \<and> real n / 2 < 1   [n :: nat, xs :: 'd list]
+  new:   n < length xs \<and> real n / 2 < 1   [n :: nat, xs :: 'd list]
+(k::int) < length xs \<Longrightarrow> xs ! k = y
+  stock: int k < int (length xs) \<Longrightarrow> xs ! k = y   [k :: nat, xs :: 'd list, y :: 'd]
+  new:   ERROR Type unification failed: no coercion from "int" to "nat"
+c3dst c d < 1 \<and> c3on_pt c \<and> c3on_pt d, in the other order (P4 not asserted: first use took a type)
+  new:   (c3on_pt d \<and> c3on_pt c) \<and> c3dst (case c of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) (case d of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) < 1   [d :: int \<times> int, c :: int \<times> int, x :: int, y :: int, x :: int, y :: int]
+  first-use types taken: 2 as written, 2 in the other order
+let (c0, c1) = c3pp in c3dst c0 c1 < 1 \<and> c3cpp (c0, c1), in the other order (P4 not asserted: first use took a type)
+  new:   let (c0, c1) = c3pp in c3cpp (c0, c1) \<and> c3dst (case c0 of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) (case c1 of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) < 1   [c0 :: int \<times> int, c1 :: int \<times> int, x :: int, y :: int, x :: int, y :: int]
+  first-use types taken: 2 as written, 2 in the other order
+n \<noteq> 0 \<Longrightarrow> \<bar>(\<Sum>p | c3pr p \<and> p \<le> n. ln p / of_nat p) - ln n\<bar> \<le> 7, in the other order (P4 not asserted: first use took a type)
+  new:   0 \<noteq> n \<Longrightarrow> \<bar>(\<Sum>p | p \<le> n \<and> c3pr p. ln (real p) / real p) - ln (real n)\<bar> \<le> 7   [n :: nat, p :: nat, p :: nat]
+  first-use types taken: 3 as written, 3 in the other order
+{e0} = \<Union>{{x} |x. x \<in> \<rat>}, in the other order (P4 not asserted: first use took a type)
+  new:   \<Union> {uu. \<exists>x. x \<in> \<rat> \<and> {c3r2tx x} = uu} = {e0}   [e0 :: c3tx, uu_ :: c3tx set, x :: real]
+  first-use types taken: 2 as written, 2 in the other order
+y = csmult (r * \<i>) unit_cell, in the other order (P4 not asserted: first use took a type)
+  new:   csmult (complex_of_real r * \<i>) unit_cell = y   [r :: real, y :: complex cell]
+  first-use types taken: 1 as written, 1 in the other order
+n < length xs \<and> (n::real) / 2 < 1, in the other order (P4 not asserted: first use took a type)
+  new:   n / 2 < 1 \<and> n < real (length xs)   [n :: real, xs :: 'd list]
+  first-use types taken: 2 as written, 1 in the other order

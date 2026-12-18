@@ -4,16 +4,23 @@ begin
 
 text \<open>T14 (a) of the plan: the operation counts of the incremental solver per subtype constraint
   do not grow with the size of the text.  For the families of 13.4, the count per subtype
-  constraint generated at N = 1000 is at most 1.2 times the one at N = 100, for every count but the
-  two of family 11 and the two of family 17 that the plan's P11 excepts; family 17, whose N
-  first-use passes each read the whole batch, runs at N = 30 and 300.  Some families must reach a
-  count, so that they do the work they are there for: family 12 at least N - 2 constraints that enter against
-  the order, family 14 at least N constraints that a merge enters into the order, family 15 at
-  least N steps of sweeps of waiting parts, family 16 at least N first-use types taken, family 17
-  at least N first-use passes, family 8j at least 2 first-use passes and 2 N first-use types
-  taken.  Family 8 (deferred nodes, with the stand-in kinds of \<open>Coercion_Prototype_T11\<close>)
-  also counts the learning runs, and must have the copies, final rounds and learning runs that
-  13.4 names.  The families of first use (8j, 16, 17) run last, and only with the switch on.  All
+  constraint generated at N = 1000 is at most 1.2 times the one at N = 100, for every count but
+  those that \<open>exempt\<close> lists with their reasons.  The families whose first-use passes each read
+  the whole batch (17, 17p, 18p) run at N = 30 and 300; for them the work of the passes beside
+  their unifications and forced steps is bounded per insertion point read.  Family 26, whose
+  solver creates N * N parameters, runs at N = 30 and 300, and every count is bounded per subtype
+  constraint generated and parameter created.
+  Some families must reach a count, so that they do the work they are there for: family 12 at
+  least N - 2 constraints that enter against the order, family 14 at least N constraints that a
+  merge enters into the order, family 15 at least N steps of sweeps of waiting parts, families 16,
+  20, 21, 22 and 27 to 31 at least N first-use types taken, families 17 and 17p at least N
+  first-use passes, family 26 at least N * N parameters created, family 8j at least 2 first-use
+  passes and 2 N first-use types taken.
+  In every family no first-use pass reaches the limit on created parameters, and no parameter
+  that gives no type has a head when its pass ends.
+  Family 8 (deferred nodes, with the stand-in kinds of \<open>Coercion_Prototype_T11\<close>) also counts
+  the learning runs, and must have the copies, final rounds and learning runs that 13.4 names.
+  The families of first use (8j, 16 to 25 and 27 to 31) run last, and only with the switch on.  All
   counts are compared with \<open>counts_t14a.txt\<close>, and with the switch
   \<open>Coercion_Inference.first_use\<close> on with \<open>counts_t14a.first_use.txt\<close>.  The terms
   are built in ML.  A text that takes longer than a minute fails, and the families after it are
@@ -101,6 +108,28 @@ let
 in declare "fa" 10 #> declare "fb" 100 end
 \<close>
 
+text \<open>Family 19: stand-ins of \<open>cell\<close>, \<open>row\<close> and \<open>row_of\<close> of \<open>Coercion_Loss\<close>, which this theory
+  does not import, so that the other families keep their context.  The coercion out of \<open>cell\<close>
+  keeps F5 from giving the instances of \<open>=\<close> the head \<open>cell\<close>.\<close>
+
+typedecl 'a cell
+typedecl 'a row
+
+consts
+  row_of :: "'a cell \<Rightarrow> 'a row"
+
+declare [[coercion row_of]]
+
+text \<open>Families 29 and 30: a position whose type has one type parameter at two places.\<close>
+
+consts
+  pair_then :: "'a \<times> 'a \<Rightarrow> 'a \<Rightarrow> bool"
+  then_pair :: "'a \<Rightarrow> 'a \<times> 'a \<Rightarrow> bool"
+
+text \<open>Family 31: \<open>par\<close> stands for a predicate whose sort excludes \<open>real\<close>.\<close>
+
+consts par :: "'a::semiring_parity \<Rightarrow> bool"
+
 ML \<open>
 structure T14_Families =
 struct
@@ -117,6 +146,7 @@ fun le t u = const \<^const_name>\<open>less_eq\<close> $ t $ u;
 fun plus t u = const \<^const_name>\<open>plus\<close> $ t $ u;
 val real = \<^typ>\<open>real\<close> and nat = \<^typ>\<open>nat\<close>;
 fun upto1 n = 1 upto n;
+fun mk_pair t u = const \<^const_name>\<open>Pair\<close> $ t $ u;
 
 (*family 12: the type of t goes through a parameter between two types of head vbox*)
 fun through_box t =
@@ -135,14 +165,14 @@ fun forest ctxt name k =
     val leaves = filter (fn i => 3 * i + 1 >= k) (0 upto k - 1);
   in fn n => conjs (map (fn j => conjunct j (nth leaves (j mod length leaves))) (upto1 n)) end;
 
-(*a left-associated sum of variables, the k-th of type T k, and r :: real, under on_real*)
-fun sum_of T n =
-  on_real $
-    plus (fold (fn k => fn t => plus t (var "a" k (T k))) (2 upto n) (var "a" 1 (T 1)))
-      (Free ("r", real));
+(*the left-associated sum of f 1, ..., f n*)
+fun left_sum f n = fold (fn k => fn t => plus t (f k)) (2 upto n) (f 1);
+
+(*the left-associated sum of f 1, ..., f n and r :: real, under on_real*)
+fun sum_of f n = on_real $ plus (left_sum f n) (Free ("r", real));
 
 (*family 3's term; also the end of family 15*)
-val sum = sum_of nat_int;
+val sum = sum_of (fn k => var "a" k (nat_int k));
 
 fun families ctxt =
  [("1 unrelated conjuncts", fn n => conjs (map (fn k => on_real $ var "n" k nat) (upto1 n))),
@@ -194,7 +224,14 @@ fun families ctxt =
         (const \<^const_name>\<open>id\<close> $ var "x" k real)) (upto1 n) @
       [on_real $ Free ("n0", nat)])),
   ("15 waiting operators",
-    fn n => conjs (map (fn k => on_real $ (var "f" k dummyT $ var "n" k nat)) (upto1 n) @ [sum n]))];
+    fn n => conjs (map (fn k => on_real $ (var "f" k dummyT $ var "n" k nat)) (upto1 n) @ [sum n])),
+  (*each level of the pair gets a copy of the type of the levels inside it: the solver creates
+    about N * N parameters, and so does a first-use pass*)
+  ("26 a nested pair of N typed components and a coercion, equal to an untyped variable",
+    fn n =>
+      eq (Free ("p", dummyT))
+        (fold_rev (fn k => fn t => mk_pair (var "n" k nat) t) (upto1 n)
+          (on_real $ Free ("n0", nat))))];
 
 (*family 8: the D14 form (\<lambda>t. t.xpos) (mk k)*)
 fun d14 k =
@@ -254,11 +291,95 @@ val first_use_families =
  [(*family 3's sum of untyped variables: C0 takes their first-use type real one after another,
     and the test of each walks the instances of plus above it*)
   ("16 untyped variables that take their first-use types, sharing one region",
-    fn n => conjs [sum_of (K dummyT) n, on_real $ Free ("n0", nat)]),
+    fn n => conjs [sum_of (fn k => var "a" k dummyT) n, on_real $ Free ("n0", nat)]),
   (*first use gives each variable real, where int is expected of it*)
   ("17 untyped variables whose first-use types are not taken",
     fn n => conjs (maps (fn k => [on_real $ var "x" k dummyT, pint $ var "x" k dummyT])
-      (upto1 n)))];
+      (upto1 n))),
+  (*as 17, the first use at a position with a type parameter*)
+  ("17p untyped variables whose first-use types are not taken, first used at a parameter position",
+    fn n => conjs (maps (fn k =>
+        [eq (var "x" k dummyT) (Free ("r", real)), pint $ var "x" k dummyT]) (upto1 n))),
+  ("18p as 17p, in turn with variables whose first-use types are taken",
+    fn n => conjs (maps (fn k =>
+        if k mod 2 = 1 then [eq (var "y" k dummyT) (Free ("r", real))]
+        else [eq (var "x" k dummyT) (Free ("r", real)), pint $ var "x" k dummyT])
+      (upto1 n))),
+  (*C0 gives y the type real cell: the parameter of cell gets its head by the forced steps*)
+  ("19 an untyped variable's inner parameter under N headed bounds",
+    fn n =>
+      let val T = Type (\<^type_name>\<open>cell\<close>, [real]) in
+        conjs (map (fn k => eq (Free ("y", dummyT)) (var "c" k T)) (upto1 n) @
+          [on_real $ Free ("n0", nat)])
+      end),
+  (*The written type gives all applications one domain. Each step tests that domain
+    before the next variable gets its first-use type.*)
+  ("20 one parameter shared by N C0 steps",
+    fn n =>
+      let
+        val pred = Free ("f", dummyT);
+        val typed = Type.constraint (dummyT --> \<^typ>\<open>bool\<close>) pred;
+        fun arg k = var "x" k dummyT;
+        fun app k = (if k = 1 then typed else pred) $ arg k;
+      in
+        conjs (map (fn k => on_real $ arg k) (upto1 n) @ map app (upto1 n) @
+          [on_real $ Free ("n0", nat)])
+      end),
+  (*no instance of plus has a direct typed lower bound*)
+  ("21 = 16, every summand under id",
+    fn n =>
+      conjs [sum_of (fn k => const \<^const_name>\<open>id\<close> $ var "a" k dummyT) n,
+        on_real $ Free ("n0", nat)]),
+  (*as 16, without a typed upper bound*)
+  ("22 untyped variables whose sum is compared with r :: real",
+    fn n =>
+      conjs [le (left_sum (fn k => var "a" k dummyT) n) (Free ("r", real)),
+        on_real $ Free ("n0", nat)]),
+  (*the pass raises the element type once, at the last element*)
+  ("23 a list of N typed elements, the last one real, equal to an untyped variable",
+    fn n =>
+      eq (Free ("xs", dummyT))
+        (fold_rev (fn k => fn t =>
+            const \<^const_name>\<open>Cons\<close> $ (if k = n then Free ("r", real) else var "n" k nat) $ t)
+          (upto1 n) (const \<^const_name>\<open>Nil\<close>))),
+  ("24 a set of N typed elements, the last one real, equal to an untyped variable",
+    fn n =>
+      eq (Free ("S", dummyT))
+        (fold_rev (fn k => fn t =>
+            const \<^const_name>\<open>insert\<close> $ (if k = n then Free ("r", real) else var "n" k nat) $ t)
+          (upto1 n) (const \<^const_name>\<open>bot\<close>))),
+  ("25 a chain of N if, the last branch real, equal to an untyped variable",
+    fn n =>
+      eq (Free ("y", dummyT))
+        (fold_rev (fn k => fn t =>
+            const \<^const_name>\<open>If\<close> $ Free ("bb", \<^typ>\<open>bool\<close>) $ var "n" k nat $ t)
+          (upto1 n) (Free ("r", real)))),
+  ("27 N untyped variables sharing one parameter with a sort, beside a coercion",
+    fn n =>
+      conjs
+       [eq (fold (fn k => fn t => const \<^const_name>\<open>times\<close> $ t $ var "x" k dummyT) (2 upto n)
+          (var "x" 1 dummyT)) (Free ("y", dummyT)),
+        on_real $ Free ("n0", nat)]),
+  ("28 N untyped variables, each equal to a sum whose type is raised",
+    fn n => conjs (map (fn k => eq (var "y" k dummyT) (plus (Free ("n0", nat)) (Free ("r", real))))
+      (upto1 n))),
+  (*the parts of the pair are related to the parameter one at a time: the head that n_k gives
+    is raised by r, and x_k follows it*)
+  ("29 a pair of a typed and an untyped component at a parameter that stands at two places",
+    fn n => conjs (map (fn k =>
+        const \<^const_name>\<open>pair_then\<close> $ mk_pair (var "n" k nat) (var "x" k dummyT) $
+          Free ("r", real)) (upto1 n))),
+  (*the head that n_k gave is raised by the first component, and x_k is linked to it*)
+  ("30 as 29, the parameter with a head from an earlier operand",
+    fn n => conjs (map (fn k =>
+        const \<^const_name>\<open>then_pair\<close> $ var "n" k nat $
+          mk_pair (Free ("r", real)) (var "x" k dummyT)) (upto1 n))),
+  (*w_k is marked at the fixed position of on_real, and n0 \<le> w_k meets the mark*)
+  ("31 untyped variables that give no type, beside first uses that are taken",
+    fn n => conjs (maps (fn k =>
+        [const \<^const_name>\<open>par\<close> $ var "w" k dummyT, on_real $ var "w" k dummyT,
+         le (Free ("n0", nat)) (var "w" k dummyT),
+         eq (var "y" k dummyT) (plus (Free ("n0", nat)) (Free ("r", real)))]) (upto1 n)))];
 
 (*8e's D14 forms, each compared with an untyped variable, which waits for the node*)
 val first_use_node_families =
@@ -285,32 +406,79 @@ fun node_counts ctxt t =
   in Exn.map_res (fn cs => cs @ [("learning runs", ! learning_runs)]) (counts ctxt' t) end;
 
 val denominator = "subtype constraints generated";
+val created = "parameters created";
+val points_read = "insertion points read by first-use passes";
+
+(*the work of the first-use passes beside their unifications and forced steps*)
+val pass_work =
+  ["applications entered or left by first-use passes",
+   "table entries examined by first-use passes", "type nodes read by first-use passes",
+   "parameters created by first-use passes"];
+
+(*the counts that are none in every family*)
+val none =
+  ["points at which a first-use pass reached the limit on created parameters",
+   "parameters marked as giving no type that have a head after a first-use pass"];
+
+(*the families in which C0 runs the first-use pass again for each variable whose first-use type
+  it does not take, each pass reading the whole batch*)
+fun rereads family = exists (fn prefix => String.isPrefix prefix family) ["17 ", "17p ", "18p "];
+
+(*what grows with the number of passes, and is bounded per insertion point read: the work of the
+  passes and the type nodes they read; in family 18p also the work of C0's trial, which after
+  each pass imposes again the first-use types taken before the variable it rejects*)
+val trial_work =
+  ["updates of the occurrence index", "constraints and obligations the worklist rule looks at",
+   "counter, flag, property and mark updates", "heads looked at",
+   "constraints and obligations touched by applying a log", "first-use types tested",
+   "parameters visited for C0's tests"];
+fun per_pass family key =
+  rereads family andalso
+    (member (op =) ("type nodes normalized" :: pass_work) key orelse
+      String.isPrefix "18p " family andalso member (op =) trial_work key);
+
+(*family 26: the solver creates a copy of the inner type at each level of the pair, and its
+  counts are bounded per constraint generated and parameter created*)
+fun copies family = String.isPrefix "26 " family;
 
 (*the exceptions that P11 of the plan states: in a round whose combined assignment clashes, every
   single trial assigns the parameter of the variable without a written type again, and looks at
-  each of its constraints (family 11); C0 runs the first-use pass again for each variable whose
-  first-use type it does not take (family 17)*)
+  each of its constraints (family 11); the points that the passes of rereads read*)
 fun exempt family key =
   String.isPrefix "11 " family andalso
     member (op =)
       ["updates of the occurrence index", "constraints and obligations the worklist rule looks at"]
       key orelse
-  String.isPrefix "17 " family andalso
-    member (op =) ["insertion points read by first-use passes", "type nodes normalized"] key;
+  rereads family andalso key = points_read;
 
-(*the two sizes of a family: family 17, whose passes, one for each variable, each read the whole
-  batch, at smaller N*)
-fun sizes family = if String.isPrefix "17 " family then (30, 300) else (100, 1000);
+(*the two sizes of a family: smaller ones where the passes reread the batch, and where the
+  parameters grow with N * N*)
+fun sizes family = if rereads family orelse copies family then (30, 300) else (100, 1000);
 
-(*a count that a family must reach, so that it does the work it is there for: family 16 a
-  first-use type for each variable, family 17 a pass for each variable, family 8j a pass after
-  the variables stop waiting*)
+(*a count that a family must reach, so that it does the work it is there for: a first-use type
+  for each variable, a pass for each variable, a pass after the variables stop waiting, a copy
+  of the inner type at each level*)
 val minimums =
  [("12", "constraints that enter against the order", fn n => n - 2),
   ("14", "constraints a merge enters into the order", I),
   ("15", "steps of sweeps of waiting parts", I),
-  ("16", "first-use types taken", I),
-  ("17", "first-use passes", I),
+  ("16 ", "first-use types taken", I),
+  ("17 ", "first-use passes", I),
+  ("17p ", "first-use passes", I),
+  ("18p ", "first-use passes", fn n => n div 2),
+  ("19 ", "first-use types taken", K 1),
+  ("20 ", "first-use types taken", I),
+  ("21 ", "first-use types taken", I),
+  ("22 ", "first-use types taken", I),
+  ("23 ", "first-use types taken", K 1),
+  ("24 ", "first-use types taken", K 1),
+  ("25 ", "first-use types taken", K 1),
+  ("26 ", created, fn n => n * n),
+  ("27 ", "first-use types taken", I),
+  ("28 ", "first-use types taken", I),
+  ("29 ", "first-use types taken", I),
+  ("30 ", "first-use types taken", I),
+  ("31 ", "first-use types taken", I),
   ("8j", "first-use passes", K 2),
   ("8j", "first-use types taken", fn n => 2 * n)];
 
@@ -352,26 +520,48 @@ fun compare name (Exn.Res small, Exn.Res large) =
                   SOME ("family " ^ name ^ ": " ^ key ^ " at N = " ^ string_of_int n ^ ": " ^
                     shown (lookup counts key) ^ ", not " ^ shown expected))
             else []);
+        val some =
+          none |> maps (fn key =>
+            at |> map_filter (fn (n, counts) =>
+              (case lookup counts key of
+                SOME k =>
+                  if k = 0 then NONE
+                  else
+                    SOME ("family " ^ name ^ ": " ^ string_of_int k ^ " " ^ key ^ " at N = " ^
+                      string_of_int n)
+              | NONE => NONE)));
         (*a family read by the attempt has no constraints: its counts are per conjunct*)
         val per =
           (case (lookup small denominator, lookup large denominator) of
-            (SOME e, SOME e') => SOME (e, e')
+            (SOME e, SOME e') =>
+              if copies name then SOME (e + get small created, e' + get large created)
+              else SOME (e, e')
           | (NONE, NONE) => SOME (n, n')
           | _ => NONE);
+        (*what a count is bounded per, with its name*)
+        fun bound key (e, e') =
+          if per_pass name key
+          then ((get small points_read, get large points_read), "insertion point read")
+          else if copies name then ((e, e'), "constraint and parameter created")
+          else ((e, e'), "constraint");
         val growing =
           (case per of
-            SOME (e, e') =>
+            SOME ee' =>
               small |> map_filter (fn (key, k) =>
-                let val k' = get large key in
+                let
+                  val k' = get large key;
+                  val ((e, e'), what) = bound key ee';
+                in
                   if key = denominator orelse exempt name key orelse 10 * k' * e <= 12 * k * e'
                   then NONE
                   else
-                    SOME ("family " ^ name ^ ": " ^ key ^ " per constraint: " ^ string_of_int k ^
-                      " / " ^ string_of_int e ^ " at N = " ^ string_of_int n ^ ", " ^
-                      string_of_int k' ^ " / " ^ string_of_int e' ^ " at N = " ^ string_of_int n')
+                    SOME ("family " ^ name ^ ": " ^ key ^ " per " ^ what ^ ": " ^
+                      string_of_int k ^ " / " ^ string_of_int e ^ " at N = " ^ string_of_int n ^
+                      ", " ^ string_of_int k' ^ " / " ^ string_of_int e' ^ " at N = " ^
+                      string_of_int n')
                 end)
           | _ => []);
-      in few @ other @ growing end
+      in few @ other @ some @ growing end
   | compare name results =
       ["family " ^ name ^ ": " ^
         commas (map (fn Exn.Exn exn => Runtime.exn_message exn | Exn.Res _ => "counted")

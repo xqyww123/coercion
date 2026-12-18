@@ -1,0 +1,33 @@
+x powr i = 1 \<and> nat i = 2
+  stock: x powr real_of_int i = 1 \<and> nat i = 2   [x :: real, i :: int]
+  new:   x powr real_of_int i = 1 \<and> nat i = 2   [x :: real, i :: int]
+c3dst c d < 1 \<and> c3on_pt c \<and> c3on_pt d
+  stock: c3dst (case c of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) (case d of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) < 1 \<and> c3on_pt c \<and> c3on_pt d   [c :: int \<times> int, d :: int \<times> int, x :: int, y :: int, x :: int, y :: int]
+  new:   c3dst (case c of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) (case d of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) < 1 \<and> c3on_pt c \<and> c3on_pt d   [c :: int \<times> int, d :: int \<times> int, x :: int, y :: int, x :: int, y :: int]
+let (c0, c1) = c3pp in c3dst c0 c1 < 1 \<and> c3cpp (c0, c1)
+  stock: let (c0, c1) = c3pp in c3dst (case c0 of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) (case c1 of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) < 1 \<and> c3cpp (c0, c1)   [c0 :: int \<times> int, c1 :: int \<times> int, x :: int, y :: int, x :: int, y :: int]
+  new:   let (c0, c1) = c3pp in c3dst (case c0 of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) (case c1 of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) < 1 \<and> c3cpp (c0, c1)   [c0 :: int \<times> int, c1 :: int \<times> int, x :: int, y :: int, x :: int, y :: int]
+let c = c3pp in c3dst (fst c) (snd c) < 1 \<and> c3cpp c
+  stock: let c = c3pp in c3dst (case fst c of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) (case snd c of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) < 1 \<and> c3cpp c   [c :: (int \<times> int) \<times> int \<times> int, x :: int, y :: int, x :: int, y :: int]
+  new:   let c = c3pp in c3dst (case fst c of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) (case snd c of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) < 1 \<and> c3cpp c   [c :: (int \<times> int) \<times> int \<times> int, x :: int, y :: int, x :: int, y :: int]
+n \<noteq> 0 \<Longrightarrow> \<bar>(\<Sum>p | c3pr p \<and> p \<le> n. ln p / of_nat p) - ln n\<bar> \<le> 7
+  stock: n \<noteq> 0 \<Longrightarrow> \<bar>(\<Sum>p | c3pr p \<and> p \<le> n. ln (real p) / real p) - ln (real n)\<bar> \<le> 7   [n :: nat, p :: nat, p :: nat]
+  new:   n \<noteq> 0 \<Longrightarrow> \<bar>(\<Sum>p | c3pr p \<and> p \<le> n. ln (real p) / real p) - ln (real n)\<bar> \<le> 7   [n :: nat, p :: nat, p :: nat]
+c3dst p0 p1 = sqrt (c3code p0 p1)
+  stock: c3dst (case p0 of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) (case p1 of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) = sqrt (real_of_int (c3code p0 p1))   [p0 :: int \<times> int, p1 :: int \<times> int, x :: int, y :: int, x :: int, y :: int]
+  new:   c3dst (case p0 of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) (case p1 of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) = sqrt (real_of_int (c3code p0 p1))   [p0 :: int \<times> int, p1 :: int \<times> int, x :: int, y :: int, x :: int, y :: int]
+{e} = \<Union>{{x} |x. x \<in> \<rat>}
+  stock: {e} = \<Union> {{c3r2tx x} |x. x \<in> \<rat>}   [e :: c3tx, uu_ :: c3tx set, x :: real]
+  new:   {e} = \<Union> {{c3r2tx x} |x. x \<in> \<rat>}   [e :: c3tx, uu_ :: c3tx set, x :: real]
+c3pr n \<and> ln n = 0 \<and> n = (k::nat)
+  stock: c3pr n \<and> ln (real n) = 0 \<and> n = k   [n :: nat, k :: nat]
+  new:   c3pr n \<and> ln (real n) = 0 \<and> n = k   [n :: nat, k :: nat]
+c3pr n \<and> ln n = 0 \<and> id n = (k::nat)
+  stock: c3pr n \<and> ln (real n) = 0 \<and> id n = k   [n :: nat, k :: nat]
+  new:   c3pr n \<and> ln (real n) = 0 \<and> id n = k   [n :: nat, k :: nat]
+ln n = 0 \<and> n \<le> (k::nat)
+  stock: ln (real n) = 0 \<and> n \<le> k   [n :: nat, k :: nat]
+  new:   ln (real n) = 0 \<and> n \<le> k   [n :: nat, k :: nat]
+y = c3wrap x \<and> x \<in> \<rat> \<and> y = c3Tc
+  stock: y = c3wrap (c3r2tx x) \<and> x \<in> \<rat> \<and> y = c3Tc   [y :: c3tx cell, x :: real]
+  new:   y = c3wrap (c3r2tx x) \<and> x \<in> \<rat> \<and> y = c3Tc   [y :: c3tx cell, x :: real]

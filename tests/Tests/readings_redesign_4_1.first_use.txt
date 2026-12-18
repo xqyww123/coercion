@@ -1,0 +1,129 @@
+(case oo of None \<Rightarrow> ns | Some a \<Rightarrow> rs) = ys
+  stock: (case oo of None \<Rightarrow> map real ns | Some a \<Rightarrow> rs) = ys   [ns :: nat list, rs :: real list, oo :: nat option, ys :: real list, a :: nat]
+  new:   (case oo of None \<Rightarrow> map real ns | Some a \<Rightarrow> rs) = ys   [ns :: nat list, rs :: real list, oo :: nat option, ys :: real list, a :: nat]
+(case oo of None \<Rightarrow> rs | Some a \<Rightarrow> ns) = ys
+  stock: (case oo of None \<Rightarrow> rs | Some a \<Rightarrow> map real ns) = ys   [rs :: real list, ns :: nat list, oo :: nat option, ys :: real list, a :: nat]
+  new:   (case oo of None \<Rightarrow> rs | Some a \<Rightarrow> map real ns) = ys   [rs :: real list, ns :: nat list, oo :: nat option, ys :: real list, a :: nat]
+(case oo of None \<Rightarrow> n0 | Some a \<Rightarrow> r) = z
+  stock: (case oo of None \<Rightarrow> real n0 | Some a \<Rightarrow> r) = z   [n0 :: nat, r :: real, oo :: nat option, z :: real, a :: nat]
+  new:   (case oo of None \<Rightarrow> real n0 | Some a \<Rightarrow> r) = z   [n0 :: nat, r :: real, oo :: nat option, z :: real, a :: nat]
+(case oo of None \<Rightarrow> r | Some a \<Rightarrow> n0) = z
+  stock: (case oo of None \<Rightarrow> r | Some a \<Rightarrow> real n0) = z   [r :: real, n0 :: nat, oo :: nat option, z :: real, a :: nat]
+  new:   (case oo of None \<Rightarrow> r | Some a \<Rightarrow> real n0) = z   [r :: real, n0 :: nat, oo :: nat option, z :: real, a :: nat]
+z = (case oo of None \<Rightarrow> x + n0 | Some a \<Rightarrow> r)
+  stock: z = (case oo of None \<Rightarrow> real (x + n0) | Some a \<Rightarrow> r)   [z :: real, x :: nat, n0 :: nat, r :: real, oo :: nat option, a :: nat]
+  new:   z = (case oo of None \<Rightarrow> real (x + n0) | Some a \<Rightarrow> r)   [z :: real, x :: nat, n0 :: nat, r :: real, oo :: nat option, a :: nat]
+z = (case oo of None \<Rightarrow> r | Some a \<Rightarrow> x + n0)
+  stock: z = (case oo of None \<Rightarrow> r | Some a \<Rightarrow> real (x + n0))   [z :: real, r :: real, x :: nat, n0 :: nat, oo :: nat option, a :: nat]
+  new:   z = (case oo of None \<Rightarrow> r | Some a \<Rightarrow> real (x + n0))   [z :: real, r :: real, x :: nat, n0 :: nat, oo :: nat option, a :: nat]
+(case bb of True \<Rightarrow> ns | False \<Rightarrow> rs) = ys
+  stock: (case bb of True \<Rightarrow> map real ns | False \<Rightarrow> rs) = ys   [ns :: nat list, rs :: real list, bb :: bool, ys :: real list]
+  new:   (case bb of True \<Rightarrow> map real ns | False \<Rightarrow> rs) = ys   [ns :: nat list, rs :: real list, bb :: bool, ys :: real list]
+(case bb of True \<Rightarrow> rs | False \<Rightarrow> ns) = ys
+  stock: (case bb of True \<Rightarrow> rs | False \<Rightarrow> map real ns) = ys   [rs :: real list, ns :: nat list, bb :: bool, ys :: real list]
+  new:   (case bb of True \<Rightarrow> rs | False \<Rightarrow> map real ns) = ys   [rs :: real list, ns :: nat list, bb :: bool, ys :: real list]
+(case oo of Some a \<Rightarrow> ns | None \<Rightarrow> rs) = ys
+  stock: (case oo of None \<Rightarrow> rs | Some a \<Rightarrow> map real ns) = ys   [rs :: real list, ns :: nat list, oo :: nat option, ys :: real list, a :: nat]
+  new:   (case oo of None \<Rightarrow> rs | Some a \<Rightarrow> map real ns) = ys   [rs :: real list, ns :: nat list, oo :: nat option, ys :: real list, a :: nat]
+(case oo of Some a \<Rightarrow> rs | None \<Rightarrow> ns) = ys
+  stock: (case oo of None \<Rightarrow> map real ns | Some a \<Rightarrow> rs) = ys   [ns :: nat list, rs :: real list, oo :: nat option, ys :: real list, a :: nat]
+  new:   (case oo of None \<Rightarrow> map real ns | Some a \<Rightarrow> rs) = ys   [ns :: nat list, rs :: real list, oo :: nat option, ys :: real list, a :: nat]
+(case t3 of C4a \<Rightarrow> n0 | C4b \<Rightarrow> i0 | C4c \<Rightarrow> r) = z
+  stock: (case t3 of C4a \<Rightarrow> real n0 | C4b \<Rightarrow> real_of_int i0 | C4c \<Rightarrow> r) = z   [n0 :: nat, i0 :: int, r :: real, t3 :: c4t, z :: real]
+  new:   (case t3 of C4a \<Rightarrow> real n0 | C4b \<Rightarrow> real_of_int i0 | C4c \<Rightarrow> r) = z   [n0 :: nat, i0 :: int, r :: real, t3 :: c4t, z :: real]
+(case t3 of C4a \<Rightarrow> r | C4b \<Rightarrow> n0 | C4c \<Rightarrow> i0) = z
+  stock: (case t3 of C4a \<Rightarrow> r | C4b \<Rightarrow> real n0 | C4c \<Rightarrow> real_of_int i0) = z   [r :: real, n0 :: nat, i0 :: int, t3 :: c4t, z :: real]
+  new:   (case t3 of C4a \<Rightarrow> r | C4b \<Rightarrow> real n0 | C4c \<Rightarrow> real_of_int i0) = z   [r :: real, n0 :: nat, i0 :: int, t3 :: c4t, z :: real]
+(case t3 of C4a \<Rightarrow> i0 | C4b \<Rightarrow> r | C4c \<Rightarrow> n0) = z
+  stock: (case t3 of C4a \<Rightarrow> real_of_int i0 | C4b \<Rightarrow> r | C4c \<Rightarrow> real n0) = z   [i0 :: int, r :: real, n0 :: nat, t3 :: c4t, z :: real]
+  new:   (case t3 of C4a \<Rightarrow> real_of_int i0 | C4b \<Rightarrow> r | C4c \<Rightarrow> real n0) = z   [i0 :: int, r :: real, n0 :: nat, t3 :: c4t, z :: real]
+(case t3 of C4a \<Rightarrow> x | C4b \<Rightarrow> n0 | C4c \<Rightarrow> r) = z
+  stock: (case t3 of C4a \<Rightarrow> x | C4b \<Rightarrow> real n0 | C4c \<Rightarrow> r) = z   [x :: real, n0 :: nat, r :: real, t3 :: c4t, z :: real]
+  new:   (case t3 of C4a \<Rightarrow> x | C4b \<Rightarrow> real n0 | C4c \<Rightarrow> r) = z   [x :: real, n0 :: nat, r :: real, t3 :: c4t, z :: real]
+(case t3 of C4a \<Rightarrow> r | C4b \<Rightarrow> n0 | C4c \<Rightarrow> x) = z
+  stock: (case t3 of C4a \<Rightarrow> r | C4b \<Rightarrow> real n0 | C4c \<Rightarrow> x) = z   [r :: real, n0 :: nat, x :: real, t3 :: c4t, z :: real]
+  new:   (case t3 of C4a \<Rightarrow> r | C4b \<Rightarrow> real n0 | C4c \<Rightarrow> x) = z   [r :: real, n0 :: nat, x :: real, t3 :: c4t, z :: real]
+(case oo of None \<Rightarrow> r | Some a \<Rightarrow> x + n0) = z
+  stock: (case oo of None \<Rightarrow> r | Some a \<Rightarrow> real (x + n0)) = z   [r :: real, x :: nat, n0 :: nat, oo :: nat option, z :: real, a :: nat]
+  new:   (case oo of None \<Rightarrow> r | Some a \<Rightarrow> real (x + n0)) = z   [r :: real, x :: nat, n0 :: nat, oo :: nat option, z :: real, a :: nat]
+(case oo of None \<Rightarrow> x + n0 | Some a \<Rightarrow> r) = z
+  stock: (case oo of None \<Rightarrow> real (x + n0) | Some a \<Rightarrow> r) = z   [x :: nat, n0 :: nat, r :: real, oo :: nat option, z :: real, a :: nat]
+  new:   (case oo of None \<Rightarrow> real (x + n0) | Some a \<Rightarrow> r) = z   [x :: nat, n0 :: nat, r :: real, oo :: nat option, z :: real, a :: nat]
+(case oo of None \<Rightarrow> r | Some a \<Rightarrow> a + x) = z
+  stock: (case oo of None \<Rightarrow> r | Some a \<Rightarrow> real (a + x)) = z   [r :: real, x :: nat, oo :: nat option, z :: real, a :: nat]
+  new:   (case oo of None \<Rightarrow> r | Some a \<Rightarrow> real (a + x)) = z   [r :: real, x :: nat, oo :: nat option, z :: real, a :: nat]
+z = c4keep (x + n0) + r
+  stock: z = real (c4keep (x + n0)) + r   [z :: real, x :: nat, n0 :: nat, r :: real]
+  new:   z = real (c4keep (x + n0)) + r   [z :: real, x :: nat, n0 :: nat, r :: real]
+z = r + c4keep (x + n0)
+  stock: z = r + real (c4keep (x + n0))   [z :: real, r :: real, x :: nat, n0 :: nat]
+  new:   z = r + real (c4keep (x + n0))   [z :: real, r :: real, x :: nat, n0 :: nat]
+c4keep (x + n0) = r
+  stock: real (c4keep (x + n0)) = r   [x :: nat, n0 :: nat, r :: real]
+  new:   real (c4keep (x + n0)) = r   [x :: nat, n0 :: nat, r :: real]
+case np of (x, z) \<Rightarrow> 0 \<le> sqrt (x - z)
+  stock: case np of (x, z) \<Rightarrow> 0 \<le> sqrt (real (x - z))   [np :: nat \<times> nat, x :: nat, z :: nat]
+  new:   case np of (x, z) \<Rightarrow> 0 \<le> sqrt (real (x - z))   [np :: nat \<times> nat, x :: nat, z :: nat]
+(case oo of None \<Rightarrow> ns | Some a \<Rightarrow> rs) = ys, in the other order (P4 not asserted: first use took a type)
+  new:   ys = (case oo of None \<Rightarrow> map real ns | Some a \<Rightarrow> rs)   [ys :: real list, ns :: nat list, rs :: real list, oo :: nat option, a :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+(case oo of None \<Rightarrow> rs | Some a \<Rightarrow> ns) = ys, in the other order (P4 not asserted: first use took a type)
+  new:   ys = (case oo of None \<Rightarrow> rs | Some a \<Rightarrow> map real ns)   [ys :: real list, rs :: real list, ns :: nat list, oo :: nat option, a :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+(case oo of None \<Rightarrow> n0 | Some a \<Rightarrow> r) = z, in the other order (P4 not asserted: first use took a type)
+  new:   z = (case oo of None \<Rightarrow> real n0 | Some a \<Rightarrow> r)   [z :: real, n0 :: nat, r :: real, oo :: nat option, a :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+(case oo of None \<Rightarrow> r | Some a \<Rightarrow> n0) = z, in the other order (P4 not asserted: first use took a type)
+  new:   z = (case oo of None \<Rightarrow> r | Some a \<Rightarrow> real n0)   [z :: real, r :: real, n0 :: nat, oo :: nat option, a :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+z = (case oo of None \<Rightarrow> x + n0 | Some a \<Rightarrow> r), in the other order (P4 not asserted: first use took a type)
+  new:   (case oo of None \<Rightarrow> real (x + n0) | Some a \<Rightarrow> r) = z   [x :: nat, n0 :: nat, r :: real, oo :: nat option, z :: real, a :: nat]
+  first-use types taken: 3 as written, 3 in the other order
+z = (case oo of None \<Rightarrow> r | Some a \<Rightarrow> x + n0), in the other order (P4 not asserted: first use took a type)
+  new:   (case oo of None \<Rightarrow> r | Some a \<Rightarrow> real (x + n0)) = z   [r :: real, x :: nat, n0 :: nat, oo :: nat option, z :: real, a :: nat]
+  first-use types taken: 3 as written, 3 in the other order
+(case bb of True \<Rightarrow> ns | False \<Rightarrow> rs) = ys, in the other order (P4 not asserted: first use took a type)
+  new:   ys = (case bb of True \<Rightarrow> map real ns | False \<Rightarrow> rs)   [ys :: real list, ns :: nat list, rs :: real list, bb :: bool]
+  first-use types taken: 1 as written, 1 in the other order
+(case bb of True \<Rightarrow> rs | False \<Rightarrow> ns) = ys, in the other order (P4 not asserted: first use took a type)
+  new:   ys = (case bb of True \<Rightarrow> rs | False \<Rightarrow> map real ns)   [ys :: real list, rs :: real list, ns :: nat list, bb :: bool]
+  first-use types taken: 1 as written, 1 in the other order
+(case oo of Some a \<Rightarrow> ns | None \<Rightarrow> rs) = ys, in the other order (P4 not asserted: first use took a type)
+  new:   ys = (case oo of None \<Rightarrow> rs | Some a \<Rightarrow> map real ns)   [ys :: real list, rs :: real list, ns :: nat list, oo :: nat option, a :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+(case oo of Some a \<Rightarrow> rs | None \<Rightarrow> ns) = ys, in the other order (P4 not asserted: first use took a type)
+  new:   ys = (case oo of None \<Rightarrow> map real ns | Some a \<Rightarrow> rs)   [ys :: real list, ns :: nat list, rs :: real list, oo :: nat option, a :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+(case t3 of C4a \<Rightarrow> n0 | C4b \<Rightarrow> i0 | C4c \<Rightarrow> r) = z, in the other order (P4 not asserted: first use took a type)
+  new:   z = (case t3 of C4a \<Rightarrow> real n0 | C4b \<Rightarrow> real_of_int i0 | C4c \<Rightarrow> r)   [z :: real, n0 :: nat, i0 :: int, r :: real, t3 :: c4t]
+  first-use types taken: 1 as written, 1 in the other order
+(case t3 of C4a \<Rightarrow> r | C4b \<Rightarrow> n0 | C4c \<Rightarrow> i0) = z, in the other order (P4 not asserted: first use took a type)
+  new:   z = (case t3 of C4a \<Rightarrow> r | C4b \<Rightarrow> real n0 | C4c \<Rightarrow> real_of_int i0)   [z :: real, r :: real, n0 :: nat, i0 :: int, t3 :: c4t]
+  first-use types taken: 1 as written, 1 in the other order
+(case t3 of C4a \<Rightarrow> i0 | C4b \<Rightarrow> r | C4c \<Rightarrow> n0) = z, in the other order (P4 not asserted: first use took a type)
+  new:   z = (case t3 of C4a \<Rightarrow> real_of_int i0 | C4b \<Rightarrow> r | C4c \<Rightarrow> real n0)   [z :: real, i0 :: int, r :: real, n0 :: nat, t3 :: c4t]
+  first-use types taken: 1 as written, 1 in the other order
+(case t3 of C4a \<Rightarrow> x | C4b \<Rightarrow> n0 | C4c \<Rightarrow> r) = z, in the other order (P4 not asserted: first use took a type)
+  new:   z = (case t3 of C4a \<Rightarrow> x | C4b \<Rightarrow> real n0 | C4c \<Rightarrow> r)   [z :: real, x :: real, n0 :: nat, r :: real, t3 :: c4t]
+  first-use types taken: 2 as written, 2 in the other order
+(case t3 of C4a \<Rightarrow> r | C4b \<Rightarrow> n0 | C4c \<Rightarrow> x) = z, in the other order (P4 not asserted: first use took a type)
+  new:   z = (case t3 of C4a \<Rightarrow> r | C4b \<Rightarrow> real n0 | C4c \<Rightarrow> x)   [z :: real, r :: real, n0 :: nat, x :: real, t3 :: c4t]
+  first-use types taken: 2 as written, 2 in the other order
+(case oo of None \<Rightarrow> r | Some a \<Rightarrow> x + n0) = z, in the other order (P4 not asserted: first use took a type)
+  new:   z = (case oo of None \<Rightarrow> r | Some a \<Rightarrow> real (x + n0))   [z :: real, r :: real, x :: nat, n0 :: nat, oo :: nat option, a :: nat]
+  first-use types taken: 3 as written, 3 in the other order
+(case oo of None \<Rightarrow> x + n0 | Some a \<Rightarrow> r) = z, in the other order (P4 not asserted: first use took a type)
+  new:   z = (case oo of None \<Rightarrow> real (x + n0) | Some a \<Rightarrow> r)   [z :: real, x :: nat, n0 :: nat, r :: real, oo :: nat option, a :: nat]
+  first-use types taken: 3 as written, 3 in the other order
+(case oo of None \<Rightarrow> r | Some a \<Rightarrow> a + x) = z, in the other order (P4 not asserted: first use took a type)
+  new:   z = (case oo of None \<Rightarrow> r | Some a \<Rightarrow> real (a + x))   [z :: real, r :: real, x :: nat, oo :: nat option, a :: nat]
+  first-use types taken: 3 as written, 3 in the other order
+z = c4keep (x + n0) + r, in the other order (P4 not asserted: first use took a type)
+  new:   real (c4keep (x + n0)) + r = z   [x :: nat, n0 :: nat, r :: real, z :: real]
+  first-use types taken: 1 as written, 1 in the other order
+z = r + c4keep (x + n0), in the other order (P4 not asserted: first use took a type)
+  new:   r + real (c4keep (x + n0)) = z   [r :: real, x :: nat, n0 :: nat, z :: real]
+  first-use types taken: 1 as written, 1 in the other order
+case np of (x, z) \<Rightarrow> 0 \<le> sqrt (x - z), in the other order (P4 not asserted: first use took a type)
+  new:   case np of (x, z) \<Rightarrow> 0 \<le> sqrt (real (x - z))   [np :: nat \<times> nat, x :: nat, z :: nat]
+  first-use types taken: 2 as written, 2 in the other order

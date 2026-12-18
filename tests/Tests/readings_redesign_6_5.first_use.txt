@@ -1,0 +1,1 @@
+S = {xs, nb, rs}: S :: real list set, nb :: nat box, rs :: real list, xs :: real list

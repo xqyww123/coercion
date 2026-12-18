@@ -1,0 +1,48 @@
+c5pp (ns, rs) xs
+  stock: c5pp (case (ns, rs) of (x, y) \<Rightarrow> (map real x, y)) xs   [ns :: nat list, rs :: real list, xs :: real list, x :: nat list, y :: real list]
+  new:   c5pp (case (ns, rs) of (x, xa) \<Rightarrow> (map real x, xa)) xs   [ns :: nat list, rs :: real list, xs :: real list, x :: nat list]
+c5pp (rs, ns) xs
+  stock: c5pp (case (rs, ns) of (x, y) \<Rightarrow> (x, map real y)) xs   [rs :: real list, ns :: nat list, xs :: real list, x :: real list, y :: nat list]
+  new:   c5pp (case (rs, ns) of (x, y) \<Rightarrow> (x, map real y)) xs   [rs :: real list, ns :: nat list, xs :: real list, x :: real list, y :: nat list]
+c5pp (fi, fr) g
+  stock: c5pp (case (fi, fr) of (x, y) \<Rightarrow> (\<lambda>xa. real_of_int (x xa), \<lambda>x. y (real x))) g   [fi :: nat \<Rightarrow> int, fr :: real \<Rightarrow> real, g :: nat \<Rightarrow> real, x :: nat \<Rightarrow> int, y :: real \<Rightarrow> real, x :: nat, x :: nat]
+  new:   c5pp (case (fi, \<lambda>x. fr (real x)) of (x, xa) \<Rightarrow> (\<lambda>xa. real_of_int (x xa), xa)) g   [fi :: nat \<Rightarrow> int, fr :: real \<Rightarrow> real, g :: nat \<Rightarrow> real, x :: nat \<Rightarrow> int, x :: nat, x :: nat]
+c5pp (fr, fi) g
+  stock: c5pp (case (fr, fi) of (x, y) \<Rightarrow> (\<lambda>xa. x (real xa), \<lambda>x. real_of_int (y x))) g   [fr :: real \<Rightarrow> real, fi :: nat \<Rightarrow> int, g :: nat \<Rightarrow> real, x :: real \<Rightarrow> real, y :: nat \<Rightarrow> int, x :: nat, x :: nat]
+  new:   c5pp (case (\<lambda>x. fr (real x), fi) of (x, y) \<Rightarrow> (x, \<lambda>x. real_of_int (y x))) g   [fr :: real \<Rightarrow> real, fi :: nat \<Rightarrow> int, g :: nat \<Rightarrow> real, x :: nat \<Rightarrow> real, y :: nat \<Rightarrow> int, x :: nat, x :: nat]
+c5pp (on_int, on_real) g
+  stock: c5pp (case (on_int, on_real) of (x, y) \<Rightarrow> (x, \<lambda>x. y (real_of_int x))) g   [on_int :: int \<Rightarrow> bool, on_real :: real \<Rightarrow> bool, g :: int \<Rightarrow> bool, x :: int \<Rightarrow> bool, y :: real \<Rightarrow> bool, x :: int]
+  new:   c5pp (on_int, \<lambda>x. on_real (real_of_int x)) g   [on_int :: int \<Rightarrow> bool, on_real :: real \<Rightarrow> bool, g :: int \<Rightarrow> bool, x :: int]
+c5pp (on_real, on_int) g
+  stock: c5pp (case (on_real, on_int) of (x, y) \<Rightarrow> (\<lambda>xa. x (real_of_int xa), y)) g   [on_real :: real \<Rightarrow> bool, on_int :: int \<Rightarrow> bool, g :: int \<Rightarrow> bool, x :: real \<Rightarrow> bool, y :: int \<Rightarrow> bool, x :: int]
+  new:   c5pp (\<lambda>x. on_real (real_of_int x), on_int) g   [on_real :: real \<Rightarrow> bool, on_int :: int \<Rightarrow> bool, g :: int \<Rightarrow> bool, x :: int]
+c5pp ([x], ns) rs
+  stock: c5pp (case ([x], ns) of (x, y) \<Rightarrow> (x, map real y)) rs   [x :: real, ns :: nat list, rs :: real list, x :: real list, y :: nat list]
+  new:   c5pp (case ([x], ns) of (x, y) \<Rightarrow> (x, map real y)) rs   [x :: real, ns :: nat list, rs :: real list, x :: real list, y :: nat list]
+c5pp (ns, [x]) rs
+  stock: c5pp (case (ns, [x]) of (x, y) \<Rightarrow> (map real x, y)) rs   [ns :: nat list, x :: real, rs :: real list, x :: nat list, y :: real list]
+  new:   c5pp (case (ns, [x]) of (x, xa) \<Rightarrow> (map real x, xa)) rs   [ns :: nat list, x :: real, rs :: real list, x :: nat list]
+c5pp (ns, rs) xs, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (case (ns, rs) of (x, xa) \<Rightarrow> (map real x, xa)) xs   [ns :: nat list, rs :: real list, xs :: real list, x :: nat list]
+  first-use types taken: 1 as written, 1 in the other order
+c5pp (rs, ns) xs, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (case (rs, ns) of (x, y) \<Rightarrow> (x, map real y)) xs   [rs :: real list, ns :: nat list, xs :: real list, x :: real list, y :: nat list]
+  first-use types taken: 1 as written, 1 in the other order
+c5pp (fi, fr) g, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (case (fi, \<lambda>x. fr (real x)) of (x, xa) \<Rightarrow> (\<lambda>xa. real_of_int (x xa), xa)) g   [fi :: nat \<Rightarrow> int, fr :: real \<Rightarrow> real, g :: nat \<Rightarrow> real, x :: nat \<Rightarrow> int, x :: nat, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c5pp (fr, fi) g, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (case (\<lambda>x. fr (real x), fi) of (x, y) \<Rightarrow> (x, \<lambda>x. real_of_int (y x))) g   [fr :: real \<Rightarrow> real, fi :: nat \<Rightarrow> int, g :: nat \<Rightarrow> real, x :: nat \<Rightarrow> real, y :: nat \<Rightarrow> int, x :: nat, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c5pp (on_int, on_real) g, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (on_int, \<lambda>x. on_real (real_of_int x)) g   [on_int :: int \<Rightarrow> bool, on_real :: real \<Rightarrow> bool, g :: int \<Rightarrow> bool, x :: int]
+  first-use types taken: 1 as written, 1 in the other order
+c5pp (on_real, on_int) g, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (\<lambda>x. on_real (real_of_int x), on_int) g   [on_real :: real \<Rightarrow> bool, on_int :: int \<Rightarrow> bool, g :: int \<Rightarrow> bool, x :: int]
+  first-use types taken: 1 as written, 1 in the other order
+c5pp ([x], ns) rs, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (case ([x], ns) of (x, y) \<Rightarrow> (x, map real y)) rs   [x :: real, ns :: nat list, rs :: real list, x :: real list, y :: nat list]
+  first-use types taken: 1 as written, 1 in the other order
+c5pp (ns, [x]) rs, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (case (ns, [x]) of (x, xa) \<Rightarrow> (map real x, xa)) rs   [ns :: nat list, x :: real, rs :: real list, x :: nat list]
+  first-use types taken: 1 as written, 1 in the other order

@@ -1,0 +1,36 @@
+S = {x, e, r}
+  stock: S = {x, ereal_of_enat e, ereal r}   [S :: ereal set, x :: ereal, e :: enat, r :: real]
+  new:   S = {x, ereal_of_enat e, ereal r}   [S :: ereal set, x :: ereal, e :: enat, r :: real]
+S = {x, r, e}
+  stock: S = {x, ereal r, ereal_of_enat e}   [S :: ereal set, x :: ereal, r :: real, e :: enat]
+  new:   S = {x, ereal r, ereal_of_enat e}   [S :: ereal set, x :: ereal, r :: real, e :: enat]
+S = {e, x, r}
+  stock: S = {ereal_of_enat e, x, ereal r}   [S :: ereal set, e :: enat, x :: ereal, r :: real]
+  new:   S = {ereal_of_enat e, x, ereal r}   [S :: ereal set, e :: enat, x :: ereal, r :: real]
+S = {x, cc, er}
+  stock: ERROR Type unification failed: Clash of types "ereal" and "complex"
+  new:   ERROR Type unification failed: no coercion from "complex" to "ereal"
+S = {x, er, cc}
+  stock: ERROR Type unification failed: Clash of types "complex" and "ereal"
+  new:   ERROR Type unification failed: no coercion from "ereal" to "complex"
+xs = [x, e, r]
+  stock: xs = x # ereal_of_enat e # map ereal [r]   [xs :: ereal list, x :: ereal, e :: enat, r :: real]
+  new:   xs = x # ereal_of_enat e # map ereal [r]   [xs :: ereal list, x :: ereal, e :: enat, r :: real]
+xs = [x, r, e]
+  stock: xs = x # ereal r # map ereal_of_enat [e]   [xs :: ereal list, x :: ereal, r :: real, e :: enat]
+  new:   xs = x # ereal r # map ereal_of_enat [e]   [xs :: ereal list, x :: ereal, r :: real, e :: enat]
+S = {x, e, r}, in the other order (P4 not asserted: first use took a type)
+  new:   {ereal r, ereal_of_enat e, x} = S   [r :: real, e :: enat, x :: ereal, S :: ereal set]
+  first-use types taken: 2 as written, 2 in the other order
+S = {x, r, e}, in the other order (P4 not asserted: first use took a type)
+  new:   {ereal_of_enat e, ereal r, x} = S   [e :: enat, r :: real, x :: ereal, S :: ereal set]
+  first-use types taken: 2 as written, 2 in the other order
+S = {e, x, r}, in the other order (P4 not asserted: first use took a type)
+  new:   {ereal r, x, ereal_of_enat e} = S   [r :: real, x :: ereal, e :: enat, S :: ereal set]
+  first-use types taken: 2 as written, 2 in the other order
+xs = [x, e, r], in the other order (P4 not asserted: first use took a type)
+  new:   x # ereal_of_enat e # map ereal [r] = xs   [x :: ereal, e :: enat, r :: real, xs :: ereal list]
+  first-use types taken: 2 as written, 2 in the other order
+xs = [x, r, e], in the other order (P4 not asserted: first use took a type)
+  new:   x # ereal r # map ereal_of_enat [e] = xs   [x :: ereal, r :: real, e :: enat, xs :: ereal list]
+  first-use types taken: 2 as written, 2 in the other order

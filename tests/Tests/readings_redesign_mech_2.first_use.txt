@@ -1,0 +1,246 @@
+c5pp (n0, x + 1) r
+  stock: c5pp (case (n0, x + 1) of (x, y) \<Rightarrow> (real x, y)) r   [n0 :: nat, x :: real, r :: real, x :: nat, y :: real]
+  new:   c5pp (case (n0, x + 1) of (x, xa) \<Rightarrow> (real x, xa)) r   [n0 :: nat, x :: real, r :: real, x :: nat]
+c5pp (x + 1, n0) r
+  stock: c5pp (case (x + 1, n0) of (x, y) \<Rightarrow> (x, real y)) r   [x :: real, n0 :: nat, r :: real, x :: real, y :: nat]
+  new:   c5pp (case (x + 1, n0) of (x, y) \<Rightarrow> (x, real y)) r   [x :: real, n0 :: nat, r :: real, x :: real, y :: nat]
+c5pp (ns, [x + 1]) rs
+  stock: c5pp (case (ns, [x + 1]) of (x, y) \<Rightarrow> (map real x, y)) rs   [ns :: nat list, x :: real, rs :: real list, x :: nat list, y :: real list]
+  new:   c5pp (case (ns, [x + 1]) of (x, xa) \<Rightarrow> (map real x, xa)) rs   [ns :: nat list, x :: real, rs :: real list, x :: nat list]
+c5pp ([x + 1], ns) rs
+  stock: c5pp (case ([x + 1], ns) of (x, y) \<Rightarrow> (x, map real y)) rs   [x :: real, ns :: nat list, rs :: real list, x :: real list, y :: nat list]
+  new:   c5pp (case ([x + 1], ns) of (x, y) \<Rightarrow> (x, map real y)) rs   [x :: real, ns :: nat list, rs :: real list, x :: real list, y :: nat list]
+c5pp (on_real, (=) y) c3fn
+  stock: c5pp (case (on_real, (=) y) of (x, y) \<Rightarrow> (\<lambda>xa. x (real xa), y)) c3fn   [y :: nat, x :: real \<Rightarrow> bool, y :: nat \<Rightarrow> bool, x :: nat]
+  new:   c5pp (\<lambda>x. on_real (real x), (=) y) c3fn   [y :: nat, x :: nat]
+c5pp ((=) y, on_real) c3fn
+  stock: c5pp (case ((=) y, on_real) of (x, y) \<Rightarrow> (x, \<lambda>x. y (real x))) c3fn   [y :: nat, x :: nat \<Rightarrow> bool, y :: real \<Rightarrow> bool, x :: nat]
+  new:   c5pp ((=) y, \<lambda>x. on_real (real x)) c3fn   [y :: nat, x :: nat]
+c7 (rel2 x) on_int
+  stock: c7 (\<lambda>xa. rel2 x (real_of_int xa)) on_int   [x :: int, x :: int]
+  new:   c7 (\<lambda>xa. rel2 x (real_of_int xa)) on_int   [x :: int, x :: int]
+c5pp ((r, n0), (y, y)) z
+  stock: c5pp ((r, n0), real y, y) z   [r :: real, n0 :: nat, y :: nat, z :: real \<times> nat]
+  new:   c5pp (case ((r, n0), y, y) of (x, xa) \<Rightarrow> (case x of (x, y) \<Rightarrow> (x, real y), xa)) z   [r :: real, n0 :: nat, y :: real, z :: real \<times> real, x :: real \<times> nat, x :: real, y :: nat]
+c5pp ((y, y), (r, n0)) z
+  stock: c5pp ((real y, y), r, n0) z   [y :: nat, r :: real, n0 :: nat, z :: real \<times> nat]
+  new:   c5pp (case ((y, y), r, n0) of (x, y) \<Rightarrow> (x, case y of (x, y) \<Rightarrow> (x, real y))) z   [y :: real, r :: real, n0 :: nat, z :: real \<times> real, x :: real \<times> real, y :: real \<times> nat, x :: real, y :: nat]
+c5pp ((x, n0), (y, y)) (r, m0)
+  stock: c5pp ((x, n0), real y, y) (r, m0)   [x :: real, n0 :: nat, y :: nat, r :: real, m0 :: nat]
+  new:   c5pp (case ((x, n0), y, y) of (x, xa) \<Rightarrow> (case x of (x, y) \<Rightarrow> (x, real y), xa)) (case (r, m0) of (x, y) \<Rightarrow> (x, real y))   [x :: real, n0 :: nat, y :: real, r :: real, m0 :: nat, x :: real \<times> nat, x :: real, y :: nat, x :: real, y :: nat]
+c5pp ((y, y), (x, n0)) (r, m0)
+  stock: c5pp ((real y, y), x, n0) (r, m0)   [y :: nat, x :: real, n0 :: nat, r :: real, m0 :: nat]
+  new:   c5pp (case ((y, y), x, n0) of (x, y) \<Rightarrow> (x, case y of (x, y) \<Rightarrow> (x, real y))) (case (r, m0) of (x, y) \<Rightarrow> (x, real y))   [y :: real, x :: real, n0 :: nat, r :: real, m0 :: nat, x :: real \<times> real, y :: real \<times> nat, x :: real, y :: nat, x :: real, y :: nat]
+c13 (y, y, n0, m0) r
+  stock: c13 (case (real y, y, n0, m0) of (x, y) \<Rightarrow> (x, case y of (x, y) \<Rightarrow> (x, case y of (x, y) \<Rightarrow> (real x, y)))) r   [y :: nat, n0 :: nat, m0 :: nat, r :: real, x :: real, y :: nat \<times> nat \<times> nat, x :: nat, y :: nat \<times> nat, x :: nat, y :: nat]
+  new:   c13 (case (y, y, n0, m0) of (x, y) \<Rightarrow> (x, case y of (x, y) \<Rightarrow> (x, case y of (x, y) \<Rightarrow> (real x, real y)))) r   [y :: real, n0 :: nat, m0 :: nat, r :: real, x :: real, y :: real \<times> nat \<times> nat, x :: real, y :: nat \<times> nat, x :: nat, y :: nat]
+c13 (n0, m0, y, y) r
+  stock: c13 (case (n0, m0, real y, y) of (x, y) \<Rightarrow> (real x, y)) r   [n0 :: nat, m0 :: nat, y :: nat, r :: real, x :: nat, y :: nat \<times> real \<times> nat]
+  new:   c13 (case (n0, m0, y, y) of (x, y) \<Rightarrow> (real x, case y of (x, xa) \<Rightarrow> (real x, xa))) r   [n0 :: nat, m0 :: nat, y :: real, r :: real, x :: nat, y :: nat \<times> real \<times> real, x :: nat]
+c10 (n0, (=) x, x) r
+  stock: c10 (case (n0, (=) x, x) of (x, y) \<Rightarrow> (real x, y)) r   [n0 :: nat, x :: real, r :: real, x :: nat, y :: (real \<Rightarrow> bool) \<times> real]
+  new:   c10 (case (n0, (=) x, x) of (x, xa) \<Rightarrow> (real x, xa)) r   [n0 :: nat, x :: real, r :: real, x :: nat]
+c10 (x, (=) x, n0) r
+  stock: c10 (case (x, (=) x, n0) of (x, y) \<Rightarrow> (x, case y of (x, y) \<Rightarrow> (x, real y))) r   [x :: real, n0 :: nat, r :: real, x :: real, y :: (real \<Rightarrow> bool) \<times> nat, x :: real \<Rightarrow> bool, y :: nat]
+  new:   c10 (case (x, (=) x, n0) of (x, y) \<Rightarrow> (x, case y of (x, y) \<Rightarrow> (x, real y))) r   [x :: real, n0 :: nat, r :: real, x :: real, y :: (real \<Rightarrow> bool) \<times> nat, x :: real \<Rightarrow> bool, y :: nat]
+(r, x) = (x, n0)
+  stock: (r, x) = (real x, n0)   [r :: real, x :: nat, n0 :: nat]
+  new:   (r, x) = (case (x, n0) of (x, y) \<Rightarrow> (x, real y))   [r :: real, x :: real, n0 :: nat, x :: real, y :: nat]
+(x, r) = (n0, x)
+  stock: (x, r) = (n0, real x)   [x :: nat, r :: real, n0 :: nat]
+  new:   (x, r) = (case (n0, x) of (x, xa) \<Rightarrow> (real x, xa))   [x :: real, r :: real, n0 :: nat, x :: nat]
+c6ab x (n0, x) r
+  stock: c6ab x (case (n0, x) of (x, y) \<Rightarrow> (real x, y)) r   [x :: real, n0 :: nat, r :: real, x :: nat, y :: real]
+  new:   c6ab x (case (n0, x) of (x, xa) \<Rightarrow> (real x, xa)) r   [x :: real, n0 :: nat, r :: real, x :: nat]
+c6ba x (x, n0) r
+  stock: c6ba x (case (x, n0) of (x, y) \<Rightarrow> (x, real y)) r   [x :: real, n0 :: nat, r :: real, x :: real, y :: nat]
+  new:   c6ba x (case (x, n0) of (x, y) \<Rightarrow> (x, real y)) r   [x :: real, n0 :: nat, r :: real, x :: real, y :: nat]
+x mod 2 = 0 \<and> c6ba x (x, n0) i0
+  stock: x mod 2 = 0 \<and> c6ba x (case (x, n0) of (x, y) \<Rightarrow> (x, int y)) i0   [x :: int, n0 :: nat, i0 :: int, x :: int, y :: nat]
+  new:   x mod 2 = 0 \<and> c6ba x (case (x, n0) of (x, y) \<Rightarrow> (x, int y)) i0   [x :: int, n0 :: nat, i0 :: int, x :: int, y :: nat]
+x mod 2 = 0 \<and> c6ab x (n0, x) i0
+  stock: x mod 2 = 0 \<and> c6ab x (case (n0, x) of (x, y) \<Rightarrow> (int x, y)) i0   [x :: int, n0 :: nat, i0 :: int, x :: nat, y :: int]
+  new:   x mod 2 = 0 \<and> c6ab x (case (n0, x) of (x, xa) \<Rightarrow> (int x, xa)) i0   [x :: int, n0 :: nat, i0 :: int, x :: nat]
+c6ar x (x, x) c
+  stock: c6ar (complex_of_real x) (complex_of_real x, x) c   [x :: real, c :: complex]
+  new:   c6ar (complex_of_real x) (case (x, x) of (x, xa) \<Rightarrow> (complex_of_real x, xa)) c   [x :: real, c :: complex, x :: real]
+c6ar x (n0, x) c
+  stock: c6ar (complex_of_real x) (case (n0, x) of (x, y) \<Rightarrow> (complex_of_nat x, y)) c   [x :: real, n0 :: nat, c :: complex, x :: nat, y :: real]
+  new:   c6ar (complex_of_real x) (case (n0, x) of (x, xa) \<Rightarrow> (complex_of_nat x, xa)) c   [x :: real, n0 :: nat, c :: complex, x :: nat]
+c6ra x (x, n0) c
+  stock: c6ra (complex_of_real x) (case (x, n0) of (x, y) \<Rightarrow> (x, complex_of_nat y)) c   [x :: real, n0 :: nat, c :: complex, x :: real, y :: nat]
+  new:   c6ra (complex_of_real x) (case (x, n0) of (x, y) \<Rightarrow> (x, complex_of_nat y)) c   [x :: real, n0 :: nat, c :: complex, x :: real, y :: nat]
+{(n0, x), (x, y)} = {(r, m0)}
+  stock: {case (n0, x) of (x, y) \<Rightarrow> (real x, y), (real x, y)} = {(r, m0)}   [n0 :: nat, x :: nat, y :: nat, r :: real, m0 :: nat, x :: nat, y :: nat]
+  new:   {case (n0, x) of (x, xa) \<Rightarrow> (real x, xa), (x, y)} = {case (r, m0) of (x, y) \<Rightarrow> (x, real y)}   [n0 :: nat, x :: real, y :: real, r :: real, m0 :: nat, x :: nat, x :: real, y :: nat]
+{(x, n0), (y, x)} = {(m0, r)}
+  stock: {case (x, n0) of (x, y) \<Rightarrow> (x, real y), (y, real x)} = {(m0, r)}   [x :: nat, n0 :: nat, y :: nat, m0 :: nat, r :: real, x :: nat, y :: nat]
+  new:   {case (x, n0) of (x, y) \<Rightarrow> (x, real y), (y, x)} = {case (m0, r) of (x, xa) \<Rightarrow> (real x, xa)}   [x :: real, n0 :: nat, y :: real, m0 :: nat, r :: real, x :: real, y :: nat, x :: nat]
+{(n0, x)} \<union> {(y, y)} = {(r, m0)}
+  stock: {case (n0, x) of (x, y) \<Rightarrow> (real x, y)} \<union> {(real y, y)} = {(r, m0)}   [n0 :: nat, x :: nat, y :: nat, r :: real, m0 :: nat, x :: nat, y :: nat]
+  new:   {case (n0, x) of (x, xa) \<Rightarrow> (real x, xa)} \<union> {(y, y)} = {case (r, m0) of (x, y) \<Rightarrow> (x, real y)}   [n0 :: nat, x :: real, y :: real, r :: real, m0 :: nat, x :: nat, x :: real, y :: nat]
+{(y, y)} \<union> {(n0, x)} = {(r, m0)}
+  stock: {(real y, y)} \<union> {case (n0, x) of (x, y) \<Rightarrow> (real x, y)} = {(r, m0)}   [y :: nat, n0 :: nat, x :: nat, r :: real, m0 :: nat, x :: nat, y :: nat]
+  new:   {(y, y)} \<union> {case (n0, x) of (x, xa) \<Rightarrow> (real x, xa)} = {case (r, m0) of (x, y) \<Rightarrow> (x, real y)}   [y :: real, n0 :: nat, x :: real, r :: real, m0 :: nat, x :: nat, x :: real, y :: nat]
+{(x, n0)} \<union> Id = {(m0, r)}
+  stock: {case (x, n0) of (x, y) \<Rightarrow> (x, real y)}\<^sup>= = {case (m0, r) of (x, y) \<Rightarrow> (real x, y)}   [x :: real, n0 :: nat, m0 :: nat, r :: real, x :: real, y :: nat, x :: nat, y :: real]
+  new:   {case (x, n0) of (x, y) \<Rightarrow> (x, real y)}\<^sup>= = {case (m0, r) of (x, xa) \<Rightarrow> (real x, xa)}   [x :: real, n0 :: nat, m0 :: nat, r :: real, x :: real, y :: nat, x :: nat]
+Id \<union> {(x, n0)} = {(m0, r)}
+  stock: Id \<union> {case (x, n0) of (x, y) \<Rightarrow> (x, real y)} = {case (m0, r) of (x, y) \<Rightarrow> (real x, y)}   [x :: real, n0 :: nat, m0 :: nat, r :: real, x :: real, y :: nat, x :: nat, y :: real]
+  new:   Id \<union> {case (x, n0) of (x, y) \<Rightarrow> (x, real y)} = {case (m0, r) of (x, xa) \<Rightarrow> (real x, xa)}   [x :: real, n0 :: nat, m0 :: nat, r :: real, x :: real, y :: nat, x :: nat]
+{(x, n0), (u, z)} O {(r, y)}
+  stock: {case (x, n0) of (x, y) \<Rightarrow> (x, real y), (u, z)} O {(r, y)}   [x :: 'a, n0 :: nat, u :: 'a, z :: real, r :: real, y :: 'b, x :: 'a, y :: nat]
+  new:   {case (x, n0) of (x, y) \<Rightarrow> (x, real y), (u, z)} O {(r, y)}   [x :: 'a, n0 :: nat, u :: 'a, z :: real, r :: real, y :: 'b, x :: 'a, y :: nat]
+{(y, r)} O {(n0, x), (z, u)}
+  stock: {(y, r)} O {case (n0, x) of (x, y) \<Rightarrow> (real x, y), (z, u)}   [y :: 'a, r :: real, n0 :: nat, x :: 'b, z :: real, u :: 'b, x :: nat, y :: 'b]
+  new:   {(y, r)} O {case (n0, x) of (x, xa) \<Rightarrow> (real x, xa), (z, u)}   [y :: 'a, r :: real, n0 :: nat, x :: 'b, z :: real, u :: 'b, x :: nat]
+x mod 2 = 0 \<and> r = x \<and> i0 = x \<and> x \<le> n0
+  stock: x mod 2 = 0 \<and> r = real x \<and> i0 = int x \<and> x \<le> n0   [x :: nat, r :: real, i0 :: int, n0 :: nat]
+  new:   x mod 2 = 0 \<and> r = real x \<and> i0 = int x \<and> x \<le> n0   [x :: nat, r :: real, i0 :: int, n0 :: nat]
+x mod 2 = 0 \<and> x = r \<and> i0 = x \<and> x \<le> n0
+  stock: x mod 2 = 0 \<and> real x = r \<and> i0 = int x \<and> x \<le> n0   [x :: nat, r :: real, i0 :: int, n0 :: nat]
+  new:   x mod 2 = 0 \<and> real x = r \<and> i0 = int x \<and> x \<le> n0   [x :: nat, r :: real, i0 :: int, n0 :: nat]
+even x \<and> z = r + x \<and> i0 = x \<and> x \<le> n0
+  stock: even x \<and> z = r + real x \<and> i0 = int x \<and> x \<le> n0   [x :: nat, z :: real, r :: real, i0 :: int, n0 :: nat]
+  new:   even x \<and> z = r + real x \<and> i0 = int x \<and> x \<le> n0   [x :: nat, z :: real, r :: real, i0 :: int, n0 :: nat]
+even x \<and> z = x + r \<and> i0 = x \<and> x \<le> n0
+  stock: even x \<and> z = real x + r \<and> i0 = int x \<and> x \<le> n0   [x :: nat, z :: real, r :: real, i0 :: int, n0 :: nat]
+  new:   even x \<and> z = real x + r \<and> i0 = int x \<and> x \<le> n0   [x :: nat, z :: real, r :: real, i0 :: int, n0 :: nat]
+even y \<and> c6aa n0 (m0, y + r)
+  stock: even y \<and> c6aa (real n0) (case (m0, real_of_int y + r) of (x, y) \<Rightarrow> (real x, y))   [y :: int, n0 :: nat, m0 :: nat, r :: real, x :: nat, y :: real]
+  new:   even y \<and> c6aa (real n0) (case (m0, real_of_int y + r) of (x, xa) \<Rightarrow> (real x, xa))   [y :: int, n0 :: nat, m0 :: nat, r :: real, x :: nat]
+even y \<and> c6aa n0 (y + r, m0)
+  stock: even y \<and> c6aa (real n0) (case (real_of_int y + r, m0) of (x, y) \<Rightarrow> (x, real y))   [y :: int, n0 :: nat, r :: real, m0 :: nat, x :: real, y :: nat]
+  new:   even y \<and> c6aa (real n0) (case (real_of_int y + r, m0) of (x, y) \<Rightarrow> (x, real y))   [y :: int, n0 :: nat, r :: real, m0 :: nat, x :: real, y :: nat]
+c6aa nb (xs, rs)
+  stock: ERROR Type unification failed: Clash of types "_ list" and "_ box"
+  new:   c6aa (map real (box2list nb)) (xs, rs)   [nb :: nat box, xs :: real list, rs :: real list]
+c6aa nb (rs, xs)
+  stock: ERROR Type unification failed: Clash of types "_ list" and "_ box"
+  new:   c6aa (map real (box2list nb)) (rs, xs)   [nb :: nat box, rs :: real list, xs :: real list]
+c6sz nb (xs, rs)
+  stock: ERROR Type unification failed: No type arity box :: size
+  new:   c6sz (map real (box2list nb)) (xs, rs)   [nb :: nat box, xs :: real list, rs :: real list]
+c5pp (n0, x + 1) r, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (case (n0, x + 1) of (x, xa) \<Rightarrow> (real x, xa)) r   [n0 :: nat, x :: real, r :: real, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c5pp (x + 1, n0) r, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (case (x + 1, n0) of (x, y) \<Rightarrow> (x, real y)) r   [x :: real, n0 :: nat, r :: real, x :: real, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c5pp (ns, [x + 1]) rs, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (case (ns, [x + 1]) of (x, xa) \<Rightarrow> (map real x, xa)) rs   [ns :: nat list, x :: real, rs :: real list, x :: nat list]
+  first-use types taken: 1 as written, 1 in the other order
+c5pp ([x + 1], ns) rs, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (case ([x + 1], ns) of (x, y) \<Rightarrow> (x, map real y)) rs   [x :: real, ns :: nat list, rs :: real list, x :: real list, y :: nat list]
+  first-use types taken: 1 as written, 1 in the other order
+c5pp (on_real, (=) y) c3fn, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (\<lambda>x. on_real (real x), (=) y) c3fn   [y :: nat, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c5pp ((=) y, on_real) c3fn, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp ((=) y, \<lambda>x. on_real (real x)) c3fn   [y :: nat, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c7 (rel2 x) on_int, in the other order (P4 not asserted: first use took a type)
+  new:   c7 (\<lambda>xa. rel2 x (real_of_int xa)) on_int   [x :: int, x :: int]
+  first-use types taken: 1 as written, 1 in the other order
+c5pp ((r, n0), (y, y)) z, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (case ((r, n0), y, y) of (x, xa) \<Rightarrow> (case x of (x, y) \<Rightarrow> (x, real y), xa)) z   [r :: real, n0 :: nat, y :: real, z :: real \<times> real, x :: real \<times> nat, x :: real, y :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+c5pp ((y, y), (r, n0)) z, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (case ((y, y), r, n0) of (x, y) \<Rightarrow> (x, case y of (x, y) \<Rightarrow> (x, real y))) z   [y :: real, r :: real, n0 :: nat, z :: real \<times> real, x :: real \<times> real, y :: real \<times> nat, x :: real, y :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+c5pp ((x, n0), (y, y)) (r, m0), in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (case ((x, n0), y, y) of (x, xa) \<Rightarrow> (case x of (x, y) \<Rightarrow> (x, real y), xa)) (case (r, m0) of (x, y) \<Rightarrow> (x, real y))   [x :: real, n0 :: nat, y :: real, r :: real, m0 :: nat, x :: real \<times> nat, x :: real, y :: nat, x :: real, y :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+c5pp ((y, y), (x, n0)) (r, m0), in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (case ((y, y), x, n0) of (x, y) \<Rightarrow> (x, case y of (x, y) \<Rightarrow> (x, real y))) (case (r, m0) of (x, y) \<Rightarrow> (x, real y))   [y :: real, x :: real, n0 :: nat, r :: real, m0 :: nat, x :: real \<times> real, y :: real \<times> nat, x :: real, y :: nat, x :: real, y :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+c13 (y, y, n0, m0) r, in the other order (P4 not asserted: first use took a type)
+  new:   c13 (case (y, y, n0, m0) of (x, y) \<Rightarrow> (x, case y of (x, y) \<Rightarrow> (x, case y of (x, y) \<Rightarrow> (real x, real y)))) r   [y :: real, n0 :: nat, m0 :: nat, r :: real, x :: real, y :: real \<times> nat \<times> nat, x :: real, y :: nat \<times> nat, x :: nat, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c13 (n0, m0, y, y) r, in the other order (P4 not asserted: first use took a type)
+  new:   c13 (case (n0, m0, y, y) of (x, y) \<Rightarrow> (real x, case y of (x, xa) \<Rightarrow> (real x, xa))) r   [n0 :: nat, m0 :: nat, y :: real, r :: real, x :: nat, y :: nat \<times> real \<times> real, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c10 (n0, (=) x, x) r, in the other order (P4 not asserted: first use took a type)
+  new:   c10 (case (n0, (=) x, x) of (x, xa) \<Rightarrow> (real x, xa)) r   [n0 :: nat, x :: real, r :: real, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c10 (x, (=) x, n0) r, in the other order (P4 not asserted: first use took a type)
+  new:   c10 (case (x, (=) x, n0) of (x, y) \<Rightarrow> (x, case y of (x, y) \<Rightarrow> (x, real y))) r   [x :: real, n0 :: nat, r :: real, x :: real, y :: (real \<Rightarrow> bool) \<times> nat, x :: real \<Rightarrow> bool, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+(r, x) = (x, n0), in the other order (P4 not asserted: first use took a type)
+  new:   (case (x, n0) of (x, y) \<Rightarrow> (x, real y)) = (r, x)   [x :: real, n0 :: nat, r :: real, x :: real, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+(x, r) = (n0, x), in the other order (P4 not asserted: first use took a type)
+  new:   (case (n0, x) of (x, xa) \<Rightarrow> (real x, xa)) = (x, r)   [n0 :: nat, x :: real, r :: real, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c6ab x (n0, x) r, in the other order (P4 not asserted: first use took a type)
+  new:   c6ab x (case (n0, x) of (x, xa) \<Rightarrow> (real x, xa)) r   [x :: real, n0 :: nat, r :: real, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c6ba x (x, n0) r, in the other order (P4 not asserted: first use took a type)
+  new:   c6ba x (case (x, n0) of (x, y) \<Rightarrow> (x, real y)) r   [x :: real, n0 :: nat, r :: real, x :: real, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+x mod 2 = 0 \<and> c6ba x (x, n0) i0, in the other order (P4 not asserted: first use took a type)
+  new:   c6ba x (case (x, n0) of (x, y) \<Rightarrow> (x, int y)) i0 \<and> 0 = x mod 2   [x :: int, n0 :: nat, i0 :: int, x :: int, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+x mod 2 = 0 \<and> c6ab x (n0, x) i0, in the other order (P4 not asserted: first use took a type)
+  new:   c6ab x (case (n0, x) of (x, xa) \<Rightarrow> (int x, xa)) i0 \<and> 0 = x mod 2   [x :: int, n0 :: nat, i0 :: int, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c6ar x (x, x) c, in the other order (P4 not asserted: first use took a type)
+  new:   c6ar (complex_of_real x) (case (x, x) of (x, xa) \<Rightarrow> (complex_of_real x, xa)) c   [x :: real, c :: complex, x :: real]
+  first-use types taken: 1 as written, 1 in the other order
+c6ar x (n0, x) c, in the other order (P4 not asserted: first use took a type)
+  new:   c6ar (complex_of_real x) (case (n0, x) of (x, xa) \<Rightarrow> (complex_of_nat x, xa)) c   [x :: real, n0 :: nat, c :: complex, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c6ra x (x, n0) c, in the other order (P4 not asserted: first use took a type)
+  new:   c6ra (complex_of_real x) (case (x, n0) of (x, y) \<Rightarrow> (x, complex_of_nat y)) c   [x :: real, n0 :: nat, c :: complex, x :: real, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+{(n0, x), (x, y)} = {(r, m0)}, in the other order (P4 not asserted: first use took a type)
+  new:   {case (r, m0) of (x, y) \<Rightarrow> (x, real y)} = {(x, y), case (n0, x) of (x, xa) \<Rightarrow> (real x, xa)}   [r :: real, m0 :: nat, x :: real, y :: real, n0 :: nat, x :: real, y :: nat, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+{(x, n0), (y, x)} = {(m0, r)}, in the other order (P4 not asserted: first use took a type)
+  new:   {case (m0, r) of (x, xa) \<Rightarrow> (real x, xa)} = {(y, x), case (x, n0) of (x, y) \<Rightarrow> (x, real y)}   [m0 :: nat, r :: real, y :: real, x :: real, n0 :: nat, x :: nat, x :: real, y :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+{(n0, x)} \<union> {(y, y)} = {(r, m0)}, in the other order (P4 not asserted: first use took a type)
+  new:   {case (r, m0) of (x, y) \<Rightarrow> (x, real y)} = {case (n0, x) of (x, xa) \<Rightarrow> (real x, xa)} \<union> {(y, y)}   [r :: real, m0 :: nat, n0 :: nat, x :: real, y :: real, x :: real, y :: nat, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+{(y, y)} \<union> {(n0, x)} = {(r, m0)}, in the other order (P4 not asserted: first use took a type)
+  new:   {case (r, m0) of (x, y) \<Rightarrow> (x, real y)} = {(y, y)} \<union> {case (n0, x) of (x, xa) \<Rightarrow> (real x, xa)}   [r :: real, m0 :: nat, y :: real, n0 :: nat, x :: real, x :: real, y :: nat, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+{(x, n0)} \<union> Id = {(m0, r)}, in the other order (P4 not asserted: first use took a type)
+  new:   {case (m0, r) of (x, xa) \<Rightarrow> (real x, xa)} = {case (x, n0) of (x, y) \<Rightarrow> (x, real y)}\<^sup>=   [m0 :: nat, r :: real, x :: real, n0 :: nat, x :: nat, x :: real, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+Id \<union> {(x, n0)} = {(m0, r)}, in the other order (P4 not asserted: first use took a type)
+  new:   {case (m0, r) of (x, xa) \<Rightarrow> (real x, xa)} = Id \<union> {case (x, n0) of (x, y) \<Rightarrow> (x, real y)}   [m0 :: nat, r :: real, x :: real, n0 :: nat, x :: nat, x :: real, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+{(x, n0), (u, z)} O {(r, y)}, in the other order (P4 not asserted: first use took a type)
+  new:   {(u, z), case (x, n0) of (x, y) \<Rightarrow> (x, real y)} O {(r, y)}   [u :: 'a, z :: real, x :: 'a, n0 :: nat, r :: real, y :: 'b, x :: 'a, y :: nat]
+  first-use types taken: 4 as written, 4 in the other order
+{(y, r)} O {(n0, x), (z, u)}, in the other order (P4 not asserted: first use took a type)
+  new:   {(y, r)} O {(z, u), case (n0, x) of (x, xa) \<Rightarrow> (real x, xa)}   [y :: 'a, r :: real, z :: real, u :: 'b, n0 :: nat, x :: 'b, x :: nat]
+  first-use types taken: 4 as written, 4 in the other order
+x mod 2 = 0 \<and> r = x \<and> i0 = x \<and> x \<le> n0, in the other order (P4 not asserted: first use took a type)
+  new:   ((x \<le> n0 \<and> int x = i0) \<and> real x = r) \<and> 0 = x mod 2   [x :: nat, n0 :: nat, i0 :: int, r :: real]
+  first-use types taken: 1 as written, 1 in the other order
+x mod 2 = 0 \<and> x = r \<and> i0 = x \<and> x \<le> n0, in the other order (P4 not asserted: first use took a type)
+  new:   ((x \<le> n0 \<and> int x = i0) \<and> r = real x) \<and> 0 = x mod 2   [x :: nat, n0 :: nat, i0 :: int, r :: real]
+  first-use types taken: 1 as written, 1 in the other order
+even x \<and> z = r + x \<and> i0 = x \<and> x \<le> n0, in the other order (P4 not asserted: first use took a type)
+  new:   ((x \<le> n0 \<and> int x = i0) \<and> r + real x = z) \<and> even x   [x :: nat, n0 :: nat, i0 :: int, r :: real, z :: real]
+  first-use types taken: 2 as written, 2 in the other order
+even x \<and> z = x + r \<and> i0 = x \<and> x \<le> n0, in the other order (P4 not asserted: first use took a type)
+  new:   ((x \<le> n0 \<and> int x = i0) \<and> real x + r = z) \<and> even x   [x :: nat, n0 :: nat, i0 :: int, r :: real, z :: real]
+  first-use types taken: 2 as written, 2 in the other order
+even y \<and> c6aa n0 (m0, y + r), in the other order (P4 not asserted: first use took a type)
+  new:   c6aa (real n0) (case (m0, real_of_int y + r) of (x, xa) \<Rightarrow> (real x, xa)) \<and> even y   [n0 :: nat, m0 :: nat, y :: int, r :: real, x :: nat]
+  first-use types taken: 1 as written, 0 in the other order
+even y \<and> c6aa n0 (y + r, m0), in the other order (P4 not asserted: first use took a type)
+  new:   c6aa (real n0) (case (real_of_int y + r, m0) of (x, y) \<Rightarrow> (x, real y)) \<and> even y   [n0 :: nat, y :: int, r :: real, m0 :: nat, x :: real, y :: nat]
+  first-use types taken: 1 as written, 0 in the other order
+c6aa nb (xs, rs), in the other order (P4 not asserted: first use took a type)
+  new:   c6aa (map real (box2list nb)) (xs, rs)   [nb :: nat box, xs :: real list, rs :: real list]
+  first-use types taken: 1 as written, 1 in the other order
+c6aa nb (rs, xs), in the other order (P4 not asserted: first use took a type)
+  new:   c6aa (map real (box2list nb)) (rs, xs)   [nb :: nat box, rs :: real list, xs :: real list]
+  first-use types taken: 1 as written, 1 in the other order
+c6sz nb (xs, rs), in the other order (P4 not asserted: first use took a type)
+  new:   c6sz (map real (box2list nb)) (xs, rs)   [nb :: nat box, xs :: real list, rs :: real list]
+  first-use types taken: 1 as written, 1 in the other order

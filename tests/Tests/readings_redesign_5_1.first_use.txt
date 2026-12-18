@@ -1,0 +1,63 @@
+c5pp (n0, r) x
+  stock: c5pp (case (n0, r) of (x, y) \<Rightarrow> (real x, y)) x   [n0 :: nat, r :: real, x :: real, x :: nat, y :: real]
+  new:   c5pp (case (n0, r) of (x, xa) \<Rightarrow> (real x, xa)) x   [n0 :: nat, r :: real, x :: real, x :: nat]
+c5pp (r, n0) x
+  stock: c5pp (case (r, n0) of (x, y) \<Rightarrow> (x, real y)) x   [r :: real, n0 :: nat, x :: real, x :: real, y :: nat]
+  new:   c5pp (case (r, n0) of (x, y) \<Rightarrow> (x, real y)) x   [r :: real, n0 :: nat, x :: real, x :: real, y :: nat]
+c5pp (x, n0) r
+  stock: c5pp (case (x, n0) of (x, y) \<Rightarrow> (x, real y)) r   [x :: real, n0 :: nat, r :: real, x :: real, y :: nat]
+  new:   c5pp (case (x, n0) of (x, y) \<Rightarrow> (x, real y)) r   [x :: real, n0 :: nat, r :: real, x :: real, y :: nat]
+c5pp (n0, x) r
+  stock: c5pp (case (n0, x) of (x, y) \<Rightarrow> (real x, y)) r   [n0 :: nat, x :: real, r :: real, x :: nat, y :: real]
+  new:   c5pp (case (n0, x) of (x, xa) \<Rightarrow> (real x, xa)) r   [n0 :: nat, x :: real, r :: real, x :: nat]
+c5pp (n0, r) x \<and> even y \<and> c5pp (y, pi) z
+  stock: c5pp (case (n0, r) of (x, y) \<Rightarrow> (real x, y)) x \<and> even y \<and> c5pp (real_of_int y, pi) z   [n0 :: nat, r :: real, x :: real, y :: int, z :: real, x :: nat, y :: real]
+  new:   c5pp (case (n0, r) of (x, xa) \<Rightarrow> (real x, xa)) x \<and> even y \<and> c5pp (case (y, pi) of (x, xa) \<Rightarrow> (real_of_int x, xa)) z   [n0 :: nat, r :: real, x :: real, y :: int, z :: real, x :: nat, x :: int]
+c5ff c5nr x
+  stock: c5ff (\<lambda>x xa. c5nr x (real xa)) x   [x :: nat, x :: nat, x :: nat]
+  new:   c5ff (\<lambda>x xa. c5nr x (real xa)) x   [x :: nat, x :: nat, x :: nat]
+c5ff c5rn x
+  stock: c5ff (\<lambda>x. c5rn (real x)) x   [x :: nat, x :: nat]
+  new:   c5ff (\<lambda>x. c5rn (real x)) x   [x :: nat, x :: nat]
+(n0, r) \<in> Id
+  stock: (case (n0, r) of (x, y) \<Rightarrow> (real x, y)) \<in> Id   [n0 :: nat, r :: real, x :: nat, y :: real]
+  new:   (case (n0, r) of (x, xa) \<Rightarrow> (real x, xa)) \<in> Id   [n0 :: nat, r :: real, x :: nat]
+(r, n0) \<in> Id
+  stock: (case (r, n0) of (x, y) \<Rightarrow> (x, real y)) \<in> Id   [r :: real, n0 :: nat, x :: real, y :: nat]
+  new:   (case (r, n0) of (x, y) \<Rightarrow> (x, real y)) \<in> Id   [r :: real, n0 :: nat, x :: real, y :: nat]
+(x, n0) \<in> Id \<and> x = y
+  stock: (x, n0) \<in> Id \<and> x = y   [x :: nat, n0 :: nat, y :: nat]
+  new:   (x, n0) \<in> Id \<and> x = y   [x :: nat, n0 :: nat, y :: nat]
+xs = [n0, x, r]
+  stock: xs = [real n0, x, r]   [xs :: real list, n0 :: nat, x :: real, r :: real]
+  new:   xs = [real n0, x, r]   [xs :: real list, n0 :: nat, x :: real, r :: real]
+xs = [r, x, n0]
+  stock: xs = r # map real [x, n0]   [xs :: real list, r :: real, x :: nat, n0 :: nat]
+  new:   xs = r # map real [x, n0]   [xs :: real list, r :: real, x :: nat, n0 :: nat]
+c5pp (n0, r) x, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (case (n0, r) of (x, xa) \<Rightarrow> (real x, xa)) x   [n0 :: nat, r :: real, x :: real, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c5pp (r, n0) x, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (case (r, n0) of (x, y) \<Rightarrow> (x, real y)) x   [r :: real, n0 :: nat, x :: real, x :: real, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c5pp (x, n0) r, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (case (x, n0) of (x, y) \<Rightarrow> (x, real y)) r   [x :: real, n0 :: nat, r :: real, x :: real, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c5pp (n0, x) r, in the other order (P4 not asserted: first use took a type)
+  new:   c5pp (case (n0, x) of (x, xa) \<Rightarrow> (real x, xa)) r   [n0 :: nat, x :: real, r :: real, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c5pp (n0, r) x \<and> even y \<and> c5pp (y, pi) z, in the other order (P4 not asserted: first use took a type)
+  new:   (c5pp (case (y, pi) of (x, xa) \<Rightarrow> (real_of_int x, xa)) z \<and> even y) \<and> c5pp (case (n0, r) of (x, xa) \<Rightarrow> (real x, xa)) x   [y :: int, z :: real, n0 :: nat, r :: real, x :: real, x :: int, x :: nat]
+  first-use types taken: 3 as written, 2 in the other order
+c5ff c5nr x, in the other order (P4 not asserted: first use took a type)
+  new:   c5ff (\<lambda>x xa. c5nr x (real xa)) x   [x :: nat, x :: nat, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c5ff c5rn x, in the other order (P4 not asserted: first use took a type)
+  new:   c5ff (\<lambda>x. c5rn (real x)) x   [x :: nat, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+xs = [n0, x, r], in the other order (P4 not asserted: first use took a type)
+  new:   [real n0, x, r] = xs   [n0 :: nat, x :: real, r :: real, xs :: real list]
+  first-use types taken: 2 as written, 2 in the other order
+xs = [r, x, n0], in the other order (P4 not asserted: first use took a type)
+  new:   r # map real [x, n0] = xs   [r :: real, x :: nat, n0 :: nat, xs :: real list]
+  first-use types taken: 2 as written, 2 in the other order

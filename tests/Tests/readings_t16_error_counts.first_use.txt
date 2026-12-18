@@ -1,0 +1,4 @@
+fc x \<and> fe y \<and> x = y \<and> y = w
+  0 parameters created, 6156 is the limit on created parameters, 1 rounds, 0 rounds among the operators' types, 1 fit trials, 2 parameters visited for condition 3, 2 first-use passes, 50 insertion points read by first-use passes, 3 first-use types tested, 1 first-use types taken
+fc x \<and> fe y \<and> y = w \<and> x = y
+  0 parameters created, 6156 is the limit on created parameters, 1 rounds, 0 rounds among the operators' types, 1 fit trials, 2 parameters visited for condition 3, 2 first-use passes, 50 insertion points read by first-use passes, 3 first-use types tested, 1 first-use types taken

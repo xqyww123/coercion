@@ -1,0 +1,108 @@
+map (\<lambda>x. sqrt (x - 1)) ns
+  stock: map (\<lambda>x. sqrt (x - 1)) (map real ns)   [ns :: nat list, x :: real]
+  new:   map (\<lambda>x. sqrt (real (x - 1))) ns   [ns :: nat list, x :: nat]
+map (\<lambda>x. x + r) ns = zs
+  stock: map (\<lambda>x. x + r) (map real ns) = zs   [r :: real, ns :: nat list, zs :: real list, x :: real]
+  new:   map (\<lambda>x. real x + r) ns = zs   [r :: real, ns :: nat list, zs :: real list, x :: nat]
+zs = map (\<lambda>x. x + r) ns
+  stock: zs = map (\<lambda>x. x + r) (map real ns)   [zs :: real list, r :: real, ns :: nat list, x :: real]
+  new:   zs = map (\<lambda>x. real x + r) ns   [zs :: real list, r :: real, ns :: nat list, x :: nat]
+(\<forall>x\<in>An. sqrt (x - 1) \<ge> 0) \<and> y = n0
+  stock: (\<forall>x\<in>An. 0 \<le> sqrt (real x - 1)) \<and> y = n0   [An :: nat set, y :: nat, n0 :: nat, x :: nat]
+  new:   (\<forall>x\<in>An. 0 \<le> sqrt (real (x - 1))) \<and> y = n0   [An :: nat set, y :: nat, n0 :: nat, x :: nat]
+(\<Sum>x\<in>An. x + r) = z
+  stock: (\<Sum>x\<in>An. real x + r) = z   [r :: real, An :: nat set, z :: real, x :: nat]
+  new:   (\<Sum>x\<in>An. real x + r) = z   [r :: real, An :: nat set, z :: real, x :: nat]
+z = (\<Sum>x\<in>An. x + 1) + r
+  stock: z = real (\<Sum>x\<in>An. x + 1) + r   [z :: real, An :: nat set, r :: real, x :: nat]
+  new:   z = real (\<Sum>x\<in>An. x + 1) + r   [z :: real, An :: nat set, r :: real, x :: nat]
+(let y = n0 in y + r) = z
+  stock: (let x = n0 in real x + r) = z   [n0 :: nat, r :: real, z :: real, x :: nat]
+  new:   (let y = n0 in real y + r) = z   [n0 :: nat, r :: real, z :: real, y :: nat]
+(let y = n0 + r in sqrt y) = z
+  stock: Let (real n0 + r) sqrt = z   [n0 :: nat, r :: real, z :: real, y :: real]
+  new:   Let (real n0 + r) sqrt = z   [n0 :: nat, r :: real, z :: real, y :: real]
+(let y = x in y + n0) = r
+  stock: real (let y = x in y + n0) = r   [x :: nat, n0 :: nat, r :: real, y :: nat]
+  new:   real (let y = x in y + n0) = r   [x :: nat, n0 :: nat, r :: real, y :: nat]
+fold (\<lambda>x s. s + x) ns r = z
+  stock: fold (\<lambda>x s. s + real x) ns r = z   [ns :: nat list, r :: real, z :: real, x :: nat, s :: real]
+  new:   fold (\<lambda>x s. s + real x) ns r = z   [ns :: nat list, r :: real, z :: real, x :: nat, s :: real]
+fold (\<lambda>x s. s + x) ns z = r
+  stock: real (fold (\<lambda>x s. s + x) ns z) = r   [ns :: nat list, z :: nat, r :: real, x :: nat, s :: nat]
+  new:   real (fold (\<lambda>x s. s + x) ns z) = r   [ns :: nat list, z :: nat, r :: real, x :: nat, s :: nat]
+(\<lambda>x. sqrt (x - 1)) n0 = z
+  stock: sqrt (real n0 - 1) = z   [n0 :: nat, z :: real]
+  new:   sqrt (real (n0 - 1)) = z   [n0 :: nat, z :: real]
+(case (n0, r) of (a, b) \<Rightarrow> a + b) = z
+  stock: (case (n0, r) of (a, b) \<Rightarrow> real a + b) = z   [n0 :: nat, r :: real, z :: real, a :: nat, b :: real]
+  new:   (case (n0, r) of (a, b) \<Rightarrow> real a + b) = z   [n0 :: nat, r :: real, z :: real, a :: nat, b :: real]
+(case oo of None \<Rightarrow> x | Some a \<Rightarrow> a + r) = z
+  stock: (case oo of None \<Rightarrow> x | Some a \<Rightarrow> real a + r) = z   [x :: real, r :: real, oo :: nat option, z :: real, a :: nat]
+  new:   (case oo of None \<Rightarrow> x | Some a \<Rightarrow> real a + r) = z   [x :: real, r :: real, oo :: nat option, z :: real, a :: nat]
+(\<lambda>k. x + k) = (\<lambda>k. r + n0)
+  stock: (+) x = (\<lambda>k. r + real n0)   [x :: real, r :: real, n0 :: nat, k :: real, k :: real]
+  new:   (+) x = (\<lambda>k. r + real n0)   [x :: real, r :: real, n0 :: nat, k :: real, k :: real]
+(\<forall>k. x + k = r + n0) \<and> sqrt x = 2
+  stock: (\<forall>k. x + k = r + real n0) \<and> sqrt x = 2   [x :: real, r :: real, n0 :: nat, k :: real]
+  new:   (\<forall>k. x + k = r + real n0) \<and> sqrt x = 2   [x :: real, r :: real, n0 :: nat, k :: real]
+sum (\<lambda>k. x * k) An = r
+  stock: real (sum ((*) x) An) = r   [x :: nat, An :: nat set, r :: real, k :: nat]
+  new:   real (sum ((*) x) An) = r   [x :: nat, An :: nat set, r :: real, k :: nat]
+(\<Sum>k\<in>An. x * k) + x = r
+  stock: real (sum ((*) x) An + x) = r   [x :: nat, An :: nat set, r :: real, k :: nat]
+  new:   real (sum ((*) x) An + x) = r   [x :: nat, An :: nat set, r :: real, k :: nat]
+map (\<lambda>x. sqrt (x - 1)) ns, in the other order (P4 not asserted: first use took a type)
+  new:   map (\<lambda>x. sqrt (real (x - 1))) ns   [ns :: nat list, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+map (\<lambda>x. x + r) ns = zs, in the other order (P4 not asserted: first use took a type)
+  new:   zs = map (\<lambda>x. real x + r) ns   [zs :: real list, r :: real, ns :: nat list, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+zs = map (\<lambda>x. x + r) ns, in the other order (P4 not asserted: first use took a type)
+  new:   map (\<lambda>x. real x + r) ns = zs   [r :: real, ns :: nat list, zs :: real list, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+(\<forall>x\<in>An. sqrt (x - 1) \<ge> 0) \<and> y = n0, in the other order (P4 not asserted: first use took a type)
+  new:   n0 = y \<and> (\<forall>x\<in>An. 0 \<le> sqrt (real (x - 1)))   [n0 :: nat, y :: nat, An :: nat set, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+(\<Sum>x\<in>An. x + r) = z, in the other order (P4 not asserted: first use took a type)
+  new:   z = (\<Sum>x\<in>An. real x + r)   [z :: real, r :: real, An :: nat set, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+z = (\<Sum>x\<in>An. x + 1) + r, in the other order (P4 not asserted: first use took a type)
+  new:   real (\<Sum>x\<in>An. x + 1) + r = z   [An :: nat set, r :: real, z :: real, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+(let y = n0 in y + r) = z, in the other order (P4 not asserted: first use took a type)
+  new:   z = (let y = n0 in real y + r)   [z :: real, n0 :: nat, r :: real, y :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+(let y = n0 + r in sqrt y) = z, in the other order (P4 not asserted: first use took a type)
+  new:   z = Let (real n0 + r) sqrt   [z :: real, n0 :: nat, r :: real, y :: real]
+  first-use types taken: 2 as written, 2 in the other order
+(let y = x in y + n0) = r, in the other order (P4 not asserted: first use took a type)
+  new:   r = real (let y = x in y + n0)   [r :: real, x :: nat, n0 :: nat, y :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+fold (\<lambda>x s. s + x) ns r = z, in the other order (P4 not asserted: first use took a type)
+  new:   z = fold (\<lambda>x s. s + real x) ns r   [z :: real, ns :: nat list, r :: real, x :: nat, s :: real]
+  first-use types taken: 3 as written, 3 in the other order
+fold (\<lambda>x s. s + x) ns z = r, in the other order (P4 not asserted: first use took a type)
+  new:   r = real (fold (\<lambda>x s. s + x) ns z)   [r :: real, ns :: nat list, z :: nat, x :: nat, s :: nat]
+  first-use types taken: 3 as written, 3 in the other order
+(\<lambda>x. sqrt (x - 1)) n0 = z, in the other order (P4 not asserted: first use took a type)
+  new:   z = sqrt (real (n0 - 1))   [z :: real, n0 :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+(case (n0, r) of (a, b) \<Rightarrow> a + b) = z, in the other order (P4 not asserted: first use took a type)
+  new:   z = (case (n0, r) of (a, b) \<Rightarrow> real a + b)   [z :: real, n0 :: nat, r :: real, a :: nat, b :: real]
+  first-use types taken: 3 as written, 3 in the other order
+(case oo of None \<Rightarrow> x | Some a \<Rightarrow> a + r) = z, in the other order (P4 not asserted: first use took a type)
+  new:   z = (case oo of None \<Rightarrow> x | Some a \<Rightarrow> real a + r)   [z :: real, x :: real, r :: real, oo :: nat option, a :: nat]
+  first-use types taken: 3 as written, 3 in the other order
+(\<lambda>k. x + k) = (\<lambda>k. r + n0), in the other order (P4 not asserted: first use took a type)
+  new:   (\<lambda>k. r + real n0) = (+) x   [r :: real, n0 :: nat, x :: real, k :: real, k :: real]
+  first-use types taken: 3 as written, 3 in the other order
+(\<forall>k. x + k = r + n0) \<and> sqrt x = 2, in the other order (P4 not asserted: first use took a type)
+  new:   2 = sqrt x \<and> (\<forall>k. r + real n0 = x + k)   [x :: real, r :: real, n0 :: nat, k :: real]
+  first-use types taken: 2 as written, 2 in the other order
+sum (\<lambda>k. x * k) An = r, in the other order (P4 not asserted: first use took a type)
+  new:   r = real (sum ((*) x) An)   [r :: real, x :: nat, An :: nat set, k :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+(\<Sum>k\<in>An. x * k) + x = r, in the other order (P4 not asserted: first use took a type)
+  new:   r = real (sum ((*) x) An + x)   [r :: real, x :: nat, An :: nat set, k :: nat]
+  first-use types taken: 2 as written, 2 in the other order

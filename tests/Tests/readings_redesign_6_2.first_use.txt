@@ -1,0 +1,36 @@
+c6ff on_real (c3fn, g)
+  stock: c6ff (\<lambda>x. on_real (real x)) (c3fn, g)   [g :: nat \<Rightarrow> bool, x :: nat]
+  new:   c6ff (\<lambda>x. on_real (real x)) (c3fn, g)   [g :: nat \<Rightarrow> bool, x :: nat]
+c6ff on_real (g, c3fn)
+  stock: c6ff (\<lambda>x. on_real (real x)) (g, c3fn)   [g :: nat \<Rightarrow> bool, x :: nat]
+  new:   c6ff (\<lambda>x. on_real (real x)) (g, c3fn)   [g :: nat \<Rightarrow> bool, x :: nat]
+c6fb on_real (g, y) c3fn
+  stock: c6fb (\<lambda>x. on_real (real x)) (g, y) c3fn   [g :: nat \<Rightarrow> bool, y :: 'a, x :: nat]
+  new:   c6fb (\<lambda>x. on_real (real x)) (g, y) c3fn   [g :: nat \<Rightarrow> bool, y :: 'a, x :: nat]
+c6bf on_real (y, g) c3fn
+  stock: c6bf (\<lambda>x. on_real (real x)) (y, g) c3fn   [y :: 'a, g :: nat \<Rightarrow> bool, x :: nat]
+  new:   c6bf (\<lambda>x. on_real (real x)) (y, g) c3fn   [y :: 'a, g :: nat \<Rightarrow> bool, x :: nat]
+c6fb on_real (g, i0) c3fn
+  stock: c6fb (\<lambda>x. on_real (real x)) (g, i0) c3fn   [g :: nat \<Rightarrow> bool, i0 :: int, x :: nat]
+  new:   c6fb (\<lambda>x. on_real (real x)) (g, i0) c3fn   [g :: nat \<Rightarrow> bool, i0 :: int, x :: nat]
+c6fb on_real (g, on_real) c3fn
+  stock: c6fb (\<lambda>x. on_real (real x)) (g, on_real) c3fn   [g :: nat \<Rightarrow> bool, x :: nat]
+  new:   c6fb (\<lambda>x. on_real (real x)) (g, on_real) c3fn   [g :: nat \<Rightarrow> bool, x :: nat]
+c6ff on_real (c3fn, g), in the other order (P4 not asserted: first use took a type)
+  new:   c6ff (\<lambda>x. on_real (real x)) (c3fn, g)   [g :: nat \<Rightarrow> bool, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c6ff on_real (g, c3fn), in the other order (P4 not asserted: first use took a type)
+  new:   c6ff (\<lambda>x. on_real (real x)) (g, c3fn)   [g :: nat \<Rightarrow> bool, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c6fb on_real (g, y) c3fn, in the other order (P4 not asserted: first use took a type)
+  new:   c6fb (\<lambda>x. on_real (real x)) (g, y) c3fn   [g :: nat \<Rightarrow> bool, y :: 'a, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+c6bf on_real (y, g) c3fn, in the other order (P4 not asserted: first use took a type)
+  new:   c6bf (\<lambda>x. on_real (real x)) (y, g) c3fn   [y :: 'a, g :: nat \<Rightarrow> bool, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+c6fb on_real (g, i0) c3fn, in the other order (P4 not asserted: first use took a type)
+  new:   c6fb (\<lambda>x. on_real (real x)) (g, i0) c3fn   [g :: nat \<Rightarrow> bool, i0 :: int, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c6fb on_real (g, on_real) c3fn, in the other order (P4 not asserted: first use took a type)
+  new:   c6fb (\<lambda>x. on_real (real x)) (g, on_real) c3fn   [g :: nat \<Rightarrow> bool, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order

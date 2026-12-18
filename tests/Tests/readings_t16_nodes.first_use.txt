@@ -17,8 +17,8 @@ q = dot_fi p \<and> sqrt q = 2 \<and> dot_gi q
   stock: q = f_point p \<and> sqrt (real_of_int q) = 2 \<and> g_int q   [q :: int, p :: point]
   new:   q = f_point p \<and> sqrt (real_of_int q) = 2 \<and> g_int q   [q :: int, p :: point]
 q = dot_fi p \<and> sqrt q = 2 \<and> dot_gi q \<and> vmul k0 r = s
-  stock: q = f_point p \<and> sqrt (real_of_int q) = 2 \<and> g_int q \<and> real k0 * r = real s   [q :: int, p :: point, k0 :: nat, r :: real, s :: nat]
-  new:   q = f_point p \<and> sqrt (real_of_int q) = 2 \<and> g_int q \<and> real k0 * r = real s   [q :: int, p :: point, k0 :: nat, r :: real, s :: nat]
+  stock: q = f_point p \<and> sqrt (real_of_int q) = 2 \<and> g_int q \<and> real k0 * r = s   [q :: int, p :: point, k0 :: nat, r :: real, s :: real]
+  new:   q = f_point p \<and> sqrt (real_of_int q) = 2 \<and> g_int q \<and> real k0 * r = s   [q :: int, p :: point, k0 :: nat, r :: real, s :: real]
 (\<lambda>t. ldot_xpos t) (mk k) \<le> n \<and> sqrt n = 2
   stock: xpos (mk k) \<le> n \<and> sqrt (real_of_int n) = 2   [k :: int, n :: int]
   new:   xpos (mk k) \<le> n \<and> sqrt (real_of_int n) = 2   [k :: int, n :: int]

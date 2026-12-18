@@ -1,0 +1,102 @@
+ys = (if bb then ns else rs)
+  stock: ys = (if bb then map real ns else rs)   [ys :: real list, bb :: bool, ns :: nat list, rs :: real list]
+  new:   ys = (if bb then map real ns else rs)   [ys :: real list, bb :: bool, ns :: nat list, rs :: real list]
+ys = (if bb then rs else ns)
+  stock: ys = (if bb then rs else map real ns)   [ys :: real list, bb :: bool, rs :: real list, ns :: nat list]
+  new:   ys = (if bb then rs else map real ns)   [ys :: real list, bb :: bool, rs :: real list, ns :: nat list]
+(case oo of None \<Rightarrow> ns | Some a \<Rightarrow> rs) = ys
+  stock: (case oo of None \<Rightarrow> map real ns | Some a \<Rightarrow> rs) = ys   [ns :: nat list, rs :: real list, oo :: nat option, ys :: real list, a :: nat]
+  new:   (case oo of None \<Rightarrow> map real ns | Some a \<Rightarrow> rs) = ys   [ns :: nat list, rs :: real list, oo :: nat option, ys :: real list, a :: nat]
+(case oo of None \<Rightarrow> rs | Some a \<Rightarrow> ns) = ys
+  stock: (case oo of None \<Rightarrow> rs | Some a \<Rightarrow> map real ns) = ys   [rs :: real list, ns :: nat list, oo :: nat option, ys :: real list, a :: nat]
+  new:   (case oo of None \<Rightarrow> rs | Some a \<Rightarrow> map real ns) = ys   [rs :: real list, ns :: nat list, oo :: nat option, ys :: real list, a :: nat]
+xss = [ns, rs]
+  stock: xss = [map real ns, rs]   [xss :: real list list, ns :: nat list, rs :: real list]
+  new:   xss = [map real ns, rs]   [xss :: real list list, ns :: nat list, rs :: real list]
+xss = [rs, ns]
+  stock: xss = rs # map (map real) [ns]   [xss :: real list list, rs :: real list, ns :: nat list]
+  new:   xss = rs # map (map real) [ns]   [xss :: real list list, rs :: real list, ns :: nat list]
+p = (if bb then (n0, n0) else (r, r))
+  stock: p = (if bb then case (n0, n0) of (x, y) \<Rightarrow> (real x, real y) else (r, r))   [p :: real \<times> real, bb :: bool, n0 :: nat, r :: real, x :: nat, y :: nat]
+  new:   p = (if bb then case (n0, n0) of (x, y) \<Rightarrow> (real x, real y) else (r, r))   [p :: real \<times> real, bb :: bool, n0 :: nat, r :: real, x :: nat, y :: nat]
+p = (if bb then (r, r) else (n0, n0))
+  stock: p = (if bb then (r, r) else case (n0, n0) of (x, y) \<Rightarrow> (real x, real y))   [p :: real \<times> real, bb :: bool, r :: real, n0 :: nat, x :: nat, y :: nat]
+  new:   p = (if bb then (r, r) else case (n0, n0) of (x, y) \<Rightarrow> (real x, real y))   [p :: real \<times> real, bb :: bool, r :: real, n0 :: nat, x :: nat, y :: nat]
+g = (if bb then cf else hh)
+  stock: g = (if bb then \<lambda>x. real_of_int (cf x) else hh)   [g :: nat \<Rightarrow> real, bb :: bool, cf :: nat \<Rightarrow> int, hh :: nat \<Rightarrow> real, x :: nat]
+  new:   g = (if bb then \<lambda>x. real_of_int (cf x) else hh)   [g :: nat \<Rightarrow> real, bb :: bool, cf :: nat \<Rightarrow> int, hh :: nat \<Rightarrow> real, x :: nat]
+g = (if bb then hh else cf)
+  stock: g = (if bb then hh else (\<lambda>x. real_of_int (cf x)))   [g :: nat \<Rightarrow> real, bb :: bool, hh :: nat \<Rightarrow> real, cf :: nat \<Rightarrow> int, x :: nat]
+  new:   g = (if bb then hh else (\<lambda>x. real_of_int (cf x)))   [g :: nat \<Rightarrow> real, bb :: bool, hh :: nat \<Rightarrow> real, cf :: nat \<Rightarrow> int, x :: nat]
+g = (if bb then c3fn else on_real)
+  stock: g = (if bb then c3fn else (\<lambda>x. on_real (real x)))   [g :: nat \<Rightarrow> bool, bb :: bool, x :: nat]
+  new:   g = (if bb then c3fn else (\<lambda>x. on_real (real x)))   [g :: nat \<Rightarrow> bool, bb :: bool, x :: nat]
+g = (if bb then on_real else c3fn)
+  stock: g = (if bb then \<lambda>x. on_real (real x) else c3fn)   [g :: nat \<Rightarrow> bool, bb :: bool, x :: nat]
+  new:   g = (if bb then \<lambda>x. on_real (real x) else c3fn)   [g :: nat \<Rightarrow> bool, bb :: bool, x :: nat]
+[x, n0] = rs
+  stock: map real [x, n0] = rs   [x :: nat, n0 :: nat, rs :: real list]
+  new:   map real [x, n0] = rs   [x :: nat, n0 :: nat, rs :: real list]
+rs = [x, n0]
+  stock: rs = map real [x, n0]   [rs :: real list, x :: nat, n0 :: nat]
+  new:   rs = map real [x, n0]   [rs :: real list, x :: nat, n0 :: nat]
+Ss = (if bb then An else Rs)
+  stock: ERROR Type unification failed: Clash of types "real" and "nat"
+  new:   ERROR Type unification failed: Clash of types "nat" and "real"
+Ss = (if bb then Rs else An)
+  stock: ERROR Type unification failed: Clash of types "nat" and "real"
+  new:   ERROR Type unification failed: Clash of types "real" and "nat"
+[n0, x] = [r, r]
+  stock: map real [n0, x] = [r, r]   [n0 :: nat, x :: nat, r :: real]
+  new:   map real [n0, x] = [r, r]   [n0 :: nat, x :: nat, r :: real]
+[r, r] = [n0, x]
+  stock: [r, r] = map real [n0, x]   [r :: real, n0 :: nat, x :: nat]
+  new:   [r, r] = map real [n0, x]   [r :: real, n0 :: nat, x :: nat]
+ys = (if bb then ns else rs), in the other order (P4 not asserted: first use took a type)
+  new:   (if bb then rs else map real ns) = ys   [bb :: bool, rs :: real list, ns :: nat list, ys :: real list]
+  first-use types taken: 1 as written, 1 in the other order
+ys = (if bb then rs else ns), in the other order (P4 not asserted: first use took a type)
+  new:   (if bb then map real ns else rs) = ys   [bb :: bool, ns :: nat list, rs :: real list, ys :: real list]
+  first-use types taken: 1 as written, 1 in the other order
+(case oo of None \<Rightarrow> ns | Some a \<Rightarrow> rs) = ys, in the other order (P4 not asserted: first use took a type)
+  new:   ys = (case oo of None \<Rightarrow> map real ns | Some a \<Rightarrow> rs)   [ys :: real list, ns :: nat list, rs :: real list, oo :: nat option, a :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+(case oo of None \<Rightarrow> rs | Some a \<Rightarrow> ns) = ys, in the other order (P4 not asserted: first use took a type)
+  new:   ys = (case oo of None \<Rightarrow> rs | Some a \<Rightarrow> map real ns)   [ys :: real list, rs :: real list, ns :: nat list, oo :: nat option, a :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+xss = [ns, rs], in the other order (P4 not asserted: first use took a type)
+  new:   [map real ns, rs] = xss   [ns :: nat list, rs :: real list, xss :: real list list]
+  first-use types taken: 1 as written, 1 in the other order
+xss = [rs, ns], in the other order (P4 not asserted: first use took a type)
+  new:   rs # map (map real) [ns] = xss   [rs :: real list, ns :: nat list, xss :: real list list]
+  first-use types taken: 1 as written, 1 in the other order
+p = (if bb then (n0, n0) else (r, r)), in the other order (P4 not asserted: first use took a type)
+  new:   (if bb then (r, r) else case (n0, n0) of (x, y) \<Rightarrow> (real x, real y)) = p   [bb :: bool, r :: real, n0 :: nat, p :: real \<times> real, x :: nat, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+p = (if bb then (r, r) else (n0, n0)), in the other order (P4 not asserted: first use took a type)
+  new:   (if bb then case (n0, n0) of (x, y) \<Rightarrow> (real x, real y) else (r, r)) = p   [bb :: bool, n0 :: nat, r :: real, p :: real \<times> real, x :: nat, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+g = (if bb then cf else hh), in the other order (P4 not asserted: first use took a type)
+  new:   (if bb then hh else (\<lambda>x. real_of_int (cf x))) = g   [bb :: bool, hh :: nat \<Rightarrow> real, cf :: nat \<Rightarrow> int, g :: nat \<Rightarrow> real, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+g = (if bb then hh else cf), in the other order (P4 not asserted: first use took a type)
+  new:   (if bb then \<lambda>x. real_of_int (cf x) else hh) = g   [bb :: bool, cf :: nat \<Rightarrow> int, hh :: nat \<Rightarrow> real, g :: nat \<Rightarrow> real, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+g = (if bb then c3fn else on_real), in the other order (P4 not asserted: first use took a type)
+  new:   (if bb then \<lambda>x. on_real (real x) else c3fn) = g   [bb :: bool, g :: nat \<Rightarrow> bool, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+g = (if bb then on_real else c3fn), in the other order (P4 not asserted: first use took a type)
+  new:   (if bb then c3fn else (\<lambda>x. on_real (real x))) = g   [bb :: bool, g :: nat \<Rightarrow> bool, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+[x, n0] = rs, in the other order (P4 not asserted: first use took a type)
+  new:   rs = map real [x, n0]   [rs :: real list, x :: nat, n0 :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+rs = [x, n0], in the other order (P4 not asserted: first use took a type)
+  new:   map real [x, n0] = rs   [x :: nat, n0 :: nat, rs :: real list]
+  first-use types taken: 1 as written, 1 in the other order
+[n0, x] = [r, r], in the other order (P4 not asserted: first use took a type)
+  new:   [r, r] = map real [n0, x]   [r :: real, n0 :: nat, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+[r, r] = [n0, x], in the other order (P4 not asserted: first use took a type)
+  new:   map real [n0, x] = [r, r]   [n0 :: nat, x :: nat, r :: real]
+  first-use types taken: 1 as written, 1 in the other order

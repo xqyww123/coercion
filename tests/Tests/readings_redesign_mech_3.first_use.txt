@@ -1,0 +1,66 @@
+(on_int, n0) = ((=) x, x)
+  stock: (on_int, n0) = ((=) (int x), x)   [n0 :: nat, x :: nat]
+  new:   (\<lambda>x. on_int (int x), n0) = ((=) x, x)   [n0 :: nat, x :: nat, x :: nat]
+((=) x, x) = (on_int, n0)
+  stock: ((=) (int x), x) = (on_int, n0)   [x :: nat, n0 :: nat]
+  new:   ((=) x, x) = (\<lambda>x. on_int (int x), n0)   [x :: nat, n0 :: nat, x :: nat]
+S = {y, x, r, x + n0}
+  stock: S = {y, real x, r, real (x + n0)}   [S :: real set, y :: real, x :: nat, r :: real, n0 :: nat]
+  new:   S = {y, real x, r, real (x + n0)}   [S :: real set, y :: real, x :: nat, r :: real, n0 :: nat]
+S = {x, y, r, x + n0}
+  stock: S = {real x, y, r, real (x + n0)}   [S :: real set, x :: nat, y :: real, r :: real, n0 :: nat]
+  new:   S = {real x, y, r, real (x + n0)}   [S :: real set, x :: nat, y :: real, r :: real, n0 :: nat]
+S = {x + n0, r, y, x}
+  stock: S = {real (x + n0), r, y, real x}   [S :: real set, x :: nat, n0 :: nat, r :: real, y :: real]
+  new:   S = {real (x + n0), r, y, real x}   [S :: real set, x :: nat, n0 :: nat, r :: real, y :: real]
+S = {xs, nb, rb}
+  stock: ERROR Type unification failed: Clash of types "real" and "nat"
+  new:   S = {map real (box2list xs), map real (box2list nb), box2list rb}   [S :: real list set, xs :: nat box, nb :: nat box, rb :: real box]
+S = {xs, rb, nb}
+  stock: ERROR Type unification failed: Clash of types "nat" and "real"
+  new:   S = {box2list xs, box2list rb, map real (box2list nb)}   [S :: real list set, xs :: real box, rb :: real box, nb :: nat box]
+S = {x + y, x + n0, y + r}
+  stock: S = {real x + y, real (x + n0), y + r}   [S :: real set, x :: nat, y :: real, n0 :: nat, r :: real]
+  new:   S = {real (x + y), real (x + n0), real y + r}   [S :: real set, x :: nat, y :: nat, n0 :: nat, r :: real]
+S = {x + y, y + r, x + n0}
+  stock: S = {x + y, y + r, x + real n0}   [S :: real set, x :: real, y :: real, r :: real, n0 :: nat]
+  new:   S = {x + y, y + r, x + real n0}   [S :: real set, x :: real, y :: real, r :: real, n0 :: nat]
+c6ar n0 (y, y) r
+  stock: c6ar (real n0) (y, y) r   [n0 :: nat, y :: real, r :: real]
+  new:   c6ar (real n0) (y, y) r   [n0 :: nat, y :: real, r :: real]
+c6ra n0 (y, y) r
+  stock: c6ra (real n0) (y, y) r   [n0 :: nat, y :: real, r :: real]
+  new:   c6ra (real n0) (y, y) r   [n0 :: nat, y :: real, r :: real]
+(on_int, n0) = ((=) x, x), in the other order (P4 not asserted: first use took a type)
+  new:   ((=) x, x) = (\<lambda>x. on_int (int x), n0)   [x :: nat, n0 :: nat, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+((=) x, x) = (on_int, n0), in the other order (P4 not asserted: first use took a type)
+  new:   (\<lambda>x. on_int (int x), n0) = ((=) x, x)   [n0 :: nat, x :: nat, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+S = {y, x, r, x + n0}, in the other order (P4 not asserted: first use took a type)
+  new:   {real (x + n0), r, real x, y} = S   [x :: nat, n0 :: nat, r :: real, y :: real, S :: real set]
+  first-use types taken: 3 as written, 3 in the other order
+S = {x, y, r, x + n0}, in the other order (P4 not asserted: first use took a type)
+  new:   {real (x + n0), r, y, real x} = S   [x :: nat, n0 :: nat, r :: real, y :: real, S :: real set]
+  first-use types taken: 3 as written, 3 in the other order
+S = {x + n0, r, y, x}, in the other order (P4 not asserted: first use took a type)
+  new:   {real x, y, r, real (x + n0)} = S   [x :: nat, y :: real, r :: real, n0 :: nat, S :: real set]
+  first-use types taken: 3 as written, 3 in the other order
+S = {xs, nb, rb}, in the other order (P4 not asserted: first use took a type)
+  new:   {box2list rb, map real (box2list nb), box2list xs} = S   [rb :: real box, nb :: nat box, xs :: real box, S :: real list set]
+  first-use types taken: 1 as written, 1 in the other order
+S = {xs, rb, nb}, in the other order (P4 not asserted: first use took a type)
+  new:   {map real (box2list nb), box2list rb, map real (box2list xs)} = S   [nb :: nat box, rb :: real box, xs :: nat box, S :: real list set]
+  first-use types taken: 1 as written, 1 in the other order
+S = {x + y, x + n0, y + r}, in the other order (P4 not asserted: first use took a type)
+  new:   {y + r, real (x + n0), real x + y} = S   [y :: real, r :: real, x :: nat, n0 :: nat, S :: real set]
+  first-use types taken: 3 as written, 3 in the other order
+S = {x + y, y + r, x + n0}, in the other order (P4 not asserted: first use took a type)
+  new:   {real (x + n0), y + r, real x + y} = S   [x :: nat, n0 :: nat, y :: real, r :: real, S :: real set]
+  first-use types taken: 3 as written, 3 in the other order
+c6ar n0 (y, y) r, in the other order (P4 not asserted: first use took a type)
+  new:   c6ar (real n0) (y, y) r   [n0 :: nat, y :: real, r :: real]
+  first-use types taken: 1 as written, 1 in the other order
+c6ra n0 (y, y) r, in the other order (P4 not asserted: first use took a type)
+  new:   c6ra (real n0) (y, y) r   [n0 :: nat, y :: real, r :: real]
+  first-use types taken: 1 as written, 1 in the other order

@@ -1,0 +1,96 @@
+c = 2 * pi * \<i>
+  stock: c = complex_of_real (2 * pi) * \<i>   [c :: complex]
+  new:   c = complex_of_real (2 * pi) * \<i>   [c :: complex]
+cos (x + n0 * (2 * pi)) = cos x
+  stock: cos (x + real n0 * (2 * pi)) = cos x   [x :: real, n0 :: nat]
+  new:   cos (x + real n0 * (2 * pi)) = cos x   [x :: real, n0 :: nat]
+nx' = n0 * x0 ^ (n0 - 1) - nx
+  stock: nx' = real n0 * x0 ^ (n0 - 1) - nx   [nx' :: real, n0 :: nat, x0 :: real, nx :: real]
+  new:   nx' = real n0 * x0 ^ (n0 - 1) - nx   [nx' :: real, n0 :: nat, x0 :: real, nx :: real]
+exp w = exp z \<longleftrightarrow> (\<exists>n::int. w = z + (of_int (2 * n) * pi) * \<i>)
+  stock: (exp w = exp z) = (\<exists>n. w = z + complex_of_real (real_of_int (2 * n) * pi) * \<i>)   [w :: complex, z :: complex, n :: int]
+  new:   (exp w = exp z) = (\<exists>n. w = z + complex_of_real (real_of_int (2 * n) * pi) * \<i>)   [w :: complex, z :: complex, n :: int]
+\<exists>k::int. a1 - a2 = 2 * k * pi
+  stock: \<exists>x. a1 - a2 = 2 * real_of_int x * pi   [a1 :: real, a2 :: real, x :: int]
+  new:   \<exists>k. a1 - a2 = real_of_int (2 * k) * pi   [a1 :: real, a2 :: real, k :: int]
+z' = cf n0 + 1 / zr
+  stock: z' = real_of_int (cf n0) + 1 / zr   [z' :: real, cf :: nat \<Rightarrow> int, n0 :: nat, zr :: real]
+  new:   z' = real_of_int (cf n0) + 1 / zr   [z' :: real, cf :: nat \<Rightarrow> int, n0 :: nat, zr :: real]
+y = n0 * x0 + nx
+  stock: y = real n0 * x0 + nx   [y :: real, n0 :: nat, x0 :: real, nx :: real]
+  new:   y = real n0 * x0 + nx   [y :: real, n0 :: nat, x0 :: real, nx :: real]
+x = n0 + r
+  stock: x = real n0 + r   [x :: real, n0 :: nat, r :: real]
+  new:   x = real n0 + r   [x :: real, n0 :: nat, r :: real]
+x \<le> card A \<and> z = x + r
+  stock: x \<le> card A \<and> z = real x + r   [x :: nat, A :: 'a set, z :: real, r :: real]
+  new:   x \<le> card A \<and> z = real x + r   [x :: nat, A :: 'a set, z :: real, r :: real]
+xs = [x, n0, r]
+  stock: xs = [x, real n0, r]   [xs :: real list, x :: real, n0 :: nat, r :: real]
+  new:   xs = [x, real n0, r]   [xs :: real list, x :: real, n0 :: nat, r :: real]
+S = {x, n0, r}
+  stock: S = {x, real n0, r}   [S :: real set, x :: real, n0 :: nat, r :: real]
+  new:   S = {x, real n0, r}   [S :: real set, x :: real, n0 :: nat, r :: real]
+x = ln n0
+  stock: x = ln (real n0)   [x :: real, n0 :: nat]
+  new:   x = ln (real n0)   [x :: real, n0 :: nat]
+y = n0 / 2
+  stock: y = real n0 / 2   [y :: real, n0 :: nat]
+  new:   y = real n0 / 2   [y :: real, n0 :: nat]
+rr \<le> k \<Longrightarrow> nat \<lceil>rr - real k\<rceil> \<le> k - nat \<lfloor>rr\<rfloor>
+  stock: rr \<le> real k \<Longrightarrow> nat \<lceil>rr - real k\<rceil> \<le> k - nat \<lfloor>rr\<rfloor>   [rr :: real, k :: nat]
+  new:   rr \<le> k \<Longrightarrow> nat \<lceil>real rr - real k\<rceil> \<le> k - nat \<lfloor>real rr\<rfloor>   [rr :: nat, k :: nat]
+(\<forall>x\<ge>x1. b * x + hh x = real (tt x)) \<and> on_real b
+  stock: (\<forall>x\<ge>x1. b * real x + hh x = real (tt x)) \<and> on_real b   [x1 :: nat, b :: real, hh :: nat \<Rightarrow> real, tt :: nat \<Rightarrow> nat, x :: nat]
+  new:   (\<forall>x\<ge>x1. real (b * x) + hh x = real (tt x)) \<and> on_real (real b)   [x1 :: nat, b :: nat, hh :: nat \<Rightarrow> real, tt :: nat \<Rightarrow> nat, x :: nat]
+(\<forall>p\<in>set ps. l0 - d \<le> fst p \<and> fst p \<le> l0 + d) \<and> on_real d
+  stock: (\<forall>p\<in>set ps. l0 - d \<le> fst p \<and> fst p \<le> l0 + d) \<and> on_real (real_of_int d)   [ps :: (int \<times> int) list, l0 :: int, d :: int, p :: int \<times> int]
+  new:   (\<forall>p\<in>set ps. l0 - d \<le> fst p \<and> fst p \<le> l0 + d) \<and> on_real (real_of_int d)   [ps :: (int \<times> int) list, l0 :: int, d :: int, p :: int \<times> int]
+c = 2 * pi * \<i>, in the other order (P4 not asserted: first use took a type)
+  new:   complex_of_real (2 * pi) * \<i> = c   [c :: complex]
+  first-use types taken: 1 as written, 1 in the other order
+cos (x + n0 * (2 * pi)) = cos x, in the other order (P4 not asserted: first use took a type)
+  new:   cos x = cos (x + real n0 * (2 * pi))   [x :: real, n0 :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+nx' = n0 * x0 ^ (n0 - 1) - nx, in the other order (P4 not asserted: first use took a type)
+  new:   real n0 * x0 ^ (n0 - 1) - nx = nx'   [n0 :: nat, x0 :: real, nx :: real, nx' :: real]
+  first-use types taken: 1 as written, 1 in the other order
+exp w = exp z \<longleftrightarrow> (\<exists>n::int. w = z + (of_int (2 * n) * pi) * \<i>), in the other order (P4 not asserted: first use took a type)
+  new:   (exp z = exp w) = (\<exists>n. z + complex_of_real (real_of_int (2 * n) * pi) * \<i> = w)   [z :: complex, w :: complex, n :: int]
+  first-use types taken: 2 as written, 2 in the other order
+\<exists>k::int. a1 - a2 = 2 * k * pi, in the other order (P4 not asserted: first use took a type)
+  new:   \<exists>k. real_of_int (2 * k) * pi = a1 - a2   [a1 :: real, a2 :: real, k :: int]
+  first-use types taken: 2 as written, 2 in the other order
+z' = cf n0 + 1 / zr, in the other order (P4 not asserted: first use took a type)
+  new:   real_of_int (cf n0) + 1 / zr = z'   [cf :: nat \<Rightarrow> int, n0 :: nat, zr :: real, z' :: real]
+  first-use types taken: 1 as written, 1 in the other order
+y = n0 * x0 + nx, in the other order (P4 not asserted: first use took a type)
+  new:   real n0 * x0 + nx = y   [n0 :: nat, x0 :: real, nx :: real, y :: real]
+  first-use types taken: 1 as written, 1 in the other order
+x = n0 + r, in the other order (P4 not asserted: first use took a type)
+  new:   real n0 + r = x   [n0 :: nat, r :: real, x :: real]
+  first-use types taken: 1 as written, 1 in the other order
+x \<le> card A \<and> z = x + r, in the other order (P4 not asserted: first use took a type)
+  new:   x + r = z \<and> x \<le> real (card A)   [x :: real, r :: real, z :: real, A :: 'a set]
+  first-use types taken: 2 as written, 2 in the other order
+xs = [x, n0, r], in the other order (P4 not asserted: first use took a type)
+  new:   [x, real n0, r] = xs   [x :: real, n0 :: nat, r :: real, xs :: real list]
+  first-use types taken: 2 as written, 2 in the other order
+S = {x, n0, r}, in the other order (P4 not asserted: first use took a type)
+  new:   {r, real n0, x} = S   [r :: real, n0 :: nat, x :: real, S :: real set]
+  first-use types taken: 2 as written, 2 in the other order
+x = ln n0, in the other order (P4 not asserted: first use took a type)
+  new:   ln (real n0) = x   [n0 :: nat, x :: real]
+  first-use types taken: 1 as written, 1 in the other order
+y = n0 / 2, in the other order (P4 not asserted: first use took a type)
+  new:   real n0 / 2 = y   [n0 :: nat, y :: real]
+  first-use types taken: 1 as written, 1 in the other order
+rr \<le> k \<Longrightarrow> nat \<lceil>rr - real k\<rceil> \<le> k - nat \<lfloor>rr\<rfloor>, in the other order (P4 not asserted: first use took a type)
+  new:   rr \<le> k \<Longrightarrow> nat \<lceil>real rr - real k\<rceil> \<le> k - nat \<lfloor>real rr\<rfloor>   [rr :: nat, k :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+(\<forall>x\<ge>x1. b * x + hh x = real (tt x)) \<and> on_real b, in the other order (P4 not asserted: first use took a type)
+  new:   on_real b \<and> (\<forall>x\<ge>x1. real (tt x) = b * real x + hh x)   [b :: real, x1 :: nat, tt :: nat \<Rightarrow> nat, hh :: nat \<Rightarrow> real, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+(\<forall>p\<in>set ps. l0 - d \<le> fst p \<and> fst p \<le> l0 + d) \<and> on_real d, in the other order (P4 not asserted: first use took a type)
+  new:   on_real d \<and> (\<forall>p\<in>set ps. real_of_int (fst p) \<le> real_of_int l0 + d \<and> real_of_int l0 - d \<le> real_of_int (fst p))   [d :: real, ps :: (int \<times> int) list, l0 :: int, p :: int \<times> int]
+  first-use types taken: 2 as written, 2 in the other order

@@ -1,0 +1,120 @@
+g = (if bb then c3fn else on_real)
+  stock: g = (if bb then c3fn else (\<lambda>x. on_real (real x)))   [g :: nat \<Rightarrow> bool, bb :: bool, x :: nat]
+  new:   g = (if bb then c3fn else (\<lambda>x. on_real (real x)))   [g :: nat \<Rightarrow> bool, bb :: bool, x :: nat]
+g = (if bb then on_real else c3fn)
+  stock: g = (if bb then \<lambda>x. on_real (real x) else c3fn)   [g :: nat \<Rightarrow> bool, bb :: bool, x :: nat]
+  new:   g = (if bb then \<lambda>x. on_real (real x) else c3fn)   [g :: nat \<Rightarrow> bool, bb :: bool, x :: nat]
+g = (if bb then fi else fr)
+  stock: g = (if bb then \<lambda>x. real_of_int (fi x) else (\<lambda>x. fr (real x)))   [g :: nat \<Rightarrow> real, bb :: bool, fi :: nat \<Rightarrow> int, fr :: real \<Rightarrow> real, x :: nat, x :: nat]
+  new:   g = (if bb then \<lambda>x. real_of_int (fi x) else (\<lambda>x. fr (real x)))   [g :: nat \<Rightarrow> real, bb :: bool, fi :: nat \<Rightarrow> int, fr :: real \<Rightarrow> real, x :: nat, x :: nat]
+g = (if bb then fr else fi)
+  stock: g = (if bb then \<lambda>x. fr (real x) else (\<lambda>x. real_of_int (fi x)))   [g :: nat \<Rightarrow> real, bb :: bool, fr :: real \<Rightarrow> real, fi :: nat \<Rightarrow> int, x :: nat, x :: nat]
+  new:   g = (if bb then \<lambda>x. fr (real x) else (\<lambda>x. real_of_int (fi x)))   [g :: nat \<Rightarrow> real, bb :: bool, fr :: real \<Rightarrow> real, fi :: nat \<Rightarrow> int, x :: nat, x :: nat]
+x \<in> {c3fn, on_real}
+  stock: x \<in> {c3fn, \<lambda>x. on_real (real x)}   [x :: nat \<Rightarrow> bool, x :: nat]
+  new:   x \<in> {c3fn, \<lambda>x. on_real (real x)}   [x :: nat \<Rightarrow> bool, x :: nat]
+x \<in> {on_real, c3fn}
+  stock: x \<in> {\<lambda>x. on_real (real x), c3fn}   [x :: nat \<Rightarrow> bool, x :: nat]
+  new:   x \<in> {\<lambda>x. on_real (real x), c3fn}   [x :: nat \<Rightarrow> bool, x :: nat]
+S = {c3fn, on_real}
+  stock: S = {c3fn, \<lambda>x. on_real (real x)}   [S :: (nat \<Rightarrow> bool) set, x :: nat]
+  new:   S = {c3fn, \<lambda>x. on_real (real x)}   [S :: (nat \<Rightarrow> bool) set, x :: nat]
+S = {on_real, c3fn}
+  stock: S = {\<lambda>x. on_real (real x), c3fn}   [S :: (nat \<Rightarrow> bool) set, x :: nat]
+  new:   S = {\<lambda>x. on_real (real x), c3fn}   [S :: (nat \<Rightarrow> bool) set, x :: nat]
+x = (if bb then Some c3fn else Some on_real)
+  stock: x = (if bb then Some c3fn else Some (\<lambda>x. on_real (real x)))   [x :: (nat \<Rightarrow> bool) option, bb :: bool, x :: nat]
+  new:   x = (if bb then Some c3fn else Some (\<lambda>x. on_real (real x)))   [x :: (nat \<Rightarrow> bool) option, bb :: bool, x :: nat]
+x = (if bb then Some on_real else Some c3fn)
+  stock: x = (if bb then Some (\<lambda>x. on_real (real x)) else Some c3fn)   [x :: (nat \<Rightarrow> bool) option, bb :: bool, x :: nat]
+  new:   x = (if bb then Some (\<lambda>x. on_real (real x)) else Some c3fn)   [x :: (nat \<Rightarrow> bool) option, bb :: bool, x :: nat]
+xs = [on_real, g, c3fn]
+  stock: xs = [\<lambda>x. on_real (real x), g, c3fn]   [xs :: (nat \<Rightarrow> bool) list, g :: nat \<Rightarrow> bool, x :: nat]
+  new:   xs = [\<lambda>x. on_real (real x), g, c3fn]   [xs :: (nat \<Rightarrow> bool) list, g :: nat \<Rightarrow> bool, x :: nat]
+xs = [c3fn, g, on_real]
+  stock: xs = c3fn # map (\<lambda>h x. h (real x)) [g, on_real]   [xs :: (nat \<Rightarrow> bool) list, g :: real \<Rightarrow> bool, h :: real \<Rightarrow> bool, x :: nat]
+  new:   xs = [c3fn, \<lambda>x. g (real x), \<lambda>x. on_real (real x)]   [xs :: (nat \<Rightarrow> bool) list, g :: real \<Rightarrow> bool, x :: nat, x :: nat]
+xs = [g, on_real, c3fn]
+  stock: xs = [g, \<lambda>x. on_real (real x), c3fn]   [xs :: (nat \<Rightarrow> bool) list, g :: nat \<Rightarrow> bool, x :: nat]
+  new:   xs = [g, \<lambda>x. on_real (real x), c3fn]   [xs :: (nat \<Rightarrow> bool) list, g :: nat \<Rightarrow> bool, x :: nat]
+xs = [g, c3fn, on_real]
+  stock: xs = g # c3fn # map (\<lambda>h x. h (real x)) [on_real]   [xs :: (nat \<Rightarrow> bool) list, g :: nat \<Rightarrow> bool, h :: real \<Rightarrow> bool, x :: nat]
+  new:   xs = [g, c3fn, \<lambda>x. on_real (real x)]   [xs :: (nat \<Rightarrow> bool) list, g :: nat \<Rightarrow> bool, x :: nat]
+g = (if bb then (if bb then c3fn else on_real) else c3fn)
+  stock: g = (if bb then if bb then c3fn else (\<lambda>x. on_real (real x)) else c3fn)   [g :: nat \<Rightarrow> bool, bb :: bool, x :: nat]
+  new:   g = (if bb then if bb then c3fn else (\<lambda>x. on_real (real x)) else c3fn)   [g :: nat \<Rightarrow> bool, bb :: bool, x :: nat]
+g = (if bb then (if bb then on_real else c3fn) else on_real)
+  stock: g = (if bb then if bb then \<lambda>x. on_real (real x) else c3fn else (\<lambda>x. on_real (real x)))   [g :: nat \<Rightarrow> bool, bb :: bool, x :: nat, x :: nat]
+  new:   g = (if bb then if bb then \<lambda>x. on_real (real x) else c3fn else (\<lambda>x. on_real (real x)))   [g :: nat \<Rightarrow> bool, bb :: bool, x :: nat, x :: nat]
+c3cg on_real g c3fn
+  stock: c3cg (\<lambda>x. on_real (real x)) g c3fn   [g :: nat \<Rightarrow> bool, x :: nat]
+  new:   c3cg (\<lambda>x. on_real (real x)) g c3fn   [g :: nat \<Rightarrow> bool, x :: nat]
+c3cg c3fn g on_real
+  stock: c3cg c3fn g (\<lambda>x. on_real (real x))   [g :: nat \<Rightarrow> bool, x :: nat]
+  new:   c3cg c3fn g (\<lambda>x. on_real (real x))   [g :: nat \<Rightarrow> bool, x :: nat]
+c3dup n0 x = (r, r)
+  stock: (case c3dup n0 x of (x, y) \<Rightarrow> (real x, real y)) = (r, r)   [n0 :: nat, x :: nat, r :: real, x :: nat, y :: nat]
+  new:   (case c3dup n0 x of (x, y) \<Rightarrow> (real x, real y)) = (r, r)   [n0 :: nat, x :: nat, r :: real, x :: nat, y :: nat]
+(r, r) = c3dup n0 x
+  stock: (r, r) = (case c3dup n0 x of (x, y) \<Rightarrow> (real x, real y))   [r :: real, n0 :: nat, x :: nat, x :: nat, y :: nat]
+  new:   (r, r) = (case c3dup n0 x of (x, y) \<Rightarrow> (real x, real y))   [r :: real, n0 :: nat, x :: nat, x :: nat, y :: nat]
+g = (if bb then c3fn else on_real), in the other order (P4 not asserted: first use took a type)
+  new:   (if bb then \<lambda>x. on_real (real x) else c3fn) = g   [bb :: bool, g :: nat \<Rightarrow> bool, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+g = (if bb then on_real else c3fn), in the other order (P4 not asserted: first use took a type)
+  new:   (if bb then c3fn else (\<lambda>x. on_real (real x))) = g   [bb :: bool, g :: nat \<Rightarrow> bool, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+g = (if bb then fi else fr), in the other order (P4 not asserted: first use took a type)
+  new:   (if bb then \<lambda>x. fr (real x) else (\<lambda>x. real_of_int (fi x))) = g   [bb :: bool, fr :: real \<Rightarrow> real, fi :: nat \<Rightarrow> int, g :: nat \<Rightarrow> real, x :: nat, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+g = (if bb then fr else fi), in the other order (P4 not asserted: first use took a type)
+  new:   (if bb then \<lambda>x. real_of_int (fi x) else (\<lambda>x. fr (real x))) = g   [bb :: bool, fi :: nat \<Rightarrow> int, fr :: real \<Rightarrow> real, g :: nat \<Rightarrow> real, x :: nat, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+x \<in> {c3fn, on_real}, in the other order (P4 not asserted: first use took a type)
+  new:   x \<in> {\<lambda>x. on_real (real x), c3fn}   [x :: nat \<Rightarrow> bool, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+x \<in> {on_real, c3fn}, in the other order (P4 not asserted: first use took a type)
+  new:   x \<in> {c3fn, \<lambda>x. on_real (real x)}   [x :: nat \<Rightarrow> bool, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+S = {c3fn, on_real}, in the other order (P4 not asserted: first use took a type)
+  new:   {\<lambda>x. on_real (real x), c3fn} = S   [S :: (nat \<Rightarrow> bool) set, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+S = {on_real, c3fn}, in the other order (P4 not asserted: first use took a type)
+  new:   {c3fn, \<lambda>x. on_real (real x)} = S   [S :: (nat \<Rightarrow> bool) set, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+x = (if bb then Some c3fn else Some on_real), in the other order (P4 not asserted: first use took a type)
+  new:   (if bb then Some (\<lambda>x. on_real (real x)) else Some c3fn) = x   [bb :: bool, x :: (nat \<Rightarrow> bool) option, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+x = (if bb then Some on_real else Some c3fn), in the other order (P4 not asserted: first use took a type)
+  new:   (if bb then Some c3fn else Some (\<lambda>x. on_real (real x))) = x   [bb :: bool, x :: (nat \<Rightarrow> bool) option, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+xs = [on_real, g, c3fn], in the other order (P4 not asserted: first use took a type)
+  new:   [\<lambda>x. on_real (real x), g, c3fn] = xs   [g :: nat \<Rightarrow> bool, xs :: (nat \<Rightarrow> bool) list, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+xs = [c3fn, g, on_real], in the other order (P4 not asserted: first use took a type)
+  new:   [c3fn, \<lambda>x. g (real x), \<lambda>x. on_real (real x)] = xs   [g :: real \<Rightarrow> bool, xs :: (nat \<Rightarrow> bool) list, x :: nat, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+xs = [g, on_real, c3fn], in the other order (P4 not asserted: first use took a type)
+  new:   [g, \<lambda>x. on_real (real x), c3fn] = xs   [g :: nat \<Rightarrow> bool, xs :: (nat \<Rightarrow> bool) list, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+xs = [g, c3fn, on_real], in the other order (P4 not asserted: first use took a type)
+  new:   [g, c3fn, \<lambda>x. on_real (real x)] = xs   [g :: nat \<Rightarrow> bool, xs :: (nat \<Rightarrow> bool) list, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+g = (if bb then (if bb then c3fn else on_real) else c3fn), in the other order (P4 not asserted: first use took a type)
+  new:   (if bb then c3fn else if bb then \<lambda>x. on_real (real x) else c3fn) = g   [bb :: bool, g :: nat \<Rightarrow> bool, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+g = (if bb then (if bb then on_real else c3fn) else on_real), in the other order (P4 not asserted: first use took a type)
+  new:   (if bb then \<lambda>x. on_real (real x) else if bb then c3fn else (\<lambda>x. on_real (real x))) = g   [bb :: bool, g :: nat \<Rightarrow> bool, x :: nat, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c3cg on_real g c3fn, in the other order (P4 not asserted: first use took a type)
+  new:   c3cg (\<lambda>x. on_real (real x)) g c3fn   [g :: nat \<Rightarrow> bool, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c3cg c3fn g on_real, in the other order (P4 not asserted: first use took a type)
+  new:   c3cg c3fn g (\<lambda>x. on_real (real x))   [g :: nat \<Rightarrow> bool, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c3dup n0 x = (r, r), in the other order (P4 not asserted: first use took a type)
+  new:   (r, r) = (case c3dup n0 x of (x, y) \<Rightarrow> (real x, real y))   [r :: real, n0 :: nat, x :: nat, x :: nat, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+(r, r) = c3dup n0 x, in the other order (P4 not asserted: first use took a type)
+  new:   (case c3dup n0 x of (x, y) \<Rightarrow> (real x, real y)) = (r, r)   [n0 :: nat, x :: nat, r :: real, x :: nat, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order

@@ -1,0 +1,3 @@
+(\<forall>x\<in>S. ln (x - 1) = 0) \<and> S = A
+  stock: (\<forall>x\<in>S. ln (real (x - 1)) = 0) \<and> S = A   [S :: nat set, A :: nat set, x :: nat]
+  new:   (\<forall>x\<in>S. ln (real (x - 1)) = 0) \<and> S = A   [S :: nat set, A :: nat set, x :: nat]

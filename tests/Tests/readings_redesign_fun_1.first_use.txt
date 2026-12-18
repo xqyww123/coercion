@@ -1,0 +1,30 @@
+M B = 0 \<Longrightarrow> B \<in> msets M
+  stock: ERROR Type unification failed: Clash of types "_ \<Rightarrow> _" and "_ msr"
+  new:   em M B = 0 \<Longrightarrow> B \<in> msets M   [M :: 'b msr, B :: 'b set]
+B \<in> msets M \<Longrightarrow> M B = 0
+  stock: B \<in> msets M \<Longrightarrow> em M B = 0   [B :: 'b set, M :: 'b msr]
+  new:   B \<in> msets M \<Longrightarrow> em M B = 0   [B :: 'b set, M :: 'b msr]
+sqrt (f i) = 2 \<and> f i \<le> card A
+  stock: sqrt (f i) = 2 \<and> f i \<le> real (card A)   [f :: 'b \<Rightarrow> real, i :: 'b, A :: 'a set]
+  new:   sqrt (f i) = 2 \<and> f i \<le> real (card A)   [f :: 'b \<Rightarrow> real, i :: 'b, A :: 'a set]
+c = 2 * pi * \<i>
+  stock: c = complex_of_real (2 * pi) * \<i>   [c :: complex]
+  new:   c = complex_of_real (2 * pi) * \<i>   [c :: complex]
+x \<le> card A \<and> sqrt x = 2
+  stock: x \<le> card A \<and> sqrt (real x) = 2   [x :: nat, A :: 'a set]
+  new:   x \<le> card A \<and> sqrt (real x) = 2   [x :: nat, A :: 'a set]
+M B = 0 \<Longrightarrow> B \<in> msets M, in the other order (P4 not asserted: first use took a type)
+  new:   0 = em M B \<Longrightarrow> B \<in> msets M   [M :: 'b msr, B :: 'b set]
+  first-use types taken: 1 as written, 1 in the other order
+B \<in> msets M \<Longrightarrow> M B = 0, in the other order (P4 not asserted: first use took a type)
+  new:   B \<in> msets M \<Longrightarrow> 0 = em M B   [B :: 'b set, M :: 'b msr]
+  first-use types taken: 2 as written, 2 in the other order
+sqrt (f i) = 2 \<and> f i \<le> card A, in the other order (P4 not asserted: first use took a type)
+  new:   f i \<le> card A \<and> 2 = sqrt (real (f i))   [f :: 'b \<Rightarrow> nat, i :: 'b, A :: 'a set]
+  first-use types taken: 2 as written, 2 in the other order
+c = 2 * pi * \<i>, in the other order (P4 not asserted: first use took a type)
+  new:   complex_of_real (2 * pi) * \<i> = c   [c :: complex]
+  first-use types taken: 1 as written, 1 in the other order
+x \<le> card A \<and> sqrt x = 2, in the other order (P4 not asserted: first use took a type)
+  new:   2 = sqrt x \<and> x \<le> real (card A)   [x :: real, A :: 'a set]
+  first-use types taken: 1 as written, 1 in the other order

@@ -1,0 +1,99 @@
+ln x = 0 \<and> x \<le> card A
+  stock: ln (real x) = 0 \<and> x \<le> card A   [x :: nat, A :: 'a set]
+  new:   ln x = 0 \<and> x \<le> real (card A)   [x :: real, A :: 'a set]
+x \<le> card A \<and> ln x = 0
+  stock: x \<le> card A \<and> ln (real x) = 0   [x :: nat, A :: 'a set]
+  new:   x \<le> card A \<and> ln (real x) = 0   [x :: nat, A :: 'a set]
+(x \<le> n0) = (y \<le> r)
+  stock: (x \<le> n0) = (y \<le> r)   [x :: nat, n0 :: nat, y :: real, r :: real]
+  new:   (x \<le> n0) = (y \<le> r)   [x :: nat, n0 :: nat, y :: real, r :: real]
+card {x, n0} \<le> card {r}
+  stock: card {x, n0} \<le> card {r}   [x :: nat, n0 :: nat, r :: real]
+  new:   card {x, n0} \<le> card {r}   [x :: nat, n0 :: nat, r :: real]
+on_real (sqrt (x + 1))
+  stock: on_real (sqrt (x + 1))   [x :: real]
+  new:   on_real (sqrt (x + 1))   [x :: real]
+on_real (sqrt (x + n0))
+  stock: on_real (sqrt (real (x + n0)))   [x :: nat, n0 :: nat]
+  new:   on_real (sqrt (real (x + n0)))   [x :: nat, n0 :: nat]
+ln (x + n0) + r \<le> 0
+  stock: ln (real (x + n0)) + r \<le> 0   [x :: nat, n0 :: nat, r :: real]
+  new:   ln (real (x + n0)) + r \<le> 0   [x :: nat, n0 :: nat, r :: real]
+y mod 2 = 0 \<and> z = y + n0 + r
+  stock: y mod 2 = 0 \<and> z = real (y + n0) + r   [y :: nat, z :: real, n0 :: nat, r :: real]
+  new:   y mod 2 = 0 \<and> z = real (y + n0) + r   [y :: nat, z :: real, n0 :: nat, r :: real]
+z = n0 mod 2 + r
+  stock: z = real (n0 mod 2) + r   [z :: real, n0 :: nat, r :: real]
+  new:   z = real (n0 mod 2) + r   [z :: real, n0 :: nat, r :: real]
+z = r + n0 mod 2
+  stock: z = r + real (n0 mod 2)   [z :: real, r :: real, n0 :: nat]
+  new:   z = r + real (n0 mod 2)   [z :: real, r :: real, n0 :: nat]
+z = (x + n0) mod 2 + r
+  stock: z = real ((x + n0) mod 2) + r   [z :: real, x :: nat, n0 :: nat, r :: real]
+  new:   z = real ((x + n0) mod 2) + r   [z :: real, x :: nat, n0 :: nat, r :: real]
+even y \<and> z = y + r
+  stock: even y \<and> z = real_of_int y + r   [y :: int, z :: real, r :: real]
+  new:   even y \<and> z = real_of_int y + r   [y :: int, z :: real, r :: real]
+even y \<and> z = r + y
+  stock: even y \<and> z = r + real_of_int y   [y :: int, z :: real, r :: real]
+  new:   even y \<and> z = r + real_of_int y   [y :: int, z :: real, r :: real]
+even y \<and> z = y * pi
+  stock: even y \<and> z = real_of_int y * pi   [y :: int, z :: real]
+  new:   even y \<and> z = real_of_int y * pi   [y :: int, z :: real]
+even y \<and> z = pi * y
+  stock: even y \<and> z = pi * real_of_int y   [y :: int, z :: real]
+  new:   even y \<and> z = pi * real_of_int y   [y :: int, z :: real]
+even y \<and> z = y * pi + n0
+  stock: even y \<and> z = real_of_int y * pi + real n0   [y :: int, z :: real, n0 :: nat]
+  new:   even y \<and> z = real_of_int y * pi + real n0   [y :: int, z :: real, n0 :: nat]
+n' = n0 - 1 / 24
+  stock: n' = real n0 - 1 / 24   [n' :: real, n0 :: nat]
+  new:   n' = real n0 - 1 / 24   [n' :: real, n0 :: nat]
+ln y > 0 \<and> x = n0 - y
+  stock: 0 < ln (real y) \<and> x = n0 - y   [y :: nat, x :: nat, n0 :: nat]
+  new:   0 < ln y \<and> x = real n0 - y   [y :: real, x :: real, n0 :: nat]
+ln x = 0 \<and> x \<le> card A, in the other order (P4 not asserted: first use took a type)
+  new:   x \<le> card A \<and> 0 = ln (real x)   [x :: nat, A :: 'a set]
+  first-use types taken: 1 as written, 1 in the other order
+x \<le> card A \<and> ln x = 0, in the other order (P4 not asserted: first use took a type)
+  new:   0 = ln x \<and> x \<le> real (card A)   [x :: real, A :: 'a set]
+  first-use types taken: 1 as written, 1 in the other order
+on_real (sqrt (x + n0)), in the other order (P4 not asserted: first use took a type)
+  new:   on_real (sqrt (real (x + n0)))   [x :: nat, n0 :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+ln (x + n0) + r \<le> 0, in the other order (P4 not asserted: first use took a type)
+  new:   ln (real (x + n0)) + r \<le> 0   [x :: nat, n0 :: nat, r :: real]
+  first-use types taken: 1 as written, 1 in the other order
+y mod 2 = 0 \<and> z = y + n0 + r, in the other order (P4 not asserted: first use took a type)
+  new:   real (y + n0) + r = z \<and> 0 = y mod 2   [y :: nat, n0 :: nat, r :: real, z :: real]
+  first-use types taken: 2 as written, 2 in the other order
+z = n0 mod 2 + r, in the other order (P4 not asserted: first use took a type)
+  new:   real (n0 mod 2) + r = z   [n0 :: nat, r :: real, z :: real]
+  first-use types taken: 1 as written, 1 in the other order
+z = r + n0 mod 2, in the other order (P4 not asserted: first use took a type)
+  new:   r + real (n0 mod 2) = z   [r :: real, n0 :: nat, z :: real]
+  first-use types taken: 1 as written, 1 in the other order
+z = (x + n0) mod 2 + r, in the other order (P4 not asserted: first use took a type)
+  new:   real ((x + n0) mod 2) + r = z   [x :: nat, n0 :: nat, r :: real, z :: real]
+  first-use types taken: 2 as written, 2 in the other order
+even y \<and> z = y + r, in the other order (P4 not asserted: first use took a type)
+  new:   real_of_int y + r = z \<and> even y   [y :: int, r :: real, z :: real]
+  first-use types taken: 2 as written, 1 in the other order
+even y \<and> z = r + y, in the other order (P4 not asserted: first use took a type)
+  new:   r + real_of_int y = z \<and> even y   [r :: real, y :: int, z :: real]
+  first-use types taken: 2 as written, 1 in the other order
+even y \<and> z = y * pi, in the other order (P4 not asserted: first use took a type)
+  new:   real_of_int y * pi = z \<and> even y   [y :: int, z :: real]
+  first-use types taken: 2 as written, 1 in the other order
+even y \<and> z = pi * y, in the other order (P4 not asserted: first use took a type)
+  new:   pi * real_of_int y = z \<and> even y   [y :: int, z :: real]
+  first-use types taken: 2 as written, 1 in the other order
+even y \<and> z = y * pi + n0, in the other order (P4 not asserted: first use took a type)
+  new:   real_of_int y * pi + real n0 = z \<and> even y   [y :: int, n0 :: nat, z :: real]
+  first-use types taken: 2 as written, 1 in the other order
+n' = n0 - 1 / 24, in the other order (P4 not asserted: first use took a type)
+  new:   real n0 - 1 / 24 = n'   [n0 :: nat, n' :: real]
+  first-use types taken: 1 as written, 1 in the other order
+ln y > 0 \<and> x = n0 - y, in the other order (P4 not asserted: first use took a type)
+  new:   n0 - y = x \<and> 0 < ln (real y)   [n0 :: nat, y :: nat, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order

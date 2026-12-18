@@ -1,0 +1,174 @@
+S = {[r], [x], [n0]}
+  stock: S = {[r], [x], map real [n0]}   [S :: real list set, r :: real, x :: real, n0 :: nat]
+  new:   S = {[r], [x], map real [n0]}   [S :: real list set, r :: real, x :: real, n0 :: nat]
+S = {[x], [n0], [r]}
+  stock: S = {[x], map real [n0], [r]}   [S :: real list set, x :: real, n0 :: nat, r :: real]
+  new:   S = {[x], map real [n0], [r]}   [S :: real list set, x :: real, n0 :: nat, r :: real]
+S = {[n0], [r], [x]}
+  stock: S = {map real [n0], [r], [x]}   [S :: real list set, n0 :: nat, r :: real, x :: real]
+  new:   S = {map real [n0], [r], [x]}   [S :: real list set, n0 :: nat, r :: real, x :: real]
+S = {Some r, Some x, Some n0}
+  stock: S = {Some r, Some x, Some (real n0)}   [S :: real option set, r :: real, x :: real, n0 :: nat]
+  new:   S = {Some r, Some x, Some (real n0)}   [S :: real option set, r :: real, x :: real, n0 :: nat]
+S = {Some x, Some n0, Some r}
+  stock: S = {Some x, Some (real n0), Some r}   [S :: real option set, x :: real, n0 :: nat, r :: real]
+  new:   S = {Some x, Some (real n0), Some r}   [S :: real option set, x :: real, n0 :: nat, r :: real]
+S = {(r, m0), (x, m0), (n0, m0)}
+  stock: S = {(r, m0), (x, m0), case (n0, m0) of (x, y) \<Rightarrow> (real x, y)}   [S :: (real \<times> nat) set, r :: real, m0 :: nat, x :: real, n0 :: nat, x :: nat, y :: nat]
+  new:   S = {(r, m0), (x, m0), case (n0, m0) of (x, xa) \<Rightarrow> (real x, xa)}   [S :: (real \<times> nat) set, r :: real, m0 :: nat, x :: real, n0 :: nat, x :: nat]
+S = {(x, m0), (n0, m0), (r, m0)}
+  stock: S = {(x, m0), case (n0, m0) of (x, y) \<Rightarrow> (real x, y), (r, m0)}   [S :: (real \<times> nat) set, x :: real, m0 :: nat, n0 :: nat, r :: real, x :: nat, y :: nat]
+  new:   S = {(x, m0), case (n0, m0) of (x, xa) \<Rightarrow> (real x, xa), (r, m0)}   [S :: (real \<times> nat) set, x :: real, m0 :: nat, n0 :: nat, r :: real, x :: nat]
+S = {rs, [x], ns}
+  stock: S = {rs, [x], map real ns}   [S :: real list set, rs :: real list, x :: real, ns :: nat list]
+  new:   S = {rs, [x], map real ns}   [S :: real list set, rs :: real list, x :: real, ns :: nat list]
+S = {[x], ns, rs}
+  stock: S = {[x], map real ns, rs}   [S :: real list set, x :: real, ns :: nat list, rs :: real list]
+  new:   S = {[x], map real ns, rs}   [S :: real list set, x :: real, ns :: nat list, rs :: real list]
+S = {r, x, n0}
+  stock: S = {r, x, real n0}   [S :: real set, r :: real, x :: real, n0 :: nat]
+  new:   S = {r, x, real n0}   [S :: real set, r :: real, x :: real, n0 :: nat]
+S = {x, n0, r}
+  stock: S = {x, real n0, r}   [S :: real set, x :: real, n0 :: nat, r :: real]
+  new:   S = {x, real n0, r}   [S :: real set, x :: real, n0 :: nat, r :: real]
+{[x], ns} = {rs}
+  stock: {[x], map real ns} = {rs}   [x :: real, ns :: nat list, rs :: real list]
+  new:   {[x], map real ns} = {rs}   [x :: real, ns :: nat list, rs :: real list]
+{ns, [x]} = {rs}
+  stock: {map real ns, [x]} = {rs}   [ns :: nat list, x :: real, rs :: real list]
+  new:   {map real ns, [x]} = {rs}   [ns :: nat list, x :: real, rs :: real list]
+{rs} = {[x], ns}
+  stock: {rs} = {[x], map real ns}   [rs :: real list, x :: real, ns :: nat list]
+  new:   {rs} = {[x], map real ns}   [rs :: real list, x :: real, ns :: nat list]
+{(x, n0), (m0, n1)} = {(r, n2)}
+  stock: {(x, n0), case (m0, n1) of (x, y) \<Rightarrow> (real x, y)} = {(r, n2)}   [x :: real, n0 :: nat, m0 :: nat, n1 :: nat, r :: real, n2 :: nat, x :: nat, y :: nat]
+  new:   {(x, n0), case (m0, n1) of (x, xa) \<Rightarrow> (real x, xa)} = {(r, n2)}   [x :: real, n0 :: nat, m0 :: nat, n1 :: nat, r :: real, n2 :: nat, x :: nat]
+{(m0, n1), (x, n0)} = {(r, n2)}
+  stock: {case (m0, n1) of (x, y) \<Rightarrow> (real x, y), (x, n0)} = {(r, n2)}   [m0 :: nat, n1 :: nat, x :: real, n0 :: nat, r :: real, n2 :: nat, x :: nat, y :: nat]
+  new:   {case (m0, n1) of (x, xa) \<Rightarrow> (real x, xa), (x, n0)} = {(r, n2)}   [m0 :: nat, n1 :: nat, x :: real, n0 :: nat, r :: real, n2 :: nat, x :: nat]
+{(n1, n0)} \<union> {(y, y)} = {(r, n2)}
+  stock: {case (n1, n0) of (x, y) \<Rightarrow> (real x, y)} \<union> {(real y, y)} = {(r, n2)}   [n1 :: nat, n0 :: nat, y :: nat, r :: real, n2 :: nat, x :: nat, y :: nat]
+  new:   {case (n1, n0) of (x, y) \<Rightarrow> (real x, real y)} \<union> {(y, y)} = {case (r, n2) of (x, y) \<Rightarrow> (x, real y)}   [n1 :: nat, n0 :: nat, y :: real, r :: real, n2 :: nat, x :: nat, y :: nat, x :: real, y :: nat]
+{(y, y)} \<union> {(n1, n0)} = {(r, n2)}
+  stock: {(real y, y)} \<union> {case (n1, n0) of (x, y) \<Rightarrow> (real x, y)} = {(r, n2)}   [y :: nat, n1 :: nat, n0 :: nat, r :: real, n2 :: nat, x :: nat, y :: nat]
+  new:   {(y, y)} \<union> {case (n1, n0) of (x, y) \<Rightarrow> (real x, real y)} = {case (r, n2) of (x, y) \<Rightarrow> (x, real y)}   [y :: real, n1 :: nat, n0 :: nat, r :: real, n2 :: nat, x :: nat, y :: nat, x :: real, y :: nat]
+{(n1, n0)} \<union> {(y, y)} = {(n2, r)}
+  stock: {case (n1, n0) of (x, y) \<Rightarrow> (x, real y)} \<union> {(y, real y)} = {(n2, r)}   [n1 :: nat, n0 :: nat, y :: nat, n2 :: nat, r :: real, x :: nat, y :: nat]
+  new:   {case (n1, n0) of (x, y) \<Rightarrow> (real x, real y)} \<union> {(y, y)} = {case (n2, r) of (x, xa) \<Rightarrow> (real x, xa)}   [n1 :: nat, n0 :: nat, y :: real, n2 :: nat, r :: real, x :: nat, y :: nat, x :: nat]
+{(y, y)} \<union> {(n1, n0)} = {(n2, r)}
+  stock: {(y, real y)} \<union> {case (n1, n0) of (x, y) \<Rightarrow> (x, real y)} = {(n2, r)}   [y :: nat, n1 :: nat, n0 :: nat, n2 :: nat, r :: real, x :: nat, y :: nat]
+  new:   {(y, y)} \<union> {case (n1, n0) of (x, y) \<Rightarrow> (real x, real y)} = {case (n2, r) of (x, xa) \<Rightarrow> (real x, xa)}   [y :: real, n1 :: nat, n0 :: nat, n2 :: nat, r :: real, x :: nat, y :: nat, x :: nat]
+({(x, n0)} \<union> Id) \<union> {(m0, r)} = S
+  stock: {case (x, n0) of (x, y) \<Rightarrow> (x, real y)}\<^sup>= \<union> {case (m0, r) of (x, y) \<Rightarrow> (real x, y)} = S   [x :: real, n0 :: nat, m0 :: nat, r :: real, S :: (real \<times> real) set, x :: real, y :: nat, x :: nat, y :: real]
+  new:   {case (x, n0) of (x, y) \<Rightarrow> (x, real y)}\<^sup>= \<union> {case (m0, r) of (x, xa) \<Rightarrow> (real x, xa)} = S   [x :: real, n0 :: nat, m0 :: nat, r :: real, S :: (real \<times> real) set, x :: real, y :: nat, x :: nat]
+({(m0, r)} \<union> {(x, n0)}) \<union> Id = S
+  stock: ({case (m0, r) of (x, y) \<Rightarrow> (real x, y)} \<union> {case (x, n0) of (x, y) \<Rightarrow> (x, real y)})\<^sup>= = S   [m0 :: nat, r :: real, x :: real, n0 :: nat, S :: (real \<times> real) set, x :: nat, y :: real, x :: real, y :: nat]
+  new:   ({case (m0, r) of (x, xa) \<Rightarrow> (real x, xa)} \<union> {case (x, n0) of (x, y) \<Rightarrow> (x, real y)})\<^sup>= = S   [m0 :: nat, r :: real, x :: real, n0 :: nat, S :: (real \<times> real) set, x :: nat, x :: real, y :: nat]
+{(m0, r)} \<union> (Id \<union> {(x, n0)}) = S
+  stock: {case (m0, r) of (x, y) \<Rightarrow> (real x, y)} \<union> (Id \<union> {case (x, n0) of (x, y) \<Rightarrow> (x, real y)}) = S   [m0 :: nat, r :: real, x :: real, n0 :: nat, S :: (real \<times> real) set, x :: nat, y :: real, x :: real, y :: nat]
+  new:   {case (m0, r) of (x, xa) \<Rightarrow> (real x, xa)} \<union> (Id \<union> {case (x, n0) of (x, y) \<Rightarrow> (x, real y)}) = S   [m0 :: nat, r :: real, x :: real, n0 :: nat, S :: (real \<times> real) set, x :: nat, x :: real, y :: nat]
+even y \<and> S = {y + r, r, x}
+  stock: even y \<and> S = {real_of_int y + r, r, x}   [y :: int, S :: real set, r :: real, x :: real]
+  new:   even y \<and> S = {real_of_int y + r, r, x}   [y :: int, S :: real set, r :: real, x :: real]
+even y \<and> S = {r, y + r, x}
+  stock: even y \<and> S = {r, real_of_int y + r, x}   [y :: int, S :: real set, r :: real, x :: real]
+  new:   even y \<and> S = {r, real_of_int y + r, x}   [y :: int, S :: real set, r :: real, x :: real]
+even y \<and> S = {x, r, y + r}
+  stock: even y \<and> S = {x, r, real_of_int y + r}   [y :: int, S :: real set, x :: real, r :: real]
+  new:   even y \<and> S = {x, r, real_of_int y + r}   [y :: int, S :: real set, x :: real, r :: real]
+S = {xs, nb, rs}
+  stock: ERROR Type unification failed: Clash of types "_ list" and "_ box"
+  new:   S = {xs, map real (box2list nb), rs}   [S :: real list set, xs :: real list, nb :: nat box, rs :: real list]
+S = {xs, rs, nb}
+  stock: ERROR Type unification failed: Clash of types "_ box" and "_ list"
+  new:   S = {xs, rs, map real (box2list nb)}   [S :: real list set, xs :: real list, rs :: real list, nb :: nat box]
+S = {rs, nb, xs}
+  stock: ERROR Type unification failed: Clash of types "_ box" and "_ list"
+  new:   S = {rs, map real (box2list nb), xs}   [S :: real list set, rs :: real list, nb :: nat box, xs :: real list]
+S = {[r], [x], [n0]}, in the other order (P4 not asserted: first use took a type)
+  new:   {map real [n0], [x], [r]} = S   [n0 :: nat, x :: real, r :: real, S :: real list set]
+  first-use types taken: 2 as written, 2 in the other order
+S = {[x], [n0], [r]}, in the other order (P4 not asserted: first use took a type)
+  new:   {[r], map real [n0], [x]} = S   [r :: real, n0 :: nat, x :: real, S :: real list set]
+  first-use types taken: 2 as written, 2 in the other order
+S = {[n0], [r], [x]}, in the other order (P4 not asserted: first use took a type)
+  new:   {[x], [r], map real [n0]} = S   [x :: real, r :: real, n0 :: nat, S :: real list set]
+  first-use types taken: 2 as written, 2 in the other order
+S = {Some r, Some x, Some n0}, in the other order (P4 not asserted: first use took a type)
+  new:   {Some (real n0), Some x, Some r} = S   [n0 :: nat, x :: real, r :: real, S :: real option set]
+  first-use types taken: 2 as written, 2 in the other order
+S = {Some x, Some n0, Some r}, in the other order (P4 not asserted: first use took a type)
+  new:   {Some r, Some (real n0), Some x} = S   [r :: real, n0 :: nat, x :: real, S :: real option set]
+  first-use types taken: 2 as written, 2 in the other order
+S = {(r, m0), (x, m0), (n0, m0)}, in the other order (P4 not asserted: first use took a type)
+  new:   {case (n0, m0) of (x, xa) \<Rightarrow> (real x, xa), (x, m0), (r, m0)} = S   [n0 :: nat, m0 :: nat, x :: real, r :: real, S :: (real \<times> nat) set, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+S = {(x, m0), (n0, m0), (r, m0)}, in the other order (P4 not asserted: first use took a type)
+  new:   {(r, m0), case (n0, m0) of (x, xa) \<Rightarrow> (real x, xa), (x, m0)} = S   [r :: real, m0 :: nat, n0 :: nat, x :: real, S :: (real \<times> nat) set, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+S = {rs, [x], ns}, in the other order (P4 not asserted: first use took a type)
+  new:   {map real ns, [x], rs} = S   [ns :: nat list, x :: real, rs :: real list, S :: real list set]
+  first-use types taken: 2 as written, 2 in the other order
+S = {[x], ns, rs}, in the other order (P4 not asserted: first use took a type)
+  new:   {rs, map real ns, [x]} = S   [rs :: real list, ns :: nat list, x :: real, S :: real list set]
+  first-use types taken: 2 as written, 2 in the other order
+S = {r, x, n0}, in the other order (P4 not asserted: first use took a type)
+  new:   {real n0, x, r} = S   [n0 :: nat, x :: real, r :: real, S :: real set]
+  first-use types taken: 2 as written, 2 in the other order
+S = {x, n0, r}, in the other order (P4 not asserted: first use took a type)
+  new:   {r, real n0, x} = S   [r :: real, n0 :: nat, x :: real, S :: real set]
+  first-use types taken: 2 as written, 2 in the other order
+{[x], ns} = {rs}, in the other order (P4 not asserted: first use took a type)
+  new:   {rs} = {map real ns, [x]}   [rs :: real list, ns :: nat list, x :: real]
+  first-use types taken: 1 as written, 1 in the other order
+{ns, [x]} = {rs}, in the other order (P4 not asserted: first use took a type)
+  new:   {rs} = {[x], map real ns}   [rs :: real list, x :: real, ns :: nat list]
+  first-use types taken: 1 as written, 1 in the other order
+{rs} = {[x], ns}, in the other order (P4 not asserted: first use took a type)
+  new:   {map real ns, [x]} = {rs}   [ns :: nat list, x :: real, rs :: real list]
+  first-use types taken: 1 as written, 1 in the other order
+{(x, n0), (m0, n1)} = {(r, n2)}, in the other order (P4 not asserted: first use took a type)
+  new:   {(r, n2)} = {case (m0, n1) of (x, xa) \<Rightarrow> (real x, xa), (x, n0)}   [r :: real, n2 :: nat, m0 :: nat, n1 :: nat, x :: real, n0 :: nat, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+{(m0, n1), (x, n0)} = {(r, n2)}, in the other order (P4 not asserted: first use took a type)
+  new:   {(r, n2)} = {(x, n0), case (m0, n1) of (x, xa) \<Rightarrow> (real x, xa)}   [r :: real, n2 :: nat, x :: real, n0 :: nat, m0 :: nat, n1 :: nat, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+{(n1, n0)} \<union> {(y, y)} = {(r, n2)}, in the other order (P4 not asserted: first use took a type)
+  new:   {case (r, n2) of (x, y) \<Rightarrow> (x, real y)} = {case (n1, n0) of (x, y) \<Rightarrow> (real x, real y)} \<union> {(y, y)}   [r :: real, n2 :: nat, n1 :: nat, n0 :: nat, y :: real, x :: real, y :: nat, x :: nat, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+{(y, y)} \<union> {(n1, n0)} = {(r, n2)}, in the other order (P4 not asserted: first use took a type)
+  new:   {case (r, n2) of (x, y) \<Rightarrow> (x, real y)} = {(y, y)} \<union> {case (n1, n0) of (x, y) \<Rightarrow> (real x, real y)}   [r :: real, n2 :: nat, y :: real, n1 :: nat, n0 :: nat, x :: real, y :: nat, x :: nat, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+{(n1, n0)} \<union> {(y, y)} = {(n2, r)}, in the other order (P4 not asserted: first use took a type)
+  new:   {case (n2, r) of (x, xa) \<Rightarrow> (real x, xa)} = {case (n1, n0) of (x, y) \<Rightarrow> (real x, real y)} \<union> {(y, y)}   [n2 :: nat, r :: real, n1 :: nat, n0 :: nat, y :: real, x :: nat, x :: nat, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+{(y, y)} \<union> {(n1, n0)} = {(n2, r)}, in the other order (P4 not asserted: first use took a type)
+  new:   {case (n2, r) of (x, xa) \<Rightarrow> (real x, xa)} = {(y, y)} \<union> {case (n1, n0) of (x, y) \<Rightarrow> (real x, real y)}   [n2 :: nat, r :: real, y :: real, n1 :: nat, n0 :: nat, x :: nat, x :: nat, y :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+({(x, n0)} \<union> Id) \<union> {(m0, r)} = S, in the other order (P4 not asserted: first use took a type)
+  new:   S = {case (x, n0) of (x, y) \<Rightarrow> (x, real y)}\<^sup>= \<union> {case (m0, r) of (x, xa) \<Rightarrow> (real x, xa)}   [S :: (real \<times> real) set, x :: real, n0 :: nat, m0 :: nat, r :: real, x :: real, y :: nat, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+({(m0, r)} \<union> {(x, n0)}) \<union> Id = S, in the other order (P4 not asserted: first use took a type)
+  new:   S = ({case (m0, r) of (x, xa) \<Rightarrow> (real x, xa)} \<union> {case (x, n0) of (x, y) \<Rightarrow> (x, real y)})\<^sup>=   [S :: (real \<times> real) set, m0 :: nat, r :: real, x :: real, n0 :: nat, x :: nat, x :: real, y :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+{(m0, r)} \<union> (Id \<union> {(x, n0)}) = S, in the other order (P4 not asserted: first use took a type)
+  new:   S = {case (m0, r) of (x, xa) \<Rightarrow> (real x, xa)} \<union> (Id \<union> {case (x, n0) of (x, y) \<Rightarrow> (x, real y)})   [S :: (real \<times> real) set, m0 :: nat, r :: real, x :: real, n0 :: nat, x :: nat, x :: real, y :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+even y \<and> S = {y + r, r, x}, in the other order (P4 not asserted: first use took a type)
+  new:   {x, r, real_of_int y + r} = S \<and> even y   [x :: real, r :: real, y :: int, S :: real set]
+  first-use types taken: 3 as written, 2 in the other order
+even y \<and> S = {r, y + r, x}, in the other order (P4 not asserted: first use took a type)
+  new:   {x, real_of_int y + r, r} = S \<and> even y   [x :: real, y :: int, r :: real, S :: real set]
+  first-use types taken: 3 as written, 2 in the other order
+even y \<and> S = {x, r, y + r}, in the other order (P4 not asserted: first use took a type)
+  new:   {real_of_int y + r, r, x} = S \<and> even y   [y :: int, r :: real, x :: real, S :: real set]
+  first-use types taken: 3 as written, 2 in the other order
+S = {xs, nb, rs}, in the other order (P4 not asserted: first use took a type)
+  new:   {rs, map real (box2list nb), xs} = S   [rs :: real list, nb :: nat box, xs :: real list, S :: real list set]
+  first-use types taken: 2 as written, 2 in the other order
+S = {xs, rs, nb}, in the other order (P4 not asserted: first use took a type)
+  new:   {map real (box2list nb), rs, xs} = S   [nb :: nat box, rs :: real list, xs :: real list, S :: real list set]
+  first-use types taken: 2 as written, 2 in the other order
+S = {rs, nb, xs}, in the other order (P4 not asserted: first use took a type)
+  new:   {xs, map real (box2list nb), rs} = S   [xs :: real list, nb :: nat box, rs :: real list, S :: real list set]
+  first-use types taken: 2 as written, 2 in the other order

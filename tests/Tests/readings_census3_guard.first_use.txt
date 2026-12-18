@@ -1,0 +1,6 @@
+(\<forall>x\<in>S. ln (x - 1) = 0) \<and> S = A
+  stock: (\<forall>x\<in>S. ln (real (x - 1)) = 0) \<and> S = A   [S :: nat set, A :: nat set, x :: nat]
+  new:   (\<forall>x\<in>S. ln (real (x - 1)) = 0) \<and> S = A   [S :: nat set, A :: nat set, x :: nat]
+(\<forall>x\<in>S. ln (x - 1) = 0) \<and> S = A, in the other order (P4 not asserted: first use took a type)
+  new:   A = S \<and> (\<forall>x\<in>S. 0 = ln (real (x - 1)))   [A :: nat set, S :: nat set, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order

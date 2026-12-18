@@ -1,0 +1,2 @@
+S = {gr, ns, x}: S :: (nat \<Rightarrow> real) set, gr :: nat \<Rightarrow> real, ns :: nat list, x :: nat \<Rightarrow> real
+S = {gr, ns, x, rs}: S :: (nat \<Rightarrow> real) set, gr :: nat \<Rightarrow> real, ns :: nat list, rs :: real list, x :: nat \<Rightarrow> real

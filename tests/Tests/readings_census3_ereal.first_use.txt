@@ -1,0 +1,6 @@
+(g \<longlongrightarrow> \<infinity>) at_top \<and> (g (x::real) :: real) > 0
+  stock: ((\<lambda>x. ereal (g x)) \<longlongrightarrow> \<infinity>) at_top \<and> 0 < g x   [g :: real \<Rightarrow> real, x :: real, x :: real]
+  new:   ((\<lambda>x. ereal (g x)) \<longlongrightarrow> \<infinity>) at_top \<and> 0 < g x   [g :: real \<Rightarrow> real, x :: real, x :: real]
+(g \<longlongrightarrow> \<infinity>) at_top \<and> (g (x::real) :: real) > 0, in the other order (P4 not asserted: first use took a type)
+  new:   0 < g x \<and> ((\<lambda>x. ereal (g x)) \<longlongrightarrow> \<infinity>) at_top   [g :: real \<Rightarrow> real, x :: real, x :: real]
+  first-use types taken: 1 as written, 1 in the other order

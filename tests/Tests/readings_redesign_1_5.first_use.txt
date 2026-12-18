@@ -1,0 +1,90 @@
+f x \<le> n0 \<and> f y = r
+  stock: f x \<le> n0 \<and> real (f y) = r   [f :: 'd \<Rightarrow> nat, x :: 'd, n0 :: nat, y :: 'd, r :: real]
+  new:   f x \<le> n0 \<and> real (f y) = r   [f :: 'd \<Rightarrow> nat, x :: 'd, n0 :: nat, y :: 'd, r :: real]
+\<forall>x\<in>An. x \<le> r
+  stock: \<forall>x\<in>An. real x \<le> r   [An :: nat set, r :: real, x :: nat]
+  new:   \<forall>x\<in>An. real x \<le> r   [An :: nat set, r :: real, x :: nat]
+x \<le> card A \<and> {x, r} = S
+  stock: x \<le> card A \<and> {real x, r} = S   [x :: nat, A :: 'a set, r :: real, S :: real set]
+  new:   x \<le> card A \<and> {real x, r} = S   [x :: nat, A :: 'a set, r :: real, S :: real set]
+rr \<le> k \<and> k = n0 \<and> on_real (rr - real k)
+  stock: rr \<le> real k \<and> k = n0 \<and> on_real (rr - real k)   [rr :: real, k :: nat, n0 :: nat]
+  new:   rr \<le> k \<and> k = n0 \<and> on_real (real rr - real k)   [rr :: nat, k :: nat, n0 :: nat]
+on_real x \<and> P_int x \<and> y = x
+  stock: on_real (real_of_int x) \<and> P_int x \<and> y = x   [x :: int, y :: int]
+  new:   on_real (real_of_int x) \<and> P_int x \<and> y = x   [x :: int, y :: int]
+0 \<le> i \<Longrightarrow> (xs @ ys) !! i = (if i < size xs then xs !! i else ys !! (i - size xs))
+  stock: 0 \<le> i \<Longrightarrow> (xs @ ys) !! i = (if i < int (length xs) then xs !! i else ys !! (i - int (length xs)))   [i :: int, xs :: 'd list, ys :: 'd list]
+  new:   0 \<le> i \<Longrightarrow> (xs @ ys) !! i = (if i < int (length xs) then xs !! i else ys !! (i - int (length xs)))   [i :: int, xs :: 'd list, ys :: 'd list]
+sgn x = sgn (Re x) \<longleftrightarrow> x \<in> \<real>
+  stock: (sgn x = complex_of_real (sgn (Re x))) = (x \<in> \<real>)   [x :: complex]
+  new:   (sgn x = complex_of_real (sgn (Re x))) = (x \<in> \<real>)   [x :: complex]
+\<exists>X. \<forall>n. fr (X n) \<notin> As m0 \<and> max n (X n) + 1 \<le> X (Suc n)
+  stock: \<exists>X. \<forall>n. fr (X n) \<notin> As m0 \<and> max (real n) (X n) + 1 \<le> X (Suc n)   [fr :: real \<Rightarrow> 'c, As :: nat \<Rightarrow> 'c set, m0 :: nat, X :: nat \<Rightarrow> real, n :: nat]
+  new:   \<exists>X. \<forall>n. fr (X n) \<notin> As m0 \<and> max (real n) (X n) + 1 \<le> X (Suc n)   [fr :: real \<Rightarrow> 'c, As :: nat \<Rightarrow> 'c set, m0 :: nat, X :: nat \<Rightarrow> real, n :: nat]
+k \<le> a \<Longrightarrow> mb a k = c
+  stock: real k \<le> a \<Longrightarrow> mb a k = c   [k :: nat, a :: real, c :: real]
+  new:   real k \<le> a \<Longrightarrow> mb a k = c   [k :: nat, a :: real, c :: real]
+\<forall>x\<in>An. sqrt x > 0 \<and> x \<le> m
+  stock: \<forall>x\<in>An. 0 < sqrt (real x) \<and> real x \<le> m   [An :: nat set, m :: real, x :: nat]
+  new:   \<forall>x\<in>An. 0 < sqrt (real x) \<and> x \<le> m   [An :: nat set, m :: nat, x :: nat]
+(\<forall>x\<in>S. sqrt (x - 1) \<ge> 0) \<and> S = An
+  stock: (\<forall>x\<in>S. 0 \<le> sqrt (real (x - 1))) \<and> S = An   [S :: nat set, An :: nat set, x :: nat]
+  new:   (\<forall>x\<in>S. 0 \<le> sqrt (real (x - 1))) \<and> S = An   [S :: nat set, An :: nat set, x :: nat]
+(\<forall>H\<in>S. units H = {} \<longrightarrow> H = K) \<and> S = T
+  stock: ERROR Type unification failed: Clash of types "_ Coercion_Redesign.grp" and "_ Coercion_Redesign.mon"
+  new:   (\<forall>H\<in>S. Coercion_Redesign.units (Coercion_Redesign.g2m H) = {} \<longrightarrow> H = K) \<and> S = T   [S :: 'b Coercion_Redesign.grp set, K :: 'b Coercion_Redesign.grp, T :: 'b Coercion_Redesign.grp set, H :: 'b Coercion_Redesign.grp]
+x = y \<and> sqrt x = 2 \<and> P_int y
+  stock: x = real_of_int y \<and> sqrt x = 2 \<and> P_int y   [x :: real, y :: int]
+  new:   x = real_of_int y \<and> sqrt x = 2 \<and> P_int y   [x :: real, y :: int]
+x \<le> y \<and> sqrt x = 2 \<and> Suc x = k \<and> P_int y
+  stock: int x \<le> y \<and> sqrt (real x) = 2 \<and> Suc x = k \<and> P_int y   [x :: nat, y :: int, k :: nat]
+  new:   int x \<le> y \<and> sqrt (real x) = 2 \<and> Suc x = k \<and> P_int y   [x :: nat, y :: int, k :: nat]
+\<forall>H. units (id H) = {} \<longrightarrow> H = K
+  stock: \<forall>H. Coercion_Redesign.units (id H) = {} \<longrightarrow> H = Coercion_Redesign.g2m K   [K :: 'b Coercion_Redesign.grp, H :: 'b Coercion_Redesign.mon]
+  new:   \<forall>H. Coercion_Redesign.units (id H) = {} \<longrightarrow> H = Coercion_Redesign.g2m K   [K :: 'b Coercion_Redesign.grp, H :: 'b Coercion_Redesign.mon]
+f x \<le> n0 \<and> f y = r, in the other order (P4 not asserted: first use took a type)
+  new:   r = f y \<and> f x \<le> real n0   [r :: real, f :: 'd \<Rightarrow> real, y :: 'd, x :: 'd, n0 :: nat]
+  first-use types taken: 3 as written, 3 in the other order
+\<forall>x\<in>An. x \<le> r, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>x\<in>An. real x \<le> r   [An :: nat set, r :: real, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+x \<le> card A \<and> {x, r} = S, in the other order (P4 not asserted: first use took a type)
+  new:   S = {r, x} \<and> x \<le> real (card A)   [S :: real set, r :: real, x :: real, A :: 'a set]
+  first-use types taken: 2 as written, 2 in the other order
+rr \<le> k \<and> k = n0 \<and> on_real (rr - real k), in the other order (P4 not asserted: first use took a type)
+  new:   (on_real (rr - real k) \<and> n0 = k) \<and> rr \<le> real k   [rr :: real, k :: nat, n0 :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+on_real x \<and> P_int x \<and> y = x, in the other order (P4 not asserted: first use took a type)
+  new:   (x = y \<and> P_int x) \<and> on_real (real_of_int x)   [x :: int, y :: int]
+  first-use types taken: 1 as written, 2 in the other order
+0 \<le> i \<Longrightarrow> (xs @ ys) !! i = (if i < size xs then xs !! i else ys !! (i - size xs)), in the other order (P4 not asserted: first use took a type)
+  new:   0 \<le> i \<Longrightarrow> (if i < length xs then ys !! int (i - length xs) else xs !! int i) = (xs @ ys) !! int i   [i :: nat, xs :: 'd list, ys :: 'd list]
+  first-use types taken: 3 as written, 3 in the other order
+sgn x = sgn (Re x) \<longleftrightarrow> x \<in> \<real>, in the other order (P4 not asserted: first use took a type)
+  new:   (complex_of_real (sgn (Re x)) = sgn x) = (x \<in> \<real>)   [x :: complex]
+  first-use types taken: 1 as written, 1 in the other order
+\<exists>X. \<forall>n. fr (X n) \<notin> As m0 \<and> max n (X n) + 1 \<le> X (Suc n), in the other order (P4 not asserted: first use took a type)
+  new:   \<exists>X. \<forall>n. max n (X n) + 1 \<le> X (Suc n) \<and> fr (real (X n)) \<notin> As m0   [fr :: real \<Rightarrow> 'c, As :: nat \<Rightarrow> 'c set, m0 :: nat, X :: nat \<Rightarrow> nat, n :: nat]
+  first-use types taken: 1 as written, 2 in the other order
+k \<le> a \<Longrightarrow> mb a k = c, in the other order (P4 not asserted: first use took a type)
+  new:   real k \<le> a \<Longrightarrow> c = mb a k   [k :: nat, a :: real, c :: real]
+  first-use types taken: 2 as written, 2 in the other order
+\<forall>x\<in>An. sqrt x > 0 \<and> x \<le> m, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>x\<in>An. x \<le> m \<and> 0 < sqrt (real x)   [An :: nat set, m :: nat, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+(\<forall>x\<in>S. sqrt (x - 1) \<ge> 0) \<and> S = An, in the other order (P4 not asserted: first use took a type)
+  new:   An = S \<and> (\<forall>x\<in>S. 0 \<le> sqrt (real (x - 1)))   [An :: nat set, S :: nat set, x :: nat]
+  first-use types taken: 0 as written, 2 in the other order
+(\<forall>H\<in>S. units H = {} \<longrightarrow> H = K) \<and> S = T, in the other order (P4 not asserted: first use took a type)
+  new:   T = S \<and> (\<forall>H\<in>S. {} = Coercion_Redesign.units (Coercion_Redesign.g2m H) \<longrightarrow> K = H)   [T :: 'b Coercion_Redesign.grp set, S :: 'b Coercion_Redesign.grp set, K :: 'b Coercion_Redesign.grp, H :: 'b Coercion_Redesign.grp]
+  first-use types taken: 0 as written, 2 in the other order
+x = y \<and> sqrt x = 2 \<and> P_int y, in the other order (P4 not asserted: first use took a type)
+  new:   (P_int y \<and> 2 = sqrt x) \<and> real_of_int y = x   [y :: int, x :: real]
+  first-use types taken: 1 as written, 2 in the other order
+x \<le> y \<and> sqrt x = 2 \<and> Suc x = k \<and> P_int y, in the other order (P4 not asserted: first use took a type)
+  new:   ((P_int y \<and> k = Suc x) \<and> 2 = sqrt (real x)) \<and> int x \<le> y   [y :: int, k :: nat, x :: nat]
+  first-use types taken: 2 as written, 3 in the other order
+\<forall>H. units (id H) = {} \<longrightarrow> H = K, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>H. {} = Coercion_Redesign.units (id H) \<longrightarrow> Coercion_Redesign.g2m K = H   [K :: 'b Coercion_Redesign.grp, H :: 'b Coercion_Redesign.mon]
+  first-use types taken: 1 as written, 1 in the other order

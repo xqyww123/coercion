@@ -1,0 +1,16 @@
+{x1} = x1 \<and> gp x1
+  parameters created by first-use passes: 11
+  points at which a first-use pass reached the limit on created parameters: 1
+  first-use types taken: 0
+x1 = {x1} \<and> gp x1
+  parameters created by first-use passes: 7
+  points at which a first-use pass reached the limit on created parameters: 1
+  first-use types taken: 1
+[x2] = x2 \<and> fC x2
+  parameters created by first-use passes: 11
+  points at which a first-use pass reached the limit on created parameters: 1
+  first-use types taken: 0
+x2 = [x2] \<and> fC x2
+  parameters created by first-use passes: 10
+  points at which a first-use pass reached the limit on created parameters: 1
+  first-use types taken: 1

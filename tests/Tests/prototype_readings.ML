@@ -26,7 +26,7 @@ sig
   val show: Proof.context -> term -> string
   val show_terms: Proof.context -> term list -> string
   val reading_case: Proof.context -> ('a -> string) -> string * (Proof.context -> 'a) -> string
-  val check_first_use: Proof.context -> term -> term Exn.result * int
+  val check_first_use: Proof.context -> term -> term Exn.result * int * int
   val conclude: string list -> unit
   val each_first_use: Proof.context -> (Proof.context -> string list) -> string list
   val recorded_once: Proof.context -> string ->
@@ -35,6 +35,7 @@ sig
   val check_lines: Proof.context -> string -> (Proof.context -> string list) -> unit
   val same_result: Proof.context -> term Exn.result * term Exn.result -> bool
   val mirror: term -> term
+  val same_types_in_all_orders: Proof.context -> string -> Input.source list -> unit
   val takeovers: (string * (Proof.context -> Proof.context)) list
   val with_properties: Proof.context -> Input.source list -> string list ->
     string list * string list
@@ -152,9 +153,10 @@ val _ =
         | NONE => ());
        NONE))));
 
-(*the engine's reading of a parsed term, and the first-use types that C0 took in it: none with
-  the switch first_use off, when the solver does not run, or when the inference fails otherwise
-  than by a clash*)
+(*the engine's reading of a parsed term, the first-use types that C0 took in it, and the
+  parameters that give no type and have a head after a first-use pass: none with the switch
+  first_use off, when the solver does not run, or when the inference fails otherwise than by a
+  clash*)
 fun check_first_use ctxt t =
   let
     val new = engine true ctxt;
@@ -162,14 +164,18 @@ fun check_first_use ctxt t =
     val noted = Unsynchronized.ref NONE;
     val reading =
       Exn.result (Syntax.check_term (if on then Noted_Batch.put (SOME noted) new else new)) t;
-    val taken =
+    val counts =
       (case ! noted of
         SOME ts =>
-          (case Exn.result (Coercion_Inference.infer_counts new) ts of
-            Exn.Res counts => the_default 0 (AList.lookup (op =) counts "first-use types taken")
-          | Exn.Exn _ => 0)
-      | NONE => 0);
-  in (reading, taken) end;
+          (case Exn.result (Coercion_Inference.infer_operation_counts new) ts of
+            Exn.Res counts => counts
+          | Exn.Exn _ => [])
+      | NONE => []);
+    fun get key = the_default 0 (AList.lookup (op =) counts key);
+  in
+    (reading, get "first-use types taken",
+      get "parameters marked as giving no type that have a head after a first-use pass")
+  end;
 
 (*the solver "auto" with the sweeps of the reference solver on every batch, until they have read
   k constraints or parameters, or C0 at a fixpoint would read past k, or until they reach their
@@ -345,7 +351,58 @@ fun mirror (Abs (x, T, b)) = Abs (x, T, mirror b)
           | (f, _, args) => Term.list_comb (mirror f, map mirror args)))
   | mirror t = t;
 
+(*the constants whose two operands have one type; union and inter are abbreviations before the
+  check*)
+val operands_alike =
+  [\<^const_name>\<open>HOL.eq\<close>, \<^const_abbrev>\<open>Set.union\<close>, \<^const_abbrev>\<open>Set.inter\<close>,
+   \<^const_name>\<open>plus\<close>, \<^const_name>\<open>times\<close>];
+
+fun perms [] = [[]]
+  | perms xs =
+      maps (fn i => map (cons (nth xs i)) (perms (nth_drop i xs))) (0 upto length xs - 1);
+
+(*the term with the operands of these constants, the branches of every conditional and the
+  elements of every set literal in every order*)
+fun orders t =
+  let fun all args = fold_rev (map_product cons o orders) args [[]] in
+    (case dest_literal t of
+      SOME (elems, tail) =>
+        all (map #2 elems) |> maps perms
+        |> map (fn args => fold_rev (fn (f, a) => fn l => f $ a $ l) (map #1 elems ~~ args) tail)
+    | NONE =>
+        (case dest_app t of
+          (f, SOME \<^const_name>\<open>If\<close>, [c, a, b]) =>
+            all [a, b] |> maps perms |> map (fn ab => Term.list_comb (f, c :: ab))
+        | (f, SOME c, args as [_, _]) =>
+            all args |> maps (if member (op =) operands_alike c then perms else single)
+            |> map (fn args' => Term.list_comb (f, args'))
+        | (f, _, args) => map (fn args' => Term.list_comb (f, args')) (all args)))
+  end;
+
 end;
+
+(*1.1, operand order: each text gives its free variables the same types in all its orders*)
+fun same_types_in_all_orders ctxt name srcs = recorded ctxt name (fn ctxt =>
+  let
+    val new = engine true ctxt;
+    fun types t =
+      string_of_result (fn u =>
+          commas (map (fn (x, T) => x ^ " :: " ^ string_of_typ ctxt T)
+            (sort_by #1 (Term.add_frees u []))))
+        (Exn.result (Syntax.check_term new) t);
+    fun check src =
+      let
+        val s = Input.string_of src;
+        val all = distinct (op =) (map types (orders (Syntax.parse_term new (text src))));
+      in
+        (s ^ ": " ^ hd all,
+          if length all = 1 then []
+          else
+            [cat_lines (("the types depend on the order of the operands in " ^ quote s ^ ":") ::
+              map (prefix "  ") all)])
+      end;
+    val results = map check srcs;
+  in (map #1 results, maps #2 results) end);
 
 (*the properties of one text: the lines it adds to the record, and its failures*)
 fun text_properties ctxt extra src =
@@ -376,22 +433,23 @@ fun text_properties ctxt extra src =
           in if t' = t then NONE else SOME [pr reading, show ctxt t'] end
       | _ => NONE);
 
-    (*P4: the readings in both orders, the first mirrored, and the first-use types C0 took in
-      each*)
+    (*P4: the readings in both orders, the first mirrored, the first-use types C0 took in each,
+      and the parameters that give no type and have a head after a pass, in both*)
     val orders =
       if guard then NONE
       else
         SOME (Exn.result (fn () =>
           let
             val t = Syntax.parse_term new (text src);
-            val (r, k) = check_first_use ctxt t;
-            val (r', k') = check_first_use ctxt (mirror t);
-          in ((Exn.map_res mirror r, r'), (k, k')) end) ());
+            val (r, k, m) = check_first_use ctxt t;
+            val (r', k', m') = check_first_use ctxt (mirror t);
+          in ((Exn.map_res mirror r, r'), (k, k'), m + m') end) ());
+    val marked_heads = (case orders of SOME (Exn.Res (_, _, m)) => m | _ => 0);
     (*with the switch first_use on, P4 is asserted only where C0 took no first-use type in either
       order (13.5 T3); elsewhere the reading in the other order is recorded*)
     val (order_lines, order_asserted) =
       (case orders of
-        SOME (Exn.Res ((_, r'), (k, k'))) =>
+        SOME (Exn.Res ((_, r'), (k, k'), _)) =>
           if k = 0 andalso k' = 0 then ([], true)
           else
             ([s ^ ", in the other order (P4 not asserted: first use took a type)",
@@ -401,7 +459,7 @@ fun text_properties ctxt extra src =
       | _ => ([], true));
     fun order () =
       (case orders of
-        SOME (Exn.Res (results, _)) => differ results
+        SOME (Exn.Res (results, _, _)) => differ results
       | SOME (Exn.Exn exn) => Exn.reraise exn
       | NONE => NONE);
 
@@ -410,7 +468,8 @@ fun text_properties ctxt extra src =
       (case extra of
         NONE => NONE
       | SOME s' =>
-          differ (reading, Exn.result (fn () => hd (Syntax.read_terms new [text src, s'])) ()));
+          differ (reading,
+            Exn.result (fn () => nth (Syntax.read_terms new [s', text src]) 1) ()));
 
     (*P6: declaring the types chosen for the free variables does not change the reading*)
     fun declared () =
@@ -443,12 +502,22 @@ fun text_properties ctxt extra src =
           (if guard then []
            else
             [("P10", stable)] @ (if order_asserted then [("P4", order)] else []) @
-            [("P5", batch), ("P6", declared), ("T14 (d)", takes_over)])))
+            [("P5", batch), ("P6", declared), ("T14 (d)", takes_over),
+             ("a marked parameter has no head", fn () =>
+                if marked_heads = 0 then NONE
+                else
+                  SOME ["a parameter that gives no type has a head after a pass: " ^
+                    string_of_int marked_heads])])))
   end;
 
-(*a term that shares nothing with a text and needs a coercion, where the context has one*)
+(*a term that shares nothing with a text and needs a coercion, read before it: where the context
+  has sqrt, one that marks a parameter as giving no type, so that P5 also covers a pass after a
+  mark*)
 fun unrelated ctxt =
-  if can (Syntax.read_typ ctxt) "real" then SOME "inverse (2::nat) = (1::real)" else NONE;
+  if can (Proof_Context.read_const {proper = true, strict = false} ctxt) "sqrt"
+  then SOME "even p5w \<and> sqrt p5w = 2"
+  else if can (Syntax.read_typ ctxt) "real" then SOME "inverse (2::nat) = (1::real)"
+  else NONE;
 
 
 (** the tests **)

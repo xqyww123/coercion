@@ -1,0 +1,36 @@
+N = 100
+  stock: reads
+  new:   reads
+  is the limit on created parameters: 28964
+  parameters created: 10300
+  parameters created by first-use passes: 10300
+  points at which a first-use pass reached the limit on created parameters: 0
+  first-use passes: 1
+  first-use types taken: 1
+N = 150
+  stock: reads
+  new:   reads
+  is the limit on created parameters: 43264
+  parameters created: 22950
+  parameters created by first-use passes: 22950
+  points at which a first-use pass reached the limit on created parameters: 0
+  first-use passes: 1
+  first-use types taken: 1
+N = 250
+  stock: reads
+  new:   reads
+  is the limit on created parameters: 71864
+  parameters created: 63250
+  parameters created by first-use passes: 63250
+  points at which a first-use pass reached the limit on created parameters: 0
+  first-use passes: 1
+  first-use types taken: 1
+N = 300
+  stock: reads
+  new:   ERROR Type unification failed: Coercion inference stopped: these constraints require types of unbounded depth
+  is the limit on created parameters: 86164
+  parameters created: none
+  parameters created by first-use passes: 0
+  points at which a first-use pass reached the limit on created parameters: 0
+  first-use passes: 0
+  first-use types taken: 0

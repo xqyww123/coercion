@@ -66,16 +66,21 @@ fun same_in_both_orders ctxt name cases =
         let
           val s = Input.string_of src;
           val t = Syntax.parse_term ctxt (Syntax.implode_input src);
-          val (r, k) = Prototype_Readings.check_first_use ctxt t;
-          val (r', k') = Prototype_Readings.check_first_use ctxt (Prototype_Readings.mirror t);
+          val (r, k, m) = Prototype_Readings.check_first_use ctxt t;
+          val (r', k', m') =
+            Prototype_Readings.check_first_use ctxt (Prototype_Readings.mirror t);
           fun line label r k =
             "  " ^ label ^ T11_Setup.result ctxt r ^ "   (first-use types taken: " ^
               string_of_int k ^ ")";
         in
           ([s ^ ": " ^ reason, line "as written:  " r k, line "other order: " r' k'],
-           if Prototype_Readings.same_result ctxt (Exn.map_res Prototype_Readings.mirror r, r')
-           then []
-           else [s ^ ": the two orders read differently"])
+           (if Prototype_Readings.same_result ctxt (Exn.map_res Prototype_Readings.mirror r, r')
+            then []
+            else [s ^ ": the two orders read differently"]) @
+           (if m + m' = 0 then []
+            else
+              [s ^ ": a parameter that gives no type has a head after a pass: " ^
+                string_of_int (m + m')]))
         end;
       val results = map check_case cases;
     in (maps #1 results, maps #2 results) end);
@@ -349,8 +354,10 @@ end
 
 section \<open>Errors\<close>
 
-text \<open>A first use that gives no head passes on only its sort and its sharing: E4.  The classes'
-  example of P7's limit, \<open>tc\<close> and \<open>te\<close> each with a coercion into a head of its own: E4.\<close>
+text \<open>A first use that gives no head imposes nothing (C0 imposes heads only): in \<open>z < 1 \<and> f z\<close>
+  the rounds find two greatest types below \<open>complex\<close> that admit \<open>ord\<close>: E4.  The classes' example,
+  \<open>tc\<close> and \<open>te\<close> each with a coercion into a head of its own, which stock rejects, reads in both
+  orders.\<close>
 
 typedecl tc
 typedecl te
@@ -369,7 +376,7 @@ consts
 declare [[coercion tr2c]] [[coercion tr2e]] [[coercion tc2u]] [[coercion te2u]]
 
 context
-  fixes f :: "complex \<Rightarrow> bool"
+  fixes f :: "complex \<Rightarrow> bool" and w :: tr
 begin
 
 ML_val \<open>
@@ -377,6 +384,16 @@ Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
   "readings_t16_errors.txt"
  [\<open>z < 1 \<and> f z\<close>,
   \<open>fc x \<and> fe y \<and> x = y\<close>]
+\<close>
+
+text \<open>The counts of \<open>fc x \<and> fe y \<and> x = y\<close> with \<open>y = w\<close> beside it, in both orders: C0's test
+  (Rule 3) refuses the head \<open>te\<close> for \<open>y\<close> at its position in \<open>x = y\<close>, and C0 makes no fit
+  trial; the one counted is the round's.\<close>
+
+ML_val \<open>
+T11_Setup.counts (Prototype_Readings.first_use_only \<^context>) "readings_t16_error_counts.txt"
+ [\<open>fc x \<and> fe y \<and> x = y \<and> y = w\<close>,
+  \<open>fc x \<and> fe y \<and> y = w \<and> x = y\<close>]
 \<close>
 
 end

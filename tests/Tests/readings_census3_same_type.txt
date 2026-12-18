@@ -1,0 +1,12 @@
+x * (r * \<i>) = 0
+  stock: x * (complex_of_real r * \<i>) = 0   [x :: complex, r :: real]
+  new:   x * (complex_of_real r * \<i>) = 0   [x :: complex, r :: real]
+x * (\<i> * r) = 0
+  stock: x * (\<i> * complex_of_real r) = 0   [x :: complex, r :: real]
+  new:   x * (\<i> * complex_of_real r) = 0   [x :: complex, r :: real]
+csmult x (csmult r Cc) = Cc
+  stock: csmult x (csmult (complex_of_real r) Cc) = Cc   [x :: complex, r :: real]
+  new:   csmult x (csmult (complex_of_real r) Cc) = Cc   [x :: complex, r :: real]
+y \<in> A \<and> y \<le> card B \<and> f A
+  stock: real y \<in> A \<and> y \<le> card B \<and> f A   [y :: nat, A :: real set, B :: 'a set, f :: real set \<Rightarrow> bool]
+  new:   real y \<in> A \<and> y \<le> card B \<and> f A   [y :: nat, A :: real set, B :: 'a set, f :: real set \<Rightarrow> bool]

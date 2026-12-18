@@ -1,0 +1,63 @@
+c6aa n0 (r, x)
+  stock: c6aa (real n0) (r, x)   [n0 :: nat, r :: real, x :: real]
+  new:   c6aa (real n0) (r, x)   [n0 :: nat, r :: real, x :: real]
+c6aa n0 (x, r)
+  stock: c6aa (real n0) (x, r)   [n0 :: nat, x :: real, r :: real]
+  new:   c6aa (real n0) (x, r)   [n0 :: nat, x :: real, r :: real]
+c6ab n0 (x, y) r
+  stock: c6ab (real n0) (x, y) r   [n0 :: nat, x :: real, y :: 'a, r :: real]
+  new:   c6ab (real n0) (x, y) r   [n0 :: nat, x :: real, y :: 'a, r :: real]
+c6ba n0 (y, x) r
+  stock: c6ba (real n0) (y, x) r   [n0 :: nat, y :: 'a, x :: real, r :: real]
+  new:   c6ba (real n0) (y, x) r   [n0 :: nat, y :: 'a, x :: real, r :: real]
+c6ar n0 (x, i0) r
+  stock: c6ar (real n0) (case (x, i0) of (x, y) \<Rightarrow> (x, real_of_int y)) r   [n0 :: nat, x :: real, i0 :: int, r :: real, x :: real, y :: int]
+  new:   c6ar (real n0) (case (x, i0) of (x, y) \<Rightarrow> (x, real_of_int y)) r   [n0 :: nat, x :: real, i0 :: int, r :: real, x :: real, y :: int]
+c6ar n0 (x, r2) r
+  stock: c6ar (real n0) (x, r2) r   [n0 :: nat, x :: real, r2 :: real, r :: real]
+  new:   c6ar (real n0) (x, r2) r   [n0 :: nat, x :: real, r2 :: real, r :: real]
+c6ra n0 (i0, x) r
+  stock: c6ra (real n0) (case (i0, x) of (x, y) \<Rightarrow> (real_of_int x, y)) r   [n0 :: nat, i0 :: int, x :: real, r :: real, x :: int, y :: real]
+  new:   c6ra (real n0) (case (i0, x) of (x, xa) \<Rightarrow> (real_of_int x, xa)) r   [n0 :: nat, i0 :: int, x :: real, r :: real, x :: int]
+c6ra n0 (r2, x) r
+  stock: c6ra (real n0) (r2, x) r   [n0 :: nat, r2 :: real, x :: real, r :: real]
+  new:   c6ra (real n0) (r2, x) r   [n0 :: nat, r2 :: real, x :: real, r :: real]
+c6aa n0 (x, y) \<and> c6aa y (r, r2)
+  stock: c6aa n0 (x, y) \<and> c6aa (real y) (r, r2)   [n0 :: nat, x :: nat, y :: nat, r :: real, r2 :: real]
+  new:   c6aa n0 (x, y) \<and> c6aa (real y) (r, r2)   [n0 :: nat, x :: nat, y :: nat, r :: real, r2 :: real]
+c6ar n0 (x, r2) n0
+  stock: c6ar n0 (x, r2) n0   [n0 :: nat, x :: nat, r2 :: real]
+  new:   c6ar n0 (x, r2) n0   [n0 :: nat, x :: nat, r2 :: real]
+c6ar n0 (x, i0) n0
+  stock: c6ar n0 (case (x, i0) of (x, y) \<Rightarrow> (x, real_of_int y)) n0   [n0 :: nat, x :: nat, i0 :: int, x :: nat, y :: int]
+  new:   c6ar n0 (case (x, i0) of (x, y) \<Rightarrow> (x, real_of_int y)) n0   [n0 :: nat, x :: nat, i0 :: int, x :: nat, y :: int]
+c6aa n0 (r, x), in the other order (P4 not asserted: first use took a type)
+  new:   c6aa (real n0) (r, x)   [n0 :: nat, r :: real, x :: real]
+  first-use types taken: 1 as written, 1 in the other order
+c6aa n0 (x, r), in the other order (P4 not asserted: first use took a type)
+  new:   c6aa (real n0) (x, r)   [n0 :: nat, x :: real, r :: real]
+  first-use types taken: 1 as written, 1 in the other order
+c6ab n0 (x, y) r, in the other order (P4 not asserted: first use took a type)
+  new:   c6ab (real n0) (x, y) r   [n0 :: nat, x :: real, y :: 'a, r :: real]
+  first-use types taken: 2 as written, 2 in the other order
+c6ba n0 (y, x) r, in the other order (P4 not asserted: first use took a type)
+  new:   c6ba (real n0) (y, x) r   [n0 :: nat, y :: 'a, x :: real, r :: real]
+  first-use types taken: 2 as written, 2 in the other order
+c6ar n0 (x, i0) r, in the other order (P4 not asserted: first use took a type)
+  new:   c6ar (real n0) (case (x, i0) of (x, y) \<Rightarrow> (x, real_of_int y)) r   [n0 :: nat, x :: real, i0 :: int, r :: real, x :: real, y :: int]
+  first-use types taken: 1 as written, 1 in the other order
+c6ar n0 (x, r2) r, in the other order (P4 not asserted: first use took a type)
+  new:   c6ar (real n0) (x, r2) r   [n0 :: nat, x :: real, r2 :: real, r :: real]
+  first-use types taken: 1 as written, 1 in the other order
+c6ra n0 (i0, x) r, in the other order (P4 not asserted: first use took a type)
+  new:   c6ra (real n0) (case (i0, x) of (x, xa) \<Rightarrow> (real_of_int x, xa)) r   [n0 :: nat, i0 :: int, x :: real, r :: real, x :: int]
+  first-use types taken: 1 as written, 1 in the other order
+c6ra n0 (r2, x) r, in the other order (P4 not asserted: first use took a type)
+  new:   c6ra (real n0) (r2, x) r   [n0 :: nat, r2 :: real, x :: real, r :: real]
+  first-use types taken: 1 as written, 1 in the other order
+c6aa n0 (x, y) \<and> c6aa y (r, r2), in the other order (P4 not asserted: first use took a type)
+  new:   c6aa y (r, r2) \<and> c6aa (real n0) (x, y)   [y :: real, r :: real, r2 :: real, n0 :: nat, x :: real]
+  first-use types taken: 2 as written, 2 in the other order
+c6ar n0 (x, i0) n0, in the other order (P4 not asserted: first use took a type)
+  new:   c6ar n0 (case (x, i0) of (x, y) \<Rightarrow> (x, real_of_int y)) n0   [n0 :: nat, x :: nat, i0 :: int, x :: nat, y :: int]
+  first-use types taken: 1 as written, 1 in the other order

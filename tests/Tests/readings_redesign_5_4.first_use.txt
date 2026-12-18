@@ -1,0 +1,12 @@
+S = {[r], [x], [n0]}: S :: real list set, n0 :: nat, r :: real, x :: real
+S = {Some r, Some x, Some n0}: S :: real option set, n0 :: nat, r :: real, x :: real
+S = {(r, m0), (x, m0), (n0, m0)}: S :: (real \<times> nat) set, m0 :: nat, n0 :: nat, r :: real, x :: real
+S = {rs, [x], ns}: S :: real list set, ns :: nat list, rs :: real list, x :: real
+S = {r, x, n0}: S :: real set, n0 :: nat, r :: real, x :: real
+{[x], ns} = {rs}: ns :: nat list, rs :: real list, x :: real
+{(x, n0), (m0, n1)} = {(r, n2)}: m0 :: nat, n0 :: nat, n1 :: nat, n2 :: nat, r :: real, x :: real
+{(n1, n0)} \<union> {(y, y)} = {(r, n2)}: n0 :: nat, n1 :: nat, n2 :: nat, r :: real, y :: real
+{(n1, n0)} \<union> {(y, y)} = {(n2, r)}: n0 :: nat, n1 :: nat, n2 :: nat, r :: real, y :: real
+({(x, n0)} \<union> Id) \<union> {(m0, r)} = S: S :: (real \<times> real) set, m0 :: nat, n0 :: nat, r :: real, x :: real
+even y \<and> S = {y + r, r, x}: S :: real set, r :: real, x :: real, y :: int
+S = {y, x, r, x + n0}: S :: real set, n0 :: nat, r :: real, x :: nat, y :: real

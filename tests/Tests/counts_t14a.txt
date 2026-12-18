@@ -1,5 +1,6 @@
 family 1 unrelated conjuncts
   subtype constraints generated: 398 at N = 100, 3998 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 0 at N = 100, 0 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 0 at N = 100, 0 at N = 1000
@@ -17,11 +18,12 @@ family 1 unrelated conjuncts
   constraints and obligations touched by applying a log: 598 at N = 100, 5998 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 4884 at N = 100, 48984 at N = 1000
+  type nodes normalized: 5480 at N = 100, 54980 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 2 one undeclared variable shared
   subtype constraints generated: 598 at N = 100, 5998 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 1 at N = 100, 1 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 1 at N = 100, 1 at N = 1000
@@ -39,11 +41,12 @@ family 2 one undeclared variable shared
   constraints and obligations touched by applying a log: 1099 at N = 100, 10999 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 7495 at N = 100, 74995 at N = 1000
+  type nodes normalized: 8892 at N = 100, 88992 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 3 a left-associated sum, the largest type last
   subtype constraints generated: 302 at N = 100, 3002 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 99 at N = 100, 999 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 99 at N = 100, 999 at N = 1000
@@ -61,11 +64,12 @@ family 3 a left-associated sum, the largest type last
   constraints and obligations touched by applying a log: 702 at N = 100, 7002 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 4234 at N = 100, 42034 at N = 1000
+  type nodes normalized: 5329 at N = 100, 53029 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 4 a list literal
   subtype constraints generated: 300 at N = 100, 3000 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 101 at N = 100, 1001 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 101 at N = 100, 1001 at N = 1000
@@ -83,11 +87,12 @@ family 4 a list literal
   constraints and obligations touched by applying a log: 834 at N = 100, 8334 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 6075 at N = 100, 60675 at N = 1000
+  type nodes normalized: 6775 at N = 100, 67675 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 5 nested conditionals
   subtype constraints generated: 501 at N = 100, 5001 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 100 at N = 100, 1000 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 100 at N = 100, 1000 at N = 1000
@@ -105,11 +110,12 @@ family 5 nested conditionals
   constraints and obligations touched by applying a log: 1000 at N = 100, 10000 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 6707 at N = 100, 67007 at N = 1000
+  type nodes normalized: 8003 at N = 100, 80003 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 6 a chain of undeclared variables
   subtype constraints generated: 402 at N = 100, 4002 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 100 at N = 100, 1000 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 100 at N = 100, 1000 at N = 1000
@@ -127,11 +133,12 @@ family 6 a chain of undeclared variables
   constraints and obligations touched by applying a log: 804 at N = 100, 8004 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 5433 at N = 100, 54033 at N = 1000
+  type nodes normalized: 6634 at N = 100, 66034 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 7a views, a forest of 10 heads
   subtype constraints generated: 498 at N = 100, 4998 at N = 1000
+  parameters created: 572 at N = 100, 5716 at N = 1000
   rounds: 1 at N = 100, 1 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 1 at N = 100, 1 at N = 1000
@@ -149,11 +156,12 @@ family 7a views, a forest of 10 heads
   constraints and obligations touched by applying a log: 1070 at N = 100, 10714 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 20656 at N = 100, 206600 at N = 1000
+  type nodes normalized: 22224 at N = 100, 222312 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 7b views, a forest of 100 heads
   subtype constraints generated: 498 at N = 100, 4998 at N = 1000
+  parameters created: 974 at N = 100, 9792 at N = 1000
   rounds: 1 at N = 100, 1 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 1 at N = 100, 1 at N = 1000
@@ -171,11 +179,12 @@ family 7b views, a forest of 100 heads
   constraints and obligations touched by applying a log: 1472 at N = 100, 14790 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 31108 at N = 100, 312576 at N = 1000
+  type nodes normalized: 33078 at N = 100, 332364 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 9 one region shared by the selected parameters
   subtype constraints generated: 501 at N = 100, 5001 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 2 at N = 100, 2 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 2 at N = 100, 2 at N = 1000
@@ -193,11 +202,12 @@ family 9 one region shared by the selected parameters
   constraints and obligations touched by applying a log: 1204 at N = 100, 12004 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 8331 at N = 100, 83031 at N = 1000
+  type nodes normalized: 9534 at N = 100, 95034 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 10 one written type, many times
   subtype constraints generated: 598 at N = 100, 5998 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 1 at N = 100, 1 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 1 at N = 100, 1 at N = 1000
@@ -215,7 +225,7 @@ family 10 one written type, many times
   constraints and obligations touched by applying a log: 998 at N = 100, 9998 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 7284 at N = 100, 72984 at N = 1000
+  type nodes normalized: 8281 at N = 100, 82981 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 11 a conflicting round
@@ -237,11 +247,12 @@ family 11 a conflicting round
   constraints and obligations touched by applying a log: 498 at N = 100, 4998 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 12667 at N = 100, 125167 at N = 1000
+  type nodes normalized: 13363 at N = 100, 132163 at N = 1000
   constraints and parameters read by a sweep of G: 200 at N = 100, 2000 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 12a a chain that the first round links, the outer link created first
   subtype constraints generated: 302 at N = 100, 3002 at N = 1000
+  parameters created: 100 at N = 100, 1000 at N = 1000
   rounds: 300 at N = 100, 3000 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 300 at N = 100, 3000 at N = 1000
@@ -259,11 +270,12 @@ family 12a a chain that the first round links, the outer link created first
   constraints and obligations touched by applying a log: 1204 at N = 100, 12004 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 9333 at N = 100, 93033 at N = 1000
+  type nodes normalized: 10633 at N = 100, 106033 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 12b a chain that the first round links, the inner link created first
   subtype constraints generated: 502 at N = 100, 5002 at N = 1000
+  parameters created: 100 at N = 100, 1000 at N = 1000
   rounds: 500 at N = 100, 5000 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 500 at N = 100, 5000 at N = 1000
@@ -281,11 +293,12 @@ family 12b a chain that the first round links, the inner link created first
   constraints and obligations touched by applying a log: 2004 at N = 100, 20004 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 15733 at N = 100, 157033 at N = 1000
+  type nodes normalized: 17934 at N = 100, 179034 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 13 one region shared along a chain
   subtype constraints generated: 204 at N = 100, 2004 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 3 at N = 100, 3 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 3 at N = 100, 3 at N = 1000
@@ -303,11 +316,12 @@ family 13 one region shared along a chain
   constraints and obligations touched by applying a log: 509 at N = 100, 5009 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 3354 at N = 100, 33054 at N = 1000
+  type nodes normalized: 4167 at N = 100, 41067 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 14 merges into one class
   subtype constraints generated: 602 at N = 100, 6002 at N = 1000
+  parameters created: 1 at N = 100, 1 at N = 1000
   rounds: 2 at N = 100, 2 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 2 at N = 100, 2 at N = 1000
@@ -325,11 +339,12 @@ family 14 merges into one class
   constraints and obligations touched by applying a log: 905 at N = 100, 9005 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 6859 at N = 100, 68059 at N = 1000
+  type nodes normalized: 8664 at N = 100, 86064 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
 family 15 waiting operators
   subtype constraints generated: 802 at N = 100, 8002 at N = 1000
+  parameters created: 200 at N = 100, 2000 at N = 1000
   rounds: 102 at N = 100, 1002 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 102 at N = 100, 1002 at N = 1000
@@ -347,11 +362,35 @@ family 15 waiting operators
   constraints and obligations touched by applying a log: 1602 at N = 100, 16002 at N = 1000
   steps of sweeps of waiting parts: 1200 at N = 100, 12000 at N = 1000
   obligation steps: 200 at N = 100, 2000 at N = 1000
-  type nodes normalized: 14334 at N = 100, 143034 at N = 1000
+  type nodes normalized: 16629 at N = 100, 166029 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
+family 26 a nested pair of N typed components and a coercion, equal to an untyped variable
+  subtype constraints generated: 94 at N = 30, 904 at N = 300
+  parameters created: 990 at N = 30, 90900 at N = 300
+  rounds: 31 at N = 30, 301 at N = 300
+  rounds among the operators' types: 0 at N = 30, 0 at N = 300
+  fit trials: 31 at N = 30, 301 at N = 300
+  constraint steps: 2663 at N = 30, 229058 at N = 300
+  constraint steps in trials: 555 at N = 30, 46050 at N = 300
+  updates of the occurrence index: 9592 at N = 30, 865357 at N = 300
+  constraints and obligations the worklist rule looks at: 1486 at N = 30, 136351 at N = 300
+  counter, flag, property and mark updates: 1575 at N = 30, 137250 at N = 300
+  heads looked at: 3495 at N = 30, 318450 at N = 300
+  parameters visited for condition 3: 30 at N = 30, 300 at N = 300
+  steps of the search of the order: 0 at N = 30, 0 at N = 300
+  constraints that enter against the order: 0 at N = 30, 0 at N = 300
+  labels of the order written: 1050 at N = 30, 91500 at N = 300
+  constraints a merge enters into the order: 0 at N = 30, 0 at N = 300
+  constraints and obligations touched by applying a log: 2633 at N = 30, 228758 at N = 300
+  steps of sweeps of waiting parts: 0 at N = 30, 0 at N = 300
+  obligation steps: 0 at N = 30, 0 at N = 300
+  type nodes normalized: 29538 at N = 30, 2562678 at N = 300
+  constraints and parameters read by a sweep of G: 0 at N = 30, 0 at N = 300
+  constraints read by passes of the forced steps: 0 at N = 30, 0 at N = 300
 family 8a a chain of depth N
   subtype constraints generated: 402 at N = 100, 4002 at N = 1000
+  parameters created: 200 at N = 100, 2000 at N = 1000
   rounds: 0 at N = 100, 0 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 0 at N = 100, 0 at N = 1000
@@ -369,7 +408,7 @@ family 8a a chain of depth N
   constraints and obligations touched by applying a log: 906 at N = 100, 9006 at N = 1000
   steps of sweeps of waiting parts: 1004 at N = 100, 10004 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 17609 at N = 100, 175109 at N = 1000
+  type nodes normalized: 18920 at N = 100, 188120 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   copies solved for final rounds: 0 at N = 100, 0 at N = 1000
@@ -379,6 +418,7 @@ family 8a a chain of depth N
   learning runs: 0 at N = 100, 0 at N = 1000
 family 8b N independent groups, each needing a final round
   subtype constraints generated: 502 at N = 100, 5002 at N = 1000
+  parameters created: 100 at N = 100, 1000 at N = 1000
   rounds: 2 at N = 100, 2 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 2 at N = 100, 2 at N = 1000
@@ -396,7 +436,7 @@ family 8b N independent groups, each needing a final round
   constraints and obligations touched by applying a log: 1104 at N = 100, 11004 at N = 1000
   steps of sweeps of waiting parts: 2200 at N = 100, 22000 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 19033 at N = 100, 190033 at N = 1000
+  type nodes normalized: 20735 at N = 100, 207035 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   copies solved for final rounds: 1 at N = 100, 1 at N = 1000
@@ -406,6 +446,7 @@ family 8b N independent groups, each needing a final round
   learning runs: 0 at N = 100, 0 at N = 1000
 family 8c N unrelated D14 forms, coercions elsewhere
   subtype constraints generated: 898 at N = 100, 8998 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 3 at N = 100, 3 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 3 at N = 100, 3 at N = 1000
@@ -423,7 +464,7 @@ family 8c N unrelated D14 forms, coercions elsewhere
   constraints and obligations touched by applying a log: 2898 at N = 100, 28998 at N = 1000
   steps of sweeps of waiting parts: 1900 at N = 100, 19000 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 28084 at N = 100, 280984 at N = 1000
+  type nodes normalized: 32880 at N = 100, 328980 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   copies solved for final rounds: 1 at N = 100, 1 at N = 1000
@@ -433,6 +474,7 @@ family 8c N unrelated D14 forms, coercions elsewhere
   learning runs: 1 at N = 100, 1 at N = 1000
 family 8d N field accesses whose object is in the part of their result
   subtype constraints generated: 898 at N = 100, 8998 at N = 1000
+  parameters created: 300 at N = 100, 3000 at N = 1000
   rounds: 3 at N = 100, 3 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 3 at N = 100, 3 at N = 1000
@@ -450,7 +492,7 @@ family 8d N field accesses whose object is in the part of their result
   constraints and obligations touched by applying a log: 2398 at N = 100, 23998 at N = 1000
   steps of sweeps of waiting parts: 2000 at N = 100, 20000 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 42784 at N = 100, 427984 at N = 1000
+  type nodes normalized: 45780 at N = 100, 457980 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   copies solved for final rounds: 1 at N = 100, 1 at N = 1000
@@ -465,6 +507,7 @@ family 8e N D14 forms that need no coercion
   learning runs: 1 at N = 100, 1 at N = 1000
 family 8f N D14 forms whose only coercions come from the learnt decisions
   subtype constraints generated: 898 at N = 100, 8998 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 2 at N = 100, 2 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 2 at N = 100, 2 at N = 1000
@@ -482,7 +525,7 @@ family 8f N D14 forms whose only coercions come from the learnt decisions
   constraints and obligations touched by applying a log: 1998 at N = 100, 19998 at N = 1000
   steps of sweeps of waiting parts: 700 at N = 100, 7000 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 20984 at N = 100, 209984 at N = 1000
+  type nodes normalized: 24980 at N = 100, 249980 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   copies solved for final rounds: 1 at N = 100, 1 at N = 1000
@@ -492,6 +535,7 @@ family 8f N D14 forms whose only coercions come from the learnt decisions
   learning runs: 1 at N = 100, 1 at N = 1000
 family 8g N nested field accesses, all decided at the first fixpoint, outer first
   subtype constraints generated: 502 at N = 100, 5002 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 1 at N = 100, 1 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 1 at N = 100, 1 at N = 1000
@@ -509,7 +553,7 @@ family 8g N nested field accesses, all decided at the first fixpoint, outer firs
   constraints and obligations touched by applying a log: 1004 at N = 100, 10004 at N = 1000
   steps of sweeps of waiting parts: 796 at N = 100, 7996 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 13329 at N = 100, 133029 at N = 1000
+  type nodes normalized: 15429 at N = 100, 154029 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   copies solved for final rounds: 0 at N = 100, 0 at N = 1000
@@ -519,6 +563,7 @@ family 8g N nested field accesses, all decided at the first fixpoint, outer firs
   learning runs: 0 at N = 100, 0 at N = 1000
 family 8h = 8c, the learn kind learning every time
   subtype constraints generated: 898 at N = 100, 8998 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 3 at N = 100, 3 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 3 at N = 100, 3 at N = 1000
@@ -536,7 +581,7 @@ family 8h = 8c, the learn kind learning every time
   constraints and obligations touched by applying a log: 2898 at N = 100, 28998 at N = 1000
   steps of sweeps of waiting parts: 1900 at N = 100, 19000 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 28084 at N = 100, 280984 at N = 1000
+  type nodes normalized: 32880 at N = 100, 328980 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   copies solved for final rounds: 1 at N = 100, 1 at N = 1000
@@ -546,6 +591,7 @@ family 8h = 8c, the learn kind learning every time
   learning runs: 2 at N = 100, 2 at N = 1000
 family 8i = 8f, the learn kind learning every time
   subtype constraints generated: 898 at N = 100, 8998 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 2 at N = 100, 2 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 2 at N = 100, 2 at N = 1000
@@ -563,7 +609,7 @@ family 8i = 8f, the learn kind learning every time
   constraints and obligations touched by applying a log: 1998 at N = 100, 19998 at N = 1000
   steps of sweeps of waiting parts: 700 at N = 100, 7000 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 20984 at N = 100, 209984 at N = 1000
+  type nodes normalized: 24980 at N = 100, 249980 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   copies solved for final rounds: 1 at N = 100, 1 at N = 1000

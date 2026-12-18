@@ -1,0 +1,15 @@
+y = csmult r Cc
+  stock: y = csmult (complex_of_real r) Cc   [y :: complex cell, r :: real]
+  new:   y = csmult (complex_of_real r) Cc   [y :: complex cell, r :: real]
+y = csmult (r * \<i>) unit_cell
+  stock: y = csmult (complex_of_real r * \<i>) unit_cell   [y :: complex cell, r :: real]
+  new:   y = csmult (complex_of_real r * \<i>) unit_cell   [y :: complex cell, r :: real]
+y = id (csmult r Cc)
+  stock: y = id (csmult (complex_of_real r) Cc)   [y :: complex cell, r :: real]
+  new:   y = id (csmult (complex_of_real r) Cc)   [y :: complex cell, r :: real]
+y = csmult (pick2 n r) unit_cell
+  stock: y = csmult (pick2 (real n) r) unit_cell   [y :: real cell, n :: nat, r :: real]
+  new:   y = csmult (pick2 (real n) r) unit_cell   [y :: real cell, n :: nat, r :: real]
+y = id (csmult (pick2 n r) unit_cell)
+  stock: y = id (csmult (pick2 (real n) r) unit_cell)   [y :: real cell, n :: nat, r :: real]
+  new:   y = id (csmult (pick2 (real n) r) unit_cell)   [y :: real cell, n :: nat, r :: real]

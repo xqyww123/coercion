@@ -1,0 +1,12 @@
+fsum (\<lambda>k. x + n0) = r
+  stock: fsum (\<lambda>xa. real (x + n0)) = r   [x :: nat, n0 :: nat, r :: real, x :: nat]
+  new:   fsum (\<lambda>k. x + real n0) = r   [x :: real, n0 :: nat, r :: real, k :: nat]
+sqrt (x + n0) = r
+  stock: sqrt (real (x + n0)) = r   [x :: nat, n0 :: nat, r :: real]
+  new:   sqrt (real (x + n0)) = r   [x :: nat, n0 :: nat, r :: real]
+fsum (\<lambda>k. x + n0) = r, in the other order (P4 not asserted: first use took a type)
+  new:   r = fsum (\<lambda>k. x + real n0)   [r :: real, x :: real, n0 :: nat, k :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+sqrt (x + n0) = r, in the other order (P4 not asserted: first use took a type)
+  new:   r = sqrt (real (x + n0))   [r :: real, x :: nat, n0 :: nat]
+  first-use types taken: 1 as written, 1 in the other order

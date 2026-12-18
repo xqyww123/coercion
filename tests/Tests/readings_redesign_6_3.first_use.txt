@@ -1,0 +1,24 @@
+c6ff c6oc (c3fn, g)
+  stock: c6ff (\<lambda>x. c6oc (complex_of_nat x)) (c3fn, g)   [g :: nat \<Rightarrow> bool, x :: nat]
+  new:   c6ff (\<lambda>x. c6oc (complex_of_nat x)) (c3fn, g)   [g :: nat \<Rightarrow> bool, x :: nat]
+c6ff c6oc (g, c3fn)
+  stock: c6ff (\<lambda>x. c6oc (complex_of_nat x)) (g, c3fn)   [g :: nat \<Rightarrow> bool, x :: nat]
+  new:   c6ff (\<lambda>x. c6oc (complex_of_nat x)) (g, c3fn)   [g :: nat \<Rightarrow> bool, x :: nat]
+c6fb c6oc (g, i0) c3fn
+  stock: c6fb (\<lambda>x. c6oc (complex_of_nat x)) (g, i0) c3fn   [g :: nat \<Rightarrow> bool, i0 :: int, x :: nat]
+  new:   c6fb (\<lambda>x. c6oc (complex_of_nat x)) (g, i0) c3fn   [g :: nat \<Rightarrow> bool, i0 :: int, x :: nat]
+c6bf c6oc (i0, g) c3fn
+  stock: c6bf (\<lambda>x. c6oc (complex_of_nat x)) (i0, g) c3fn   [i0 :: int, g :: nat \<Rightarrow> bool, x :: nat]
+  new:   c6bf (\<lambda>x. c6oc (complex_of_nat x)) (i0, g) c3fn   [i0 :: int, g :: nat \<Rightarrow> bool, x :: nat]
+c6ff c6oc (c3fn, g), in the other order (P4 not asserted: first use took a type)
+  new:   c6ff (\<lambda>x. c6oc (complex_of_nat x)) (c3fn, g)   [g :: nat \<Rightarrow> bool, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c6ff c6oc (g, c3fn), in the other order (P4 not asserted: first use took a type)
+  new:   c6ff (\<lambda>x. c6oc (complex_of_nat x)) (g, c3fn)   [g :: nat \<Rightarrow> bool, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c6fb c6oc (g, i0) c3fn, in the other order (P4 not asserted: first use took a type)
+  new:   c6fb (\<lambda>x. c6oc (complex_of_nat x)) (g, i0) c3fn   [g :: nat \<Rightarrow> bool, i0 :: int, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+c6bf c6oc (i0, g) c3fn, in the other order (P4 not asserted: first use took a type)
+  new:   c6bf (\<lambda>x. c6oc (complex_of_nat x)) (i0, g) c3fn   [i0 :: int, g :: nat \<Rightarrow> bool, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order

@@ -1,5 +1,6 @@
 family 1 unrelated conjuncts
   subtype constraints generated: 398 at N = 100, 3998 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 0 at N = 100, 0 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 0 at N = 100, 0 at N = 1000
@@ -17,16 +18,23 @@ family 1 unrelated conjuncts
   constraints and obligations touched by applying a log: 598 at N = 100, 5998 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 4984 at N = 100, 49984 at N = 1000
+  type nodes normalized: 5580 at N = 100, 55980 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 0 at N = 100, 0 at N = 1000
   insertion points read by first-use passes: 0 at N = 100, 0 at N = 1000
   first-use types tested: 0 at N = 100, 0 at N = 1000
   first-use types taken: 0 at N = 100, 0 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 0 at N = 100, 0 at N = 1000
+  table entries examined by first-use passes: 0 at N = 100, 0 at N = 1000
+  type nodes read by first-use passes: 0 at N = 100, 0 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 0 at N = 100, 0 at N = 1000
 family 2 one undeclared variable shared
   subtype constraints generated: 598 at N = 100, 5998 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 1 at N = 100, 1 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 1 at N = 100, 1 at N = 1000
@@ -35,7 +43,7 @@ family 2 one undeclared variable shared
   updates of the occurrence index: 700 at N = 100, 7000 at N = 1000
   constraints and obligations the worklist rule looks at: 400 at N = 100, 4000 at N = 1000
   counter, flag, property and mark updates: 702 at N = 100, 7002 at N = 1000
-  heads looked at: 1700 at N = 100, 17000 at N = 1000
+  heads looked at: 1600 at N = 100, 16000 at N = 1000
   parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
   steps of the search of the order: 0 at N = 100, 0 at N = 1000
   constraints that enter against the order: 0 at N = 100, 0 at N = 1000
@@ -44,16 +52,23 @@ family 2 one undeclared variable shared
   constraints and obligations touched by applying a log: 1198 at N = 100, 11998 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 7789 at N = 100, 77989 at N = 1000
+  type nodes normalized: 9785 at N = 100, 97985 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 1 at N = 100, 1 at N = 1000
   insertion points read by first-use passes: 598 at N = 100, 5998 at N = 1000
   first-use types tested: 1 at N = 100, 1 at N = 1000
   first-use types taken: 1 at N = 100, 1 at N = 1000
-  parameters visited for C0's tests: 101 at N = 100, 1001 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 200 at N = 100, 2000 at N = 1000
+  table entries examined by first-use passes: 800 at N = 100, 8000 at N = 1000
+  type nodes read by first-use passes: 699 at N = 100, 6999 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
+  parameters visited for C0's tests: 201 at N = 100, 2001 at N = 1000
 family 3 a left-associated sum, the largest type last
   subtype constraints generated: 302 at N = 100, 3002 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 99 at N = 100, 999 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 99 at N = 100, 999 at N = 1000
@@ -71,16 +86,23 @@ family 3 a left-associated sum, the largest type last
   constraints and obligations touched by applying a log: 702 at N = 100, 7002 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 4335 at N = 100, 43035 at N = 1000
+  type nodes normalized: 5430 at N = 100, 54030 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 0 at N = 100, 0 at N = 1000
   insertion points read by first-use passes: 0 at N = 100, 0 at N = 1000
   first-use types tested: 0 at N = 100, 0 at N = 1000
   first-use types taken: 0 at N = 100, 0 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 0 at N = 100, 0 at N = 1000
+  table entries examined by first-use passes: 0 at N = 100, 0 at N = 1000
+  type nodes read by first-use passes: 0 at N = 100, 0 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 0 at N = 100, 0 at N = 1000
 family 4 a list literal
   subtype constraints generated: 300 at N = 100, 3000 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 101 at N = 100, 1001 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 101 at N = 100, 1001 at N = 1000
@@ -98,16 +120,23 @@ family 4 a list literal
   constraints and obligations touched by applying a log: 834 at N = 100, 8334 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 6175 at N = 100, 61675 at N = 1000
+  type nodes normalized: 6875 at N = 100, 68675 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 0 at N = 100, 0 at N = 1000
   insertion points read by first-use passes: 0 at N = 100, 0 at N = 1000
   first-use types tested: 0 at N = 100, 0 at N = 1000
   first-use types taken: 0 at N = 100, 0 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 0 at N = 100, 0 at N = 1000
+  table entries examined by first-use passes: 0 at N = 100, 0 at N = 1000
+  type nodes read by first-use passes: 0 at N = 100, 0 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 0 at N = 100, 0 at N = 1000
 family 5 nested conditionals
   subtype constraints generated: 501 at N = 100, 5001 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 100 at N = 100, 1000 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 100 at N = 100, 1000 at N = 1000
@@ -125,16 +154,23 @@ family 5 nested conditionals
   constraints and obligations touched by applying a log: 1000 at N = 100, 10000 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 6908 at N = 100, 69008 at N = 1000
+  type nodes normalized: 8204 at N = 100, 82004 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 0 at N = 100, 0 at N = 1000
   insertion points read by first-use passes: 0 at N = 100, 0 at N = 1000
   first-use types tested: 0 at N = 100, 0 at N = 1000
   first-use types taken: 0 at N = 100, 0 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 0 at N = 100, 0 at N = 1000
+  table entries examined by first-use passes: 0 at N = 100, 0 at N = 1000
+  type nodes read by first-use passes: 0 at N = 100, 0 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 0 at N = 100, 0 at N = 1000
 family 6 a chain of undeclared variables
   subtype constraints generated: 402 at N = 100, 4002 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 1 at N = 100, 1 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 1 at N = 100, 1 at N = 1000
@@ -143,7 +179,7 @@ family 6 a chain of undeclared variables
   updates of the occurrence index: 601 at N = 100, 6001 at N = 1000
   constraints and obligations the worklist rule looks at: 400 at N = 100, 4000 at N = 1000
   counter, flag, property and mark updates: 898 at N = 100, 8998 at N = 1000
-  heads looked at: 1401 at N = 100, 14001 at N = 1000
+  heads looked at: 1103 at N = 100, 11003 at N = 1000
   parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
   steps of the search of the order: 0 at N = 100, 0 at N = 1000
   constraints that enter against the order: 0 at N = 100, 0 at N = 1000
@@ -152,16 +188,23 @@ family 6 a chain of undeclared variables
   constraints and obligations touched by applying a log: 804 at N = 100, 8004 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 5034 at N = 100, 50034 at N = 1000
+  type nodes normalized: 6737 at N = 100, 67037 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 1 at N = 100, 1 at N = 1000
   insertion points read by first-use passes: 402 at N = 100, 4002 at N = 1000
   first-use types tested: 100 at N = 100, 1000 at N = 1000
   first-use types taken: 100 at N = 100, 1000 at N = 1000
-  parameters visited for C0's tests: 596 at N = 100, 5996 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 200 at N = 100, 2000 at N = 1000
+  table entries examined by first-use passes: 8 at N = 100, 8 at N = 1000
+  type nodes read by first-use passes: 303 at N = 100, 3003 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
+  parameters visited for C0's tests: 498 at N = 100, 4998 at N = 1000
 family 7a views, a forest of 10 heads
   subtype constraints generated: 498 at N = 100, 4998 at N = 1000
+  parameters created: 572 at N = 100, 5716 at N = 1000
   rounds: 1 at N = 100, 1 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 1 at N = 100, 1 at N = 1000
@@ -179,16 +222,23 @@ family 7a views, a forest of 10 heads
   constraints and obligations touched by applying a log: 1070 at N = 100, 10714 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 20956 at N = 100, 209600 at N = 1000
+  type nodes normalized: 22524 at N = 100, 225312 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 0 at N = 100, 0 at N = 1000
   insertion points read by first-use passes: 0 at N = 100, 0 at N = 1000
   first-use types tested: 0 at N = 100, 0 at N = 1000
   first-use types taken: 0 at N = 100, 0 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 0 at N = 100, 0 at N = 1000
+  table entries examined by first-use passes: 0 at N = 100, 0 at N = 1000
+  type nodes read by first-use passes: 0 at N = 100, 0 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 0 at N = 100, 0 at N = 1000
 family 7b views, a forest of 100 heads
   subtype constraints generated: 498 at N = 100, 4998 at N = 1000
+  parameters created: 974 at N = 100, 9792 at N = 1000
   rounds: 1 at N = 100, 1 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 1 at N = 100, 1 at N = 1000
@@ -206,16 +256,23 @@ family 7b views, a forest of 100 heads
   constraints and obligations touched by applying a log: 1472 at N = 100, 14790 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 31408 at N = 100, 315576 at N = 1000
+  type nodes normalized: 33378 at N = 100, 335364 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 0 at N = 100, 0 at N = 1000
   insertion points read by first-use passes: 0 at N = 100, 0 at N = 1000
   first-use types tested: 0 at N = 100, 0 at N = 1000
   first-use types taken: 0 at N = 100, 0 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 0 at N = 100, 0 at N = 1000
+  table entries examined by first-use passes: 0 at N = 100, 0 at N = 1000
+  type nodes read by first-use passes: 0 at N = 100, 0 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 0 at N = 100, 0 at N = 1000
 family 9 one region shared by the selected parameters
   subtype constraints generated: 501 at N = 100, 5001 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 2 at N = 100, 2 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 2 at N = 100, 2 at N = 1000
@@ -233,16 +290,23 @@ family 9 one region shared by the selected parameters
   constraints and obligations touched by applying a log: 1204 at N = 100, 12004 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 8432 at N = 100, 84032 at N = 1000
+  type nodes normalized: 10036 at N = 100, 100036 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 1 at N = 100, 1 at N = 1000
   insertion points read by first-use passes: 501 at N = 100, 5001 at N = 1000
   first-use types tested: 1 at N = 100, 1 at N = 1000
   first-use types taken: 0 at N = 100, 0 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 200 at N = 100, 2000 at N = 1000
+  table entries examined by first-use passes: 600 at N = 100, 6000 at N = 1000
+  type nodes read by first-use passes: 400 at N = 100, 4000 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 100 at N = 100, 1000 at N = 1000
 family 10 one written type, many times
   subtype constraints generated: 598 at N = 100, 5998 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 1 at N = 100, 1 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 1 at N = 100, 1 at N = 1000
@@ -260,16 +324,23 @@ family 10 one written type, many times
   constraints and obligations touched by applying a log: 998 at N = 100, 9998 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 7385 at N = 100, 73985 at N = 1000
+  type nodes normalized: 8382 at N = 100, 83982 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 0 at N = 100, 0 at N = 1000
   insertion points read by first-use passes: 0 at N = 100, 0 at N = 1000
   first-use types tested: 0 at N = 100, 0 at N = 1000
   first-use types taken: 0 at N = 100, 0 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 0 at N = 100, 0 at N = 1000
+  table entries examined by first-use passes: 0 at N = 100, 0 at N = 1000
+  type nodes read by first-use passes: 0 at N = 100, 0 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 0 at N = 100, 0 at N = 1000
 family 11 a conflicting round
   subtype constraints generated: 498 at N = 100, 4998 at N = 1000
+  parameters created: 352 at N = 100, 3502 at N = 1000
   rounds: 1 at N = 100, 1 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 152 at N = 100, 1502 at N = 1000
@@ -277,26 +348,33 @@ family 11 a conflicting round
   constraint steps in trials: 904 at N = 100, 9004 at N = 1000
   updates of the occurrence index: 3504 at N = 100, 35004 at N = 1000
   constraints and obligations the worklist rule looks at: 1604 at N = 100, 16004 at N = 1000
-  counter, flag, property and mark updates: 502 at N = 100, 5002 at N = 1000
-  heads looked at: 452 at N = 100, 4502 at N = 1000
+  counter, flag, property and mark updates: 500 at N = 100, 5000 at N = 1000
+  heads looked at: 352 at N = 100, 3502 at N = 1000
   parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
   steps of the search of the order: 0 at N = 100, 0 at N = 1000
   constraints that enter against the order: 0 at N = 100, 0 at N = 1000
   labels of the order written: 101 at N = 100, 1001 at N = 1000
   constraints a merge enters into the order: 0 at N = 100, 0 at N = 1000
-  constraints and obligations touched by applying a log: 1098 at N = 100, 10998 at N = 1000
+  constraints and obligations touched by applying a log: 998 at N = 100, 9998 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 22545 at N = 100, 225045 at N = 1000
+  type nodes normalized: 23295 at N = 100, 232545 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 1 at N = 100, 1 at N = 1000
   insertion points read by first-use passes: 498 at N = 100, 4998 at N = 1000
   first-use types tested: 1 at N = 100, 1 at N = 1000
   first-use types taken: 1 at N = 100, 1 at N = 1000
+  parameters created by first-use passes: 200 at N = 100, 2000 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 200 at N = 100, 2000 at N = 1000
+  table entries examined by first-use passes: 600 at N = 100, 6000 at N = 1000
+  type nodes read by first-use passes: 996 at N = 100, 9996 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 201 at N = 100, 2001 at N = 1000
 family 12a a chain that the first round links, the outer link created first
   subtype constraints generated: 302 at N = 100, 3002 at N = 1000
+  parameters created: 100 at N = 100, 1000 at N = 1000
   rounds: 300 at N = 100, 3000 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 300 at N = 100, 3000 at N = 1000
@@ -314,25 +392,32 @@ family 12a a chain that the first round links, the outer link created first
   constraints and obligations touched by applying a log: 1204 at N = 100, 12004 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 9334 at N = 100, 93034 at N = 1000
+  type nodes normalized: 10634 at N = 100, 106034 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 0 at N = 100, 0 at N = 1000
   insertion points read by first-use passes: 0 at N = 100, 0 at N = 1000
   first-use types tested: 0 at N = 100, 0 at N = 1000
   first-use types taken: 0 at N = 100, 0 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 0 at N = 100, 0 at N = 1000
+  table entries examined by first-use passes: 0 at N = 100, 0 at N = 1000
+  type nodes read by first-use passes: 0 at N = 100, 0 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 0 at N = 100, 0 at N = 1000
 family 12b a chain that the first round links, the inner link created first
   subtype constraints generated: 502 at N = 100, 5002 at N = 1000
+  parameters created: 100 at N = 100, 1000 at N = 1000
   rounds: 0 at N = 100, 0 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
-  fit trials: 100 at N = 100, 1000 at N = 1000
+  fit trials: 0 at N = 100, 0 at N = 1000
   constraint steps: 2005 at N = 100, 20005 at N = 1000
   constraint steps in trials: 903 at N = 100, 9003 at N = 1000
   updates of the occurrence index: 3901 at N = 100, 39001 at N = 1000
   constraints and obligations the worklist rule looks at: 700 at N = 100, 7000 at N = 1000
   counter, flag, property and mark updates: 3985 at N = 100, 39985 at N = 1000
-  heads looked at: 3090 at N = 100, 30990 at N = 1000
+  heads looked at: 2694 at N = 100, 26994 at N = 1000
   parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
   steps of the search of the order: 596 at N = 100, 5996 at N = 1000
   constraints that enter against the order: 199 at N = 100, 1999 at N = 1000
@@ -341,16 +426,23 @@ family 12b a chain that the first round links, the inner link created first
   constraints and obligations touched by applying a log: 2004 at N = 100, 20004 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 17834 at N = 100, 178034 at N = 1000
+  type nodes normalized: 20636 at N = 100, 206036 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 1 at N = 100, 1 at N = 1000
   insertion points read by first-use passes: 502 at N = 100, 5002 at N = 1000
   first-use types tested: 100 at N = 100, 1000 at N = 1000
   first-use types taken: 100 at N = 100, 1000 at N = 1000
-  parameters visited for C0's tests: 2190 at N = 100, 21990 at N = 1000
+  parameters created by first-use passes: 100 at N = 100, 1000 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 800 at N = 100, 8000 at N = 1000
+  table entries examined by first-use passes: 3000 at N = 100, 30000 at N = 1000
+  type nodes read by first-use passes: 1303 at N = 100, 13003 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
+  parameters visited for C0's tests: 2388 at N = 100, 23988 at N = 1000
 family 13 one region shared along a chain
   subtype constraints generated: 204 at N = 100, 2004 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 3 at N = 100, 3 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 3 at N = 100, 3 at N = 1000
@@ -368,16 +460,23 @@ family 13 one region shared along a chain
   constraints and obligations touched by applying a log: 509 at N = 100, 5009 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 3356 at N = 100, 33056 at N = 1000
+  type nodes normalized: 4169 at N = 100, 41069 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 0 at N = 100, 0 at N = 1000
   insertion points read by first-use passes: 0 at N = 100, 0 at N = 1000
   first-use types tested: 0 at N = 100, 0 at N = 1000
   first-use types taken: 0 at N = 100, 0 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 0 at N = 100, 0 at N = 1000
+  table entries examined by first-use passes: 0 at N = 100, 0 at N = 1000
+  type nodes read by first-use passes: 0 at N = 100, 0 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 0 at N = 100, 0 at N = 1000
 family 14 merges into one class
   subtype constraints generated: 602 at N = 100, 6002 at N = 1000
+  parameters created: 1 at N = 100, 1 at N = 1000
   rounds: 0 at N = 100, 0 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 0 at N = 100, 0 at N = 1000
@@ -395,16 +494,23 @@ family 14 merges into one class
   constraints and obligations touched by applying a log: 905 at N = 100, 9005 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 7461 at N = 100, 74061 at N = 1000
+  type nodes normalized: 9466 at N = 100, 94066 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 1 at N = 100, 1 at N = 1000
   insertion points read by first-use passes: 602 at N = 100, 6002 at N = 1000
   first-use types tested: 1 at N = 100, 1 at N = 1000
   first-use types taken: 1 at N = 100, 1 at N = 1000
+  parameters created by first-use passes: 1 at N = 100, 1 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 400 at N = 100, 4000 at N = 1000
+  table entries examined by first-use passes: 406 at N = 100, 4006 at N = 1000
+  type nodes read by first-use passes: 604 at N = 100, 6004 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 201 at N = 100, 2001 at N = 1000
 family 15 waiting operators
   subtype constraints generated: 802 at N = 100, 8002 at N = 1000
+  parameters created: 200 at N = 100, 2000 at N = 1000
   rounds: 99 at N = 100, 999 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 99 at N = 100, 999 at N = 1000
@@ -413,7 +519,7 @@ family 15 waiting operators
   updates of the occurrence index: 1804 at N = 100, 18004 at N = 1000
   constraints and obligations the worklist rule looks at: 599 at N = 100, 5999 at N = 1000
   counter, flag, property and mark updates: 1593 at N = 100, 15993 at N = 1000
-  heads looked at: 1592 at N = 100, 15992 at N = 1000
+  heads looked at: 1492 at N = 100, 14992 at N = 1000
   parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
   steps of the search of the order: 0 at N = 100, 0 at N = 1000
   constraints that enter against the order: 0 at N = 100, 0 at N = 1000
@@ -422,16 +528,57 @@ family 15 waiting operators
   constraints and obligations touched by applying a log: 1602 at N = 100, 16002 at N = 1000
   steps of sweeps of waiting parts: 1200 at N = 100, 12000 at N = 1000
   obligation steps: 200 at N = 100, 2000 at N = 1000
-  type nodes normalized: 14635 at N = 100, 146035 at N = 1000
+  type nodes normalized: 17831 at N = 100, 178031 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 1 at N = 100, 1 at N = 1000
   insertion points read by first-use passes: 902 at N = 100, 9002 at N = 1000
   first-use types tested: 100 at N = 100, 1000 at N = 1000
   first-use types taken: 100 at N = 100, 1000 at N = 1000
+  parameters created by first-use passes: 200 at N = 100, 2000 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 400 at N = 100, 4000 at N = 1000
+  table entries examined by first-use passes: 1299 at N = 100, 12999 at N = 1000
+  type nodes read by first-use passes: 1000 at N = 100, 10000 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 0 at N = 100, 0 at N = 1000
+family 26 a nested pair of N typed components and a coercion, equal to an untyped variable
+  subtype constraints generated: 94 at N = 30, 904 at N = 300
+  parameters created: 990 at N = 30, 90900 at N = 300
+  rounds: 31 at N = 30, 301 at N = 300
+  rounds among the operators' types: 0 at N = 30, 0 at N = 300
+  fit trials: 31 at N = 30, 301 at N = 300
+  constraint steps: 2633 at N = 30, 228758 at N = 300
+  constraint steps in trials: 525 at N = 30, 45750 at N = 300
+  updates of the occurrence index: 9562 at N = 30, 865057 at N = 300
+  constraints and obligations the worklist rule looks at: 1516 at N = 30, 136651 at N = 300
+  counter, flag, property and mark updates: 1575 at N = 30, 137250 at N = 300
+  heads looked at: 3585 at N = 30, 319350 at N = 300
+  parameters visited for condition 3: 0 at N = 30, 0 at N = 300
+  steps of the search of the order: 0 at N = 30, 0 at N = 300
+  constraints that enter against the order: 0 at N = 30, 0 at N = 300
+  labels of the order written: 1050 at N = 30, 91500 at N = 300
+  constraints a merge enters into the order: 0 at N = 30, 0 at N = 300
+  constraints and obligations touched by applying a log: 2633 at N = 30, 228758 at N = 300
+  steps of sweeps of waiting parts: 0 at N = 30, 0 at N = 300
+  obligation steps: 0 at N = 30, 0 at N = 300
+  type nodes normalized: 29513 at N = 30, 2562383 at N = 300
+  constraints and parameters read by a sweep of G: 0 at N = 30, 0 at N = 300
+  constraints read by passes of the forced steps: 0 at N = 30, 0 at N = 300
+  first-use passes: 1 at N = 30, 1 at N = 300
+  insertion points read by first-use passes: 94 at N = 30, 904 at N = 300
+  first-use types tested: 1 at N = 30, 1 at N = 300
+  first-use types taken: 1 at N = 30, 1 at N = 300
+  parameters created by first-use passes: 990 at N = 30, 90900 at N = 300
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 30, 0 at N = 300
+  applications entered or left by first-use passes: 62 at N = 30, 602 at N = 300
+  table entries examined by first-use passes: 2970 at N = 30, 272700 at N = 300
+  type nodes read by first-use passes: 2663 at N = 30, 229058 at N = 300
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 30, 0 at N = 300
+  parameters visited for C0's tests: 90 at N = 30, 900 at N = 300
 family 8a a chain of depth N
   subtype constraints generated: 402 at N = 100, 4002 at N = 1000
+  parameters created: 200 at N = 100, 2000 at N = 1000
   rounds: 0 at N = 100, 0 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 0 at N = 100, 0 at N = 1000
@@ -449,13 +596,19 @@ family 8a a chain of depth N
   constraints and obligations touched by applying a log: 906 at N = 100, 9006 at N = 1000
   steps of sweeps of waiting parts: 1004 at N = 100, 10004 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 17711 at N = 100, 176111 at N = 1000
+  type nodes normalized: 19625 at N = 100, 195125 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 1 at N = 100, 1 at N = 1000
   insertion points read by first-use passes: 503 at N = 100, 5003 at N = 1000
   first-use types tested: 100 at N = 100, 1000 at N = 1000
   first-use types taken: 100 at N = 100, 1000 at N = 1000
+  parameters created by first-use passes: 200 at N = 100, 2000 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 402 at N = 100, 4002 at N = 1000
+  table entries examined by first-use passes: 0 at N = 100, 0 at N = 1000
+  type nodes read by first-use passes: 1306 at N = 100, 13006 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 0 at N = 100, 0 at N = 1000
   copies solved for final rounds: 0 at N = 100, 0 at N = 1000
   final rounds: 0 at N = 100, 0 at N = 1000
@@ -464,6 +617,7 @@ family 8a a chain of depth N
   learning runs: 0 at N = 100, 0 at N = 1000
 family 8b N independent groups, each needing a final round
   subtype constraints generated: 502 at N = 100, 5002 at N = 1000
+  parameters created: 100 at N = 100, 1000 at N = 1000
   rounds: 2 at N = 100, 2 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 2 at N = 100, 2 at N = 1000
@@ -481,13 +635,19 @@ family 8b N independent groups, each needing a final round
   constraints and obligations touched by applying a log: 1104 at N = 100, 11004 at N = 1000
   steps of sweeps of waiting parts: 2200 at N = 100, 22000 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 19234 at N = 100, 192034 at N = 1000
+  type nodes normalized: 20936 at N = 100, 209036 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 0 at N = 100, 0 at N = 1000
   insertion points read by first-use passes: 0 at N = 100, 0 at N = 1000
   first-use types tested: 0 at N = 100, 0 at N = 1000
   first-use types taken: 0 at N = 100, 0 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 0 at N = 100, 0 at N = 1000
+  table entries examined by first-use passes: 0 at N = 100, 0 at N = 1000
+  type nodes read by first-use passes: 0 at N = 100, 0 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 0 at N = 100, 0 at N = 1000
   copies solved for final rounds: 1 at N = 100, 1 at N = 1000
   final rounds: 1 at N = 100, 1 at N = 1000
@@ -496,6 +656,7 @@ family 8b N independent groups, each needing a final round
   learning runs: 0 at N = 100, 0 at N = 1000
 family 8c N unrelated D14 forms, coercions elsewhere
   subtype constraints generated: 898 at N = 100, 8998 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 3 at N = 100, 3 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 3 at N = 100, 3 at N = 1000
@@ -511,32 +672,39 @@ family 8c N unrelated D14 forms, coercions elsewhere
   labels of the order written: 400 at N = 100, 4000 at N = 1000
   constraints a merge enters into the order: 100 at N = 100, 1000 at N = 1000
   constraints and obligations touched by applying a log: 2898 at N = 100, 28998 at N = 1000
-  steps of sweeps of waiting parts: 2000 at N = 100, 20000 at N = 1000
+  steps of sweeps of waiting parts: 1900 at N = 100, 19000 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 30784 at N = 100, 307984 at N = 1000
+  type nodes normalized: 35578 at N = 100, 355978 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 1 at N = 100, 1 at N = 1000
   insertion points read by first-use passes: 898 at N = 100, 8998 at N = 1000
   first-use types tested: 100 at N = 100, 1000 at N = 1000
   first-use types taken: 100 at N = 100, 1000 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 600 at N = 100, 6000 at N = 1000
+  table entries examined by first-use passes: 1400 at N = 100, 14000 at N = 1000
+  type nodes read by first-use passes: 1000 at N = 100, 10000 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 0 at N = 100, 0 at N = 1000
   copies solved for final rounds: 1 at N = 100, 1 at N = 1000
   final rounds: 1 at N = 100, 1 at N = 1000
   examinations: 3 at N = 100, 3 at N = 1000
-  deferred nodes looked at: 903 at N = 100, 9003 at N = 1000
+  deferred nodes looked at: 803 at N = 100, 8003 at N = 1000
   learning runs: 1 at N = 100, 1 at N = 1000
 family 8d N field accesses whose object is in the part of their result
   subtype constraints generated: 898 at N = 100, 8998 at N = 1000
+  parameters created: 300 at N = 100, 3000 at N = 1000
   rounds: 2 at N = 100, 2 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
-  fit trials: 102 at N = 100, 1002 at N = 1000
+  fit trials: 2 at N = 100, 2 at N = 1000
   constraint steps: 2198 at N = 100, 21998 at N = 1000
   constraint steps in trials: 300 at N = 100, 3000 at N = 1000
   updates of the occurrence index: 5400 at N = 100, 54000 at N = 1000
   constraints and obligations the worklist rule looks at: 1600 at N = 100, 16000 at N = 1000
   counter, flag, property and mark updates: 2000 at N = 100, 20000 at N = 1000
-  heads looked at: 1900 at N = 100, 19000 at N = 1000
+  heads looked at: 1600 at N = 100, 16000 at N = 1000
   parameters visited for condition 3: 100 at N = 100, 1000 at N = 1000
   steps of the search of the order: 0 at N = 100, 0 at N = 1000
   constraints that enter against the order: 0 at N = 100, 0 at N = 1000
@@ -545,14 +713,20 @@ family 8d N field accesses whose object is in the part of their result
   constraints and obligations touched by applying a log: 2398 at N = 100, 23998 at N = 1000
   steps of sweeps of waiting parts: 2000 at N = 100, 20000 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 44184 at N = 100, 441984 at N = 1000
+  type nodes normalized: 49976 at N = 100, 499976 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 2 at N = 100, 2 at N = 1000
   insertion points read by first-use passes: 1896 at N = 100, 18996 at N = 1000
   first-use types tested: 200 at N = 100, 2000 at N = 1000
   first-use types taken: 200 at N = 100, 2000 at N = 1000
-  parameters visited for C0's tests: 500 at N = 100, 5000 at N = 1000
+  parameters created by first-use passes: 700 at N = 100, 7000 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 1000 at N = 100, 10000 at N = 1000
+  table entries examined by first-use passes: 600 at N = 100, 6000 at N = 1000
+  type nodes read by first-use passes: 3300 at N = 100, 33000 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
+  parameters visited for C0's tests: 400 at N = 100, 4000 at N = 1000
   copies solved for final rounds: 1 at N = 100, 1 at N = 1000
   final rounds: 1 at N = 100, 1 at N = 1000
   examinations: 4 at N = 100, 4 at N = 1000
@@ -565,6 +739,7 @@ family 8e N D14 forms that need no coercion
   learning runs: 1 at N = 100, 1 at N = 1000
 family 8f N D14 forms whose only coercions come from the learnt decisions
   subtype constraints generated: 898 at N = 100, 8998 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 2 at N = 100, 2 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 2 at N = 100, 2 at N = 1000
@@ -580,23 +755,30 @@ family 8f N D14 forms whose only coercions come from the learnt decisions
   labels of the order written: 200 at N = 100, 2000 at N = 1000
   constraints a merge enters into the order: 100 at N = 100, 1000 at N = 1000
   constraints and obligations touched by applying a log: 1998 at N = 100, 19998 at N = 1000
-  steps of sweeps of waiting parts: 800 at N = 100, 8000 at N = 1000
+  steps of sweeps of waiting parts: 700 at N = 100, 7000 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 23284 at N = 100, 232984 at N = 1000
+  type nodes normalized: 27278 at N = 100, 272978 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 1 at N = 100, 1 at N = 1000
   insertion points read by first-use passes: 898 at N = 100, 8998 at N = 1000
   first-use types tested: 100 at N = 100, 1000 at N = 1000
   first-use types taken: 100 at N = 100, 1000 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 600 at N = 100, 6000 at N = 1000
+  table entries examined by first-use passes: 1200 at N = 100, 12000 at N = 1000
+  type nodes read by first-use passes: 700 at N = 100, 7000 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 0 at N = 100, 0 at N = 1000
   copies solved for final rounds: 1 at N = 100, 1 at N = 1000
   final rounds: 2 at N = 100, 2 at N = 1000
   examinations: 300 at N = 100, 3000 at N = 1000
-  deferred nodes looked at: 1300 at N = 100, 13000 at N = 1000
+  deferred nodes looked at: 1200 at N = 100, 12000 at N = 1000
   learning runs: 1 at N = 100, 1 at N = 1000
 family 8g N nested field accesses, all decided at the first fixpoint, outer first
   subtype constraints generated: 502 at N = 100, 5002 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 1 at N = 100, 1 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 1 at N = 100, 1 at N = 1000
@@ -614,13 +796,19 @@ family 8g N nested field accesses, all decided at the first fixpoint, outer firs
   constraints and obligations touched by applying a log: 1004 at N = 100, 10004 at N = 1000
   steps of sweeps of waiting parts: 796 at N = 100, 7996 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 13430 at N = 100, 134030 at N = 1000
+  type nodes normalized: 15530 at N = 100, 155030 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 0 at N = 100, 0 at N = 1000
   insertion points read by first-use passes: 0 at N = 100, 0 at N = 1000
   first-use types tested: 0 at N = 100, 0 at N = 1000
   first-use types taken: 0 at N = 100, 0 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 0 at N = 100, 0 at N = 1000
+  table entries examined by first-use passes: 0 at N = 100, 0 at N = 1000
+  type nodes read by first-use passes: 0 at N = 100, 0 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 0 at N = 100, 0 at N = 1000
   copies solved for final rounds: 0 at N = 100, 0 at N = 1000
   final rounds: 0 at N = 100, 0 at N = 1000
@@ -629,6 +817,7 @@ family 8g N nested field accesses, all decided at the first fixpoint, outer firs
   learning runs: 0 at N = 100, 0 at N = 1000
 family 8h = 8c, the learn kind learning every time
   subtype constraints generated: 898 at N = 100, 8998 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 3 at N = 100, 3 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 3 at N = 100, 3 at N = 1000
@@ -644,23 +833,30 @@ family 8h = 8c, the learn kind learning every time
   labels of the order written: 400 at N = 100, 4000 at N = 1000
   constraints a merge enters into the order: 100 at N = 100, 1000 at N = 1000
   constraints and obligations touched by applying a log: 2898 at N = 100, 28998 at N = 1000
-  steps of sweeps of waiting parts: 2000 at N = 100, 20000 at N = 1000
+  steps of sweeps of waiting parts: 1900 at N = 100, 19000 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 30784 at N = 100, 307984 at N = 1000
+  type nodes normalized: 35578 at N = 100, 355978 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 1 at N = 100, 1 at N = 1000
   insertion points read by first-use passes: 898 at N = 100, 8998 at N = 1000
   first-use types tested: 100 at N = 100, 1000 at N = 1000
   first-use types taken: 100 at N = 100, 1000 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 600 at N = 100, 6000 at N = 1000
+  table entries examined by first-use passes: 1400 at N = 100, 14000 at N = 1000
+  type nodes read by first-use passes: 1000 at N = 100, 10000 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 0 at N = 100, 0 at N = 1000
   copies solved for final rounds: 1 at N = 100, 1 at N = 1000
   final rounds: 1 at N = 100, 1 at N = 1000
   examinations: 3 at N = 100, 3 at N = 1000
-  deferred nodes looked at: 903 at N = 100, 9003 at N = 1000
+  deferred nodes looked at: 803 at N = 100, 8003 at N = 1000
   learning runs: 2 at N = 100, 2 at N = 1000
 family 8i = 8f, the learn kind learning every time
   subtype constraints generated: 898 at N = 100, 8998 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 2 at N = 100, 2 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 2 at N = 100, 2 at N = 1000
@@ -676,23 +872,30 @@ family 8i = 8f, the learn kind learning every time
   labels of the order written: 200 at N = 100, 2000 at N = 1000
   constraints a merge enters into the order: 100 at N = 100, 1000 at N = 1000
   constraints and obligations touched by applying a log: 1998 at N = 100, 19998 at N = 1000
-  steps of sweeps of waiting parts: 800 at N = 100, 8000 at N = 1000
+  steps of sweeps of waiting parts: 700 at N = 100, 7000 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 23284 at N = 100, 232984 at N = 1000
+  type nodes normalized: 27278 at N = 100, 272978 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 1 at N = 100, 1 at N = 1000
   insertion points read by first-use passes: 898 at N = 100, 8998 at N = 1000
   first-use types tested: 100 at N = 100, 1000 at N = 1000
   first-use types taken: 100 at N = 100, 1000 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 600 at N = 100, 6000 at N = 1000
+  table entries examined by first-use passes: 1200 at N = 100, 12000 at N = 1000
+  type nodes read by first-use passes: 700 at N = 100, 7000 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 0 at N = 100, 0 at N = 1000
   copies solved for final rounds: 1 at N = 100, 1 at N = 1000
   final rounds: 2 at N = 100, 2 at N = 1000
   examinations: 300 at N = 100, 3000 at N = 1000
-  deferred nodes looked at: 1300 at N = 100, 13000 at N = 1000
+  deferred nodes looked at: 1200 at N = 100, 12000 at N = 1000
   learning runs: 2 at N = 100, 2 at N = 1000
 family 8j N D14 forms, each compared with an untyped variable
   subtype constraints generated: 998 at N = 100, 9998 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 4 at N = 100, 4 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 4 at N = 100, 4 at N = 1000
@@ -701,30 +904,37 @@ family 8j N D14 forms, each compared with an untyped variable
   updates of the occurrence index: 2400 at N = 100, 24000 at N = 1000
   constraints and obligations the worklist rule looks at: 1300 at N = 100, 13000 at N = 1000
   counter, flag, property and mark updates: 2700 at N = 100, 27000 at N = 1000
-  heads looked at: 3700 at N = 100, 37000 at N = 1000
+  heads looked at: 3200 at N = 100, 32000 at N = 1000
   parameters visited for condition 3: 100 at N = 100, 1000 at N = 1000
   steps of the search of the order: 0 at N = 100, 0 at N = 1000
   constraints that enter against the order: 0 at N = 100, 0 at N = 1000
   labels of the order written: 500 at N = 100, 5000 at N = 1000
   constraints a merge enters into the order: 100 at N = 100, 1000 at N = 1000
   constraints and obligations touched by applying a log: 2798 at N = 100, 27998 at N = 1000
-  steps of sweeps of waiting parts: 2600 at N = 100, 26000 at N = 1000
+  steps of sweeps of waiting parts: 2500 at N = 100, 25000 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 32284 at N = 100, 322984 at N = 1000
+  type nodes normalized: 40874 at N = 100, 408974 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 3 at N = 100, 3 at N = 1000
   insertion points read by first-use passes: 3094 at N = 100, 30994 at N = 1000
   first-use types tested: 300 at N = 100, 3000 at N = 1000
   first-use types taken: 300 at N = 100, 3000 at N = 1000
-  parameters visited for C0's tests: 700 at N = 100, 7000 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 1800 at N = 100, 18000 at N = 1000
+  table entries examined by first-use passes: 2500 at N = 100, 25000 at N = 1000
+  type nodes read by first-use passes: 2600 at N = 100, 26000 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
+  parameters visited for C0's tests: 600 at N = 100, 6000 at N = 1000
   copies solved for final rounds: 1 at N = 100, 1 at N = 1000
   final rounds: 2 at N = 100, 2 at N = 1000
   examinations: 300 at N = 100, 3000 at N = 1000
-  deferred nodes looked at: 1300 at N = 100, 13000 at N = 1000
+  deferred nodes looked at: 1200 at N = 100, 12000 at N = 1000
   learning runs: 1 at N = 100, 1 at N = 1000
 family 16 untyped variables that take their first-use types, sharing one region
   subtype constraints generated: 206 at N = 100, 2006 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
   rounds: 0 at N = 100, 0 at N = 1000
   rounds among the operators' types: 0 at N = 100, 0 at N = 1000
   fit trials: 0 at N = 100, 0 at N = 1000
@@ -733,7 +943,7 @@ family 16 untyped variables that take their first-use types, sharing one region
   updates of the occurrence index: 901 at N = 100, 9001 at N = 1000
   constraints and obligations the worklist rule looks at: 300 at N = 100, 3000 at N = 1000
   counter, flag, property and mark updates: 1387 at N = 100, 13987 at N = 1000
-  heads looked at: 1286 at N = 100, 12986 at N = 1000
+  heads looked at: 697 at N = 100, 6997 at N = 1000
   parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
   steps of the search of the order: 0 at N = 100, 0 at N = 1000
   constraints that enter against the order: 0 at N = 100, 0 at N = 1000
@@ -742,16 +952,23 @@ family 16 untyped variables that take their first-use types, sharing one region
   constraints and obligations touched by applying a log: 606 at N = 100, 6006 at N = 1000
   steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 3864 at N = 100, 38064 at N = 1000
+  type nodes normalized: 5073 at N = 100, 50073 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 1 at N = 100, 1 at N = 1000
   insertion points read by first-use passes: 206 at N = 100, 2006 at N = 1000
   first-use types tested: 100 at N = 100, 1000 at N = 1000
   first-use types taken: 100 at N = 100, 1000 at N = 1000
-  parameters visited for C0's tests: 690 at N = 100, 6990 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 200 at N = 100, 2000 at N = 1000
+  table entries examined by first-use passes: 6 at N = 100, 6 at N = 1000
+  type nodes read by first-use passes: 303 at N = 100, 3003 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
+  parameters visited for C0's tests: 496 at N = 100, 4996 at N = 1000
 family 17 untyped variables whose first-use types are not taken
   subtype constraints generated: 178 at N = 30, 1798 at N = 300
+  parameters created: 0 at N = 30, 0 at N = 300
   rounds: 1 at N = 30, 1 at N = 300
   rounds among the operators' types: 0 at N = 30, 0 at N = 300
   fit trials: 1 at N = 30, 1 at N = 300
@@ -769,11 +986,493 @@ family 17 untyped variables whose first-use types are not taken
   constraints and obligations touched by applying a log: 298 at N = 30, 2998 at N = 300
   steps of sweeps of waiting parts: 0 at N = 30, 0 at N = 300
   obligation steps: 0 at N = 30, 0 at N = 300
-  type nodes normalized: 12993 at N = 30, 1142538 at N = 300
+  type nodes normalized: 13557 at N = 30, 1148232 at N = 300
   constraints and parameters read by a sweep of G: 0 at N = 30, 0 at N = 300
   constraints read by passes of the forced steps: 0 at N = 30, 0 at N = 300
   first-use passes: 30 at N = 30, 300 at N = 300
   insertion points read by first-use passes: 5340 at N = 30, 539400 at N = 300
   first-use types tested: 30 at N = 30, 300 at N = 300
   first-use types taken: 0 at N = 30, 0 at N = 300
+  parameters created by first-use passes: 0 at N = 30, 0 at N = 300
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 30, 0 at N = 300
+  applications entered or left by first-use passes: 0 at N = 30, 0 at N = 300
+  table entries examined by first-use passes: 0 at N = 30, 0 at N = 300
+  type nodes read by first-use passes: 465 at N = 30, 45150 at N = 300
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 30, 0 at N = 300
   parameters visited for C0's tests: 0 at N = 30, 0 at N = 300
+family 17p untyped variables whose first-use types are not taken, first used at a parameter position
+  subtype constraints generated: 238 at N = 30, 2398 at N = 300
+  parameters created: 0 at N = 30, 0 at N = 300
+  rounds: 2 at N = 30, 2 at N = 300
+  rounds among the operators' types: 0 at N = 30, 0 at N = 300
+  fit trials: 2 at N = 30, 2 at N = 300
+  constraint steps: 388 at N = 30, 3898 at N = 300
+  constraint steps in trials: 150 at N = 30, 1500 at N = 300
+  updates of the occurrence index: 210 at N = 30, 2100 at N = 300
+  constraints and obligations the worklist rule looks at: 120 at N = 30, 1200 at N = 300
+  counter, flag, property and mark updates: 210 at N = 30, 2100 at N = 300
+  heads looked at: 450 at N = 30, 4500 at N = 300
+  parameters visited for condition 3: 30 at N = 30, 300 at N = 300
+  steps of the search of the order: 0 at N = 30, 0 at N = 300
+  constraints that enter against the order: 0 at N = 30, 0 at N = 300
+  labels of the order written: 60 at N = 30, 600 at N = 300
+  constraints a merge enters into the order: 0 at N = 30, 0 at N = 300
+  constraints and obligations touched by applying a log: 418 at N = 30, 4198 at N = 300
+  steps of sweeps of waiting parts: 0 at N = 30, 0 at N = 300
+  obligation steps: 0 at N = 30, 0 at N = 300
+  type nodes normalized: 17939 at N = 30, 1516034 at N = 300
+  constraints and parameters read by a sweep of G: 0 at N = 30, 0 at N = 300
+  constraints read by passes of the forced steps: 0 at N = 30, 0 at N = 300
+  first-use passes: 30 at N = 30, 300 at N = 300
+  insertion points read by first-use passes: 7140 at N = 30, 719400 at N = 300
+  first-use types tested: 30 at N = 30, 300 at N = 300
+  first-use types taken: 0 at N = 30, 0 at N = 300
+  parameters created by first-use passes: 0 at N = 30, 0 at N = 300
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 30, 0 at N = 300
+  applications entered or left by first-use passes: 1800 at N = 30, 180000 at N = 300
+  table entries examined by first-use passes: 4530 at N = 30, 450300 at N = 300
+  type nodes read by first-use passes: 2730 at N = 30, 270300 at N = 300
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 30, 0 at N = 300
+  parameters visited for C0's tests: 30 at N = 30, 300 at N = 300
+family 18p as 17p, in turn with variables whose first-use types are taken
+  subtype constraints generated: 193 at N = 30, 1948 at N = 300
+  parameters created: 0 at N = 30, 0 at N = 300
+  rounds: 2 at N = 30, 2 at N = 300
+  rounds among the operators' types: 0 at N = 30, 0 at N = 300
+  fit trials: 2 at N = 30, 2 at N = 300
+  constraint steps: 298 at N = 30, 2998 at N = 300
+  constraint steps in trials: 105 at N = 30, 1050 at N = 300
+  updates of the occurrence index: 300 at N = 30, 13125 at N = 300
+  constraints and obligations the worklist rule looks at: 225 at N = 30, 12375 at N = 300
+  counter, flag, property and mark updates: 420 at N = 30, 24450 at N = 300
+  heads looked at: 540 at N = 30, 25650 at N = 300
+  parameters visited for condition 3: 15 at N = 30, 150 at N = 300
+  steps of the search of the order: 0 at N = 30, 0 at N = 300
+  constraints that enter against the order: 0 at N = 30, 0 at N = 300
+  labels of the order written: 60 at N = 30, 600 at N = 300
+  constraints a merge enters into the order: 0 at N = 30, 0 at N = 300
+  constraints and obligations touched by applying a log: 448 at N = 30, 14623 at N = 300
+  steps of sweeps of waiting parts: 0 at N = 30, 0 at N = 300
+  obligation steps: 0 at N = 30, 0 at N = 300
+  type nodes normalized: 9790 at N = 30, 715705 at N = 300
+  constraints and parameters read by a sweep of G: 0 at N = 30, 0 at N = 300
+  constraints read by passes of the forced steps: 0 at N = 30, 0 at N = 300
+  first-use passes: 16 at N = 30, 151 at N = 300
+  insertion points read by first-use passes: 3088 at N = 30, 294148 at N = 300
+  first-use types tested: 150 at N = 30, 11625 at N = 300
+  first-use types taken: 15 at N = 30, 150 at N = 300
+  parameters created by first-use passes: 0 at N = 30, 0 at N = 300
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 30, 0 at N = 300
+  applications entered or left by first-use passes: 960 at N = 30, 90600 at N = 300
+  table entries examined by first-use passes: 2640 at N = 30, 249150 at N = 300
+  type nodes read by first-use passes: 1440 at N = 30, 135900 at N = 300
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 30, 0 at N = 300
+  parameters visited for C0's tests: 420 at N = 30, 34575 at N = 300
+family 19 an untyped variable's inner parameter under N headed bounds
+  subtype constraints generated: 502 at N = 100, 5002 at N = 1000
+  parameters created: 101 at N = 100, 1001 at N = 1000
+  rounds: 1 at N = 100, 1 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
+  fit trials: 1 at N = 100, 1 at N = 1000
+  constraint steps: 704 at N = 100, 7004 at N = 1000
+  constraint steps in trials: 200 at N = 100, 2000 at N = 1000
+  updates of the occurrence index: 900 at N = 100, 9000 at N = 1000
+  constraints and obligations the worklist rule looks at: 500 at N = 100, 5000 at N = 1000
+  counter, flag, property and mark updates: 501 at N = 100, 5001 at N = 1000
+  heads looked at: 302 at N = 100, 3002 at N = 1000
+  parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
+  steps of the search of the order: 0 at N = 100, 0 at N = 1000
+  constraints that enter against the order: 0 at N = 100, 0 at N = 1000
+  labels of the order written: 101 at N = 100, 1001 at N = 1000
+  constraints a merge enters into the order: 0 at N = 100, 0 at N = 1000
+  constraints and obligations touched by applying a log: 904 at N = 100, 9004 at N = 1000
+  steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
+  obligation steps: 0 at N = 100, 0 at N = 1000
+  type nodes normalized: 9656 at N = 100, 96056 at N = 1000
+  constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
+  constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
+  first-use passes: 1 at N = 100, 1 at N = 1000
+  insertion points read by first-use passes: 502 at N = 100, 5002 at N = 1000
+  first-use types tested: 1 at N = 100, 1 at N = 1000
+  first-use types taken: 1 at N = 100, 1 at N = 1000
+  parameters created by first-use passes: 100 at N = 100, 1000 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 200 at N = 100, 2000 at N = 1000
+  table entries examined by first-use passes: 600 at N = 100, 6000 at N = 1000
+  type nodes read by first-use passes: 900 at N = 100, 9000 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
+  parameters visited for C0's tests: 201 at N = 100, 2001 at N = 1000
+family 20 one parameter shared by N C0 steps
+  subtype constraints generated: 603 at N = 100, 6003 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
+  rounds: 0 at N = 100, 0 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
+  fit trials: 0 at N = 100, 0 at N = 1000
+  constraint steps: 805 at N = 100, 8005 at N = 1000
+  constraint steps in trials: 200 at N = 100, 2000 at N = 1000
+  updates of the occurrence index: 502 at N = 100, 5002 at N = 1000
+  constraints and obligations the worklist rule looks at: 300 at N = 100, 3000 at N = 1000
+  counter, flag, property and mark updates: 601 at N = 100, 6001 at N = 1000
+  heads looked at: 301 at N = 100, 3001 at N = 1000
+  parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
+  steps of the search of the order: 0 at N = 100, 0 at N = 1000
+  constraints that enter against the order: 0 at N = 100, 0 at N = 1000
+  labels of the order written: 101 at N = 100, 1001 at N = 1000
+  constraints a merge enters into the order: 0 at N = 100, 0 at N = 1000
+  constraints and obligations touched by applying a log: 905 at N = 100, 9005 at N = 1000
+  steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
+  obligation steps: 0 at N = 100, 0 at N = 1000
+  type nodes normalized: 8573 at N = 100, 85073 at N = 1000
+  constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
+  constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
+  first-use passes: 1 at N = 100, 1 at N = 1000
+  insertion points read by first-use passes: 603 at N = 100, 6003 at N = 1000
+  first-use types tested: 101 at N = 100, 1001 at N = 1000
+  first-use types taken: 101 at N = 100, 1001 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 200 at N = 100, 2000 at N = 1000
+  table entries examined by first-use passes: 4 at N = 100, 4 at N = 1000
+  type nodes read by first-use passes: 105 at N = 100, 1005 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
+  parameters visited for C0's tests: 300 at N = 100, 3000 at N = 1000
+family 21 = 16, every summand under id
+  subtype constraints generated: 306 at N = 100, 3006 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
+  rounds: 1 at N = 100, 1 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
+  fit trials: 1 at N = 100, 1 at N = 1000
+  constraint steps: 708 at N = 100, 7008 at N = 1000
+  constraint steps in trials: 398 at N = 100, 3998 at N = 1000
+  updates of the occurrence index: 1201 at N = 100, 12001 at N = 1000
+  constraints and obligations the worklist rule looks at: 500 at N = 100, 5000 at N = 1000
+  counter, flag, property and mark updates: 2187 at N = 100, 21987 at N = 1000
+  heads looked at: 1397 at N = 100, 13997 at N = 1000
+  parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
+  steps of the search of the order: 0 at N = 100, 0 at N = 1000
+  constraints that enter against the order: 0 at N = 100, 0 at N = 1000
+  labels of the order written: 299 at N = 100, 2999 at N = 1000
+  constraints a merge enters into the order: 0 at N = 100, 0 at N = 1000
+  constraints and obligations touched by applying a log: 807 at N = 100, 8007 at N = 1000
+  steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
+  obligation steps: 0 at N = 100, 0 at N = 1000
+  type nodes normalized: 6977 at N = 100, 69077 at N = 1000
+  constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
+  constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
+  first-use passes: 1 at N = 100, 1 at N = 1000
+  insertion points read by first-use passes: 306 at N = 100, 3006 at N = 1000
+  first-use types tested: 100 at N = 100, 1000 at N = 1000
+  first-use types taken: 100 at N = 100, 1000 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 400 at N = 100, 4000 at N = 1000
+  table entries examined by first-use passes: 6 at N = 100, 6 at N = 1000
+  type nodes read by first-use passes: 503 at N = 100, 5003 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
+  parameters visited for C0's tests: 696 at N = 100, 6996 at N = 1000
+family 22 untyped variables whose sum is compared with r :: real
+  subtype constraints generated: 205 at N = 100, 2005 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
+  rounds: 100 at N = 100, 1000 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
+  fit trials: 100 at N = 100, 1000 at N = 1000
+  constraint steps: 407 at N = 100, 4007 at N = 1000
+  constraint steps in trials: 200 at N = 100, 2000 at N = 1000
+  updates of the occurrence index: 599 at N = 100, 5999 at N = 1000
+  constraints and obligations the worklist rule looks at: 399 at N = 100, 3999 at N = 1000
+  counter, flag, property and mark updates: 995 at N = 100, 9995 at N = 1000
+  heads looked at: 700 at N = 100, 7000 at N = 1000
+  parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
+  steps of the search of the order: 0 at N = 100, 0 at N = 1000
+  constraints that enter against the order: 0 at N = 100, 0 at N = 1000
+  labels of the order written: 200 at N = 100, 2000 at N = 1000
+  constraints a merge enters into the order: 0 at N = 100, 0 at N = 1000
+  constraints and obligations touched by applying a log: 606 at N = 100, 6006 at N = 1000
+  steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
+  obligation steps: 0 at N = 100, 0 at N = 1000
+  type nodes normalized: 4863 at N = 100, 48063 at N = 1000
+  constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
+  constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
+  first-use passes: 1 at N = 100, 1 at N = 1000
+  insertion points read by first-use passes: 205 at N = 100, 2005 at N = 1000
+  first-use types tested: 100 at N = 100, 1000 at N = 1000
+  first-use types taken: 100 at N = 100, 1000 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 200 at N = 100, 2000 at N = 1000
+  table entries examined by first-use passes: 6 at N = 100, 6 at N = 1000
+  type nodes read by first-use passes: 303 at N = 100, 3003 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
+  parameters visited for C0's tests: 498 at N = 100, 4998 at N = 1000
+family 23 a list of N typed elements, the last one real, equal to an untyped variable
+  subtype constraints generated: 302 at N = 100, 3002 at N = 1000
+  parameters created: 2 at N = 100, 2 at N = 1000
+  rounds: 102 at N = 100, 1002 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
+  fit trials: 102 at N = 100, 1002 at N = 1000
+  constraint steps: 806 at N = 100, 8006 at N = 1000
+  constraint steps in trials: 400 at N = 100, 4000 at N = 1000
+  updates of the occurrence index: 925 at N = 100, 9025 at N = 1000
+  constraints and obligations the worklist rule looks at: 305 at N = 100, 3005 at N = 1000
+  counter, flag, property and mark updates: 310 at N = 100, 3010 at N = 1000
+  heads looked at: 316 at N = 100, 3016 at N = 1000
+  parameters visited for condition 3: 1 at N = 100, 1 at N = 1000
+  steps of the search of the order: 0 at N = 100, 0 at N = 1000
+  constraints that enter against the order: 0 at N = 100, 0 at N = 1000
+  labels of the order written: 103 at N = 100, 1003 at N = 1000
+  constraints a merge enters into the order: 0 at N = 100, 0 at N = 1000
+  constraints and obligations touched by applying a log: 908 at N = 100, 9008 at N = 1000
+  steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
+  obligation steps: 0 at N = 100, 0 at N = 1000
+  type nodes normalized: 7791 at N = 100, 77091 at N = 1000
+  constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
+  constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
+  first-use passes: 1 at N = 100, 1 at N = 1000
+  insertion points read by first-use passes: 302 at N = 100, 3002 at N = 1000
+  first-use types tested: 1 at N = 100, 1 at N = 1000
+  first-use types taken: 1 at N = 100, 1 at N = 1000
+  parameters created by first-use passes: 2 at N = 100, 2 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 202 at N = 100, 2002 at N = 1000
+  table entries examined by first-use passes: 604 at N = 100, 6004 at N = 1000
+  type nodes read by first-use passes: 609 at N = 100, 6009 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
+  parameters visited for C0's tests: 3 at N = 100, 3 at N = 1000
+family 24 a set of N typed elements, the last one real, equal to an untyped variable
+  subtype constraints generated: 302 at N = 100, 3002 at N = 1000
+  parameters created: 3 at N = 100, 3 at N = 1000
+  rounds: 0 at N = 100, 0 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
+  fit trials: 0 at N = 100, 0 at N = 1000
+  constraint steps: 603 at N = 100, 6003 at N = 1000
+  constraint steps in trials: 298 at N = 100, 2998 at N = 1000
+  updates of the occurrence index: 823 at N = 100, 8023 at N = 1000
+  constraints and obligations the worklist rule looks at: 300 at N = 100, 3000 at N = 1000
+  counter, flag, property and mark updates: 2 at N = 100, 2 at N = 1000
+  heads looked at: 2 at N = 100, 2 at N = 1000
+  parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
+  steps of the search of the order: 0 at N = 100, 0 at N = 1000
+  constraints that enter against the order: 0 at N = 100, 0 at N = 1000
+  labels of the order written: 0 at N = 100, 0 at N = 1000
+  constraints a merge enters into the order: 0 at N = 100, 0 at N = 1000
+  constraints and obligations touched by applying a log: 603 at N = 100, 6003 at N = 1000
+  steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
+  obligation steps: 0 at N = 100, 0 at N = 1000
+  type nodes normalized: 6477 at N = 100, 64077 at N = 1000
+  constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
+  constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
+  first-use passes: 1 at N = 100, 1 at N = 1000
+  insertion points read by first-use passes: 302 at N = 100, 3002 at N = 1000
+  first-use types tested: 1 at N = 100, 1 at N = 1000
+  first-use types taken: 1 at N = 100, 1 at N = 1000
+  parameters created by first-use passes: 3 at N = 100, 3 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 202 at N = 100, 2002 at N = 1000
+  table entries examined by first-use passes: 703 at N = 100, 7003 at N = 1000
+  type nodes read by first-use passes: 610 at N = 100, 6010 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
+  parameters visited for C0's tests: 0 at N = 100, 0 at N = 1000
+family 25 a chain of N if, the last branch real, equal to an untyped variable
+  subtype constraints generated: 503 at N = 100, 5003 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
+  rounds: 101 at N = 100, 1001 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
+  fit trials: 101 at N = 100, 1001 at N = 1000
+  constraint steps: 905 at N = 100, 9005 at N = 1000
+  constraint steps in trials: 402 at N = 100, 4002 at N = 1000
+  updates of the occurrence index: 505 at N = 100, 5005 at N = 1000
+  constraints and obligations the worklist rule looks at: 303 at N = 100, 3003 at N = 1000
+  counter, flag, property and mark updates: 305 at N = 100, 3005 at N = 1000
+  heads looked at: 305 at N = 100, 3005 at N = 1000
+  parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
+  steps of the search of the order: 0 at N = 100, 0 at N = 1000
+  constraints that enter against the order: 0 at N = 100, 0 at N = 1000
+  labels of the order written: 102 at N = 100, 1002 at N = 1000
+  constraints a merge enters into the order: 0 at N = 100, 0 at N = 1000
+  constraints and obligations touched by applying a log: 1006 at N = 100, 10006 at N = 1000
+  steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
+  obligation steps: 0 at N = 100, 0 at N = 1000
+  type nodes normalized: 8354 at N = 100, 83054 at N = 1000
+  constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
+  constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
+  first-use passes: 1 at N = 100, 1 at N = 1000
+  insertion points read by first-use passes: 503 at N = 100, 5003 at N = 1000
+  first-use types tested: 1 at N = 100, 1 at N = 1000
+  first-use types taken: 1 at N = 100, 1 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 202 at N = 100, 2002 at N = 1000
+  table entries examined by first-use passes: 606 at N = 100, 6006 at N = 1000
+  type nodes read by first-use passes: 600 at N = 100, 6000 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
+  parameters visited for C0's tests: 3 at N = 100, 3 at N = 1000
+family 27 N untyped variables sharing one parameter with a sort, beside a coercion
+  subtype constraints generated: 204 at N = 100, 2004 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
+  rounds: 0 at N = 100, 0 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
+  fit trials: 0 at N = 100, 0 at N = 1000
+  constraint steps: 406 at N = 100, 4006 at N = 1000
+  constraint steps in trials: 0 at N = 100, 0 at N = 1000
+  updates of the occurrence index: 797 at N = 100, 7997 at N = 1000
+  constraints and obligations the worklist rule looks at: 397 at N = 100, 3997 at N = 1000
+  counter, flag, property and mark updates: 801 at N = 100, 8001 at N = 1000
+  heads looked at: 0 at N = 100, 0 at N = 1000
+  parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
+  steps of the search of the order: 0 at N = 100, 0 at N = 1000
+  constraints that enter against the order: 0 at N = 100, 0 at N = 1000
+  labels of the order written: 201 at N = 100, 2001 at N = 1000
+  constraints a merge enters into the order: 397 at N = 100, 3997 at N = 1000
+  constraints and obligations touched by applying a log: 406 at N = 100, 4006 at N = 1000
+  steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
+  obligation steps: 0 at N = 100, 0 at N = 1000
+  type nodes normalized: 4160 at N = 100, 41060 at N = 1000
+  constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
+  constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
+  first-use passes: 1 at N = 100, 1 at N = 1000
+  insertion points read by first-use passes: 204 at N = 100, 2004 at N = 1000
+  first-use types tested: 101 at N = 100, 1001 at N = 1000
+  first-use types taken: 101 at N = 100, 1001 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 200 at N = 100, 2000 at N = 1000
+  table entries examined by first-use passes: 0 at N = 100, 0 at N = 1000
+  type nodes read by first-use passes: 303 at N = 100, 3003 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
+  parameters visited for C0's tests: 0 at N = 100, 0 at N = 1000
+family 28 N untyped variables, each equal to a sum whose type is raised
+  subtype constraints generated: 798 at N = 100, 7998 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
+  rounds: 2 at N = 100, 2 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
+  fit trials: 2 at N = 100, 2 at N = 1000
+  constraint steps: 1398 at N = 100, 13998 at N = 1000
+  constraint steps in trials: 600 at N = 100, 6000 at N = 1000
+  updates of the occurrence index: 1000 at N = 100, 10000 at N = 1000
+  constraints and obligations the worklist rule looks at: 600 at N = 100, 6000 at N = 1000
+  counter, flag, property and mark updates: 800 at N = 100, 8000 at N = 1000
+  heads looked at: 800 at N = 100, 8000 at N = 1000
+  parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
+  steps of the search of the order: 0 at N = 100, 0 at N = 1000
+  constraints that enter against the order: 0 at N = 100, 0 at N = 1000
+  labels of the order written: 300 at N = 100, 3000 at N = 1000
+  constraints a merge enters into the order: 0 at N = 100, 0 at N = 1000
+  constraints and obligations touched by applying a log: 1598 at N = 100, 15998 at N = 1000
+  steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
+  obligation steps: 0 at N = 100, 0 at N = 1000
+  type nodes normalized: 13382 at N = 100, 133982 at N = 1000
+  constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
+  constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
+  first-use passes: 1 at N = 100, 1 at N = 1000
+  insertion points read by first-use passes: 798 at N = 100, 7998 at N = 1000
+  first-use types tested: 100 at N = 100, 1000 at N = 1000
+  first-use types taken: 100 at N = 100, 1000 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 400 at N = 100, 4000 at N = 1000
+  table entries examined by first-use passes: 1200 at N = 100, 12000 at N = 1000
+  type nodes read by first-use passes: 700 at N = 100, 7000 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
+  parameters visited for C0's tests: 300 at N = 100, 3000 at N = 1000
+family 29 a pair of a typed and an untyped component at a parameter that stands at two places
+  subtype constraints generated: 798 at N = 100, 7998 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
+  rounds: 2 at N = 100, 2 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
+  fit trials: 2 at N = 100, 2 at N = 1000
+  constraint steps: 1698 at N = 100, 16998 at N = 1000
+  constraint steps in trials: 700 at N = 100, 7000 at N = 1000
+  updates of the occurrence index: 1900 at N = 100, 19000 at N = 1000
+  constraints and obligations the worklist rule looks at: 800 at N = 100, 8000 at N = 1000
+  counter, flag, property and mark updates: 1400 at N = 100, 14000 at N = 1000
+  heads looked at: 1500 at N = 100, 15000 at N = 1000
+  parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
+  steps of the search of the order: 0 at N = 100, 0 at N = 1000
+  constraints that enter against the order: 0 at N = 100, 0 at N = 1000
+  labels of the order written: 400 at N = 100, 4000 at N = 1000
+  constraints a merge enters into the order: 0 at N = 100, 0 at N = 1000
+  constraints and obligations touched by applying a log: 1998 at N = 100, 19998 at N = 1000
+  steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
+  obligation steps: 0 at N = 100, 0 at N = 1000
+  type nodes normalized: 17480 at N = 100, 174980 at N = 1000
+  constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
+  constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
+  first-use passes: 1 at N = 100, 1 at N = 1000
+  insertion points read by first-use passes: 798 at N = 100, 7998 at N = 1000
+  first-use types tested: 100 at N = 100, 1000 at N = 1000
+  first-use types taken: 100 at N = 100, 1000 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 400 at N = 100, 4000 at N = 1000
+  table entries examined by first-use passes: 1400 at N = 100, 14000 at N = 1000
+  type nodes read by first-use passes: 1100 at N = 100, 11000 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
+  parameters visited for C0's tests: 500 at N = 100, 5000 at N = 1000
+family 30 as 29, the parameter with a head from an earlier operand
+  subtype constraints generated: 798 at N = 100, 7998 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
+  rounds: 2 at N = 100, 2 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
+  fit trials: 2 at N = 100, 2 at N = 1000
+  constraint steps: 1698 at N = 100, 16998 at N = 1000
+  constraint steps in trials: 700 at N = 100, 7000 at N = 1000
+  updates of the occurrence index: 1900 at N = 100, 19000 at N = 1000
+  constraints and obligations the worklist rule looks at: 800 at N = 100, 8000 at N = 1000
+  counter, flag, property and mark updates: 1400 at N = 100, 14000 at N = 1000
+  heads looked at: 1100 at N = 100, 11000 at N = 1000
+  parameters visited for condition 3: 0 at N = 100, 0 at N = 1000
+  steps of the search of the order: 0 at N = 100, 0 at N = 1000
+  constraints that enter against the order: 0 at N = 100, 0 at N = 1000
+  labels of the order written: 400 at N = 100, 4000 at N = 1000
+  constraints a merge enters into the order: 0 at N = 100, 0 at N = 1000
+  constraints and obligations touched by applying a log: 1998 at N = 100, 19998 at N = 1000
+  steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
+  obligation steps: 0 at N = 100, 0 at N = 1000
+  type nodes normalized: 17480 at N = 100, 174980 at N = 1000
+  constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
+  constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
+  first-use passes: 1 at N = 100, 1 at N = 1000
+  insertion points read by first-use passes: 798 at N = 100, 7998 at N = 1000
+  first-use types tested: 100 at N = 100, 1000 at N = 1000
+  first-use types taken: 100 at N = 100, 1000 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 400 at N = 100, 4000 at N = 1000
+  table entries examined by first-use passes: 1200 at N = 100, 12000 at N = 1000
+  type nodes read by first-use passes: 1100 at N = 100, 11000 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
+  parameters visited for C0's tests: 500 at N = 100, 5000 at N = 1000
+family 31 untyped variables that give no type, beside first uses that are taken
+  subtype constraints generated: 1898 at N = 100, 18998 at N = 1000
+  parameters created: 0 at N = 100, 0 at N = 1000
+  rounds: 2 at N = 100, 2 at N = 1000
+  rounds among the operators' types: 0 at N = 100, 0 at N = 1000
+  fit trials: 2 at N = 100, 2 at N = 1000
+  constraint steps: 3198 at N = 100, 31998 at N = 1000
+  constraint steps in trials: 1300 at N = 100, 13000 at N = 1000
+  updates of the occurrence index: 2100 at N = 100, 21000 at N = 1000
+  constraints and obligations the worklist rule looks at: 1100 at N = 100, 11000 at N = 1000
+  counter, flag, property and mark updates: 2000 at N = 100, 20000 at N = 1000
+  heads looked at: 2600 at N = 100, 26000 at N = 1000
+  parameters visited for condition 3: 100 at N = 100, 1000 at N = 1000
+  steps of the search of the order: 0 at N = 100, 0 at N = 1000
+  constraints that enter against the order: 0 at N = 100, 0 at N = 1000
+  labels of the order written: 600 at N = 100, 6000 at N = 1000
+  constraints a merge enters into the order: 0 at N = 100, 0 at N = 1000
+  constraints and obligations touched by applying a log: 3498 at N = 100, 34998 at N = 1000
+  steps of sweeps of waiting parts: 0 at N = 100, 0 at N = 1000
+  obligation steps: 0 at N = 100, 0 at N = 1000
+  type nodes normalized: 30482 at N = 100, 304982 at N = 1000
+  constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
+  constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
+  first-use passes: 1 at N = 100, 1 at N = 1000
+  insertion points read by first-use passes: 1898 at N = 100, 18998 at N = 1000
+  first-use types tested: 200 at N = 100, 2000 at N = 1000
+  first-use types taken: 200 at N = 100, 2000 at N = 1000
+  parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
+  points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
+  applications entered or left by first-use passes: 800 at N = 100, 8000 at N = 1000
+  table entries examined by first-use passes: 1400 at N = 100, 14000 at N = 1000
+  type nodes read by first-use passes: 2397 at N = 100, 23997 at N = 1000
+  parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
+  parameters visited for C0's tests: 300 at N = 100, 3000 at N = 1000

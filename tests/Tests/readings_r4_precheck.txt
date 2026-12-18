@@ -10,3 +10,12 @@ x2 = [x2] \<and> fC x2
 fC x2 \<and> x2 = [x2]
   stock: ERROR Type unification failed: Clash of types "_ list" and "_ C"
   new:   fC x2 \<and> cl x2 = [x2]   [x2 :: nat C]
+cg (p::point) ((\<in>) y)
+  stock: cg p (\<lambda>x. y \<in> pt x)   [p :: point, y :: point, x :: point]
+  new:   cg p (\<lambda>x. y \<in> pt x)   [p :: point, y :: point, x :: point]
+cg (p::point) ((\<in>) y) \<and> gq y
+  stock: cg p (\<lambda>x. y \<in> pt x) \<and> gq (pt y)   [p :: point, y :: point, x :: point]
+  new:   cg p (\<lambda>x. y \<in> pt x) \<and> gq (pt y)   [p :: point, y :: point, x :: point]
+cg (p::point) (\<lambda>S. y \<in> S) \<and> gq y
+  stock: cg p (\<lambda>x. y \<in> pt x) \<and> gq (pt y)   [p :: point, y :: point, x :: point]
+  new:   cg p (\<lambda>S. y \<in> pt S) \<and> gq (pt y)   [p :: point, y :: point, S :: point]

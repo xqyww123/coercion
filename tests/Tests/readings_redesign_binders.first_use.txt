@@ -1,0 +1,54 @@
+\<forall>xs\<in>set xss. sqrt (hd xs) > 0
+  stock: \<forall>x\<in>set xss. 0 < sqrt (hd (map real x))   [xss :: nat list list, x :: nat list]
+  new:   \<forall>xs\<in>set xss. 0 < sqrt (real (hd xs))   [xss :: nat list list, xs :: nat list]
+\<forall>x\<in>set ns. sqrt (x - 1) \<ge> 0
+  stock: \<forall>x\<in>set ns. 0 \<le> sqrt (real x - 1)   [ns :: nat list, x :: nat]
+  new:   \<forall>x\<in>set ns. 0 \<le> sqrt (real (x - 1))   [ns :: nat list, x :: nat]
+\<forall>x\<in>set rs. x = n0
+  stock: \<forall>x\<in>set rs. x = real n0   [rs :: real list, n0 :: nat, x :: real]
+  new:   \<forall>x\<in>set rs. x = real n0   [rs :: real list, n0 :: nat, x :: real]
+(\<forall>x\<in>set ns. sqrt (x - 1) \<ge> 0) \<and> y = n0
+  stock: (\<forall>x\<in>set ns. 0 \<le> sqrt (real x - 1)) \<and> y = n0   [ns :: nat list, y :: nat, n0 :: nat, x :: nat]
+  new:   (\<forall>x\<in>set ns. 0 \<le> sqrt (real (x - 1))) \<and> y = n0   [ns :: nat list, y :: nat, n0 :: nat, x :: nat]
+on_real d \<and> (\<forall>p\<in>set ps. l0 - d \<le> fst p \<and> fst p \<le> l0 + d)
+  stock: on_real (real_of_int d) \<and> (\<forall>p\<in>set ps. l0 - d \<le> fst p \<and> fst p \<le> l0 + d)   [d :: int, ps :: (int \<times> int) list, l0 :: int, p :: int \<times> int]
+  new:   on_real d \<and> (\<forall>p\<in>set ps. real_of_int l0 - d \<le> real_of_int (fst p) \<and> real_of_int (fst p) \<le> real_of_int l0 + d)   [d :: real, ps :: (int \<times> int) list, l0 :: int, p :: int \<times> int]
+let x = y in sqrt x + (y + n0)
+  stock: let x = y in sqrt (real x) + real (y + n0)   [y :: nat, n0 :: nat, x :: nat]
+  new:   let x = y in sqrt (real x) + real (y + n0)   [y :: nat, n0 :: nat, x :: nat]
+let x = y in (y + n0) + sqrt x
+  stock: let x = real y in real (y + n0) + sqrt x   [y :: nat, n0 :: nat, x :: real]
+  new:   let x = y in real (y + n0) + sqrt (real x)   [y :: nat, n0 :: nat, x :: nat]
+(\<lambda>x. sqrt x + (y + n0)) y
+  stock: sqrt (real y) + real (y + n0)   [y :: nat, n0 :: nat]
+  new:   sqrt (real y) + real (y + n0)   [y :: nat, n0 :: nat]
+(\<lambda>x. (y + n0) + sqrt x) y
+  stock: real (y + n0) + sqrt (real y)   [y :: nat, n0 :: nat]
+  new:   real (y + n0) + sqrt (real y)   [y :: nat, n0 :: nat]
+\<forall>xs\<in>set xss. sqrt (hd xs) > 0, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>xs\<in>set xss. 0 < sqrt (real (hd xs))   [xss :: nat list list, xs :: nat list]
+  first-use types taken: 1 as written, 1 in the other order
+\<forall>x\<in>set ns. sqrt (x - 1) \<ge> 0, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>x\<in>set ns. 0 \<le> sqrt (real (x - 1))   [ns :: nat list, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+\<forall>x\<in>set rs. x = n0, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>x\<in>set rs. real n0 = x   [rs :: real list, n0 :: nat, x :: real]
+  first-use types taken: 1 as written, 1 in the other order
+(\<forall>x\<in>set ns. sqrt (x - 1) \<ge> 0) \<and> y = n0, in the other order (P4 not asserted: first use took a type)
+  new:   n0 = y \<and> (\<forall>x\<in>set ns. 0 \<le> sqrt (real (x - 1)))   [n0 :: nat, y :: nat, ns :: nat list, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+on_real d \<and> (\<forall>p\<in>set ps. l0 - d \<le> fst p \<and> fst p \<le> l0 + d), in the other order (P4 not asserted: first use took a type)
+  new:   (\<forall>p\<in>set ps. fst p \<le> l0 + d \<and> l0 - d \<le> fst p) \<and> on_real (real_of_int d)   [ps :: (int \<times> int) list, l0 :: int, d :: int, p :: int \<times> int]
+  first-use types taken: 2 as written, 2 in the other order
+let x = y in sqrt x + (y + n0), in the other order (P4 not asserted: first use took a type)
+  new:   let x = y in sqrt (real x) + real (y + n0)   [y :: nat, n0 :: nat, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+let x = y in (y + n0) + sqrt x, in the other order (P4 not asserted: first use took a type)
+  new:   let x = y in real (y + n0) + sqrt (real x)   [y :: nat, n0 :: nat, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+(\<lambda>x. sqrt x + (y + n0)) y, in the other order (P4 not asserted: first use took a type)
+  new:   sqrt (real y) + real (y + n0)   [y :: nat, n0 :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+(\<lambda>x. (y + n0) + sqrt x) y, in the other order (P4 not asserted: first use took a type)
+  new:   real (y + n0) + sqrt (real y)   [y :: nat, n0 :: nat]
+  first-use types taken: 1 as written, 1 in the other order

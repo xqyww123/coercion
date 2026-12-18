@@ -1,0 +1,144 @@
+y = r + x * n0
+  stock: y = r + real (x * n0)   [y :: real, r :: real, x :: nat, n0 :: nat]
+  new:   y = r + real (x * n0)   [y :: real, r :: real, x :: nat, n0 :: nat]
+y = x * n0 + r
+  stock: y = real (x * n0) + r   [y :: real, x :: nat, n0 :: nat, r :: real]
+  new:   y = real (x * n0) + r   [y :: real, x :: nat, n0 :: nat, r :: real]
+r = x * n0
+  stock: r = real (x * n0)   [r :: real, x :: nat, n0 :: nat]
+  new:   r = real (x * n0)   [r :: real, x :: nat, n0 :: nat]
+x * n0 = r
+  stock: real (x * n0) = r   [x :: nat, n0 :: nat, r :: real]
+  new:   real (x * n0) = r   [x :: nat, n0 :: nat, r :: real]
+x = x * n0 + r
+  stock: real x = real (x * n0) + r   [x :: nat, n0 :: nat, r :: real]
+  new:   real x = real (x * n0) + r   [x :: nat, n0 :: nat, r :: real]
+x * n0 + r = x
+  stock: real (x * n0) + r = real x   [x :: nat, n0 :: nat, r :: real]
+  new:   real (x * n0) + r = real x   [x :: nat, n0 :: nat, r :: real]
+y = n0 + x * r + \<i>
+  stock: y = complex_of_real (real n0 + x * r) + \<i>   [y :: complex, n0 :: nat, x :: real, r :: real]
+  new:   y = complex_of_real (real n0 + x * r) + \<i>   [y :: complex, n0 :: nat, x :: real, r :: real]
+y = x * r + n0 + \<i>
+  stock: y = complex_of_real (x * r + real n0) + \<i>   [y :: complex, x :: real, r :: real, n0 :: nat]
+  new:   y = complex_of_real (x * r + real n0) + \<i>   [y :: complex, x :: real, r :: real, n0 :: nat]
+z = m0 + y * n0 + r
+  stock: z = real (m0 + y * n0) + r   [z :: real, m0 :: nat, y :: nat, n0 :: nat, r :: real]
+  new:   z = real (m0 + y * n0) + r   [z :: real, m0 :: nat, y :: nat, n0 :: nat, r :: real]
+z = y * n0 + m0 + r
+  stock: z = real (y * n0 + m0) + r   [z :: real, y :: nat, n0 :: nat, m0 :: nat, r :: real]
+  new:   z = real (y * n0 + m0) + r   [z :: real, y :: nat, n0 :: nat, m0 :: nat, r :: real]
+xs = [r, n0, x]
+  stock: xs = r # map real [n0, x]   [xs :: real list, r :: real, n0 :: nat, x :: nat]
+  new:   xs = r # map real [n0, x]   [xs :: real list, r :: real, n0 :: nat, x :: nat]
+S = {r, n0, x}
+  stock: S = {r, real n0, x}   [S :: real set, r :: real, n0 :: nat, x :: real]
+  new:   S = {r, real n0, x}   [S :: real set, r :: real, n0 :: nat, x :: real]
+S = {\<i>, r, n0, x}
+  stock: S = {\<i>, complex_of_real r, complex_of_nat n0, x}   [S :: complex set, r :: real, n0 :: nat, x :: complex]
+  new:   S = {\<i>, complex_of_real r, complex_of_nat n0, x}   [S :: complex set, r :: real, n0 :: nat, x :: complex]
+S = {x, n0, r, \<i>}
+  stock: S = {x, complex_of_nat n0, complex_of_real r, \<i>}   [S :: complex set, x :: complex, n0 :: nat, r :: real]
+  new:   S = {x, complex_of_nat n0, complex_of_real r, \<i>}   [S :: complex set, x :: complex, n0 :: nat, r :: real]
+(\<forall>x\<ge>x1. hh x + b * x = real (tt x)) \<and> on_real b
+  stock: (\<forall>x\<ge>x1. hh x + real (b * x) = real (tt x)) \<and> on_real (real b)   [x1 :: nat, hh :: nat \<Rightarrow> real, b :: nat, tt :: nat \<Rightarrow> nat, x :: nat]
+  new:   (\<forall>x\<ge>x1. hh x + real (b * x) = real (tt x)) \<and> on_real (real b)   [x1 :: nat, hh :: nat \<Rightarrow> real, b :: nat, tt :: nat \<Rightarrow> nat, x :: nat]
+(\<forall>x. b * x + hh x = real (tt x)) \<and> on_real b
+  stock: (\<forall>x. b * real x + hh x = real (tt x)) \<and> on_real b   [b :: real, hh :: nat \<Rightarrow> real, tt :: nat \<Rightarrow> nat, x :: nat]
+  new:   (\<forall>x. real (b * x) + hh x = real (tt x)) \<and> on_real (real b)   [b :: nat, hh :: nat \<Rightarrow> real, tt :: nat \<Rightarrow> nat, x :: nat]
+(\<forall>x. real (tt 0) + b * x = hh x) \<and> on_real b
+  stock: (\<forall>x. real (tt 0) + b * real x = hh x) \<and> on_real b   [tt :: nat \<Rightarrow> nat, b :: real, hh :: nat \<Rightarrow> real, x :: nat]
+  new:   (\<forall>x. real (tt 0) + b * real x = hh x) \<and> on_real b   [tt :: nat \<Rightarrow> nat, b :: real, hh :: nat \<Rightarrow> real, x :: nat]
+(\<forall>x. b * x + real (tt 0) = hh x) \<and> on_real b
+  stock: (\<forall>x. b * real x + real (tt 0) = hh x) \<and> on_real b   [b :: real, tt :: nat \<Rightarrow> nat, hh :: nat \<Rightarrow> real, x :: nat]
+  new:   (\<forall>x. b * real x + real (tt 0) = hh x) \<and> on_real b   [b :: real, tt :: nat \<Rightarrow> nat, hh :: nat \<Rightarrow> real, x :: nat]
+rr \<le> k \<Longrightarrow> nat \<lceil>real k - rr\<rceil> \<le> k
+  stock: rr \<le> k \<Longrightarrow> nat \<lceil>real k - real rr\<rceil> \<le> k   [rr :: nat, k :: nat]
+  new:   rr \<le> k \<Longrightarrow> nat \<lceil>real k - real rr\<rceil> \<le> k   [rr :: nat, k :: nat]
+c3cg n0 x i0
+  stock: c3cg (int n0) x i0   [n0 :: nat, x :: int, i0 :: int]
+  new:   c3cg (int n0) x i0   [n0 :: nat, x :: int, i0 :: int]
+c3cg x n0 i0
+  stock: c3cg x (int n0) i0   [x :: int, n0 :: nat, i0 :: int]
+  new:   c3cg x (int n0) i0   [x :: int, n0 :: nat, i0 :: int]
+c3cg i0 n0 x
+  stock: c3cg i0 (int n0) x   [i0 :: int, n0 :: nat, x :: int]
+  new:   c3cg i0 (int n0) x   [i0 :: int, n0 :: nat, x :: int]
+(if bb then r else x + n0) = z
+  stock: (if bb then r else real (x + n0)) = z   [bb :: bool, r :: real, x :: nat, n0 :: nat, z :: real]
+  new:   (if bb then r else real (x + n0)) = z   [bb :: bool, r :: real, x :: nat, n0 :: nat, z :: real]
+(case oo of None \<Rightarrow> r | Some a \<Rightarrow> x + n0) = z
+  stock: (case oo of None \<Rightarrow> r | Some a \<Rightarrow> real (x + n0)) = z   [r :: real, x :: nat, n0 :: nat, oo :: nat option, z :: real, a :: nat]
+  new:   (case oo of None \<Rightarrow> r | Some a \<Rightarrow> real (x + n0)) = z   [r :: real, x :: nat, n0 :: nat, oo :: nat option, z :: real, a :: nat]
+y = r + x * n0, in the other order (P4 not asserted: first use took a type)
+  new:   r + real (x * n0) = y   [r :: real, x :: nat, n0 :: nat, y :: real]
+  first-use types taken: 2 as written, 2 in the other order
+y = x * n0 + r, in the other order (P4 not asserted: first use took a type)
+  new:   real (x * n0) + r = y   [x :: nat, n0 :: nat, r :: real, y :: real]
+  first-use types taken: 2 as written, 2 in the other order
+r = x * n0, in the other order (P4 not asserted: first use took a type)
+  new:   real (x * n0) = r   [x :: nat, n0 :: nat, r :: real]
+  first-use types taken: 1 as written, 1 in the other order
+x * n0 = r, in the other order (P4 not asserted: first use took a type)
+  new:   r = real (x * n0)   [r :: real, x :: nat, n0 :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+x = x * n0 + r, in the other order (P4 not asserted: first use took a type)
+  new:   real (x * n0) + r = real x   [x :: nat, n0 :: nat, r :: real]
+  first-use types taken: 1 as written, 1 in the other order
+x * n0 + r = x, in the other order (P4 not asserted: first use took a type)
+  new:   real x = real (x * n0) + r   [x :: nat, n0 :: nat, r :: real]
+  first-use types taken: 1 as written, 1 in the other order
+y = n0 + x * r + \<i>, in the other order (P4 not asserted: first use took a type)
+  new:   complex_of_real (real n0 + x * r) + \<i> = y   [n0 :: nat, x :: real, r :: real, y :: complex]
+  first-use types taken: 2 as written, 2 in the other order
+y = x * r + n0 + \<i>, in the other order (P4 not asserted: first use took a type)
+  new:   complex_of_real (x * r + real n0) + \<i> = y   [x :: real, r :: real, n0 :: nat, y :: complex]
+  first-use types taken: 2 as written, 2 in the other order
+z = m0 + y * n0 + r, in the other order (P4 not asserted: first use took a type)
+  new:   real (m0 + y * n0) + r = z   [m0 :: nat, y :: nat, n0 :: nat, r :: real, z :: real]
+  first-use types taken: 2 as written, 2 in the other order
+z = y * n0 + m0 + r, in the other order (P4 not asserted: first use took a type)
+  new:   real (y * n0 + m0) + r = z   [y :: nat, n0 :: nat, m0 :: nat, r :: real, z :: real]
+  first-use types taken: 2 as written, 2 in the other order
+xs = [r, n0, x], in the other order (P4 not asserted: first use took a type)
+  new:   r # map real [n0, x] = xs   [r :: real, n0 :: nat, x :: nat, xs :: real list]
+  first-use types taken: 2 as written, 2 in the other order
+S = {r, n0, x}, in the other order (P4 not asserted: first use took a type)
+  new:   {x, real n0, r} = S   [x :: real, n0 :: nat, r :: real, S :: real set]
+  first-use types taken: 2 as written, 2 in the other order
+S = {\<i>, r, n0, x}, in the other order (P4 not asserted: first use took a type)
+  new:   {x, complex_of_nat n0, complex_of_real r, \<i>} = S   [x :: complex, n0 :: nat, r :: real, S :: complex set]
+  first-use types taken: 2 as written, 2 in the other order
+S = {x, n0, r, \<i>}, in the other order (P4 not asserted: first use took a type)
+  new:   {\<i>, complex_of_real r, complex_of_nat n0, x} = S   [r :: real, n0 :: nat, x :: complex, S :: complex set]
+  first-use types taken: 2 as written, 2 in the other order
+(\<forall>x\<ge>x1. hh x + b * x = real (tt x)) \<and> on_real b, in the other order (P4 not asserted: first use took a type)
+  new:   on_real b \<and> (\<forall>x\<ge>x1. real (tt x) = hh x + b * real x)   [b :: real, x1 :: nat, tt :: nat \<Rightarrow> nat, hh :: nat \<Rightarrow> real, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+(\<forall>x. b * x + hh x = real (tt x)) \<and> on_real b, in the other order (P4 not asserted: first use took a type)
+  new:   on_real b \<and> (\<forall>x. real (tt x) = b * real x + hh x)   [b :: real, tt :: nat \<Rightarrow> nat, hh :: nat \<Rightarrow> real, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+(\<forall>x. real (tt 0) + b * x = hh x) \<and> on_real b, in the other order (P4 not asserted: first use took a type)
+  new:   on_real b \<and> (\<forall>x. hh x = real (tt 0) + b * real x)   [b :: real, hh :: nat \<Rightarrow> real, tt :: nat \<Rightarrow> nat, x :: nat]
+  first-use types taken: 1 as written, 2 in the other order
+(\<forall>x. b * x + real (tt 0) = hh x) \<and> on_real b, in the other order (P4 not asserted: first use took a type)
+  new:   on_real b \<and> (\<forall>x. hh x = b * real x + real (tt 0))   [b :: real, hh :: nat \<Rightarrow> real, tt :: nat \<Rightarrow> nat, x :: nat]
+  first-use types taken: 1 as written, 2 in the other order
+rr \<le> k \<Longrightarrow> nat \<lceil>real k - rr\<rceil> \<le> k, in the other order (P4 not asserted: first use took a type)
+  new:   rr \<le> k \<Longrightarrow> nat \<lceil>real k - real rr\<rceil> \<le> k   [rr :: nat, k :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+c3cg n0 x i0, in the other order (P4 not asserted: first use took a type)
+  new:   c3cg (int n0) x i0   [n0 :: nat, x :: int, i0 :: int]
+  first-use types taken: 1 as written, 1 in the other order
+c3cg x n0 i0, in the other order (P4 not asserted: first use took a type)
+  new:   c3cg x (int n0) i0   [x :: int, n0 :: nat, i0 :: int]
+  first-use types taken: 1 as written, 1 in the other order
+c3cg i0 n0 x, in the other order (P4 not asserted: first use took a type)
+  new:   c3cg i0 (int n0) x   [i0 :: int, n0 :: nat, x :: int]
+  first-use types taken: 1 as written, 1 in the other order
+(if bb then r else x + n0) = z, in the other order (P4 not asserted: first use took a type)
+  new:   z = (if bb then real (x + n0) else r)   [z :: real, bb :: bool, x :: nat, n0 :: nat, r :: real]
+  first-use types taken: 2 as written, 2 in the other order
+(case oo of None \<Rightarrow> r | Some a \<Rightarrow> x + n0) = z, in the other order (P4 not asserted: first use took a type)
+  new:   z = (case oo of None \<Rightarrow> r | Some a \<Rightarrow> real (x + n0))   [z :: real, r :: real, x :: nat, n0 :: nat, oo :: nat option, a :: nat]
+  first-use types taken: 3 as written, 3 in the other order

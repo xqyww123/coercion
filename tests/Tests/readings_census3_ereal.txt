@@ -1,0 +1,3 @@
+(g \<longlongrightarrow> \<infinity>) at_top \<and> (g (x::real) :: real) > 0
+  stock: ((\<lambda>x. ereal (g x)) \<longlongrightarrow> \<infinity>) at_top \<and> 0 < g x   [g :: real \<Rightarrow> real, x :: real, x :: real]
+  new:   ((\<lambda>x. ereal (g x)) \<longlongrightarrow> \<infinity>) at_top \<and> 0 < g x   [g :: real \<Rightarrow> real, x :: real, x :: real]

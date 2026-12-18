@@ -1,0 +1,36 @@
+\<forall>x\<in>An. sqrt (x - 1) \<ge> 0
+  stock: \<forall>x\<in>An. 0 \<le> sqrt (real x - 1)   [An :: nat set, x :: nat]
+  new:   \<forall>x\<in>An. 0 \<le> sqrt (real (x - 1))   [An :: nat set, x :: nat]
+on_real (let x = hd ns in sqrt (x - 1))
+  stock: on_real (let x = hd ns in sqrt (real x - 1))   [ns :: nat list, x :: nat]
+  new:   on_real (let x = hd ns in sqrt (real (x - 1)))   [ns :: nat list, x :: nat]
+on_rl (map (\<lambda>x. sqrt (x - 1)) ns)
+  stock: on_rl (map (\<lambda>x. sqrt (x - 1)) (map real ns))   [ns :: nat list, x :: real]
+  new:   on_rl (map (\<lambda>x. sqrt (real (x - 1))) ns)   [ns :: nat list, x :: nat]
+on_real ((\<lambda>x. sqrt (x - 1)) (hd ns))
+  stock: on_real (sqrt (real (hd ns) - 1))   [ns :: nat list]
+  new:   on_real (sqrt (real (hd ns - 1)))   [ns :: nat list]
+on_real (\<Sum>x\<in>An. sqrt (x - 1))
+  stock: on_real (\<Sum>x\<in>An. sqrt (real (x - 1)))   [An :: nat set, x :: nat]
+  new:   on_real (\<Sum>x\<in>An. sqrt (real (x - 1)))   [An :: nat set, x :: nat]
+on_rs (\<Union>x\<in>An. {sqrt (x - 1)})
+  stock: on_rs (\<Union>x\<in>An. {sqrt (real (x - 1))})   [An :: nat set, x :: nat]
+  new:   on_rs (\<Union>x\<in>An. {sqrt (real (x - 1))})   [An :: nat set, x :: nat]
+\<forall>x\<in>An. sqrt (x - 1) \<ge> 0, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>x\<in>An. 0 \<le> sqrt (real (x - 1))   [An :: nat set, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+on_real (let x = hd ns in sqrt (x - 1)), in the other order (P4 not asserted: first use took a type)
+  new:   on_real (let x = hd ns in sqrt (real (x - 1)))   [ns :: nat list, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+on_rl (map (\<lambda>x. sqrt (x - 1)) ns), in the other order (P4 not asserted: first use took a type)
+  new:   on_rl (map (\<lambda>x. sqrt (real (x - 1))) ns)   [ns :: nat list, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+on_real ((\<lambda>x. sqrt (x - 1)) (hd ns)), in the other order (P4 not asserted: first use took a type)
+  new:   on_real (sqrt (real (hd ns - 1)))   [ns :: nat list]
+  first-use types taken: 1 as written, 1 in the other order
+on_real (\<Sum>x\<in>An. sqrt (x - 1)), in the other order (P4 not asserted: first use took a type)
+  new:   on_real (\<Sum>x\<in>An. sqrt (real (x - 1)))   [An :: nat set, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+on_rs (\<Union>x\<in>An. {sqrt (x - 1)}), in the other order (P4 not asserted: first use took a type)
+  new:   on_rs (\<Union>x\<in>An. {sqrt (real (x - 1))})   [An :: nat set, x :: nat]
+  first-use types taken: 1 as written, 1 in the other order
