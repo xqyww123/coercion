@@ -5,7 +5,7 @@
   - 已提交（作者 2026-12-17 批准提交清单）：私有树 `1cde1e4`（引擎）与 `197b80f`（系统库的 55 个文件，第 1 节第 30 条）；feature 仓库里测试与本计划随后一个提交。
   - 已做：三轮代码评审与按裁定的修改；探针 467 条、换序文本 680 对、测试（录制关着对照）、变异检查（全部杀掉）、计时（13.4「改设计之后的计时」），都在 cslh19 上（`stage3/redesign/mechanism/IMPL_REPORT.md`）。
   - 提交前又做了一轮代码评审（第 3 节第 25 条）：改了一处读错与若干写法；测试重录 3 个记录文件，都是预料的；有这类 coercion 的 AFP 会话 20 个，census 与第五次逐条相同。
-  - 第五次 census 做完（2026-12-16，cslh19，MLML `stage3/census5/REPORT.md`）：`loss` 9（与第四次逐字相同，没有新的），`changed` 633（第四次 772），`names` 1182，`gain` 0；闸门 1 的加权比 1.0860（324.092 / 298.418 秒；第四次 1.0703，第三次 1.0842；上限 1.20），通过。对第四次读法变了的 163 条里 150 条回到原版的类型；比原版类型小的 110 条修好 93 条，剩下的 17 条正是预计保留的。新与原版不同的 4 条（`Extended_Real.thy:1881`、`:1897`，`Gouezel_Karlsson.thy:113`，`Complex_Transcendental.thy:334`）与没查明原因的 2 条（`Closest_Pair.thy:974` 一类）待查、待作者验收。
+  - 第五次 census 做完（2026-12-16，cslh19，MLML `stage3/census5/REPORT.md`）：`loss` 9（与第四次逐字相同，没有新的），`changed` 633（第四次 772），`names` 1182，`gain` 0；闸门 1 的加权比 1.0860（324.092 / 298.418 秒；第四次 1.0703，第三次 1.0842；上限 1.20），通过。对第四次读法变了的 163 条里 150 条回到原版的类型；比原版类型小的 110 条修好 93 条，剩下的 17 条正是预计保留的。新与原版不同的 4 条（`Extended_Real.thy:1881`、`:1897`，`Gouezel_Karlsson.thy:113`，`Complex_Transcendental.thy:334`）在作者签收的代价里；`Closest_Pair.thy:974` 一类 2 条经探针查明合乎规则（MLML `stage3/census5/PROBES.md`）。
   - 作者 2026-12-17 签收了功能与计算代价（第 1 节第 29 条）。
 - 以下是 2026-12-13 12:39 UTC 的状态，其中关于 run 4 的 C0 检查与 fit trial 的部分已被上面取代：
 - 阶段 0a（原型的引擎，参考版本与快版本）与阶段 0b（deferred node 的通用接口、R1 的审计、对 dot_syntax 已批倍数的计时）都已做完，带测试与变异检查（13.3）。
@@ -583,7 +583,7 @@
       - **审计照 11.8 改：已做**（2026-12-06，同一个后台 agent，任务书 `interface_impl/BRIEF_audit.md`，会话核对）。它取代了原先把所选的 term 的类型全换成 `dummyT` 的那项测试；结果在 11.8。对照组与五种设置各 50 项测试全部通过。
 
 尚未实测的：
-10. 「theory 头部的 `options` 只对本 theory 生效」在 Isa-REPL 下未测（在 Isabelle-MCP 下已实测成立）。过渡步骤 TR1 靠它，所以必须在 TR1 之前测。
+10. 「theory 头部的 `options` 只对本 theory 生效」在 Isa-REPL 下**已实测成立**（2026-12-18，cslh19，Isa-REPL `96a6448`，共用的 Isabelle2026 树，logic HOL；在 Isabelle-MCP 下早已实测成立）。代替 `coercion_legacy` 的是同类的 `show_types`（bool、`for content`、`Config.declare_option_bool`，正文用 `Config.get` 读）。Isa-REPL 自己的 12 条头部选项测试全过；另加 4 条（MLML `stage3/repl_header_options/`）：从文件载入的 theory 的正文读到自己的选项，import 它的 REPL theory 不继承；REPL theory 的选项到不了它 import 的文件 theory 的正文；两个 REPL theory 之间同样；对照：检查失败时报错确实传到客户端。
 
 到时要报给作者的：
 11. dot_syntax 已获批的开销（11.1）：原型实测若超过，报给作者（他也是 dot_syntax 的所有者）。已报（2026-12-06）：常见写法有超出，作者决定现阶段接受，引擎进补丁后在补丁上重量（第 1 节第 15 条，13.4 族 8）；重量的结果再报。
@@ -1517,7 +1517,7 @@ fun check ts ctxt =
 1. **TR1，阶段 1 发布引擎**，`coercion_legacy` 默认 `true`：任何 theory 的读法都不变。
    - 含 concept 或点语法的 node 的 batch 在两种设置下都由新引擎读（11.7），不需要头部选项。`false` 只设在为新引擎写的 theory 上（在头部写 `options [coercion_legacy = false]`）；本项目在 TR1 之后新建的 session，在它的 `ROOT` 里写 `options [coercion_legacy = false]`。
    - 已有的 session 的 `ROOT` 不设它，启动 PIDE 和 REPL 进程的地方也不设它。本项目在 TR1 时已有的 session 与发行版同样对待：TR2 列出它们的记录，TR3 改写，TR4 起才用 `false` 读。
-   - 所以 TR1 靠「theory 头部的选项只对本 theory 生效」；它在 Isa-REPL 下必须先测（第 3 节第 10 条）。
+   - 所以 TR1 靠「theory 头部的选项只对本 theory 生效」；它在 PIDE 与 Isa-REPL 下都已实测成立（第 3 节第 10 条）。
    - benchmark 的运行仍固定用 `true`（它们的 REPL 进程带 `-o`，它们的基础 session 的 `ROOT` 里写 `options [coercion_legacy = true]`），防的是误带的 `-o`。
 2. **TR2，census 第一次运行**（已许可，第 1 节第 22 条）。
 3. **TR3，改写**。类别为 `loss` 或 `changed` 的每条记录按 10.4 的规则改写；`names` 记录在它所在 theory 的后续步骤按名字引用那个 bound 变量时改写；`gain` 记录不需要做什么。
