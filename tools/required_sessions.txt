@@ -1,0 +1,17 @@
+# The sessions to build before releasing coercion (SKILL isabelle-patch-feature, section 3.4
+# step 4).  One per line; # starts a comment.
+# HOL and every session whose theories the feature edits so that both inferences read them as
+# Isabelle2026 does; the tests need "-d contrib/coercion/tests".
+Pure
+HOL
+HOL-Library
+HOL-Analysis
+HOL-Complex_Analysis
+HOL-Data_Structures
+HOL-Decision_Procs
+HOL-Homology
+HOL-Probability
+HOL-Real_Asymp
+HOL-ex
+Coercion_Tests
+Coercion_Tests_Main
