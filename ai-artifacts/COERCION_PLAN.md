@@ -1,6 +1,9 @@
 # Isabelle 的 coercion 系统：设计文档
 
-状态（2026-12-18 07:00 UTC）：
+状态（2026-12-20 13:21 UTC）：
+- 改写和验证只做 Isabelle 系统库（第 1 节第 30、32 条）。AFP 与 benchmark 不在本次工作范围内，不作为验收或发布的前提。
+  - 系统库的检查做完：全库构建通过，存进库的定理与原版一致。最后 13 处 `rename_abs`（5 个 `.thy`）经过代码评审，已提交：私有树 `9efc582`。
+- 发布（TR1）只等 global_form 发版本：合进来的 431a44a 不是它的发布（最新发布 `global_form/2` 在它之前 9 个提交）。首次发布的 `README.md` 与 `tools/required_sessions.txt` 已在 `afcdcb5`；`tools/patched_files.txt`、`tools/signature_additions.txt` 要等合进 global_form 的发布之后生成。
 - 第一次用到的设计改了（第 1 节第 29 条，第 3 节第 25 条）：规则在 MLML 的 `stage3/redesign/DECISION.md` 1.1，机制在 `stage3/redesign/DECISION_MECHANISM.md` 第 2 节。
   - 已提交（作者 2026-12-17 批准提交清单）：私有树 `1cde1e4`（引擎）与 `197b80f`（系统库的 55 个文件，第 1 节第 30 条）；feature 仓库里测试与本计划随后一个提交。
   - 已做：三轮代码评审与按裁定的修改；探针 467 条、换序文本 680 对、测试（录制关着对照）、变异检查（全部杀掉）、计时（13.4「改设计之后的计时」），都在 cslh19 上（`stage3/redesign/mechanism/IMPL_REPORT.md`）。
@@ -237,7 +240,24 @@
     - 约束变量名（作者 2026-12-17：「可以，按方案 A 改成原版印出来的名字」）：原版在约束变量下插 coercion 时会给约束变量改名（作者写 `∃n::int. z = of_real(n * pi)`，原版存的是 `∃x::int. …`），新引擎保留作者的名字，用到自动起的参数名的证明（`rule_tac x="-(x+1)"`）因此失败。凡是新引擎的读法与原版只差约束变量名的地方，文本里的约束变量一律写成原版印出来的名字，两种设置下存下的定理与今天印出来一样。写出 coercion 的改动也照此：原版读改过的文本，约束变量名不变。
     - `HOL-Probability/Levy.thy:69` 不改：只在 `is` 模式里，原版的项多 4 个 β-redex，印出来相同，模式匹配不看 β-redex（会话 2026-12-17 报作者，作者未反对）。
     - 结果（2026-12-17，cslh19；补丁 = 私有树工作副本对 3586760，sha256 `5ed15bac…`，MLML `stage3/distro/engine_and_theories.patch`）：改了 55 个文件的 230 行（54 个 `.thy` 与 `approximation_generator.ML` 的一行），10 个 session，行数不变；其中写出类型或 coercion 的 79 处，其余是约束变量名。整个发行版带证明构建，新引擎开着（09:18–09:45 UTC）与默认设置（10:22–10:47 UTC）都只有 HOL-Metis_Examples 失败，它在不打补丁的干净树上同样失败（三处 `sledgehammer`「Unexpected outcome: none」），不是本补丁造成的。带证明的 census（新引擎开着）：`loss` 0，`changed` 只有上面那 15 条与 `Levy.thy:69`，`names` 50 条印出来都与原版相同。逐行核对 55 个改过的 theory（带证明）：默认设置下读改过的文本与读原文本逐行相同（约束变量名按印出来的比），新引擎读改过的文本与原版读原文本逐行相同，只有 `Levy.thy:69`。
-    - 进展与清单：MLML `stage3/distro/REPORT.md`、`REPORT2.md`、`BRIEF_CYCLE2.md`，比较结果 `stage3/distro/runs/def-c2b/compare.txt`。
+    - 存进库的定理（2026-12-20 补查）：上面的比较是在理论里面读的，`x` 已是自由变量，原版也把约束变量印成 `xa`。定理存进库后自由的 `x` 变成 `?x`，原版便印回 `x`，而改过的文本里名字就是 `xa`。
+      - 这样印得与原版不同的定理有 13 条（默认设置下是其中 6 条），在 5 个 `.thy` 里，命题都不变。
+      - 改法：在定理名后写 Isabelle 自带的属性 `rename_abs`（如 `lemma sin_eq_1 [rename_abs x]: …`），只改存下来的名字；文本的读法与引擎都不动。
+      - 新引擎开着时，其中 5 条写成 `shows` 形式的引理，证明结束时的消息里仍印 `xa`：Isabelle 在那里印的是加属性之前的定理。存下来的和 `thm` 印的都是 `x`。这是评审者从源码读出的，没有实跑。
+    - 补查的结果（2026-12-20，cslh19；补丁 = 私有树 `9efc582` 对 `197b80f`，MLML `stage3/distro/exports/all/rename_abs.patch`，sha256 `adba500f…`）：
+      - 整个发行版除 HOL-Metis_Examples 之外的 138 个 session，三次带证明的构建都通过：新引擎开着（11:33–12:02 UTC）、默认设置（12:03–12:31 UTC）、原版 431a44a（12:33–13:01 UTC）。
+      - 有 20 个 theory 三次都被 Isabelle 按条件跳过（缺外部程序或没开 `build_everything`），没有检查到；它们不用这 13 条定理。
+      - 三次构建里 1944 个 theory 存下的 477402 条定理，改过的与没改过的 theory 都算，印出来全部与原版相同，命题也全部相同。
+      - 例外只在比法上：89 条定理的字符串常量里有 `experiment` 块的流水号，每次构建都不同，这些只比了印出来的文字与约束变量名。
+      - 另有 18 条（默认设置下 6 条）内部的约束变量名与原版不同，印出来相同，照方案 A 不改。
+      - 代码评审（一个没参与过的评审者，只读）：原样提交，没有发现错误（MLML `stage3/distro/exports/REVIEW.md`）。
+    - 进展与清单：MLML `stage3/distro/REPORT.md`、`REPORT2.md`、`BRIEF_CYCLE2.md`，比较结果 `stage3/distro/runs/def-c2b/compare.txt`；补查在 `stage3/distro/exports/`（13 处的清单 `print-changes.tsv`，全库比较 `all/s2/comparison.txt`）。
+31. **AFP 的改写做成 feature 仓库里的补丁文件，不改共享的 AFP 树**（2026-12-18 08:50 UTC 前后）。
+    - 作者原话：「可以，AFP 按补丁文件做，三个文件也写吧」「不用我批准」，随后「开工吧」。
+    - 他答的是会话的建议：不改共享的 `contrib/afp-2026-10-26`（别的会话在用）；改动做成本仓库里的补丁文件，只在 cslh19 上打了补丁的 AFP 副本里验证。用户的 AFP 来自上游，补丁文件便于以后单独交给他们或提交上游。
+    - 「三个文件」是首次发布要的 `tools/required_sessions.txt`、`.gitattributes`、`README.md`，作者说不用他批准；`.gitattributes` 原已在仓库里，另两个在 `afcdcb5`。
+
+32. **只做 Isabelle 系统库**（2026-12-20）。作者：「只做 Isabelle 系统库就够了」。取代第 31 条中关于 AFP 的安排。停止 AFP 改写、构建与复评，不提交 AFP 补丁，也不改写 benchmark。
 
 ## 2. 会话按授权所作的决定
 
@@ -1520,9 +1540,8 @@ fun check ts ctxt =
    - 所以 TR1 靠「theory 头部的选项只对本 theory 生效」；它在 PIDE 与 Isa-REPL 下都已实测成立（第 3 节第 10 条）。
    - benchmark 的运行仍固定用 `true`（它们的 REPL 进程带 `-o`，它们的基础 session 的 `ROOT` 里写 `options [coercion_legacy = true]`），防的是误带的 `-o`。
 2. **TR2，census 第一次运行**（已许可，第 1 节第 22 条）。
-3. **TR3，改写**。类别为 `loss` 或 `changed` 的每条记录按 10.4 的规则改写；`names` 记录在它所在 theory 的后续步骤按名字引用那个 bound 变量时改写；`gain` 记录不需要做什么。
-   - 发行版的 theory 在本 feature 的补丁里改写；AFP 的在本项目的 AFP 树里；benchmark 的命题在它们的文件里，每一条都用 `aconv` 核对给出原版的 goal term。
-   - 然后在改写后的树上再做 census 第一次运行和第二次运行（已许可）；重复到第一次运行只记录 `gain`、第二次运行只在 `true` 也失败的地方失败。
+3. **TR3，改写**。只改写和验证 Isabelle 系统库（第 1 节第 32 条）。发行版的改动随本 feature 的补丁交付。
+   - `loss` 与 `changed` 按 10.4 的规则改写；约束变量名按原版印出来的名字写；`gain` 不改。具体例外与两种推断下的构建、读法核对结果见第 1 节第 30 条。
 4. **TR4，默认值翻转**成 `false`；TR1 的固定设置去掉。带 `-o build_thorough` 重建（作者下令）。
 5. **TR5，删除**：选项 `coercion_legacy` 及其 `etc/options` 条目；检查函数的 `true` 分支；选项 `coercion_census` 与本仓库里 `toplevel.ML` 的补丁文件；`Subtyping.coercion_infer_types` 以及 `subtyping.ML` 里只有它用到的部分（两个算法和 `gen_coercion`）；`transitive_coercion` 里照原版做法复合的那个分支（只留改名分开的做法；它今天用 `coercion_infer_types` 给复合定类型，届时改用普通类型推断）。
    - 定义方程左边的 pattern（第 3 节第 27 条 D2 留了收窄的规则）：`operand` 里按开关 `first_use` 分的那一处只留开着的一支；`Specified_Vars`、`spec_patterns` 留着；`read_multi_specs_for` 与 `inductive.ML` 那行还要不要，那时用 T15 的 `f n00 ∈ loss_s f` 测了再定。
