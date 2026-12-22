@@ -3,13 +3,13 @@
   new:   \<forall>M\<in>Ms. em M A = real n0   [Ms :: 'a msr set, A :: 'a set, n0 :: nat, M :: 'a msr]
 f1 (f1, f1)
   stock: ERROR Type unification failed: Occurs check!
-  new:   ERROR Type unification failed: Coercion inference stopped: these constraints require types of unbounded depth
+  new:   ERROR Type unification failed: Coercion inference stopped: the types needed here nest too deeply
 f1 f1
   stock: ERROR Type unification failed: Occurs check!
-  new:   ERROR Type unification failed: Coercion inference stopped: these constraints require types of unbounded depth
+  new:   ERROR Type unification failed: Coercion inference stopped: the types needed here nest too deeply
 x3 = [x3]
   stock: ERROR Type unification failed: Occurs check!
-  new:   ERROR Type unification failed: Coercion inference stopped: these constraints require types of unbounded depth
+  new:   ERROR Type unification failed: Coercion inference stopped: the types needed here nest too deeply
 x7 = [x7]
   stock: ERROR Type unification failed
   new:   ERROR Type unification failed: Clash of types "'a" and "_ list"

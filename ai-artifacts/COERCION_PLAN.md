@@ -1,9 +1,12 @@
 # Isabelle 的 coercion 系统：设计文档
 
-状态（2026-12-20 13:21 UTC）：
+状态（2026-12-20，发布暂缓之后）：
 - 改写和验证只做 Isabelle 系统库（第 1 节第 30、32 条）。AFP 与 benchmark 不在本次工作范围内，不作为验收或发布的前提。
   - 系统库的检查做完：全库构建通过，存进库的定理与原版一致。最后 13 处 `rename_abs`（5 个 `.thy`）经过代码评审，已提交：私有树 `9efc582`。
-- 发布（TR1）只等 global_form 发版本：合进来的 431a44a 不是它的发布（最新发布 `global_form/2` 在它之前 9 个提交）。首次发布的 `README.md` 与 `tools/required_sessions.txt` 已在 `afcdcb5`；`tools/patched_files.txt`、`tools/signature_additions.txt` 要等合进 global_form 的发布之后生成。
+- 发布（TR1）暂缓，最后统一发布（第 1 节第 33 条）。到时按次序先发布下面三层：`sledgehammer_fact_trigger`、`default_fact_qualifiers`、`global_form`；合进来的 431a44a 里这三层都有还没发布的提交（`global_form` 的最新发布 `global_form/2` 在它之前 9 个提交）。
+- 还没有做的：阶段 3（13.3 第 3 条：报错、`coercion_trace`、`print_coercions`、手册、`NEWS`），不依赖发布。
+  - 报错：文字作者已批准（第 1 节第 34 条，第 12 节）；引擎与测试已改，测试通过、计时（成功的路径没有可量出的开销）、两轮代码评审都做完（2026-12-22，cslh19；MLML `stage3/messages/`）。作者批准后已提交：私有树 `fc5b1a4`，本仓库随后一个提交（第 1 节第 34 条）。
+- 首次发布要的文件：`README.md` 与 `tools/required_sessions.txt` 已在 `afcdcb5`；`tools/patched_files.txt`、`tools/signature_additions.txt` 要等合进 global_form 的发布之后生成。
 - 第一次用到的设计改了（第 1 节第 29 条，第 3 节第 25 条）：规则在 MLML 的 `stage3/redesign/DECISION.md` 1.1，机制在 `stage3/redesign/DECISION_MECHANISM.md` 第 2 节。
   - 已提交（作者 2026-12-17 批准提交清单）：私有树 `1cde1e4`（引擎）与 `197b80f`（系统库的 55 个文件，第 1 节第 30 条）；feature 仓库里测试与本计划随后一个提交。
   - 已做：三轮代码评审与按裁定的修改；探针 467 条、换序文本 680 对、测试（录制关着对照）、变异检查（全部杀掉）、计时（13.4「改设计之后的计时」），都在 cslh19 上（`stage3/redesign/mechanism/IMPL_REPORT.md`）。
@@ -258,6 +261,11 @@
     - 「三个文件」是首次发布要的 `tools/required_sessions.txt`、`.gitattributes`、`README.md`，作者说不用他批准；`.gitattributes` 原已在仓库里，另两个在 `afcdcb5`。
 
 32. **只做 Isabelle 系统库**（2026-12-20）。作者：「只做 Isabelle 系统库就够了」。取代第 31 条中关于 AFP 的安排。停止 AFP 改写、构建与复评，不提交 AFP 补丁，也不改写 benchmark。
+33. **发布暂缓，最后统一发布**（2026-12-20）。作者：「发布的事情暂缓最后统一发布」。会话不催 base 的发布，也不为发布单独做准备。
+34. **报错的文字**（2026-12-22）。会话把各类报错连同例子报给作者（试验版实际印出的文字，第 12 节），作者：「全部同意」。
+    - 批准的包括：第一行说原因、后接 Isabelle 平时印的出错应用；「选出的类型互相冲突」不再单列，报真正的原因并加附加的一句；元素之间有 coercion 而没有 map function 时的说明；deferred node 的四句（当时只拟了文字，没有试跑）。
+    - 实现之后（同日），会话把测试实际印出的几句新形式报给作者：附加一句的复数、final round 只有一个答案不合时的单数、两个答案不合、两个 node 定不下来。作者：「全部批准，提交吧」。
+    - 同一句批准也包括：测试与评审中冒出的四处行为（Fable agent 按中性任务书定，都写在第 12 节：不变参数处两个 type constructor 的冲突、node 读法的类型不合、读法里的占位名、被 coercion 的 operator 印哪个类型）、第 12 节「位置」里已定 node 原文的一条、final round 的副本把已定 node 的原文也写出（每个 final round 都做，量级同副本原有的写出）、13 个新的测试文件。
 
 ## 2. 会话按授权所作的决定
 
@@ -564,6 +572,7 @@
     - D7 对所选的 term 形状的保证：(a)「`t` 里写明的类型只有……」**改**成引擎怎样读各种写法（`read_decided` 已经这样读），放进第 26 条的复评；(b) `Term.betapplys` 丢 slot 类型：留着，挪到 `Decide t` 的说明；(c) 同一个 schematic-变量 head 的各 node 参数相同：等 node 简化的决定之后，改成 head 的所选的 term 只读一次、各 node 共用。
     - D8 两个求解器与测试用的仪表：**留着**；改两句不对的话（11.8「都在引擎自己的路径之外」；F3 的查找在 7.5 写成规则）。
     - D9 罕见报错的记账：留着，去掉「同一轮」：`chosen` 改为 parameter ↦ 步骤，与 C0 记进 `chosen` 同一次改。
+      - 2026-12-22 起「改报成 E4」不再有（第 12 节，作者批准的文字）；`chosen` 留着，给报错末尾「类型是推断出来的」那一句用。
     - D10 复合 coercion：过渡期不变；TR5 时只存声明的 coercion、`transitive_coercion` 整个删掉（删掉作者批过的报错与退路，写 TR5 时再问作者）。
     - D11 等待中的 operator 那一步：这一轮留着；它的候选过滤在 C0 之后重跑变异体 M3 来定去留；7.6 的例子已换成 C0 开着时仍走到这一步的（`M A = 0 ⟹ A ∈ sets M`）。
     - D12 `f f` 在 482 轮之后以 E6 告终：先计时（`f f`、`f (f, f)`、`x = [x]`）；都在一秒左右以内就不改，否则按深度停止并送评审；结果写进第 15 节。
@@ -761,7 +770,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
    - ML 里构造的 `Free ("x", T)`（没有声明类型）prepare 成 `C[T](Free x)`；解析出来的 `(x :: T)` 是 `C[T](C[?pos](Free x))`。两者都使 `x` 的类型是 `T`。
 
    2c. **没写类型的变量第一次用到给的类型**（第 1 节第 27 条；第 3 节第 25 条，Fable agent 2026-12-10）：在生成之后算，见 7.3 之后「第一次用到给的类型」一段；取值在 7.6 的 C0。
-3. **记录**：每个 parameter 代表什么——一个 free 变量、一个 bound 变量（按名字）、某处应用里一个常量的实例、一个应用的结果、一个 deferred node 的类型。报错和 `coercion_trace` 用它。
+3. **记录**：每个 parameter 代表什么——一个 free 变量、一个 bound 变量（按名字）、某处应用里一个常量的实例、一个应用的结果、一个 deferred node 的类型。`coercion_trace` 用到时再做；报错不用它，位置从 marker 找（第 12 节）。
 
 ### 7.3 生成约束
 
@@ -1827,24 +1836,35 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 
 ## 12. 报错与工具
 
-每个报错都以 `Type unification failed` 开头，同今天。每个都指明用户的 term（用 7.2 的记录），并以 Isabelle 通常形式的应用结尾。报错文本只在真正报错时构造，从不在 7.1 的尝试或 fit trial 里构造。
+文字由作者批准（2026-12-22，第 1 节第 34 条）。每个报错都以 `Type unification failed: ` 开头，同今天；第一行说原因，后面接出错的地方，照 Isabelle 平时印有类型错误的应用的样子（`Type.appl_error`）。没有报错提到算法内部的步骤。全文的例子在测试 `Coercion_Errors`、`Coercion_Prototype_Test2` 的 `readings_errors_fun`、T11 的 `readings_t11_engine_errors` 与 `readings_t11_final_errors` 里（13.5 T9）。
 
-- **E0** 等式冲突：原版的文本（「Clash of types …」）；开关 `first_use` 关着时步骤 2b 的：`the types written on x, "real" and "rat", have no least one`。
-- **E1** 没有 coercion：`no coercion from "_ rng" to "_ grp"`；对 operator：`operator not of function type`。
-- **E2** 没有公共的上层类型：`no common supertype of "'a grp" and "'b set"`，带上给出下界的每个 term。
-- **E3** 没有公共的下层类型：`no type of H fits all its uses`，然后列出每处用法。
-- **E4** 没有唯一的选择：歧义（`the type of z is ambiguous: …`），或选择互相冲突（`the types chosen for x ("tc") and y ("te") leave no type for x = y`）。C0 没有自己的报错（7.6）。
-- **E5** sort：`no supertype of "nat" of sort inverse`（及对偶）。
-- **E6** 防护：`Coercion inference stopped: these constraints require types of unbounded depth`。
-- **E7** deferred node：kind 的文本（`report`，node 没定下来）；应用了 `Decide` 的 final round 之后的冲突；last check 的文本。
-- **E2、E3 改报成 E4 的情形**：一个 E2，如果它有互相冲突的下界，并且这些下界全是 C0、C2 或 C3 赋的值；一个 E3，如果它有互相冲突的上界，并且这些上界全是 C0 或 C1 赋的值（不论是哪一轮，第 3 节第 27 条 D9）。它们说的是规则选出的类型，不是用户写的类型，所以报成「选择互相冲突」。
-  - C1 的值作为下界彼此冲突，或 C2、C3 的值作为上界彼此冲突，是用户自己的文本里的冲突，保持原来的类别。
-  - 「互相冲突的下界」指：被选中的 parameter 的那些 typed lower bound，各自与另外某一个的 head 之上（含相等）没有公共的 head。上界对偶（之下没有公共的 head）。
-  - 「某一步赋的值」指：这个界在 constraint 里写的是一个 parameter，它（或与它 unify 了的 parameter）是那一步选中的（C0 取了类型的，或 C1 到 C3 某一轮选中的）。那一步的 forced step 连带定下的类型不算，C0 试探里 forced step 定下的也不算。
-    - constraint 只在读的时候代入 substitution，从不被它改写；F2 与 F3 由一条 constraint 造出的 constraint，取的是原来两侧里写着的参数类型（同 `Type_Infer.deref`，只看最外层），所以这个 parameter 一直写在那里。
-  - 所以求解器给每个被选中过的 parameter 记下选中它的那一步（C0、C1、C2 或 C3）。轮数只出现在 trace 里。
-- 报错里列出的几项（相冲突的取值、有歧义的候选）按它们在文本里的先后排（7.2 的记录），不按 parameter 的编号：编号会随合并的方向变。
-- 没有报错提到算法内部的步骤。以上文本是初稿，属于用户可见的文字。
+- **位置**：每条 constraint 和 obligation 带着它的 marker。报错时在当时的 working batch（first-use 数据里的 batch，decided node 写出）里找到 marker 所在的应用，印出 operator、operand 及它们当时的类型；插入点在 abstraction 的 body 上时，印包着这个 abstraction 的类型约束（`Failed to meet type constraint`）。生成时就发现的冲突（含写明的约束处、binder rule 的 body）用手边的应用。
+  - 已定 node 为自己的参数留下的约束（11.4），以及它的读法没用到的参数里的约束，在 working batch 里已经没有 marker：到这个 node 生成时的应用（它的 spine）里去找。例：`on_real (pdot (sqrt z) p) ∧ on_big z` 印 `sqrt :: real ⇒ real` 作用在 `z` 上。final round 的副本因此也把已定 node 的 spine 写出（每个 final round 都做，量级同副本原有的写出）。
+  - 类型按带着插入点的项来算。operator 印成它被当作的类型（`N (r::real)` 印 `N :: 'a set ⇒ ??'a`）；出错的正是 operator 自己的插入点或 obligation 时，印它自己的类型（`(n::nat) m` 印 `n :: nat`）。operand 印它自己的类型。标题行由 `Type.appl_error` 照常给出（Fable agent 2026-12-22，作者批准）。
+  - 已定 node 的读法里出错时，读法里的占位名换回 node 的参数，用 stage 0 已有的 `Deferred_Node.user_text`（Fable agent 2026-12-22，作者批准）。
+  - 文字与位置都只在真正报错时算；成功的路径上只多 exception handler。不记录 parameter 代表什么（原来 7.2 步骤 3 的记录不需要）。
+  - 测试用的开关 `first_use` 关着时没有那份 batch，报错只有第一行。
+  - 列出的几处按 marker 的次序排，即生成的次序。
+- **E1** 没有 coercion：`No coercion from "int" to "nat"`；对 operator：`No coercion from "nat" to "_ ⇒ _"`。
+  - 外层 type constructor 相同、不变的参数处两个不同的 type constructor 冲突时，第一行一律是失败的那个要求 `No coercion from L to R`；两个参数之间有从左到右的 coercion、外层又没有 map function 时，下一行加 `(no map function is declared for "set")`（如 `No coercion from "nat set" to "real set"`）。同一个 type constructor 的冲突照旧印 unify 的文字。两种书写次序因此第一行相同（Fable agent 2026-12-22，作者批准）。
+- **E0** 等式冲突：原版的文字（`Clash of types …`、`Occurs check!`），加上位置。开关 `first_use` 关着时步骤 2b 的文字不变。
+- **E5** sort：类型已经定了时用原版的 `No type arity real :: modulo`，加上位置；F8 在两个求解器里都取界中 marker 最小的那一处。一轮里选不出时见下。
+- **一轮选不出类型**（E2、E3，以及原来单列的「选择互相冲突」）：从到达这个 parameter（及同一 part 里的 parameter）的 typed bound 找第一个原因：
+  1. 下界之间没有公共的上层类型，取第一对：`No common supertype of "rat" and "enat"`；上界对偶：`No common subtype of "pa" and "pb"`；
+  2. 一个下界到一个上界没有 coercion：`No coercion from "real" to "int"`；
+  3. 公共的上层（下层）类型都不满足 parameter 的 sort：`Neither "real" nor any supertype of it has sort "modulo"`，几个类型时 `No common supertype of "rat" and "real" has sort "ord"`；
+  4. 都不是：`No types fit all of these applications`。
+  - 后面列出这些界所在的应用，几处时以 `These applications do not fit together:` 起头。
+  - 列出的应用里没写类型的变量，若它的类型是某一步选出来的（求解器给每个被选中过的 parameter 记下选中它的那一步），末尾加：`No type is written for "x"; its type "tu" was inferred.`，下一行 `Writing another type for it may resolve this error.`。几个变量时用复数：`No types are written for "x" and "y"; their types "a" and "b" were inferred.` / `Writing other types for them may resolve this error.`。
+  - 这取代原来「E2、E3 改报成 E4」的规则（第 3 节第 27 条 D9）。
+- **E4** 歧义：`Ambiguous type: "rat" and "real" both fit here`（三个以上：`all fit here`），列出给出界的应用，末尾 `Write a type to choose one of them.`，不加「类型是推断出来的」那一句。C0 没有自己的报错（7.6）。
+- **E6** 防护：`Coercion inference stopped: the types needed here nest too deeply`。位置：在只有文本的等式的 substitution 上，按 marker 的次序把各处的两个类型当作相等去 unify，第一处 occurs check 失败的应用，印那时的类型（`x = [x]` 印 `(=) x` 与 `[x] :: ??'a list`）。
+- **E7** deferred node：
+  - kind 的 `report`；它不报错时：`Cannot determine the meaning of "x.f"`（几个：`the meanings of "x.f" and "y.g"`）；
+  - final round 的答案合不到一起：`These readings do not fit together:`，逐行 `"x.f" read as "field_f x"`；只有一个答案时 `The reading of "x.f" as "field_f x" does not fit`；
+  - 定下的读法的类型与 node 在那里的类型不合：后接 `Failed to meet type constraint:`，`Term:` 是用户写的 node 及读法的类型，`Type:` 是那里要的类型（`dot_px p = b` 印 `dot_px p :: nat` 与 `bool`）；引擎与 stage 0 共用 `Deferred_Node.decided_place`（Fable agent 2026-12-22，作者批准）；
+  - last check（11.6）：`The meaning of "vmul a b" is not clear` / `It was read as "a * b", but with the types inferred for the whole text it would be read differently.` / `Writing types in it may resolve this error.`；
+  - 许可不同（draft 4.2 第 5 条）：`"cbs n" cannot be read as "bsel n": only one of them allows coercions on "n"`。
 
 **theory merge 合出环时的两句**（第 6 节；作者 2026-12-07 批准，第 1 节第 18 条）。它们不是类型错误，不以 `Type unification failed` 开头。merge 函数没有 context，所以写 type constructor 的全名，同原版 merge 已有的报错（`Conflicting declarations for coercions from "a" to "b".`）。
 - 导入处的 warning，列出环上的每个 coercion：
@@ -2276,7 +2296,12 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
     - `coercion_legacy` 为真时读法与原版记录的相同；
     - `coercion_delete` 删掉环上的一个之后，另一个方向的文本读得出；
     - 在有环的数据上再声明 coercion：原版抛原始异常的那种次序得到第 12 节的报错，另一种次序照旧成功。
-- **T9 报错的第一行** E0 到 E7。包括：`f x ∧ g y ∧ x = y`；`x = q ∧ x = r`；`fc x ∧ fe y ∧ x = (y :: _::cls)`；`real` 与 `rat` 的歧义（`z < 1 ∧ f z`）；「只选中一个 parameter、它唯一的候选不 fit」报 E2 而不是 E4；第 12 节「改报成 E4」的两个方向各一段文本。
+- **T9 报错的第一行** E0 到 E7。包括：`f x ∧ g y ∧ x = y`；`x = q ∧ x = r`；`fc x ∧ fe y ∧ x = (y :: _::cls)`；`real` 与 `rat` 的歧义（`z < 1 ∧ f z`）；「只选中一个 parameter、它唯一的候选不 fit」报 E2 而不是 E4。
+  - 各记录文件只记报错的第一行。报错的全文（第 12 节）记在：
+    - `Coercion_Errors` 的 `readings_errors_1` 到 `_3`：作者审过的例子，在 `Complex_Main`、`Extended_Real` 与代用的类型上；另有集合例子的两种次序、不变参数共用一个参数、不许 coercion 处写明的约束、复数的「类型是推断出来的」一句（`fpa x ∧ fpb y ∧ x = z ∧ y = z`）。
+    - `Coercion_Prototype_Test2` 的 `readings_errors_fun`：有到 `fun` 的 coercion 时，operator 不能当函数用（写明的，与 F7 的 `f (n::nat) ∧ f`），被 coercion 的 operator 处的报错。
+    - T11 的 `readings_t11_engine_errors`：带 node 的 last check、许可不同、node 读出的类型不合、node 参数处的冲突、只有已定 node 的原文保留的位置（`on_real (pdot (sqrt z) p) ∧ on_big z`）、kind 的 `report`。
+    - T11 的 `readings_t11_final_errors`（kind 的 `report` 关掉）：final round 之后定不下来的 node（一个、两个）；final round 的答案合不到一起（一个：`tsel (str2 (vmul a1 b1)) a1 = b`、`pn (tsel ?s a)`；两个）。
   - 一轮里有两个选中的 parameter 失败（参考版本实测）：`z < 1 ∧ fcz z ∧ fpa x ∧ fpb x` 与它的另一种顺序（`fpa :: pa ⇒ bool`，`fpb :: pb ⇒ bool`，coercion `qa ⇒ pa`、`qb ⇒ pb`，`fcz :: complex ⇒ bool`，CM）：两种顺序都是 E3。
   - 没有读法、定义里的 head set 会变大的两段文本（参考版本实测）：`on_other (id (if b then w else c))`（7.6 head set 的例）与 `on_other (id (pick H w)) ∧ H = Gb`（`pick :: 'a grp ⇒ 'a ⇒ 'a`，`Gb :: big grp`，同样的类型）：都是 E2。
 - **T10 插入的形状**：β-normal、η-short 的 coercion；bound 名保留，并且 type slot 是 coercion 的源类型；插入不产生 redex；用户自己的 redex 保留。
@@ -2486,7 +2511,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
       - 这个变异只在「交接落在选出那些界的一轮与发现冲突的一轮之间」时改变结果。
       - 小尺寸的改动（第 2 节第 18 条）之后它曾漏网：那时只按读数交接，对这段文本只有读数是 41 或 42 时才落在那个区间里，八个 k 都不在其中（重跑全部变异体时发现，2026-12-03）。加了按不动点交接之后被抓到。
     - 交接时操作计数不退回到最近的不动点：T11 的计数（实测：八段文本各在某个上限处多算，如 `filter (λH. dot_parent H ≠ H) Hg` 读过 48 之后交接时是 4 轮、5 次 fit trial，而不是 3 轮、3 次）。
-    - 交接之后轮数从 0 重新编号：不做成变异体。D9 之后「改报成 E4」的规则不看轮数（第 12 节），轮数只出现在 trace 里，重新编号不改变任何读法或报错。
+    - 交接之后轮数从 0 重新编号：不做成变异体。报错不看轮数（第 12 节），轮数只出现在 trace 里，重新编号不改变任何读法或报错。
   - `batch ()` 把调用方 kind 自己的 node 也换成 free 变量：T11，`(λt. ldot_xpos t) (mk k) + r`（实测）。
 
 ## 14. 方案有意不做的事

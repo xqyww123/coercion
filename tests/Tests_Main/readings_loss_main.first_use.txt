@@ -6,4 +6,4 @@ y = unbox (id b)
   new:   y = s2b (unbox (id b))   [y :: big, b :: small box]
 (\<lambda>H::'a grp. H) :: 'a grp \<Rightarrow> 'a mon
   stock: ERROR Type unification failed: Clash of types "_ grp" and "_ mon"
-  new:   ERROR Type unification failed: Clash of types "_ grp" and "_ mon"
+  new:   ERROR Type unification failed: No coercion from "'a grp \<Rightarrow> 'a grp" to "'a grp \<Rightarrow> 'a mon"

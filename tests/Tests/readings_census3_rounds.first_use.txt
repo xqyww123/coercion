@@ -15,10 +15,10 @@ pick2 (csmult (4::nat) unit_cell) (id Cc) = csmult (4::nat) unit_cell
   new:   pick2 (csmult (complex_of_nat 4) unit_cell) (id Cc) = csmult (complex_of_nat 4) unit_cell   []
 c3in_r a I \<and> c3in_i a I
   stock: c3in_r (c3fl2r a) I \<and> c3in_i a I   [a :: c3fl, I :: c3fl c3iv]
-  new:   ERROR Type unification failed: no type fits all uses of a variable: "c3fl c3iv", "real c3iv"
+  new:   ERROR Type unification failed: No types fit all of these applications
 c3tr A = (1::real) \<and> c3on_cbox A
   stock: c3tr A = complex_of_real 1 \<and> c3on_cbox A   [A :: complex box]
-  new:   ERROR Type unification failed: no type fits all uses of a variable: "_ box", "complex box"
+  new:   ERROR Type unification failed: No types fit all of these applications
 c3on_real x \<and> x = unbox M \<and> c3on_nbox M
   stock: c3on_real (real x) \<and> x = unbox M \<and> c3on_nbox M   [x :: nat, M :: nat box]
   new:   c3on_real x \<and> x = real (unbox M) \<and> c3on_nbox M   [x :: real, M :: nat box]
@@ -26,7 +26,7 @@ c3on_real x \<and> x = (k::nat)
   stock: c3on_real x \<and> x = real k   [x :: real, k :: nat]
   new:   c3on_real x \<and> x = real k   [x :: real, k :: nat]
 c3in_r a I \<and> c3in_i a I, in the other order (P4 not asserted: first use took a type)
-  new:   ERROR Type unification failed: no type fits all uses of a variable: "real c3iv", "c3fl c3iv"
+  new:   ERROR Type unification failed: No types fit all of these applications
   first-use types taken: 1 as written, 1 in the other order
 c3tr A = (1::real) \<and> c3on_cbox A, in the other order (P4 not asserted: first use took a type)
   new:   c3on_cbox A \<and> complex_of_real 1 = c3tr A   [A :: complex box]

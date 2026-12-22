@@ -42,10 +42,10 @@ rs = [x, n0]
   new:   rs = map real [x, n0]   [rs :: real list, x :: nat, n0 :: nat]
 Ss = (if bb then An else Rs)
   stock: ERROR Type unification failed: Clash of types "real" and "nat"
-  new:   ERROR Type unification failed: Clash of types "nat" and "real"
+  new:   ERROR Type unification failed: No coercion from "nat set" to "real set"
 Ss = (if bb then Rs else An)
   stock: ERROR Type unification failed: Clash of types "nat" and "real"
-  new:   ERROR Type unification failed: Clash of types "real" and "nat"
+  new:   ERROR Type unification failed: No coercion from "real set" to "nat set"
 [n0, x] = [r, r]
   stock: map real [n0, x] = [r, r]   [n0 :: nat, x :: nat, r :: real]
   new:   map real [n0, x] = [r, r]   [n0 :: nat, x :: nat, r :: real]

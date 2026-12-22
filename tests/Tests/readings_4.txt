@@ -18,10 +18,10 @@ h (x * y) = h x * h y \<Longrightarrow> is_hom h
   new:   hom_app h (x * y) = hom_app h x * hom_app h y \<Longrightarrow> is_hom h   [h :: ('c, 'b) hom, x :: 'c, y :: 'c]
 f1 f1
   stock: ERROR Type unification failed: Occurs check!
-  new:   ERROR Type unification failed: Coercion inference stopped: these constraints require types of unbounded depth
+  new:   ERROR Type unification failed: Coercion inference stopped: the types needed here nest too deeply
 x3 = [x3]
   stock: ERROR Type unification failed: Occurs check!
-  new:   ERROR Type unification failed: Coercion inference stopped: these constraints require types of unbounded depth
+  new:   ERROR Type unification failed: Coercion inference stopped: the types needed here nest too deeply
 \<forall>H\<in>S. units H = {} \<longrightarrow> H = K
   stock: \<forall>x\<in>S. units (g2m x) = {} \<longrightarrow> g2m x = g2m K   [S :: 'a grp set, K :: 'a grp, x :: 'a grp]
   new:   \<forall>H\<in>S. units (g2m H) = {} \<longrightarrow> H = K   [S :: 'a grp set, K :: 'a grp, H :: 'a grp]

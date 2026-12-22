@@ -6,10 +6,10 @@ cm2 on_real x n0
   new:   cm2 (\<lambda>x. on_real (real x)) x n0   [x :: nat, n0 :: nat, x :: nat]
 cm2 on_int r x
   stock: ERROR Type unification failed: Clash of types "real" and "int"
-  new:   ERROR Type unification failed: no common supertype of "real"
+  new:   ERROR Type unification failed: No coercion from "real" to "int"
 cm2 on_int x r
   stock: ERROR Type unification failed: Clash of types "real" and "int"
-  new:   ERROR Type unification failed: no common supertype of "real"
+  new:   ERROR Type unification failed: No coercion from "real" to "int"
 y = n0 / 2
   stock: y = real n0 / 2   [y :: real, n0 :: nat]
   new:   y = real n0 / 2   [y :: real, n0 :: nat]
@@ -41,10 +41,10 @@ cm2 on_real x n0, in the other order (P4 not asserted: first use took a type)
   new:   cm2 (\<lambda>x. on_real (real x)) x n0   [x :: nat, n0 :: nat, x :: nat]
   first-use types taken: 1 as written, 1 in the other order
 cm2 on_int r x, in the other order (P4 not asserted: first use took a type)
-  new:   ERROR Type unification failed: no common supertype of "real"
+  new:   ERROR Type unification failed: No coercion from "real" to "int"
   first-use types taken: 1 as written, 1 in the other order
 cm2 on_int x r, in the other order (P4 not asserted: first use took a type)
-  new:   ERROR Type unification failed: no common supertype of "real"
+  new:   ERROR Type unification failed: No coercion from "real" to "int"
   first-use types taken: 1 as written, 1 in the other order
 y = n0 / 2, in the other order (P4 not asserted: first use took a type)
   new:   real n0 / 2 = y   [n0 :: nat, y :: real]

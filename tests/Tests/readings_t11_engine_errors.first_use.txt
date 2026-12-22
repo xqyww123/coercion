@@ -1,0 +1,65 @@
+dot_px p = b
+  Type unification failed: Clash of types "nat" and "bool"
+  
+  Failed to meet type constraint:
+  
+  Term:  dot_px p :: nat
+  Type:  bool
+tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0
+  Type unification failed: The meaning of "tsel (str2 (?vmul a1 b1)) a1" is not clear
+  It was read as "sop_d (str2 (?vmul a1 b1)) a1", but with the types inferred for the whole text it would be read differently.
+  Writing types in it may resolve this error.
+cbs n
+  Type unification failed: "cbs n" cannot be read as "bsel n": only one of them allows coercions on "n"
+cbs n \<and> sqrt k0 = 0
+  Type unification failed: "cbs n" cannot be read as "bsel n": only one of them allows coercions on "n"
+bsel (dot_mem xs r)
+  Type unification failed: Clash of types "real" and "nat"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  mem xs :: nat \<Rightarrow> bool
+  Operand:   r :: real
+fzero = y2 \<and> on_big y2
+  Type unification failed: Neither "big" nor any subtype of it has sort "zero"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (=) :: big \<Rightarrow> big \<Rightarrow> bool
+  Operand:   0 :: ??'a
+filter (\<lambda>H. dot_parent H \<noteq> H) Hg = Hg \<and> (0::nat) = Gn
+  Type unification failed: No common supertype of "nat" and "nat grp"
+  
+  These applications do not fit together:
+  
+  Operator:  (=) :: ??'a \<Rightarrow> ??'a \<Rightarrow> bool
+  Operand:   0 :: nat
+  
+  Operator:  (=) 0 :: ??'a \<Rightarrow> bool
+  Operand:   Gn :: nat grp
+y1 = ?vpick x1 \<and> y1 = G \<and> y1 = R
+  T11 kind var: not decided: ?vpick
+on_real (pdot (sqrt z) p) \<and> on_big z
+  Type unification failed: No common subtype of "real" and "big"
+  
+  These applications do not fit together:
+  
+  Operator:  sqrt :: real \<Rightarrow> real
+  Operand:   z :: ??'a
+  
+  Operator:  on_big :: big \<Rightarrow> bool
+  Operand:   z :: ??'a
+fid (tsel0 s r) = r \<and> ?vone = Gn \<and> ?vone = (Gi :: int grp) \<and> sqrt k0 = 0
+  Type unification failed: No types fit all of these applications
+  
+  Operator:  (=) :: ??'a \<Rightarrow> ??'a \<Rightarrow> bool
+  Operand:   ?vone :: ??'b grp
+  
+  Operator:  (=) ?vone :: ??'a \<Rightarrow> bool
+  Operand:   Gn :: nat grp
+  
+  Operator:  (=) :: ??'c \<Rightarrow> ??'c \<Rightarrow> bool
+  Operand:   ?vone :: ??'b grp
+  
+  Operator:  (=) ?vone :: ??'c \<Rightarrow> bool
+  Operand:   Gi :: int grp

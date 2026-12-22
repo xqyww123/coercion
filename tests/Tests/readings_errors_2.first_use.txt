@@ -1,0 +1,189 @@
+on_tu x \<and> (if bb then x else q2) = r2
+  Type unification failed: No common supertype of "tu" and "kk"
+  
+  These applications do not fit together:
+  
+  Operator:  If bb :: ??'a \<Rightarrow> ??'a \<Rightarrow> ??'a
+  Operand:   x :: tu
+  
+  Operator:  (=) (if bb then x else q2) :: ??'b \<Rightarrow> bool
+  Operand:   r2 :: kk
+  
+  No type is written for "x"; its type "tu" was inferred.
+  Writing another type for it may resolve this error.
+on_tu x \<and> (if bb then x else q2) = r2 \<and> on_tu y
+  Type unification failed: No common supertype of "tu" and "kk"
+  
+  These applications do not fit together:
+  
+  Operator:  If bb :: ??'a \<Rightarrow> ??'a \<Rightarrow> ??'a
+  Operand:   x :: tu
+  
+  Operator:  (=) (if bb then x else q2) :: ??'b \<Rightarrow> bool
+  Operand:   r2 :: kk
+  
+  No type is written for "x"; its type "tu" was inferred.
+  Writing another type for it may resolve this error.
+fpa x \<and> fpb x
+  Type unification failed: No common subtype of "pa" and "pb"
+  
+  These applications do not fit together:
+  
+  Operator:  fpa :: pa \<Rightarrow> bool
+  Operand:   x :: ??'a
+  
+  Operator:  fpb :: pb \<Rightarrow> bool
+  Operand:   x :: ??'a
+fpa x \<and> fpb y \<and> x = y
+  Type unification failed: No common subtype of "pb" and "pa"
+  
+  These applications do not fit together:
+  
+  Operator:  fpb :: pb \<Rightarrow> bool
+  Operand:   y :: ??'a
+  
+  Operator:  (=) x :: pa \<Rightarrow> bool
+  Operand:   y :: ??'a
+  
+  No type is written for "x"; its type "pa" was inferred.
+  Writing another type for it may resolve this error.
+fpa x \<and> fpb y \<and> x = z \<and> y = z
+  Type unification failed: No common subtype of "pa" and "pb"
+  
+  These applications do not fit together:
+  
+  Operator:  (=) x :: pa \<Rightarrow> bool
+  Operand:   z :: ??'a
+  
+  Operator:  (=) y :: pb \<Rightarrow> bool
+  Operand:   z :: ??'a
+  
+  No types are written for "x" and "y"; their types "pa" and "pb" were inferred.
+  Writing other types for them may resolve this error.
+cm2 P_int r x
+  Type unification failed: No coercion from "real" to "int"
+  
+  These applications do not fit together:
+  
+  Operator:  cm2 :: (??'a \<Rightarrow> bool) \<Rightarrow> ??'a \<Rightarrow> ??'a \<Rightarrow> bool
+  Operand:   P_int :: int \<Rightarrow> bool
+  
+  Operator:  cm2 P_int :: ??'a \<Rightarrow> ??'a \<Rightarrow> bool
+  Operand:   r :: real
+id q < id r
+  Type unification failed: No common supertype of "rat" and "real" has sort "ord"
+  
+  These applications do not fit together:
+  
+  Operator:  (<) :: ??'a \<Rightarrow> ??'a \<Rightarrow> bool
+  Operand:   id q :: rat
+  
+  Operator:  (<) (id q) :: ??'a \<Rightarrow> bool
+  Operand:   id r :: real
+hd [q] < hd [r]
+  Type unification failed: No common supertype of "rat" and "real" has sort "ord"
+  
+  These applications do not fit together:
+  
+  Operator:  (<) :: ??'a \<Rightarrow> ??'a \<Rightarrow> bool
+  Operand:   hd [q] :: rat
+  
+  Operator:  (<) (hd [q]) :: ??'a \<Rightarrow> bool
+  Operand:   hd [r] :: real
+q < r
+  Type unification failed: No common supertype of "rat" and "real" has sort "ord"
+  
+  These applications do not fit together:
+  
+  Operator:  (<) :: ??'a \<Rightarrow> ??'a \<Rightarrow> bool
+  Operand:   q :: rat
+  
+  Operator:  (<) q :: ??'a \<Rightarrow> bool
+  Operand:   r :: real
+swap2 p p = p
+  Type unification failed: No coercion from "(_ \<times> _) list" to "_ \<times> _"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (=) (swap2 p p) :: ??'a \<times> ??'b \<Rightarrow> bool
+  Operand:   p :: (??'c \<times> ??'d) list
+f f
+  Type unification failed: Coercion inference stopped: the types needed here nest too deeply
+  
+  Operator:  f :: ??'a \<Rightarrow> ??'b
+  Operand:   f :: ??'a \<Rightarrow> ??'b
+x = Some x
+  Type unification failed: Occurs check!
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  Some :: ??'a option \<Rightarrow> ??'a option option
+  Operand:   x :: ??'a option option
+x = (x, n)
+  Type unification failed: Coercion inference stopped: the types needed here nest too deeply
+  
+  Operator:  (=) x :: ??'a \<Rightarrow> bool
+  Operand:   (x, n) :: ??'a \<times> nat
+f (f x) = x
+  f (f x) = x   [f :: 'a \<Rightarrow> 'a, x :: 'a]
+xs = x # x
+  Type unification failed: Clash of types "_ list" and "'b"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (=) xs :: 'b list \<Rightarrow> bool
+  Operand:   x # x :: ??'a list list
+\<lambda>g. g (g, g)
+  Type unification failed: Coercion inference stopped: the types needed here nest too deeply
+  
+  Operator:  g :: ??'a \<Rightarrow> ??'b
+  Operand:   (g, g) :: (??'a \<Rightarrow> ??'b) \<times> (??'a \<Rightarrow> ??'b)
+x < y \<and> P_complex x \<and> P_complex y
+  Type unification failed: Ambiguous type: "rat" and "real" both fit here
+  
+  Operator:  P_complex :: complex \<Rightarrow> bool
+  Operand:   x :: ??'a
+  
+  Write a type to choose one of them.
+max z 0 = c
+  Type unification failed: Ambiguous type: "rat" and "real" both fit here
+  
+  Operator:  (=) :: complex \<Rightarrow> complex \<Rightarrow> bool
+  Operand:   max z 0 :: ??'a
+  
+  Write a type to choose one of them.
+(THE z. z < 1) = c
+  Type unification failed: Ambiguous type: "rat" and "real" both fit here
+  
+  Operator:  (=) :: complex \<Rightarrow> complex \<Rightarrow> bool
+  Operand:   THE z. z < 1 :: ??'a
+  
+  Write a type to choose one of them.
+sqrt (n mod r)
+  Type unification failed: No type arity real :: modulo
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (mod) n :: ??'a \<Rightarrow> ??'a
+  Operand:   r :: real
+card A div 2 = r mod 3
+  Type unification failed: Neither "real" nor any supertype of it has sort "modulo"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (mod) :: ??'a \<Rightarrow> ??'a \<Rightarrow> ??'a
+  Operand:   r :: real
+\<lfloor>c\<rfloor>
+  Type unification failed: No type arity complex :: floor_ceiling
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  floor :: ??'a \<Rightarrow> int
+  Operand:   c :: complex
+{r..i} = A
+  Type unification failed: No coercion from "int" to "nat"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  atLeastAtMost r :: nat \<Rightarrow> nat set
+  Operand:   i :: int

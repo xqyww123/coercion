@@ -32,8 +32,8 @@ fzero = r \<and> sqrt k0 = 0
   stock: 0 = r \<and> sqrt (real k0) = 0   [r :: real, k0 :: nat]
   new:   0 = r \<and> sqrt (real k0) = 0   [r :: real, k0 :: nat]
 fzero = y2 \<and> on_big y2
-  stock: ERROR Type unification failed: no type fits all uses of a variable: "big"
-  new:   ERROR Type unification failed: no type fits all uses of a variable: "big"
+  stock: ERROR Type unification failed: Neither "big" nor any subtype of it has sort "zero"
+  new:   ERROR Type unification failed: Neither "big" nor any subtype of it has sort "zero"
 fpx p = n
   stock: px p = n   [p :: pt, n :: nat]
   new:   px p = n   [p :: pt, n :: nat]
@@ -74,11 +74,11 @@ on_real (fsq n) \<and> ?vsq n = k0
   stock: ladd x2 y2 = z2 \<and> ladd x2 y2 = w2 \<and> sqrt (real k0) = 0   [x2 :: 'b, y2 :: 'b, z2 :: 'b, w2 :: 'b, k0 :: nat]
   new:   ladd x2 y2 = z2 \<and> ladd x2 y2 = w2 \<and> sqrt (real k0) = 0   [x2 :: 'b, y2 :: 'b, z2 :: 'b, w2 :: 'b, k0 :: nat]
 cbs n
-  stock: ERROR Type unification failed: a decision puts an argument of its deferred node where coercions are permitted otherwise
-  new:   ERROR Type unification failed: a decision puts an argument of its deferred node where coercions are permitted otherwise
+  stock: ERROR Type unification failed: "cbs n" cannot be read as "bsel n": only one of them allows coercions on "n"
+  new:   ERROR Type unification failed: "cbs n" cannot be read as "bsel n": only one of them allows coercions on "n"
 cbs n \<and> sqrt k0 = 0
-  stock: ERROR Type unification failed: a decision puts an argument of its deferred node where coercions are permitted otherwise
-  new:   ERROR Type unification failed: a decision puts an argument of its deferred node where coercions are permitted otherwise
+  stock: ERROR Type unification failed: "cbs n" cannot be read as "bsel n": only one of them allows coercions on "n"
+  new:   ERROR Type unification failed: "cbs n" cannot be read as "bsel n": only one of them allows coercions on "n"
 bsel (cbs n)
   stock: bsel (bsel n)   [n :: nat]
   new:   bsel (bsel n)   [n :: nat]

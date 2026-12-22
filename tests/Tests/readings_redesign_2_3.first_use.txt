@@ -3,19 +3,19 @@ fc x \<and> fe y \<and> x = y
   new:   fc x \<and> fe (tr2e y) \<and> x = tr2c y   [x :: tc, y :: tr]
 fc x \<and> fe y \<and> id x = y
   stock: ERROR Type unification failed: Clash of types "te" and "tc"
-  new:   ERROR Type unification failed: no common supertype of "tc", "te"
+  new:   ERROR Type unification failed: No common supertype of "tc" and "te"
 on_tu x \<and> (if bb then x else q2) = r2
   stock: ERROR Type unification failed: Clash of types "l2" and "tu"
-  new:   ERROR Type unification failed: no common supertype of "tu", "l2"
+  new:   ERROR Type unification failed: No common supertype of "tu" and "kk"
 (if bb then x else q2) = r2 \<and> on_tu x
   stock: ERROR Type unification failed: Clash of types "kk" and "l2"
   new:   (if bb then l0m2 x else l2m2 q2) = kkm2 r2 \<and> on_tu (l0tu x)   [bb :: bool, x :: l0, q2 :: l2, r2 :: kk]
 on_tu x \<and> (if bb then x else q2) = r2 \<and> sqrt z = 2 \<and> z \<le> card A
   stock: ERROR Type unification failed: Clash of types "l2" and "tu"
-  new:   ERROR Type unification failed: no common supertype of "tu", "l2"
+  new:   ERROR Type unification failed: No common supertype of "tu" and "kk"
 on_tu x \<and> (if bb then x else q2) = r2 \<and> x2 = q \<and> x2 = r
   stock: ERROR Type unification failed: Clash of types "l2" and "tu"
-  new:   ERROR Type unification failed: no common supertype of "tu", "l2"
+  new:   ERROR Type unification failed: No common supertype of "tu" and "kk"
 x = r \<and> (x + 1) mod 2 = 0
   stock: real_of_int x = r \<and> (x + 1) mod 2 = 0   [x :: int, r :: real]
   new:   real_of_int x = r \<and> (x + 1) mod 2 = 0   [x :: int, r :: real]
@@ -38,7 +38,7 @@ on_tu x \<and> (if bb then x else q2) = r2, in the other order (P4 not asserted:
   new:   kkm2 r2 = (if bb then l2m2 q2 else l0m2 x) \<and> on_tu (l0tu x)   [r2 :: kk, bb :: bool, q2 :: l2, x :: l0]
   first-use types taken: 1 as written, 0 in the other order
 (if bb then x else q2) = r2 \<and> on_tu x, in the other order (P4 not asserted: first use took a type)
-  new:   ERROR Type unification failed: no common supertype of "l2", "tu"
+  new:   ERROR Type unification failed: No common supertype of "kk" and "tu"
   first-use types taken: 0 as written, 1 in the other order
 on_tu x \<and> (if bb then x else q2) = r2 \<and> sqrt z = 2 \<and> z \<le> card A, in the other order (P4 not asserted: first use took a type)
   new:   ((z \<le> card A \<and> 2 = sqrt (real z)) \<and> kkm2 r2 = (if bb then l2m2 q2 else l0m2 x)) \<and> on_tu (l0tu x)   [z :: nat, A :: 'a set, r2 :: kk, bb :: bool, q2 :: l2, x :: l0]

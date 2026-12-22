@@ -55,7 +55,7 @@ fun same_terms (Exn.Res ts, Exn.Res us) = eq_list (op aconv) (ts, us)
   | same_terms _ = false;
 
 fun permission_error (Exn.Exn (ERROR msg)) =
-      String.isSubstring "a decision puts an argument of its deferred node" msg
+      String.isSubstring "only one of them allows coercions on" msg
   | permission_error _ = false;
 
 (*stage 0: the standard check with the coercions off (11.3)*)

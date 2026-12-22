@@ -1,0 +1,52 @@
+on_tu x \<and> (if bb then x else q2) = r2
+  on_tu (l0tu x) \<and> (if bb then l0m2 x else l2m2 q2) = kkm2 r2   [x :: l0, bb :: bool, q2 :: l2, r2 :: kk]
+on_tu x \<and> (if bb then x else q2) = r2 \<and> on_tu y
+  on_tu (l0tu x) \<and> (if bb then l0m2 x else l2m2 q2) = kkm2 r2 \<and> on_tu y   [x :: l0, bb :: bool, q2 :: l2, r2 :: kk, y :: tu]
+fpa x \<and> fpb x
+  Type unification failed: No common subtype of "pa" and "pb"
+fpa x \<and> fpb y \<and> x = y
+  Type unification failed: No types fit all of these applications
+fpa x \<and> fpb y \<and> x = z \<and> y = z
+  Type unification failed: No common subtype of "pa" and "pb"
+cm2 P_int r x
+  Type unification failed: No coercion from "real" to "int"
+id q < id r
+  Type unification failed: No common supertype of "rat" and "real" has sort "ord"
+hd [q] < hd [r]
+  Type unification failed: No common supertype of "rat" and "real" has sort "ord"
+q < r
+  Type unification failed: No common supertype of "rat" and "real" has sort "ord"
+swap2 p p = p
+  Type unification failed: No coercion from "(_ \<times> _) list" to "_ \<times> _"
+f f
+  Type unification failed: Coercion inference stopped: the types needed here nest too deeply
+x = Some x
+  Type unification failed: Occurs check!
+x = (x, n)
+  Type unification failed: Coercion inference stopped: the types needed here nest too deeply
+f (f x) = x
+  f (f x) = x   [f :: 'a \<Rightarrow> 'a, x :: 'a]
+xs = x # x
+  Type unification failed: Clash of types "_ list" and "'b"
+\<lambda>g. g (g, g)
+  Type unification failed: Coercion inference stopped: the types needed here nest too deeply
+x < y \<and> P_complex x \<and> P_complex y
+  Type unification failed: Ambiguous type: "rat" and "real" both fit here
+  
+  Write a type to choose one of them.
+max z 0 = c
+  Type unification failed: Ambiguous type: "rat" and "real" both fit here
+  
+  Write a type to choose one of them.
+(THE z. z < 1) = c
+  Type unification failed: Ambiguous type: "rat" and "real" both fit here
+  
+  Write a type to choose one of them.
+sqrt (n mod r)
+  Type unification failed: No type arity real :: modulo
+card A div 2 = r mod 3
+  Type unification failed: Neither "real" nor any supertype of it has sort "modulo"
+\<lfloor>c\<rfloor>
+  Type unification failed: No type arity complex :: floor_ceiling
+{r..i} = A
+  Type unification failed: No coercion from "int" to "nat"

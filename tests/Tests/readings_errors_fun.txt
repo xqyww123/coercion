@@ -1,0 +1,15 @@
+(n::nat) m
+  Type unification failed: No coercion from "nat" to "_ \<Rightarrow> _"
+  
+  Type error in application: operator not of function type
+  
+  Operator:  n :: nat
+  Operand:   m :: ??'a
+f (n::nat) \<and> f = (r::real)
+  Type unification failed: No types fit all of these applications
+f (n::nat) \<and> f
+  Type unification failed: No coercion from "bool" to "_ \<Rightarrow> bool"
+N (r::real)
+  Type unification failed: No coercion from "real" to "'a set"
+nat (N A)
+  Type unification failed: No coercion from "real" to "int"

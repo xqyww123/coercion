@@ -21,7 +21,7 @@ P_int n \<and> 0 < sqrt (n - 1)
   new:   0 < sqrt (real_of_int (n div 2)) \<and> P_int n   [n :: int, P_int :: int \<Rightarrow> bool]
 (k::int) < length xs \<Longrightarrow> xs ! k = y1
   stock: int k < int (length xs) \<Longrightarrow> xs ! k = y1   [k :: nat, xs :: 'b list, y1 :: 'b]
-  new:   ERROR Type unification failed: no coercion from "int" to "nat"
+  new:   ERROR Type unification failed: No coercion from "int" to "nat"
 n < length xs \<and> (n::real) / 2 < 1
   stock: n < length xs \<and> real n / 2 < 1   [n :: nat, xs :: 'b list]
   new:   n < real (length xs) \<and> n / 2 < 1   [n :: real, xs :: 'b list]
@@ -30,7 +30,7 @@ i = inverse 2
   new:   real_of_int i = inverse 2   [i :: int]
 x2 = q \<and> x2 = r
   stock: ERROR Type unification failed: Clash of types "real" and "rat"
-  new:   ERROR Type unification failed: the types chosen in one round conflict: "_" := "Rat.rat", "_" := "Real.real"
+  new:   ERROR Type unification failed: No types fit all of these applications
 x2 = q \<and> x2 = r + 0
   stock: ERROR Type unification failed: Clash of types "real" and "rat"
   new:   x2 = q \<and> complex_of_rat x2 = complex_of_real (r + 0)   [x2 :: rat, q :: rat, r :: real]
@@ -39,7 +39,7 @@ x2 = q + 0 \<and> x2 = r
   new:   complex_of_real x2 = complex_of_rat (q + 0) \<and> x2 = r   [x2 :: real, q :: rat, r :: real]
 z < 1 \<and> f z
   stock: ERROR Type unification failed: No type arity complex :: ord
-  new:   ERROR Type unification failed: ambiguous type: "Rat.rat", "Real.real" are all greatest candidates
+  new:   ERROR Type unification failed: Ambiguous type: "rat" and "real" both fit here
 \<forall>n :: small. on_big n \<longrightarrow> n = c
   stock: \<forall>x. on_big (s2b x) \<longrightarrow> s2b x = s2b c   [c :: small, x :: small]
   new:   \<forall>n. on_big (s2b n) \<longrightarrow> n = c   [c :: small, n :: small]

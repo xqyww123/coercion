@@ -102,6 +102,20 @@ Prototype_Readings.compare_all \<^context> "readings_4.txt"
   \<open>sqrt y1 = 2 \<and> y1 \<le> card B\<close>]
 \<close>
 
+text \<open>The whole texts of errors (section 12) where a coercion into \<open>fun\<close> exists: an operator that
+  has no coercion to a function type, written and through its waiting obligation (F7), printed at
+  its own type; a coerced operator at the type it is used at (\<open>N (r::real)\<close>), and at its own type
+  at a place found from its own point (\<open>nat (N A)\<close>).\<close>
+
+ML_val \<open>
+Prototype_Readings.compare_errors \<^context> "readings_errors_fun.txt"
+ [\<open>(n::nat) m\<close>,
+  \<open>f (n::nat) \<and> f = (r::real)\<close>,
+  \<open>f (n::nat) \<and> f\<close>,
+  \<open>N (r::real)\<close>,
+  \<open>nat (N A)\<close>]
+\<close>
+
 end
 
 end

@@ -50,8 +50,8 @@ on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot
   stock: on_real (real_of_int (xpos (mk k)) + r) \<and> on_real (real_of_int (xpos (mk j)) + r2)   [k :: int, r :: real, j :: int, r2 :: real]
   new:   on_real (real_of_int (xpos (mk k)) + r) \<and> on_real (real_of_int (xpos (mk j)) + r2)   [k :: int, r :: real, j :: int, r2 :: real]
 y1 = ?vpick x1 \<and> y1 = G \<and> y1 = R
-  stock: ERROR Type unification failed: the types chosen in one round conflict: "_" := "Coercion_Prototype_Test.grp", "_" := "Coercion_Prototype_Test.rng"
-  new:   ERROR Type unification failed: the types chosen in one round conflict: "_" := "Coercion_Prototype_Test.grp", "_" := "Coercion_Prototype_Test.rng"
+  stock: ERROR Type unification failed: No types fit all of these applications
+  new:   ERROR Type unification failed: No types fit all of these applications
 tsel (str (dot_px p) n) r = r
   stock: sop (str (px p) (real n)) r = r   [p :: pt, n :: nat, r :: real]
   new:   sop (str (px p) (real n)) r = r   [p :: pt, n :: nat, r :: real]
@@ -62,8 +62,8 @@ tsel (str2 (vmul a1 b1)) r = r \<and> sqrt k0 = 0
   stock: ERROR T11 kind var: not decided: ?vmul
   new:   ERROR T11 kind var: not decided: ?vmul
 tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0
-  stock: ERROR Type unification failed: the last check of the deferred nodes rejects a decision
-  new:   ERROR Type unification failed: the last check of the deferred nodes rejects a decision
+  stock: ERROR Type unification failed: The meaning of "tsel (str2 (?vmul a1 b1)) a1" is not clear
+  new:   ERROR Type unification failed: The meaning of "tsel (str2 (?vmul a1 b1)) a1" is not clear
 ?vone = Gn \<and> sqrt k0 = 0
   stock: one_ng = Gn \<and> sqrt (real k0) = 0   [Gn :: nat grp, k0 :: nat]
   new:   one_ng = Gn \<and> sqrt (real k0) = 0   [Gn :: nat grp, k0 :: nat]

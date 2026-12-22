@@ -3,13 +3,13 @@ fun c3szw (i :: nat) = i | (b :: bool) = 0 | C3P
   new:   ERROR Type unification failed: Clash of types "nat" and "c3ex"
 fun c3szu i = i | C3B | C3P
   stock: c3szu (C3I ?i) = ?i   [c3szu :: c3ex \<Rightarrow> nat]  ||  c3szu (C3B ?b) = 0   [c3szu :: c3ex \<Rightarrow> nat]  ||  c3szu (C3P ?e1.0 ?e2.0) = c3szu ?e1.0 + c3szu ?e2.0   [c3szu :: c3ex \<Rightarrow> nat]
-  new:   ERROR Type unification failed: no coercion from "c3ex" to "nat"
+  new:   ERROR Type unification failed: No coercion from "c3ex" to "nat"
 fun c3szc (no type) C3P | (i :: nat) | (b :: bool)
   stock: c3szc (C3P ?e1.0 ?e2.0) = C3P (c3szc ?e1.0) (c3szc ?e2.0)   [c3szc :: c3ex \<Rightarrow> c3ex]  ||  c3szc (C3I ?i) = C3I ?i   [c3szc :: c3ex \<Rightarrow> c3ex]  ||  c3szc (C3B ?b) = C3B ?b   [c3szc :: c3ex \<Rightarrow> c3ex]
   new:   ERROR Type unification failed: Clash of types "nat" and "c3ex"
 primrec c3ev :: (nat \<Rightarrow> bool) \<Rightarrow> c3ex \<Rightarrow> bool where c3ev \<Phi> v \<longleftrightarrow> \<Phi> v | C3B | C3P
   stock: c3ev ?\<Phi> (C3I ?v) = ?\<Phi> ?v   [c3ev :: (nat \<Rightarrow> bool) \<Rightarrow> c3ex \<Rightarrow> bool]  ||  c3ev ?\<Phi> (C3B ?b) = ?b   [c3ev :: (nat \<Rightarrow> bool) \<Rightarrow> c3ex \<Rightarrow> bool]  ||  c3ev ?\<Phi> (C3P ?e1.0 ?e2.0) = (c3ev ?\<Phi> ?e1.0 \<and> c3ev ?\<Phi> ?e2.0)   [c3ev :: (nat \<Rightarrow> bool) \<Rightarrow> c3ex \<Rightarrow> bool]
-  new:   ERROR Type unification failed: no coercion from "c3ex" to "nat"
+  new:   ERROR Type unification failed: No coercion from "c3ex" to "nat"
 definition c3llh :: nat \<Rightarrow> int \<times> int \<Rightarrow> nat \<times> nat where c3llh m = (\<lambda>(x, y). (nat (x mod m), nat (y mod m)))
   stock: c3llh ?m = (\<lambda>(x, y). (nat (x mod int ?m), nat (y mod int ?m)))   [c3llh :: nat \<Rightarrow> int \<times> int \<Rightarrow> nat \<times> nat, x :: int, y :: int]
   new:   c3llh ?m = (\<lambda>(x, y). (nat (x mod int ?m), nat (y mod int ?m)))   [c3llh :: nat \<Rightarrow> int \<times> int \<Rightarrow> nat \<times> nat, x :: int, y :: int]

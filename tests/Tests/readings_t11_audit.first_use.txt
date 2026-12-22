@@ -98,11 +98,11 @@ tsel (str2 (vmul a1 b1)) r = r \<and> sqrt k0 = 0 (mirrored)
   reading: ERROR T11 kind var: not decided: ?vmul
   plain E(C): none: a node is undecided
 tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0
-  reading: ERROR Type unification failed: the last check of the deferred nodes rejects a decision
+  reading: ERROR Type unification failed: The meaning of "tsel (str2 (?vmul a1 b1)) a1" is not clear
   plain E(C): reads sop_d (str2 (a1 * b1)) a1 = r \<and> sqrt (real k0) = 0   [a1 :: real, b1 :: real, r :: real, k0 :: nat]
   case: 6.5: the last check rejects a decision
 tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0 (mirrored)
-  reading: ERROR Type unification failed: the last check of the deferred nodes rejects a decision
+  reading: ERROR Type unification failed: The meaning of "tsel (str2 (?vmul a1 b1)) a1" is not clear
   plain E(C): reads 0 = sqrt (real k0) \<and> r = sop_d (str2 (a1 * b1)) a1   [k0 :: nat, r :: real, a1 :: real, b1 :: real]
   case: 6.5: the last check rejects a decision
 ?vone = Gn \<and> sqrt k0 = 0
@@ -227,10 +227,10 @@ fzero = r \<and> sqrt k0 = 0 (mirrored)
   plain E(C): same
   by hand: 0 = sqrt (real k0) \<and> r = 0
 fzero = y2 \<and> on_big y2
-  reading: ERROR Type unification failed: no type fits all uses of a variable: "big"
+  reading: ERROR Type unification failed: Neither "big" nor any subtype of it has sort "zero"
   plain E(C): same
 fzero = y2 \<and> on_big y2 (mirrored)
-  reading: ERROR Type unification failed: no type fits all uses of a variable: "big"
+  reading: ERROR Type unification failed: Neither "big" nor any subtype of it has sort "zero"
   plain E(C): same
 fpx p = n
   reading: px p = n   [p :: pt, n :: nat]
@@ -305,16 +305,16 @@ on_real (fsq n) \<and> ?vsq n = k0 (mirrored)
   reading: (0 = sqrt (real k0) \<and> w2 = ladd x2 y2) \<and> z2 = ladd x2 y2   [k0 :: nat, w2 :: ??'a, x2 :: ??'a, y2 :: ??'a, z2 :: ??'a]
   plain E(C): same
 cbs n
-  reading: ERROR Type unification failed: a decision puts an argument of its deferred node where coercions are permitted otherwise
+  reading: ERROR Type unification failed: "cbs n" cannot be read as "bsel n": only one of them allows coercions on "n"
   plain E(C): reads bsel n   [n :: nat]
   case: 6.5: the comparison of permissions (4.2 rule 5) fails
   (X2): the comparison of permissions fails where ordinary type inference reads E(C) bsel n   [n :: nat]
 cbs n \<and> sqrt k0 = 0
-  reading: ERROR Type unification failed: a decision puts an argument of its deferred node where coercions are permitted otherwise
+  reading: ERROR Type unification failed: "cbs n" cannot be read as "bsel n": only one of them allows coercions on "n"
   plain E(C): reads bsel n \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat]
   case: 6.5: the comparison of permissions (4.2 rule 5) fails
 cbs n \<and> sqrt k0 = 0 (mirrored)
-  reading: ERROR Type unification failed: a decision puts an argument of its deferred node where coercions are permitted otherwise
+  reading: ERROR Type unification failed: "cbs n" cannot be read as "bsel n": only one of them allows coercions on "n"
   plain E(C): reads 0 = sqrt (real k0) \<and> bsel n   [k0 :: nat, n :: nat]
   case: 6.5: the comparison of permissions (4.2 rule 5) fails
 bsel (cbs n)
@@ -386,10 +386,10 @@ fvr n
   plain E(C): same
   by hand: on_real (ladd (real n) r)
 filter (\<lambda>H. dot_parent H \<noteq> H) Hg = Hg \<and> (0::nat) = Gn
-  reading: ERROR Type unification failed: no common supertype of "nat", "nat grp"
+  reading: ERROR Type unification failed: No common supertype of "nat" and "nat grp"
   plain E(C): same
 filter (\<lambda>H. dot_parent H \<noteq> H) Hg = Hg \<and> (0::nat) = Gn (mirrored)
-  reading: ERROR Type unification failed: no common supertype of "nat grp", "nat"
+  reading: ERROR Type unification failed: No common supertype of "nat grp" and "nat"
   plain E(C): same
 fmem xs2 \<and> (\<lambda>t. dot_ih t) ns
   reading: ERROR T11 kind field: not decided: dot_mem, dot_ih

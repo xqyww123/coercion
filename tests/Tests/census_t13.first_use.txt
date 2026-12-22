@@ -76,7 +76,7 @@ position: this command
 original:
   int (k::nat) < int (length (xs::'b list)) \<Longrightarrow> xs ! k = (y1::'b)
 engine:
-  error: Type unification failed: no coercion from "int" to "nat"
+  error: Type unification failed: No coercion from "int" to "nat"
 
 gain: Coercion_Tests.Coercion_Census
 position: this command

@@ -1,0 +1,316 @@
+(k::int) < length xs \<Longrightarrow> xs ! k = y
+  Type unification failed: No coercion from "int" to "nat"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (!) xs :: nat \<Rightarrow> ??'a
+  Operand:   k :: int
+xs ! i
+  Type unification failed: No coercion from "int" to "nat"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (!) xs :: nat \<Rightarrow> ??'a
+  Operand:   i :: int
+n = b
+  Type unification failed: No coercion from "nat" to "bool"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (=) :: bool \<Rightarrow> bool \<Rightarrow> bool
+  Operand:   n :: nat
+sqrt b
+  Type unification failed: No coercion from "bool" to "real"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  sqrt :: real \<Rightarrow> real
+  Operand:   b :: bool
+(r :: nat) = n
+  Type unification failed: No coercion from "real" to "nat"
+  
+  Failed to meet type constraint:
+  
+  Term:  r :: real
+  Type:  nat
+(q :: real) < 1
+  Type unification failed: No coercion from "rat" to "real"
+  
+  Failed to meet type constraint:
+  
+  Term:  q :: rat
+  Type:  real
+\<forall>x::real. xs ! x = y
+  Type unification failed: No coercion from "real" to "nat"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (!) xs :: nat \<Rightarrow> ??'a
+  Operand:   x :: real
+n m
+  Type unification failed: Clash of types "nat" and "_ \<Rightarrow> _"
+  
+  Type error in application: operator not of function type
+  
+  Operator:  n :: nat
+  Operand:   m :: nat
+length xs n
+  Type unification failed: Clash of types "nat" and "_ \<Rightarrow> _"
+  
+  Type error in application: operator not of function type
+  
+  Operator:  length xs :: nat
+  Operand:   n :: nat
+map f js
+  Type unification failed: No coercion from "int" to "nat"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  map f :: nat list \<Rightarrow> ??'a list
+  Operand:   js :: int list
+ns = js @ [r]
+  map real ns = map real_of_int js @ [r]   [ns :: nat list, js :: int list, r :: real]
+A \<subseteq> B
+  Type unification failed: No coercion from "nat set" to "real set"
+  (no map function is declared for "set")
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (\<subseteq>) :: real set \<Rightarrow> real set \<Rightarrow> bool
+  Operand:   A :: nat set
+A = B
+  Type unification failed: No coercion from "nat set" to "real set"
+  (no map function is declared for "set")
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (=) :: real set \<Rightarrow> real set \<Rightarrow> bool
+  Operand:   A :: nat set
+S = (if b then A else B)
+  Type unification failed: No coercion from "nat set" to "real set"
+  (no map function is declared for "set")
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  If b :: real set \<Rightarrow> real set \<Rightarrow> real set
+  Operand:   A :: nat set
+S = (if b then B else A)
+  Type unification failed: No coercion from "real set" to "nat set"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  If b :: nat set \<Rightarrow> nat set \<Rightarrow> nat set
+  Operand:   B :: real set
+S = (if b then A else {b})
+  Type unification failed: No coercion from "nat set" to "bool set"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  If b :: bool set \<Rightarrow> bool set \<Rightarrow> bool set
+  Operand:   A :: nat set
+(As :: nat set set) = (Bs :: real set set)
+  Type unification failed: Clash of types "nat" and "real"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (=) :: real set set \<Rightarrow> real set set \<Rightarrow> bool
+  Operand:   As :: nat set set
+ptwo pq
+  Type unification failed: No coercion from "(int, nat) pair2" to "(int, int) pair2"
+  (no map function is declared for "pair2")
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  ptwo :: (??'a, ??'a) pair2 \<Rightarrow> bool
+  Operand:   pq :: (int, nat) pair2
+NO_MATCH (Suc 0 :: int) n
+  Type unification failed: Clash of types "nat" and "int"
+  
+  Failed to meet type constraint:
+  
+  Term:  Suc 0 :: nat
+  Type:  int
+NO_MATCH ((\<lambda>x. Suc x) :: nat \<Rightarrow> int) n
+  Type unification failed: Clash of types "nat" and "int"
+  
+  Failed to meet type constraint:
+  
+  Term:  Suc :: nat \<Rightarrow> nat
+  Type:  nat \<Rightarrow> int
+r \<in> A
+  Type unification failed: No coercion from "real" to "nat"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (\<in>) :: nat \<Rightarrow> nat set \<Rightarrow> bool
+  Operand:   r :: real
+A \<union> {r}
+  Type unification failed: No coercion from "real" to "nat"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  insert :: nat \<Rightarrow> nat set \<Rightarrow> nat set
+  Operand:   r :: real
+\<lambda>x. x x
+  Type unification failed: Coercion inference stopped: the types needed here nest too deeply
+  
+  Operator:  x :: ??'a \<Rightarrow> ??'b
+  Operand:   x :: ??'a \<Rightarrow> ??'b
+b + 1
+  Type unification failed: No type arity bool :: plus
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (+) :: ??'a \<Rightarrow> ??'a \<Rightarrow> ??'a
+  Operand:   b :: bool
+xs + ys
+  Type unification failed: No type arity list :: plus
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (+) xs :: ??'a \<Rightarrow> ??'a
+  Operand:   ys :: 'b list
+r mod 2 = 0
+  Type unification failed: Neither "real" nor any supertype of it has sort "modulo"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (mod) :: ??'a \<Rightarrow> ??'a \<Rightarrow> ??'a
+  Operand:   r :: real
+sqrt n mod 2 = 0
+  Type unification failed: Neither "real" nor any supertype of it has sort "modulo"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (mod) :: ??'a \<Rightarrow> ??'a \<Rightarrow> ??'a
+  Operand:   sqrt n :: real
+even r
+  Type unification failed: Neither "real" nor any supertype of it has sort "semiring_parity"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  even :: ??'a \<Rightarrow> bool
+  Operand:   r :: real
+c < 1
+  Type unification failed: No type arity complex :: ord
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (<) :: ??'a \<Rightarrow> ??'a \<Rightarrow> bool
+  Operand:   c :: complex
+z < 1 \<and> P_complex z
+  Type unification failed: Ambiguous type: "rat" and "real" both fit here
+  
+  Operator:  P_complex :: complex \<Rightarrow> bool
+  Operand:   z :: ??'a
+  
+  Write a type to choose one of them.
+nat (if b then r else 0)
+  Type unification failed: No coercion from "real" to "int"
+  
+  These applications do not fit together:
+  
+  Operator:  If b :: ??'a \<Rightarrow> ??'a \<Rightarrow> ??'a
+  Operand:   r :: real
+  
+  Operator:  nat :: int \<Rightarrow> nat
+  Operand:   if b then r else 0 :: ??'a
+P_int (if b then r else 0)
+  Type unification failed: No coercion from "real" to "int"
+  
+  These applications do not fit together:
+  
+  Operator:  If b :: ??'a \<Rightarrow> ??'a \<Rightarrow> ??'a
+  Operand:   r :: real
+  
+  Operator:  P_int :: int \<Rightarrow> bool
+  Operand:   if b then r else 0 :: ??'a
+P_int (max r 0)
+  Type unification failed: No coercion from "real" to "int"
+  
+  These applications do not fit together:
+  
+  Operator:  max :: ??'a \<Rightarrow> ??'a \<Rightarrow> ??'a
+  Operand:   r :: real
+  
+  Operator:  P_int :: int \<Rightarrow> bool
+  Operand:   max r 0 :: ??'a
+(if b then q else w) = c
+  Type unification failed: No common supertype of "rat" and "enat"
+  
+  These applications do not fit together:
+  
+  Operator:  If b :: ??'a \<Rightarrow> ??'a \<Rightarrow> ??'a
+  Operand:   q :: rat
+  
+  Operator:  If b q :: ??'a \<Rightarrow> ??'a
+  Operand:   w :: enat
+q = w
+  Type unification failed: No common supertype of "rat" and "enat"
+  
+  These applications do not fit together:
+  
+  Operator:  (=) :: ??'a \<Rightarrow> ??'a \<Rightarrow> bool
+  Operand:   q :: rat
+  
+  Operator:  (=) q :: ??'a \<Rightarrow> bool
+  Operand:   w :: enat
+(if b then q else r) = w
+  Type unification failed: No common supertype of "rat" and "enat"
+  
+  These applications do not fit together:
+  
+  Operator:  If b :: ??'a \<Rightarrow> ??'a \<Rightarrow> ??'a
+  Operand:   q :: rat
+  
+  Operator:  (=) (if b then q else r) :: ??'b \<Rightarrow> bool
+  Operand:   w :: enat
+munits (H :: 'a monoid) = {} \<and> abelian H
+  Type unification failed: No coercion from "'a monoid" to "_ group"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  abelian :: ??'a group \<Rightarrow> bool
+  Operand:   H :: 'a monoid
+\<forall>H. munits H = {} \<and> abelian H \<and> bounded H
+  \<forall>H. munits (group_monoid (ring_group H)) = {} \<and> abelian (ring_group H) \<and> bounded (ring_lattice H)   [H :: 'c ring]
+abelian M
+  Type unification failed: No coercion from "'a monoid" to "_ group"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  abelian :: ??'a group \<Rightarrow> bool
+  Operand:   M :: 'a monoid
+G = L
+  Type unification failed: No coercion from "'a group" to "'a lattice"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  (=) :: 'a lattice \<Rightarrow> 'a lattice \<Rightarrow> bool
+  Operand:   G :: 'a group
+(if b then G else L) = R
+  Type unification failed: No coercion from "'a group" to "'a lattice"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  If b :: 'a lattice \<Rightarrow> 'a lattice \<Rightarrow> 'a lattice
+  Operand:   G :: 'a group
+x = [x]
+  Type unification failed: Coercion inference stopped: the types needed here nest too deeply
+  
+  Operator:  (=) x :: ??'a \<Rightarrow> bool
+  Operand:   [x] :: ??'a list
+sum f A = (\<Sum>x\<in>B. f x)
+  Type unification failed: No coercion from "real" to "nat"
+  
+  Type error in application: incompatible operand type
+  
+  Operator:  sum :: (real \<Rightarrow> ??'a) \<Rightarrow> real set \<Rightarrow> ??'a
+  Operand:   f :: nat \<Rightarrow> nat
+((\<lambda>x. x) :: real \<Rightarrow> nat)
+  Type unification failed: No coercion from "real" to "nat"
+  
+  Failed to meet type constraint:
+  
+  Term:  \<lambda>x. x :: real \<Rightarrow> real
+  Type:  real \<Rightarrow> nat

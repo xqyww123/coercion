@@ -18,7 +18,7 @@ units ` {G}
   new:   units ` {g2m G}   [G :: 'a grp]
 \<forall>H\<in>S. units (H :: 'a mon) = {}
   stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
-  new:   ERROR Type unification failed: Clash of types "_ grp" and "_ mon"
+  new:   ERROR Type unification failed: No coercion from "'a grp set" to "'a mon set"
 (\<lambda>H. H) :: 'a grp \<Rightarrow> 'a mon
   stock: ERROR Type unification failed: Clash of types "_ grp" and "_ mon"
   new:   g2m   [H :: 'a grp]

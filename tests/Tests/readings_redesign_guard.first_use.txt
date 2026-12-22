@@ -27,7 +27,7 @@ N = 250
   first-use types taken: 1
 N = 300
   stock: reads
-  new:   ERROR Type unification failed: Coercion inference stopped: these constraints require types of unbounded depth
+  new:   ERROR Type unification failed: Coercion inference stopped: the types needed here nest too deeply
   is the limit on created parameters: 86164
   parameters created: none
   parameters created by first-use passes: 0

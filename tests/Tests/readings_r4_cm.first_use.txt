@@ -36,7 +36,7 @@ x2 = r \<and> x2 = q
   new:   \<forall>x6\<ge>0. x6 \<le> real (card A)   [A :: 'b set, x6 :: real]
 \<forall>H. units (H :: 'a mon) = {} \<and> is_grp H
   stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
-  new:   ERROR Type unification failed: no coercion from "'a mon" to "_ grp"
+  new:   ERROR Type unification failed: No coercion from "'a mon" to "_ grp"
 \<forall>n::nat. sqrt n \<le> n - 1 \<and> 0 < Suc n
   stock: \<forall>n. sqrt (real n) \<le> real (n - 1) \<and> 0 < Suc n   [n :: nat]
   new:   \<forall>n. sqrt (real n) \<le> real (n - 1) \<and> 0 < Suc n   [n :: nat]

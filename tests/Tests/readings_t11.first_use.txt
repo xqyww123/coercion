@@ -62,8 +62,8 @@ tsel (str2 (vmul a1 b1)) r = r \<and> sqrt k0 = 0
   stock: ERROR T11 kind var: not decided: ?vmul
   new:   ERROR T11 kind var: not decided: ?vmul
 tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0
-  stock: ERROR Type unification failed: the last check of the deferred nodes rejects a decision
-  new:   ERROR Type unification failed: the last check of the deferred nodes rejects a decision
+  stock: ERROR Type unification failed: The meaning of "tsel (str2 (?vmul a1 b1)) a1" is not clear
+  new:   ERROR Type unification failed: The meaning of "tsel (str2 (?vmul a1 b1)) a1" is not clear
 ?vone = Gn \<and> sqrt k0 = 0
   stock: one_ng = Gn \<and> sqrt (real k0) = 0   [Gn :: nat grp, k0 :: nat]
   new:   one_ng = Gn \<and> sqrt (real k0) = 0   [Gn :: nat grp, k0 :: nat]
@@ -122,7 +122,7 @@ on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot
   new:   on_real (real_of_int (xpos (mk j)) + r2) \<and> on_real (real_of_int (xpos (mk k)) + r)   [j :: int, r2 :: real, k :: int, r :: real]
   first-use types taken: 4 as written, 4 in the other order
 tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0, in the other order (P4 not asserted: first use took a type)
-  new:   ERROR Type unification failed: the last check of the deferred nodes rejects a decision
+  new:   ERROR Type unification failed: The meaning of "tsel (str2 (?vmul a1 b1)) a1" is not clear
   first-use types taken: 2 as written, 2 in the other order
 at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0, in the other order (P4 not asserted: first use took a type)
   new:   (0 = sqrt (real k0) \<and> prd (gf H)) \<and> at_mon H w   [k0 :: nat, H :: 'b grp, w :: 'b mon]

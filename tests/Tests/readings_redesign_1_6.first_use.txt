@@ -27,13 +27,13 @@ sbox {r} = sbox {n0}
   new:   0 < n \<Longrightarrow> 0 < ln (real n)   [n :: nat]
 ln (n::real) > 0 \<Longrightarrow> (n::nat) > 0
   stock: 0 < ln (real n) \<Longrightarrow> 0 < n   [n :: nat]
-  new:   ERROR Type unification failed: no coercion from "real" to "nat"
+  new:   ERROR Type unification failed: No coercion from "real" to "nat"
 n < length xs \<and> (n::real) / 2 < 1
   stock: n < length xs \<and> real n / 2 < 1   [n :: nat, xs :: 'd list]
   new:   n < length xs \<and> real n / 2 < 1   [n :: nat, xs :: 'd list]
 (k::int) < length xs \<Longrightarrow> xs ! k = y
   stock: int k < int (length xs) \<Longrightarrow> xs ! k = y   [k :: nat, xs :: 'd list, y :: 'd]
-  new:   ERROR Type unification failed: no coercion from "int" to "nat"
+  new:   ERROR Type unification failed: No coercion from "int" to "nat"
 c3dst c d < 1 \<and> c3on_pt c \<and> c3on_pt d, in the other order (P4 not asserted: first use took a type)
   new:   (c3on_pt d \<and> c3on_pt c) \<and> c3dst (case c of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) (case d of (x, y) \<Rightarrow> (real_of_int x, real_of_int y)) < 1   [d :: int \<times> int, c :: int \<times> int, x :: int, y :: int, x :: int, y :: int]
   first-use types taken: 2 as written, 2 in the other order

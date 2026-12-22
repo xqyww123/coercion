@@ -105,8 +105,12 @@ fun names t =
   Term.fold_aterms (fn Const (c, _) => cons (Long_Name.base_name c)
     | Var (xi, _) => cons (Term.string_of_vname xi) | _ => I) t [] |> rev |> space_implode " ";
 
-fun report_by name _ (nodes: Deferred_Node.node list) =
-  error ("T11 kind " ^ name ^ ": not decided: " ^ commas (map (names o #head) nodes));
+(*with this on, the kinds report nothing, so that the inference's own text is shown (12)*)
+val silent_report = Attrib.setup_config_bool \<^binding>\<open>t11_silent_report\<close> (K false);
+
+fun report_by name ctxt (nodes: Deferred_Node.node list) =
+  if Config.get ctxt silent_report then ()
+  else error ("T11 kind " ^ name ^ ": not decided: " ^ commas (map (names o #head) nodes));
 
 (*T17: with this on, each kind registered through recording notes its calls of decided*)
 val record_decided = Attrib.setup_config_bool \<^binding>\<open>t11_record_decided\<close> (K false);

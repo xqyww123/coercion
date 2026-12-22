@@ -1,0 +1,12 @@
+y1 = ?vpick x1 \<and> y1 = G \<and> y1 = R
+  Type unification failed: Cannot determine the meaning of "?vpick x1"
+y1 = ?vpick x1 \<and> y1 = G \<and> y1 = R \<and> y2 = ?vpick x2 \<and> y2 = G \<and> y2 = R
+  Type unification failed: Cannot determine the meanings of "?vpick x1" and "?vpick x2"
+tsel (str2 (vmul a1 b1)) a1 = b
+  Type unification failed: The reading of "tsel (str2 (?vmul a1 b1)) a1" as "sop_d (str2 (?vmul a1 b1)) a1" does not fit
+tsel (str2 (vmul a1 b1)) a1 = b \<and> tsel (str2 (vmul a2 b2)) a2 = b
+  Type unification failed: These readings do not fit together:
+    "tsel (str2 (?vmul a1 b1)) a1" read as "sop_d (str2 (?vmul a1 b1)) a1"
+    "tsel (str2 (?vmul1 a2 b2)) a2" read as "sop_d (str2 (?vmul1 a2 b2)) a2"
+pn (tsel ?s a)
+  Type unification failed: The reading of "tsel ?s a" as "sop_d ?s a" does not fit

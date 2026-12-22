@@ -1,0 +1,54 @@
+gq y \<and> cg (p::point) ((\<in>) y)
+  Type unification failed: No types fit all of these applications
+  
+  Operator:  cg :: ??'a \<Rightarrow> (??'a \<Rightarrow> bool) \<Rightarrow> bool
+  Operand:   p :: point
+  
+  Operator:  cg p :: (??'a \<Rightarrow> bool) \<Rightarrow> bool
+  Operand:   (\<in>) y :: point set set \<Rightarrow> bool
+  
+  No type is written for "y"; its type "point set" was inferred.
+  Writing another type for it may resolve this error.
+c3in_r a I \<and> c3in_i a I
+  Type unification failed: No types fit all of these applications
+  
+  Operator:  c3in_r a :: c3fl c3iv \<Rightarrow> bool
+  Operand:   I :: ??'a
+  
+  Operator:  c3in_i a :: real c3iv \<Rightarrow> bool
+  Operand:   I :: ??'a
+  
+  No type is written for "a"; its type "real" was inferred.
+  Writing another type for it may resolve this error.
+c3tr A = (1::real) \<and> c3on_cbox A
+  Type unification failed: No types fit all of these applications
+  
+  Operator:  c3tr :: ??'a box \<Rightarrow> ??'a
+  Operand:   A :: ??'b
+  
+  Operator:  (=) :: real \<Rightarrow> real \<Rightarrow> bool
+  Operand:   c3tr A :: ??'a
+  
+  Operator:  c3on_cbox :: complex box \<Rightarrow> bool
+  Operand:   A :: ??'b
+on_other (id (if b then w else c))
+  Type unification failed: No coercion from "big" to "other"
+  
+  These applications do not fit together:
+  
+  Operator:  id :: ??'a \<Rightarrow> ??'a
+  Operand:   if b then w else c :: big
+  
+  Operator:  on_other :: other \<Rightarrow> bool
+  Operand:   id (if b then w else c) :: ??'a
+on_other (id (pick H w)) \<and> H = Gb
+  Type unification failed: No types fit all of these applications
+  
+  Operator:  (=) :: ??'a \<Rightarrow> ??'a \<Rightarrow> bool
+  Operand:   H :: other group
+  
+  Operator:  (=) H :: ??'a \<Rightarrow> bool
+  Operand:   Gb :: big group
+  
+  No type is written for "H"; its type "other group" was inferred.
+  Writing another type for it may resolve this error.

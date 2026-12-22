@@ -42,6 +42,7 @@ sig
   val readings: (Proof.context -> Proof.context) -> (Proof.context -> term -> string) ->
     Proof.context -> Input.source list -> string list
   val compare_all: Proof.context -> string -> Input.source list -> unit
+  val compare_errors: Proof.context -> string -> Input.source list -> unit
   val compare_pattern_all: Proof.context -> string -> Input.source list -> unit
   val compare_batch: Proof.context -> string -> Input.source list -> unit
   val position_types: Proof.context -> string -> Input.source list -> unit
@@ -410,7 +411,7 @@ fun text_properties ctxt extra src =
     val s = Input.string_of src;
     val new = engine true ctxt;
     val reading = read new src;
-    val guard = (case reading of Exn.Exn (ERROR msg) => String.isSubstring "unbounded depth" msg
+    val guard = (case reading of Exn.Exn (ERROR msg) => String.isSubstring "nest too deeply" msg
       | _ => false);
     val pr = string_of_result (show ctxt);
 
@@ -537,6 +538,15 @@ fun with_properties ctxt texts lines =
 (*default mode, with the properties*)
 fun compare_all ctxt name texts =
   recorded ctxt name (fn ctxt => with_properties ctxt texts (readings I show ctxt texts));
+
+(*the whole text of the engine's error on each text, or its reading (12)*)
+fun compare_errors ctxt name srcs =
+  check_lines ctxt name (fn ctxt' =>
+    srcs |> maps (fn src =>
+      Input.string_of src ::
+        (case read (engine true ctxt') src of
+          Exn.Exn (ERROR msg) => map (prefix "  ") (split_lines msg)
+        | result => ["  " ^ string_of_result (show ctxt') result])));
 
 (*pattern mode*)
 fun compare_pattern_all ctxt name texts =

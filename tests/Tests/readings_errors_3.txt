@@ -1,0 +1,10 @@
+gq y \<and> cg (p::point) ((\<in>) y)
+  gq (pt y) \<and> cg p (\<lambda>x. y \<in> pt x)   [y :: point, p :: point, x :: point]
+c3in_r a I \<and> c3in_i a I
+  c3in_r (c3fl2r a) I \<and> c3in_i a I   [a :: c3fl, I :: c3fl c3iv]
+c3tr A = (1::real) \<and> c3on_cbox A
+  Type unification failed: No types fit all of these applications
+on_other (id (if b then w else c))
+  Type unification failed: No coercion from "big" to "other"
+on_other (id (pick H w)) \<and> H = Gb
+  Type unification failed: No coercion from "big" to "other"

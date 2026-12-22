@@ -33,7 +33,7 @@ map g ns
   new:   y\<^sup>2 mod int p1 = 0 \<Longrightarrow> even (int p1) \<Longrightarrow> y < int p1   [y :: int, p1 :: nat]
 even (p1::int) \<Longrightarrow> (y::int)^2 mod (p1::nat) = 0 \<Longrightarrow> y < p1
   stock: even (int p1) \<Longrightarrow> y\<^sup>2 mod int p1 = 0 \<Longrightarrow> y < int p1   [p1 :: nat, y :: int]
-  new:   ERROR Type unification failed: no coercion from "int" to "nat"
+  new:   ERROR Type unification failed: No coercion from "int" to "nat"
 let H = K in units H = {} \<longrightarrow> H = K
   stock: let x = K in units (g2m x) = {} \<longrightarrow> g2m x = g2m K   [K :: 'a grp, x :: 'a grp]
   new:   let H = K in units (g2m H) = {} \<longrightarrow> H = K   [K :: 'a grp, H :: 'a grp]
@@ -51,7 +51,7 @@ case ns of [] \<Rightarrow> (0::real) | n # _ \<Rightarrow> n
   new:   \<forall>H\<in>S. units H = {}   [S :: 'a mon set, H :: 'a mon]
 units (H :: 'a mon) = {} \<and> is_grp H
   stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
-  new:   ERROR Type unification failed: no coercion from "'a mon" to "_ grp"
+  new:   ERROR Type unification failed: No coercion from "'a mon" to "_ grp"
 on_s (Q x), in the other order (P4 not asserted: first use took a type)
   new:   on_s (k2s (Q x))   [x :: tk]
   first-use types taken: 1 as written, 1 in the other order

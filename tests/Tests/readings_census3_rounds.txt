@@ -18,7 +18,7 @@ c3in_r a I \<and> c3in_i a I
   new:   c3in_r (c3fl2r a) I \<and> c3in_i a I   [a :: c3fl, I :: c3fl c3iv]
 c3tr A = (1::real) \<and> c3on_cbox A
   stock: c3tr A = complex_of_real 1 \<and> c3on_cbox A   [A :: complex box]
-  new:   ERROR Type unification failed: no type fits all uses of a variable: "_ box", "complex box"
+  new:   ERROR Type unification failed: No types fit all of these applications
 c3on_real x \<and> x = unbox M \<and> c3on_nbox M
   stock: c3on_real (real x) \<and> x = unbox M \<and> c3on_nbox M   [x :: nat, M :: nat box]
   new:   c3on_real (real x) \<and> x = unbox M \<and> c3on_nbox M   [x :: nat, M :: nat box]

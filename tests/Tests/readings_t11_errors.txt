@@ -38,3 +38,19 @@ n = b
   Operator:  (=) n :: nat \<Rightarrow> bool
   Operand:   b :: bool
   
+dot_px x = b \<and> x = p
+  Type unification failed: Clash of types "nat" and "bool"
+  
+  Failed to meet type constraint:
+  
+  Term:  dot_px x :: nat
+  Type:  bool
+  
+\<forall>x. dot_px x = b \<and> x = p
+  Type unification failed: Clash of types "nat" and "bool"
+  
+  Failed to meet type constraint:
+  
+  Term:  dot_px x :: nat
+  Type:  bool
+  

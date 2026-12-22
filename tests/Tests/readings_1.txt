@@ -63,4 +63,4 @@ units ` {G}
   new:   \<forall>H. H = K \<longrightarrow> units (g2m (id H)) = {}   [K :: 'a grp, H :: 'a grp]
 is_grp R
   stock: ERROR Type unification failed: Clash of types "_ rng" and "_ grp"
-  new:   ERROR Type unification failed: no coercion from "'a rng" to "_ grp"
+  new:   ERROR Type unification failed: No coercion from "'a rng" to "_ grp"

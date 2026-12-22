@@ -9,10 +9,10 @@ S = {e, x, r}
   new:   S = {ereal_of_enat e, x, ereal r}   [S :: ereal set, e :: enat, x :: ereal, r :: real]
 S = {x, cc, er}
   stock: ERROR Type unification failed: Clash of types "ereal" and "complex"
-  new:   ERROR Type unification failed: no coercion from "complex" to "ereal"
+  new:   ERROR Type unification failed: No coercion from "complex" to "ereal"
 S = {x, er, cc}
   stock: ERROR Type unification failed: Clash of types "complex" and "ereal"
-  new:   ERROR Type unification failed: no coercion from "ereal" to "complex"
+  new:   ERROR Type unification failed: No coercion from "ereal" to "complex"
 xs = [x, e, r]
   stock: xs = x # ereal_of_enat e # map ereal [r]   [xs :: ereal list, x :: ereal, e :: enat, r :: real]
   new:   xs = x # ereal_of_enat e # map ereal [r]   [xs :: ereal list, x :: ereal, e :: enat, r :: real]

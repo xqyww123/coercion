@@ -522,7 +522,8 @@ text \<open>The whole text of a conflict at stage 0 (coercions off; section 12):
   application with a node in the operator (\<open>dot_px p\<close>), at an argument of a node (\<open>?vmul\<close>), inside
   a decided application (\<open>fts\<close>, decided to \<open>tsel1 (str3 (px a)) b\<close>, a node at whose second argument
   the argument of \<open>fts\<close> conflicts), there with a bound variable as that argument (\<open>B\<close>, a \<open>bool\<close> by
-  the conjunct before it); and without a node.\<close>
+  the conjunct before it); without a node; and a decided term whose type is not the node's, the
+  node decided after its type is known (\<open>dot_px x\<close>, free and bound).\<close>
 
 ML_val \<open>
 Prototype_Readings.check_lines \<^context> "readings_t11_errors.txt" (fn setting =>
@@ -536,8 +537,47 @@ let
     | res => ["  " ^ T11_Setup.result ctxt res]);
 in
   maps (fn src => Input.string_of src :: text src)
-   [\<open>dot_px p = b\<close>, \<open>vmul n b\<close>, \<open>fts p b\<close>, \<open>\<forall>B. B \<and> fts p B\<close>, \<open>n = b\<close>]
+   [\<open>dot_px p = b\<close>, \<open>vmul n b\<close>, \<open>fts p b\<close>, \<open>\<forall>B. B \<and> fts p B\<close>, \<open>n = b\<close>,
+    \<open>dot_px x = b \<and> x = p\<close>, \<open>\<forall>x. dot_px x = b \<and> x = p\<close>]
 end)
+\<close>
+
+text \<open>The whole text of an error of the engine (section 12) with nodes: a decided term whose type
+  is not the node's (\<open>dot_px p\<close>, decided after \<open>b\<close> gave the node its type: \<open>Failed to meet type
+  constraint\<close>); the last check (\<open>vmul\<close>, decided by \<open>tsel\<close>'s term before its types are known); a
+  decision that puts an argument where the permission differs (\<open>cbs\<close>, decided to \<open>bsel\<close>); a
+  clash inside a decided term, shown with the node's arguments (\<open>dot_mem\<close> under \<open>bsel\<close>); a round
+  with a decided term; a round with a node in a part (\<open>filter (\<lambda>H. dot_parent H \<noteq> H) Hg\<close>); a
+  kind's own report; a place that only a decided node's spine keeps (the payload of \<open>pdot\<close>, which
+  its decided term drops); an error found when the copy of a final round is solved (11.5), with
+  other nodes in the batch.\<close>
+
+ML_val \<open>
+Prototype_Readings.compare_errors \<^context> "readings_t11_engine_errors.txt"
+ [\<open>dot_px p = b\<close>,
+  \<open>tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0\<close>,
+  \<open>cbs n\<close>,
+  \<open>cbs n \<and> sqrt k0 = 0\<close>,
+  \<open>bsel (dot_mem xs r)\<close>,
+  \<open>fzero = y2 \<and> on_big y2\<close>,
+  \<open>filter (\<lambda>H. dot_parent H \<noteq> H) Hg = Hg \<and> (0::nat) = Gn\<close>,
+  \<open>y1 = ?vpick x1 \<and> y1 = G \<and> y1 = R\<close>,
+  \<open>on_real (pdot (sqrt z) p) \<and> on_big z\<close>,
+  \<open>fid (tsel0 s r) = r \<and> ?vone = Gn \<and> ?vone = (Gi :: int grp) \<and> sqrt k0 = 0\<close>]
+\<close>
+
+text \<open>The texts of the inference itself where the kinds report nothing: nodes left undecided by a
+  final round, one and two; decisions of a final round that do not fit, one and two (the term
+  kind's default \<open>sop_d\<close>, of result \<open>real\<close>, where \<open>b\<close> makes the node's type \<open>bool\<close>).\<close>
+
+ML_val \<open>
+Prototype_Readings.compare_errors (Config.put T11_Kinds.silent_report true \<^context>)
+  "readings_t11_final_errors.txt"
+ [\<open>y1 = ?vpick x1 \<and> y1 = G \<and> y1 = R\<close>,
+  \<open>y1 = ?vpick x1 \<and> y1 = G \<and> y1 = R \<and> y2 = ?vpick x2 \<and> y2 = G \<and> y2 = R\<close>,
+  \<open>tsel (str2 (vmul a1 b1)) a1 = b\<close>,
+  \<open>tsel (str2 (vmul a1 b1)) a1 = b \<and> tsel (str2 (vmul a2 b2)) a2 = b\<close>,
+  \<open>pn (tsel ?s a)\<close>]
 \<close>
 
 text \<open>The audit of R1 (11.8; the draft's 4.5, by \<^file>\<open>prototype_audit.ML\<close>): every text above with

@@ -35,8 +35,8 @@ cg (p::point) ((\<in>) y), in the other order (P4 not asserted: first use took a
   new:   cg p (\<lambda>x. y \<in> pt x)   [p :: point, y :: point, x :: point]
   first-use types taken: 1 as written, 1 in the other order
 cg (p::point) ((\<in>) y) \<and> gq y, in the other order (P4 not asserted: first use took a type)
-  new:   ERROR Type unification failed: no common supertype of "point"
+  new:   ERROR Type unification failed: No types fit all of these applications
   first-use types taken: 1 as written, 1 in the other order
 cg (p::point) (\<lambda>S. y \<in> S) \<and> gq y, in the other order (P4 not asserted: first use took a type)
-  new:   ERROR Type unification failed: no common supertype of "point"
+  new:   ERROR Type unification failed: No types fit all of these applications
   first-use types taken: 2 as written, 1 in the other order
