@@ -52,3 +52,7 @@ bsel (cbs n)
   0 final rounds, 1 examinations, 3 deferred nodes looked at
 fkn x \<and> on_real wpickf
   0 parameters created, 1664 is the limit on created parameters, 3 rounds, 0 rounds among the operators' types, 3 fit trials, 0 parameters visited for condition 3, 0 trial constraints of step 2b, 3 solves, 3 final rounds, 4 examinations
+ftt (dot_px pz) \<and> pz = p
+  0 final rounds, 11 examinations, 22 deferred nodes looked at
+ftt (dot_px pz) \<and> pz = p \<and> sqrt k0 = 0
+  0 parameters created, 4186 is the limit on created parameters, 3 rounds, 0 rounds among the operators' types, 3 fit trials, 1 parameters visited for condition 3, 0 trial constraints of step 2b, 1 solves, 0 final rounds, 15 examinations

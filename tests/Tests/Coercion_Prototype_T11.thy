@@ -124,6 +124,38 @@ consts
   fvr :: "'a \<Rightarrow> bool"
   cref :: "'a \<Rightarrow> bool"
 
+text \<open>Heads whose decided terms drop or copy an argument (plan section 3 item 26), and the forms
+  in which a decided term writes types (section 3 item 27, D7 (a)).\<close>
+
+typedecl 'a fam
+
+consts
+  pick2 :: "'a \<Rightarrow> 'b \<Rightarrow> 'c"
+  fdup :: "'a \<Rightarrow> bool"
+  fdup2 :: "'a \<Rightarrow> bool"
+  hnum :: "'a::numeral \<Rightarrow> bool"
+  fhn :: "'a \<Rightarrow> bool"
+  hnt :: "nat \<Rightarrow> bool"
+  ftt :: "'a \<Rightarrow> bool"
+  egs :: "'a grp \<Rightarrow> 'a set"
+  pickr :: "'a fam \<Rightarrow> 'b"
+  gpk :: "'a grp"
+  ggrp :: "'b grp \<Rightarrow> bool"
+  fgx :: "'a \<Rightarrow> bool"
+  fwf :: "'a \<Rightarrow> bool"
+  fwc :: "'a \<Rightarrow> bool"
+  fws :: "'a \<Rightarrow> bool"
+  fwd :: "'a \<Rightarrow> bool"
+
+text \<open>Real abbreviations, to compare with heads decided to the same terms; for input only, so that
+  the readings print without them.\<close>
+
+abbreviation (input) pick2c :: "'a \<Rightarrow> 'b \<Rightarrow> 'a" where "pick2c a b \<equiv> a"
+abbreviation (input) fdupc :: "'a \<Rightarrow> bool" where "fdupc a \<equiv> okp a \<and> okp a"
+abbreviation (input) fdup2c :: "real \<Rightarrow> bool" where "fdup2c a \<equiv> on_real a \<and> okp a"
+abbreviation (input) gxc :: "real \<Rightarrow> bool" where "gxc a \<equiv> on_real (id a)"
+abbreviation (input) cbsc :: "'a \<Rightarrow> bool" where "cbsc a \<equiv> bsel a"
+
 adhoc_overloading mk \<rightleftharpoons> mkP
 
 text \<open>\<open>at_mon G m\<close>: the type of \<open>G\<close> is an equation, \<open>m\<close> stands where a monoid of the same
@@ -203,7 +235,13 @@ val var_table =
   ("vpick", [const \<^const_name>\<open>pb\<close>, const \<^const_name>\<open>pn\<close>]),
   ("vone", [const \<^const_name>\<open>one_ng\<close>, const \<^const_name>\<open>one_ig\<close>]),
   ("vsq", [const \<^const_name>\<open>pn\<close>]),
-  ("vl", [const \<^const_name>\<open>ladd\<close>])];
+  ("vl", [const \<^const_name>\<open>ladd\<close>]),
+  (*terms that drop their operand, of the types nat grp \<Rightarrow> nat set and int grp \<Rightarrow> int set: the
+    generalization ?g grp \<Rightarrow> ?g set ties the operand to the result*)
+  ("vep",
+    map (fn T => Abs ("G", Type (\<^type_name>\<open>grp\<close>, [T]),
+        Const (\<^const_name>\<open>bot_class.bot\<close>, HOLogic.mk_setT T)))
+      [\<^typ>\<open>nat\<close>, \<^typ>\<open>int\<close>])];
 
 val var_names = [(\<^const_name>\<open>vmul\<close>, "vmul"), (\<^const_name>\<open>vadd\<close>, "vadd")];
 
@@ -224,7 +262,8 @@ val term_keys =
     (const \<^const_name>\<open>str2\<close> $ (const \<^const_name>\<open>px\<close> $ free "p"), const \<^const_name>\<open>sop\<close>),
     (const \<^const_name>\<open>str2\<close> $
       (const \<^const_name>\<open>str2\<close> $ (const \<^const_name>\<open>px\<close> $ (const \<^const_name>\<open>pq\<close> $ free "q"))),
-      const \<^const_name>\<open>sop\<close>)]
+      const \<^const_name>\<open>sop\<close>),
+    (const \<^const_name>\<open>str2\<close> $ (const \<^const_name>\<open>px\<close> $ free "pz"), const \<^const_name>\<open>sop\<close>)]
   end;
 
 (*the terms of the fixed kind's heads; ?'w and ?'z are written parameters*)
@@ -277,7 +316,52 @@ val fixed_table =
     (*r: a variable that only the decided term brings in*)
     (\<^const_name>\<open>fvr\<close>,
       abs (const \<^const_name>\<open>on_real\<close> $
-        (const \<^const_name>\<open>ladd\<close> $ Bound 0 $ Free ("r", dummyT))))]
+        (const \<^const_name>\<open>ladd\<close> $ Bound 0 $ Free ("r", dummyT)))),
+    (*the second argument dropped*)
+    (\<^const_name>\<open>pick2\<close>, abs (Abs ("b", dummyT, Bound 1))),
+    (*the argument copied*)
+    (\<^const_name>\<open>fdup\<close>,
+      abs (HOLogic.mk_conj (const \<^const_name>\<open>okp\<close> $ Bound 0,
+        apart 1 (const \<^const_name>\<open>okp\<close>) $ Bound 0))),
+    (\<^const_name>\<open>fdup2\<close>,
+      abs (HOLogic.mk_conj (const \<^const_name>\<open>on_real\<close> $ Bound 0,
+        const \<^const_name>\<open>okp\<close> $ Bound 0))),
+    (\<^const_name>\<open>hnum\<close>, abs \<^term>\<open>True\<close>),
+    (*a node found in the decided term, holding the argument, which its own decided term drops*)
+    (\<^const_name>\<open>fhn\<close>, abs (const \<^const_name>\<open>hnt\<close> $ Bound 0)),
+    (\<^const_name>\<open>hnt\<close>, abs \<^term>\<open>True\<close>),
+    (*the argument copied into two nodes of the term kind*)
+    (\<^const_name>\<open>ftt\<close>,
+      let
+        fun sel z =
+          const \<^const_name>\<open>tsel0\<close> $ (apart 1 (const \<^const_name>\<open>str2\<close>) $ Bound 0) $ z;
+      in abs (HOLogic.mk_eq (sel \<^term>\<open>0::real\<close>, sel \<^term>\<open>1::real\<close>)) end),
+    (\<^const_name>\<open>egs\<close>, abs (const \<^const_name>\<open>bot_class.bot\<close>)),
+    (\<^const_name>\<open>fgx\<close>,
+      abs (const \<^const_name>\<open>on_real\<close> $ (const \<^const_name>\<open>id\<close> $ Bound 0))),
+    (*a type written on a free variable, a type constraint, a type on a slot*)
+    (\<^const_name>\<open>fwf\<close>,
+      abs (const \<^const_name>\<open>okp\<close> $
+        (const \<^const_name>\<open>ladd\<close> $ Bound 0 $ Free ("rw", \<^typ>\<open>real\<close>)))),
+    (\<^const_name>\<open>fwc\<close>,
+      abs (const \<^const_name>\<open>okp\<close> $
+        (Const ("_type_constraint_", \<^typ>\<open>real \<Rightarrow> real\<close>) $ Bound 0))),
+    (\<^const_name>\<open>fws\<close>,
+      abs (const \<^const_name>\<open>aps\<close> $ Bound 0 $
+        Abs ("w", \<^typ>\<open>real\<close>, const \<^const_name>\<open>on_real\<close> $ Bound 0))),
+    (*a type constraint around a declared variable (n :: nat in the context of the texts)*)
+    (\<^const_name>\<open>fwd\<close>,
+      abs (const \<^const_name>\<open>okp\<close> $
+        (const \<^const_name>\<open>ladd\<close> $ Bound 0 $
+          (Const ("_type_constraint_", \<^typ>\<open>real \<Rightarrow> real\<close>) $ Free ("n", dummyT)))))]
+  end;
+
+(*the result kind's term: the operand dropped, its type written on the abstraction, the type
+  variable 'a shared with the result*)
+val result_table =
+  let val a = TVar (("'a", 0), []) in
+   [(\<^type_name>\<open>grp\<close>,
+      Abs ("K", Type (\<^type_name>\<open>fam\<close>, [a]), Const (\<^const_name>\<open>gpk\<close>, Type (\<^type_name>\<open>grp\<close>, [a]))))]
   end;
 
 val tagged_table =
@@ -315,6 +399,7 @@ val _ =
     add_node_kind "refine_then"
       (T11_Kinds.refine_then_kind \<^const_name>\<open>cref\<close> \<^typ>\<open>nat \<Rightarrow> bool\<close>
         (const \<^const_name>\<open>on_real\<close>)) #>
+    add_node_kind "result" (T11_Kinds.result_kind \<^const_name>\<open>pickr\<close> result_table) #>
     Syntax_Phases.term_check' ~200 "t11_before" stage_before));
 
 (*the batch of a parsed text as the checks after stage -200 see it*)
@@ -384,6 +469,7 @@ context
     and b :: bool and G K :: "'a grp" and M :: "'a mon" and R :: "'a rng" and y :: "'a yt"
     and Hs :: "real grp list" and Hg :: "'a grp list" and p0 q0 :: nat and ps :: "pt list"
     and rs :: "real list" and Gn :: "nat grp" and i :: int and fs :: "(nat \<Rightarrow> real) list"
+    and Kf :: "'a fam"
 begin
 
 text \<open>The readings, with stock's (a node under stock's inference is the kind's error, 11.7) and
@@ -442,11 +528,10 @@ text \<open>The interface of 11.2 to 11.4 as the draft \<^verbatim>\<open>lookup
     the nearest undecided node past the decided ones (\<open>tsel0 (str2 (fpx p))\<close>, \<open>fts3 (fpx p)\<close>);
   \<^item> a schematic-variable head has one decision, which all its nodes take at once, those found in
     decided terms too (\<open>?vsq\<close>, \<open>fsq\<close>);
-  \<^item> wherever a decision is applied (stage 0 run as the standard check with the coercions off, the
-    attempt of 7.1, the solver) the permission at each argument is compared with the node's
-    (\<open>cbs\<close>, decided to \<open>bsel\<close>, whose operand forbids coercions: an error where the node permits
-    them, alone (T4) as in a batch with an unrelated term, and with the coercions off (P2); a
-    reading under \<open>bsel\<close>);
+  \<^item> the \<open>coercion_args\<close> entry of a constant of a decided term governs only the place where an
+    argument lands, never the argument's inside (\<open>cbs\<close>, decided to \<open>bsel\<close>, whose operand forbids
+    coercions: read alone (T4) as in a batch with an unrelated term, and with the coercions off
+    (P2); under \<open>bsel\<close>);
   \<^item> a schematic-variable head is no variable, and a type slot of a decided term is a variable's
     type (\<open>vmul\<close> with \<open>THE\<close>; \<open>fall\<close>; \<open>fsl\<close>, whose slot \<open>w\<close> C2 sets to \<open>real\<close>, from
     above, before C3 sets the instance of \<open>THE\<close> below it to \<open>int\<close>: \<open>okp\<close> is used at \<open>real\<close>;
@@ -545,25 +630,25 @@ end)
 text \<open>The whole text of an error of the engine (section 12) with nodes: a decided term whose type
   is not the node's (\<open>dot_px p\<close>, decided after \<open>b\<close> gave the node its type: \<open>Failed to meet type
   constraint\<close>); the last check (\<open>vmul\<close>, decided by \<open>tsel\<close>'s term before its types are known); a
-  decision that puts an argument where the permission differs (\<open>cbs\<close>, decided to \<open>bsel\<close>); a
   clash inside a decided term, shown with the node's arguments (\<open>dot_mem\<close> under \<open>bsel\<close>); a round
   with a decided term; a round with a node in a part (\<open>filter (\<lambda>H. dot_parent H \<noteq> H) Hg\<close>); a
   kind's own report; a place that only a decided node's spine keeps (the payload of \<open>pdot\<close>, which
   its decided term drops); an error found when the copy of a final round is solved (11.5), with
-  other nodes in the batch.\<close>
+  other nodes in the batch; the operand of a node found in a decided term, under a binder, failing
+  when the decision generates it (\<open>fhn\<close>, decided to \<open>hnt\<close> applied to its argument, which \<open>hnt\<close>
+  drops: \<open>u\<close> written at its level).\<close>
 
 ML_val \<open>
 Prototype_Readings.compare_errors \<^context> "readings_t11_engine_errors.txt"
  [\<open>dot_px p = b\<close>,
   \<open>tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0\<close>,
-  \<open>cbs n\<close>,
-  \<open>cbs n \<and> sqrt k0 = 0\<close>,
   \<open>bsel (dot_mem xs r)\<close>,
   \<open>fzero = y2 \<and> on_big y2\<close>,
   \<open>filter (\<lambda>H. dot_parent H \<noteq> H) Hg = Hg \<and> (0::nat) = Gn\<close>,
   \<open>y1 = ?vpick x1 \<and> y1 = G \<and> y1 = R\<close>,
   \<open>on_real (pdot (sqrt z) p) \<and> on_big z\<close>,
-  \<open>fid (tsel0 s r) = r \<and> ?vone = Gn \<and> ?vone = (Gi :: int grp) \<and> sqrt k0 = 0\<close>]
+  \<open>fid (tsel0 s r) = r \<and> ?vone = Gn \<and> ?vone = (Gi :: int grp) \<and> sqrt k0 = 0\<close>,
+  \<open>\<forall>u. fhn u \<and> u = b\<close>]
 \<close>
 
 text \<open>The texts of the inference itself where the kinds report nothing: nodes left undecided by a
@@ -580,26 +665,100 @@ Prototype_Readings.compare_errors (Config.put T11_Kinds.silent_report true \<^co
   \<open>pn (tsel ?s a)\<close>]
 \<close>
 
+text \<open>Decided terms that drop or copy an argument (plan section 3 item 26), with the coercions off
+  (stage 0) and on.  Each argument is read once, where it is written: a dropped argument keeps
+  the type its written type and the head's type give it (\<open>pick2\<close>, \<open>hnum\<close>, \<open>egs\<close>; through
+  \<open>Refine\<close>, \<open>?vep\<close>); a copied one has one type, and is coerced at each place it lands
+  (\<open>fdup\<close>, \<open>fdup2\<close>, \<open>fgx\<close>); a node inside a dropped or copied argument is one node, which the
+  learning kind finds in \<open>batch ()\<close> (\<open>ldot_xpos\<close> under \<open>pick2\<close> and \<open>fdup2\<close>).  Under \<open>pick2\<close> at
+  stage 0 its learning run still learns nothing, and the kind reports: Isabelle's standard check
+  \<open>\<beta>\<close>-reduces each term after type inference (\<^ML>\<open>Proof_Context.expand_abbrevs\<close>), so the
+  dropped argument is gone before adhoc overloading resolves \<open>mk\<close> in it.  A decided term that
+  puts its argument under a binder of its own: the argument's own bound variables stay where they
+  are (\<open>fall\<close>).  A copy that lands in two nodes found in the decided term marks both when a node
+  inside it is decided (\<open>ftt\<close>; the counts in \<^verbatim>\<open>readings_t11_counts.txt\<close>).  Under \<open>bsel\<close>, whose
+  operand forbids coercions, the inside of the argument has the permission of the node's place
+  (\<open>cbs\<close>).  The type a decided term writes on its abstraction is the head's operand type there
+  (\<open>pickr\<close>, with and without \<open>Refine\<close> first; with \<open>Refine\<close> first the engine before this
+  read it so too, though the decision on it predicted the kind's report).  The forms in which a
+  decided term writes types (\<open>fwf\<close>, \<open>fwc\<close>, \<open>fws\<close>; on \<open>r\<close>, which needs no coercion, the audit's (X1)
+  compares each with ordinary type inference).  A type constraint that a decided term puts around a
+  declared variable is a coercion target whether the text has the variable or not (\<open>fwd\<close>, around
+  \<open>n :: nat\<close>).  The heads beside real abbreviations of the same terms: the abbreviation coerces an
+  operand at its own operand, the engine at each place it lands.\<close>
+
+ML_val \<open>
+Prototype_Readings.check_lines \<^context> "readings_t11_args.txt" (fn setting =>
+let
+  val on =
+    setting |> Config.put Coercion_Inference.coercion_legacy false
+    |> Config.put T11_Kinds.result_active true;
+  val off = Config.put Subtyping.coercion_enabled false on;
+  fun line label ctxt src = "  " ^ label ^ T11_Setup.result ctxt (T11_Setup.read ctxt src);
+  fun lines src = [Input.string_of src, line "off: " off src, line "on:  " on src];
+  val refine = Config.put T11_Kinds.result_refine true on;
+in
+  maps lines
+   [\<open>pn (pick2 n (x::int)) = n \<and> prd x\<close>,
+    \<open>pn (pick2 n ((\<lambda>t. ldot_xpos t) (mk k))) = n\<close>,
+    \<open>pn (pick2 n ((\<lambda>t. ldot_xpos t) (mk k))) = n \<and> sqrt k0 = 0\<close>,
+    \<open>fdup []\<close>,
+    \<open>fdup2 n \<and> sqrt k0 = 0\<close>,
+    \<open>fdup2 ((\<lambda>t. ldot_xpos t) (mk k))\<close>,
+    \<open>\<forall>y::nat. fall (fid y)\<close>,
+    \<open>\<forall>w::pt. fall (dot_px w)\<close>,
+    \<open>hnum x \<and> okp x\<close>,
+    \<open>hnum x \<and> x = b\<close>,
+    \<open>ftt (dot_px pz) \<and> pz = p\<close>,
+    \<open>ftt (dot_px pz) \<and> pz = p \<and> sqrt k0 = 0\<close>,
+    \<open>cbs (on_real n)\<close>,
+    \<open>egs Kx = {n} \<and> prd Kx\<close>,
+    \<open>?vep Kx = {n} \<and> prd Kx\<close>,
+    \<open>G2 = pickr Kf \<and> ggrp G2\<close>,
+    \<open>fwf n\<close>,
+    \<open>fwc n\<close>,
+    \<open>fws n\<close>,
+    \<open>fwf r\<close>,
+    \<open>fwc r\<close>,
+    \<open>fws r\<close>,
+    \<open>fwd r\<close>,
+    \<open>fwd r \<and> n = k0\<close>,
+    \<open>pn (pick2c n (x::int)) = n \<and> prd x\<close>,
+    \<open>fdupc []\<close>,
+    \<open>fdup2c n \<and> sqrt k0 = 0\<close>,
+    \<open>fgx n\<close>,
+    \<open>gxc n\<close>,
+    \<open>cbsc (on_real n)\<close>] @
+  [Input.string_of \<open>G2 = pickr Kf \<and> ggrp G2\<close>,
+   line "off, Refine first: " (Config.put Subtyping.coercion_enabled false refine)
+     \<open>G2 = pickr Kf \<and> ggrp G2\<close>,
+   line "on, Refine first:  " refine \<open>G2 = pickr Kf \<and> ggrp G2\<close>]
+end)
+\<close>
+
 text \<open>The audit of R1 (11.8; the draft's 4.5, by \<^file>\<open>prototype_audit.ML\<close>): every text above with
   nodes, with both solvers and in both orders of its conjuncts.  Check 1: a text that the solver
   reads is read as E(C) relative to the choices made before the decisions, solved from scratch.
-  Check 2: plain E(C), read by the engine, is recorded, and where it differs from the reading the
-  case of the draft's 6.4 or 6.5 is named.  Check 3: (X1) at stage 0 and in the attempt of 7.1,
-  and (X2) at -100, against ordinary type inference of E(C) (the comparison of permissions is
-  recorded).  Check 4: the texts that need a coercion and use a written parameter, a level, a type
-  written on a constant or a variable that only a decided term brings in (\<open>fvr\<close>) have their
-  reading written by hand.  A text whose error comes while a node is undecided has no plain E(C)
-  where no kind decides that node (\<open>dot_ih\<close> on \<open>nat list\<close>, \<open>?vmul\<close> and \<open>?vpick\<close> on untyped
-  arguments, \<open>dot_mem\<close> found in \<open>fmem xs2\<close>); where the kind would decide it (\<open>dot_parent\<close>, whose
-  final round the error comes before), E(C) is written by hand.  The readings here are those of the
-  check at -100, before stage 0 (adhoc overloading leaves \<open>mk\<close> unresolved).\<close>
+  Check 2: where the solver runs (it reads the text or ends in its error), plain E(C), read by the
+  engine, is recorded, and where it differs from the reading the case of the draft's 6.4 or 6.5
+  is named (a text that the attempt reads is covered by (X1)).  Check 3: (X1) at stage 0 and in
+  the attempt of 7.1, and (X2) at -100, against ordinary type inference of E(C), written unreduced
+  (its redexes contracted afterwards).  Check 4: the texts that need a coercion and use a written
+  parameter, a level, a type written on a constant, a variable that only a decided term brings in
+  (\<open>fvr\<close>) or a constraint around a declared variable (\<open>fwd\<close>) have their reading written by
+  hand.  The result kind is active here (\<open>pickr\<close>: a type a decided term writes on its abstraction,
+  11.4).  A text whose error comes while a node is undecided has no plain E(C) where no kind
+  decides that node (\<open>dot_ih\<close> on \<open>nat list\<close>, \<open>?vmul\<close> and \<open>?vpick\<close> on untyped arguments,
+  \<open>dot_mem\<close> found in \<open>fmem xs2\<close>); where the kind would decide it (\<open>dot_parent\<close>, whose final
+  round the error comes before), E(C) is written by hand.  The readings here are those of the check
+  at -100, before stage 0 (adhoc overloading leaves \<open>mk\<close> unresolved).\<close>
 
 ML_val \<open>
 let
   val cwa = "(okp k0 \<longrightarrow> pw undefined on_real)";
   val cwn = "(okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real)";
 in
-Prototype_Audit.audit \<^context>
+Prototype_Audit.audit (Config.put T11_Kinds.result_active true \<^context>)
  {batch = T11_Setup.batch_term,
   hand =
    [("filter (\<lambda>H. dot_parent H \<noteq> H) Hg = Hg \<and> (0::nat) = Gn",
@@ -610,8 +769,6 @@ Prototype_Audit.audit \<^context>
     map (rpair "6.5: the last check rejects a decision")
       ["tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0",
        "tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0 (mirrored)"] @
-    map (rpair "6.5: the comparison of permissions (4.2 rule 5) fails")
-      ["cbs n", "cbs n \<and> sqrt k0 = 0", "cbs n \<and> sqrt k0 = 0 (mirrored)"] @
     map (rpair ("6.4: a choice from above sets ?'w to real before the last decision, which " ^
         "adds the lower bound int through the written parameter ?'w"))
       ["cwa k0 \<and> cwn (THE z. on_real z)", "cwa k0 \<and> cwn (THE z. on_real z) (mirrored)",
@@ -645,7 +802,10 @@ Prototype_Audit.audit \<^context>
       cwa ^ " \<and> " ^ cwn),
     ("fzero = r \<and> sqrt k0 = 0", "0 = r \<and> sqrt (real k0) = 0"),
     ("fzero = r \<and> sqrt k0 = 0 (mirrored)", "0 = sqrt (real k0) \<and> r = 0"),
-    ("fvr n", "on_real (ladd (real n) r)")]}
+    ("fvr n", "on_real (ladd (real n) r)"),
+    ("fwd r", "okp (ladd r (real n))"),
+    ("fwd r \<and> n = k0", "okp (ladd r (real n)) \<and> n = k0"),
+    ("fwd r \<and> n = k0 (mirrored)", "k0 = n \<and> okp (ladd r (real n))")]}
   "readings_t11_audit.txt"
  [\<open>on_real (dot_px p)\<close>,
   \<open>on_real (dot_px (dot_pq q))\<close>,
@@ -720,7 +880,31 @@ Prototype_Audit.audit \<^context>
   \<open>fvr n\<close>,
   \<open>filter (\<lambda>H. dot_parent H \<noteq> H) Hg = Hg \<and> (0::nat) = Gn\<close>,
   \<open>fmem xs2 \<and> (\<lambda>t. dot_ih t) ns\<close>,
-  \<open>(\<lambda>t. dot_ih t) ns \<and> fmem xs2\<close>]
+  \<open>(\<lambda>t. dot_ih t) ns \<and> fmem xs2\<close>,
+  \<open>pn (pick2 n (x::int)) = n \<and> prd x\<close>,
+  \<open>pn (pick2 n ((\<lambda>t. ldot_xpos t) (mk k))) = n\<close>,
+  \<open>pn (pick2 n ((\<lambda>t. ldot_xpos t) (mk k))) = n \<and> sqrt k0 = 0\<close>,
+  \<open>fdup []\<close>,
+  \<open>fdup2 n \<and> sqrt k0 = 0\<close>,
+  \<open>fdup2 ((\<lambda>t. ldot_xpos t) (mk k))\<close>,
+  \<open>\<forall>y::nat. fall (fid y)\<close>,
+  \<open>\<forall>w::pt. fall (dot_px w)\<close>,
+  \<open>hnum x \<and> okp x\<close>,
+  \<open>hnum x \<and> x = b\<close>,
+  \<open>ftt (dot_px pz) \<and> pz = p\<close>,
+  \<open>ftt (dot_px pz) \<and> pz = p \<and> sqrt k0 = 0\<close>,
+  \<open>cbs (on_real n)\<close>,
+  \<open>egs Kx = {n} \<and> prd Kx\<close>,
+  \<open>?vep Kx = {n} \<and> prd Kx\<close>,
+  \<open>fwf n\<close>,
+  \<open>fwc n\<close>,
+  \<open>fws n\<close>,
+  \<open>fwf r\<close>,
+  \<open>fwc r\<close>,
+  \<open>fws r\<close>,
+  \<open>fwd r\<close>,
+  \<open>fwd r \<and> n = k0\<close>,
+  \<open>G2 = pickr Kf \<and> ggrp G2\<close>]
 end
 \<close>
 
@@ -758,12 +942,11 @@ text \<open>The solves: one, and a copy solved for each final round.  \<open>tse
   the second, where the node \<open>tsel0\<close> of its decided term takes \<open>fid\<close> as its child; \<open>dot_px\<close>,
   found in the decided term of \<open>fpxs\<close>, is decided at the third, after \<open>tsel0\<close> was examined,
   and marks it past \<open>fpxs\<close> and \<open>fid\<close>, at which the path compression of the first fixpoint
-  left \<open>fpxs\<close> pointing (11.4): no final round.  \<open>bsel (cbs n)\<close> is read by the attempt, whose
-  comparison of permissions finds them equal.  In \<open>fkn x \<and> on_real wpickf\<close> the attempt has one
-  final round, which decides \<open>wpickf\<close> at \<open>?'k = nat\<close>.  The solver does not examine \<open>fkn\<close>, the
-  type of its argument being in a subtype constraint: its first final round decides \<open>fkn\<close> only,
-  its copy reading \<open>?'k\<close> as a parameter, so that the attempt's answer is not taken from the memo;
-  the second decides \<open>wpickf\<close>: three final rounds.\<close>
+  left \<open>fpxs\<close> pointing (11.4): no final round.  \<open>bsel (cbs n)\<close> is read by the attempt.  In
+  \<open>fkn x \<and> on_real wpickf\<close> the attempt has one final round, which decides \<open>wpickf\<close> at \<open>?'k = nat\<close>.
+  The solver does not examine \<open>fkn\<close>, the type of its argument being in a subtype constraint: its
+  first final round decides \<open>fkn\<close> only, its copy reading \<open>?'k\<close> as a parameter, so that the attempt's
+  answer is not taken from the memo; the second decides \<open>wpickf\<close>: three final rounds.\<close>
 
 ML_val \<open>
 T11_Setup.counts \<^context> "readings_t11_counts.txt"
@@ -793,7 +976,9 @@ T11_Setup.counts \<^context> "readings_t11_counts.txt"
   \<open>fts4 (fid (fpxs q)) r = r \<and> sqrt k0 = 0\<close>,
   \<open>cwa k0 \<and> cwn (THE z. on_real z)\<close>,
   \<open>bsel (cbs n)\<close>,
-  \<open>fkn x \<and> on_real wpickf\<close>]
+  \<open>fkn x \<and> on_real wpickf\<close>,
+  \<open>ftt (dot_px pz) \<and> pz = p\<close>,
+  \<open>ftt (dot_px pz) \<and> pz = p \<and> sqrt k0 = 0\<close>]
 \<close>
 
 text \<open>A \<open>Refine\<close> that the type of the node already satisfies leaves the type as it is
@@ -832,16 +1017,18 @@ T11_Setup.learning \<^context> "readings_t11_learning.txt"
   \<open>(\<lambda>t. ldot_xpos t) (mk k) = i\<close>]
 \<close>
 
-text \<open>The last check (11.6) asks each kind about its decided nodes, and in its \<open>batch ()\<close> they
-  stay nodes (11.2), so that a kind that makes its learning run there too finds its heads.  Here
-  the learn kind makes its learning run on all its nodes before it decides, as the
-  \<open>examine_final\<close> of dot_syntax (11.8); the last check's run is the second.\<close>
+text \<open>The last check (11.6) asks each kind about its nodes decided in final rounds, and in its
+  \<open>batch ()\<close> they stay nodes (11.2), so that a kind that makes its learning run there too finds
+  its heads.  Here the learn kind makes its learning run on all its nodes before it decides, as
+  the \<open>examine_final\<close> of dot_syntax (11.8); the last check's run is the second.  A node decided
+  by its type at a fixpoint is not asked (\<open>ldot_xpos (mkP i) + r\<close>: no learning run).\<close>
 
 ML_val \<open>
 T11_Setup.learning (Config.put T11_Kinds.learn_always true \<^context>)
   "readings_t11_last_check.txt"
  [\<open>(\<lambda>t. ldot_xpos t) (mk k) + r\<close>,
-  \<open>on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot_xpos t) (mk j) + r2)\<close>]
+  \<open>on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot_xpos t) (mk j) + r2)\<close>,
+  \<open>ldot_xpos (mkP i) + r\<close>]
 \<close>
 
 text \<open>A kind that is not active looks at no head (11.2): every kind off, a text with the

@@ -596,7 +596,7 @@ family 8a a chain of depth N
   constraints and obligations touched by applying a log: 906 at N = 100, 9006 at N = 1000
   steps of sweeps of waiting parts: 1004 at N = 100, 10004 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 19625 at N = 100, 195125 at N = 1000
+  type nodes normalized: 19925 at N = 100, 198125 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 1 at N = 100, 1 at N = 1000
@@ -713,7 +713,7 @@ family 8d N field accesses whose object is in the part of their result
   constraints and obligations touched by applying a log: 2398 at N = 100, 23998 at N = 1000
   steps of sweeps of waiting parts: 2000 at N = 100, 20000 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 49976 at N = 100, 499976 at N = 1000
+  type nodes normalized: 50276 at N = 100, 502976 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 2 at N = 100, 2 at N = 1000
@@ -913,7 +913,7 @@ family 8j N D14 forms, each compared with an untyped variable
   constraints and obligations touched by applying a log: 2798 at N = 100, 27998 at N = 1000
   steps of sweeps of waiting parts: 2500 at N = 100, 25000 at N = 1000
   obligation steps: 0 at N = 100, 0 at N = 1000
-  type nodes normalized: 40874 at N = 100, 408974 at N = 1000
+  type nodes normalized: 41274 at N = 100, 412974 at N = 1000
   constraints and parameters read by a sweep of G: 0 at N = 100, 0 at N = 1000
   constraints read by passes of the forced steps: 0 at N = 100, 0 at N = 1000
   first-use passes: 3 at N = 100, 3 at N = 1000
@@ -923,7 +923,7 @@ family 8j N D14 forms, each compared with an untyped variable
   parameters created by first-use passes: 0 at N = 100, 0 at N = 1000
   points at which a first-use pass reached the limit on created parameters: 0 at N = 100, 0 at N = 1000
   applications entered or left by first-use passes: 1800 at N = 100, 18000 at N = 1000
-  table entries examined by first-use passes: 2500 at N = 100, 25000 at N = 1000
+  table entries examined by first-use passes: 2600 at N = 100, 26000 at N = 1000
   type nodes read by first-use passes: 2600 at N = 100, 26000 at N = 1000
   parameters marked as giving no type that have a head after a first-use pass: 0 at N = 100, 0 at N = 1000
   parameters visited for C0's tests: 600 at N = 100, 6000 at N = 1000

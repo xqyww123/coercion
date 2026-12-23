@@ -9,10 +9,6 @@ tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0
   Type unification failed: The meaning of "tsel (str2 (?vmul a1 b1)) a1" is not clear
   It was read as "sop_d (str2 (?vmul a1 b1)) a1", but with the types inferred for the whole text it would be read differently.
   Writing types in it may resolve this error.
-cbs n
-  Type unification failed: "cbs n" cannot be read as "bsel n": only one of them allows coercions on "n"
-cbs n \<and> sqrt k0 = 0
-  Type unification failed: "cbs n" cannot be read as "bsel n": only one of them allows coercions on "n"
 bsel (dot_mem xs r)
   Type unification failed: Clash of types "real" and "nat"
   
@@ -30,3 +26,5 @@ on_real (pdot (sqrt z) p) \<and> on_big z
   Type unification failed: No common subtype of "real" and "big"
 fid (tsel0 s r) = r \<and> ?vone = Gn \<and> ?vone = (Gi :: int grp) \<and> sqrt k0 = 0
   Type unification failed: No types fit all of these applications
+\<forall>u. fhn u \<and> u = b
+  Type unification failed: No coercion from "bool" to "nat"

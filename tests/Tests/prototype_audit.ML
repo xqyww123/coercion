@@ -5,11 +5,12 @@ nodes is read with both solvers and in both orders of its conjuncts (P4's mirror
 are checked:
 1. a text that the solver reads is read as E(C) relative to the choices made before the
    decisions, solved from scratch by the reference solver (aconv);
-2. plain E(C), read by the engine, has the outcome recorded for the text; where it differs from
-   the reading, the case of the draft's 6.4 or 6.5 is named;
+2. plain E(C), read by the engine where the solver ran (it read the text or ended in its error),
+   has the outcome recorded for the text; where it differs from the reading, the case of the
+   draft's 6.4 or 6.5 is named (a text that the attempt of 7.1 reads is covered by (X1));
 3. (X1) at stage 0 and in the attempt of 7.1, and (X2) at -100, against ordinary type inference
-   (Type_Infer_Context.infer_types) of E(C) written as a term; the comparison of permissions at
-   -100 is recorded;
+   (Type_Infer_Context.infer_types) of E(C) written as a term (Deferred_Node.explicit), its
+   redexes contracted;
 4. a text with a reading written by hand reads so.
 Failures of 1 and 3 fail the test; the outcomes of 2 and 4 are recorded.  For the negative
 controls (kinds that break a guarantee) the failures of 3 are recorded instead.
@@ -42,8 +43,9 @@ type setup =
 val solvers = ["reference", "fast"];
 
 type audit_reading =
- {reading: term list Exn.result, inference: string, decisions: (int list * term) list,
-  failed: int list list, relative: (unit -> term list) option};
+ {reading: term list Exn.result, inference: string,
+  decisions: (int list * term) list, failed: int list list, refined: (int list * typ) list,
+  relative: (unit -> term list) option, plain: (unit -> term list option) option};
 
 fun result_string ctxt (Exn.Res ts) = Prototype_Readings.show ctxt (hd ts)
   | result_string _ (Exn.Exn (ERROR msg)) = "ERROR " ^ hd (split_lines msg)
@@ -54,14 +56,14 @@ fun same ctxt (r, r') = Prototype_Readings.same_result ctxt (Exn.map_res hd r, E
 fun same_terms (Exn.Res ts, Exn.Res us) = eq_list (op aconv) (ts, us)
   | same_terms _ = false;
 
-fun permission_error (Exn.Exn (ERROR msg)) =
-      String.isSubstring "only one of them allows coercions on" msg
-  | permission_error _ = false;
-
 (*stage 0: the standard check with the coercions off (11.3)*)
 val stage0 = Deferred_Node.infer_types;
 
 fun ordinary ctxt ts = Exn.result (Type_Infer_Context.infer_types ctxt) ts;
+
+(*E(C) written as a term read by ordinary type inference, its redexes contracted afterwards*)
+fun ordinary_explicit ctxt ec =
+  Exn.map_res (map Deferred_Node.contract_explicit) (ordinary ctxt ec);
 
 (*the lines recorded for a text in one order, and the failures*)
 fun audit_order ctxt ({batch, hand, cases, expected}: setup) controls (label, t) =
@@ -74,12 +76,12 @@ fun audit_order ctxt ({batch, hand, cases, expected}: setup) controls (label, t)
     fun failure check msg = label ^ ": " ^ check ^ ": " ^ msg;
     (*check 3, (X1): a reading of the inference that handles nodes is ordinary type inference's
       reading of E(C)*)
-    fun x1 name ({reading, decisions, ...}: audit_reading) =
+    fun x1 name ({reading, decisions, refined, ...}: audit_reading) =
       (case reading of
         Exn.Res _ =>
-          (case Deferred_Node.explicit on decisions b of
+          (case Deferred_Node.explicit on decisions refined b of
             SOME ec =>
-              let val r = ordinary on ec in
+              let val r = ordinary_explicit on ec in
                 if same on (reading, r) then []
                 else
                   [failure "(X1)" (name ^ " reads " ^ result_string on reading ^
@@ -93,7 +95,7 @@ fun audit_order ctxt ({batch, hand, cases, expected}: setup) controls (label, t)
     fun by_solver solver =
       let
         val ctxt' = Config.put Coercion_Inference.solver solver on;
-        val r as {reading, inference, decisions, relative, ...} =
+        val r as {reading, inference, decisions, refined, relative, plain = plain_reading, ...} =
           Coercion_Inference.audit_reading Coercion_Inference.infer ctxt' b;
         val name = solver ^ " solver";
         (*check 1*)
@@ -107,41 +109,49 @@ fun audit_order ctxt ({batch, hand, cases, expected}: setup) controls (label, t)
                     ", E(C) relative to the choices reads " ^ result_string on rel)]
               end
           | NONE => []);
-        (*check 3: (X1) in the attempt; (X2), the permission error recorded*)
+        (*check 3: (X1) in the attempt; (X2)*)
         val x1_attempt = if inference = "attempt" then x1 "the attempt" r else [];
-        val written = Deferred_Node.explicit on decisions b;
+        val written = Deferred_Node.explicit on decisions refined b;
         val hand_unneeded =
           if is_some hand_batch andalso is_some written then
             [failure "check 2" "E(C) is written by hand, but every node has a decision"]
           else [];
-        val ec = (case hand_batch of SOME hb => SOME hb | NONE => written);
-        val (x2_line, x2) =
-          (case Option.map (ordinary on) ec of
+        val x2 =
+          (case
+            (case hand_batch of
+              SOME hb => SOME (ordinary on hb)
+            | NONE => Option.map (ordinary_explicit on) written)
+           of
             SOME (r' as Exn.Res _) =>
-              if same on (reading, r') then ([], [])
-              else if permission_error reading then
-                (["  (X2): the comparison of permissions fails where ordinary type inference " ^
-                  "reads E(C) " ^ result_string on r'], [])
+              if same on (reading, r') then []
               else
-                ([], [failure "(X2)" (name ^ " reads " ^ result_string on reading ^
-                  ", ordinary type inference reads E(C) " ^ result_string on r')])
-          | _ => ([], []));
-        (*check 2*)
+                [failure "(X2)" (name ^ " reads " ^ result_string on reading ^
+                  ", ordinary type inference reads E(C) " ^ result_string on r')]
+          | _ => []);
+        (*check 2, where the solver ran: NONE where it did not ((X1) covers the attempt's
+          readings); SOME NONE where a node has no decision*)
         val plain =
-          (case hand_batch of
-            SOME hb => SOME (Exn.result (Coercion_Inference.infer ctxt') hb)
-          | NONE =>
-              (case Exn.result (Coercion_Inference.plain_reading ctxt' decisions) b of
-                Exn.Res NONE => NONE
-              | Exn.Res (SOME ts) => SOME (Exn.Res ts)
-              | Exn.Exn exn => SOME (Exn.Exn exn)));
+          (case (hand_batch, plain_reading) of
+            (SOME hb, _) => SOME (SOME (Exn.result (Coercion_Inference.infer ctxt') hb))
+          | (NONE, SOME f) =>
+              SOME
+                (case Exn.result f () of
+                  Exn.Res NONE => NONE
+                | Exn.Res (SOME ts) => SOME (Exn.Res ts)
+                | Exn.Exn exn => SOME (Exn.Exn exn))
+          | (NONE, NONE) => NONE);
         val plain_line =
           (case plain of
-            NONE => "none: a node is undecided"
-          | SOME p =>
+            NONE =>
+              if inference = "attempt" andalso Exn.is_res reading
+              then "not read: the attempt reads the text (X1)"
+              else "not read: the error comes before the solver's node table"
+          | SOME NONE => "none: a node is undecided"
+          | SOME (SOME p) =>
               if same on (reading, p) then "same"
               else (case p of Exn.Res _ => "reads " | _ => "") ^ result_string on p);
-        val differs = (case plain of SOME p => not (same on (reading, p)) | NONE => false);
+        val differs =
+          (case plain of SOME (SOME p) => not (same on (reading, p)) | _ => false);
         (*check 4: the text's reading against the one written by hand, read with the coercions
           off, both after every check*)
         val check4 =
@@ -162,7 +172,7 @@ fun audit_order ctxt ({batch, hand, cases, expected}: setup) controls (label, t)
           ["  reading: " ^ result_string on reading, "  plain E(C): " ^ plain_line] @
           (if differs then
             ["  case: " ^ the_default "(none named)" (AList.lookup (op =) cases label)]
-           else []) @ x2_line @ check4,
+           else []) @ check4,
         failures =
           check1 @ x1_attempt @ hand_unneeded @
           (if controls then [] else x2) @

@@ -1,0 +1,93 @@
+pn (pick2 n (x::int)) = n \<and> prd x
+  off: pn n = n \<and> prd x   [n :: nat, x :: int]
+  on:  pn n = n \<and> prd x   [n :: nat, x :: int]
+pn (pick2 n ((\<lambda>t. ldot_xpos t) (mk k))) = n
+  off: ERROR T11 kind learn: not decided: ldot_xpos
+  on:  pn n = n   [n :: nat]
+pn (pick2 n ((\<lambda>t. ldot_xpos t) (mk k))) = n \<and> sqrt k0 = 0
+  off: ERROR Type unification failed: Clash of types "nat" and "real"
+  on:  pn n = n \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat]
+fdup []
+  off: okp [] \<and> okp []   []
+  on:  okp [] \<and> okp []   []
+fdup2 n \<and> sqrt k0 = 0
+  off: ERROR Type unification failed: Clash of types "nat" and "real"
+  on:  (on_real (real n) \<and> okp n) \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat]
+fdup2 ((\<lambda>t. ldot_xpos t) (mk k))
+  off: ERROR Type unification failed: Clash of types "int" and "real"
+  on:  on_real (real_of_int (xpos (mk k))) \<and> okp (xpos (mk k))   [k :: int]
+\<forall>y::nat. fall (fid y)
+  off: \<forall>y z. okp (ladd z y)   [y :: nat, z :: nat]
+  on:  \<forall>y z. okp (ladd z y)   [y :: nat, z :: nat]
+\<forall>w::pt. fall (dot_px w)
+  off: \<forall>w z. okp (ladd z (px w))   [w :: pt, z :: nat]
+  on:  \<forall>w z. okp (ladd z (px w))   [w :: pt, z :: nat]
+hnum x \<and> okp x
+  off: True \<and> okp x   [x :: 'b]
+  on:  True \<and> okp x   [x :: 'b]
+hnum x \<and> x = b
+  off: ERROR Type unification failed: No type arity bool :: numeral
+  on:  ERROR Type unification failed: No type arity bool :: numeral
+ftt (dot_px pz) \<and> pz = p
+  off: sop (str2 (px pz)) 0 = sop (str2 (px pz)) 1 \<and> pz = p   [pz :: pt, p :: pt]
+  on:  sop (str2 (px pz)) 0 = sop (str2 (px pz)) 1 \<and> pz = p   [pz :: pt, p :: pt]
+ftt (dot_px pz) \<and> pz = p \<and> sqrt k0 = 0
+  off: ERROR Type unification failed: Clash of types "nat" and "real"
+  on:  sop (str2 (px pz)) 0 = sop (str2 (px pz)) 1 \<and> pz = p \<and> sqrt (real k0) = 0   [pz :: pt, p :: pt, k0 :: nat]
+cbs (on_real n)
+  off: ERROR Type unification failed: Clash of types "nat" and "real"
+  on:  bsel (on_real (real n))   [n :: nat]
+egs Kx = {n} \<and> prd Kx
+  off: {} = {n} \<and> prd Kx   [n :: nat, Kx :: nat grp]
+  on:  {} = {n} \<and> prd Kx   [n :: nat, Kx :: nat grp]
+?vep Kx = {n} \<and> prd Kx
+  off: {} = {n} \<and> prd Kx   [n :: nat, Kx :: nat grp]
+  on:  {} = {n} \<and> prd Kx   [n :: nat, Kx :: nat grp]
+G2 = pickr Kf \<and> ggrp G2
+  off: G2 = gpk \<and> ggrp G2   [G2 :: 'a grp]
+  on:  G2 = gpk \<and> ggrp G2   [G2 :: 'a grp]
+fwf n
+  off: ERROR Type unification failed: Clash of types "real" and "nat"
+  on:  okp (ladd (real n) rw)   [n :: nat, rw :: real]
+fwc n
+  off: ERROR Type unification failed: Clash of types "nat" and "real"
+  on:  okp (real n)   [n :: nat]
+fws n
+  off: ERROR Type unification failed: Clash of types "real" and "nat"
+  on:  aps n (\<lambda>w. on_real (real w))   [n :: nat, w :: nat]
+fwf r
+  off: okp (ladd r rw)   [r :: real, rw :: real]
+  on:  okp (ladd r rw)   [r :: real, rw :: real]
+fwc r
+  off: okp r   [r :: real]
+  on:  okp r   [r :: real]
+fws r
+  off: aps r on_real   [r :: real, w :: real]
+  on:  aps r on_real   [r :: real, w :: real]
+fwd r
+  off: ERROR Type unification failed: Clash of types "nat" and "real"
+  on:  okp (ladd r (real n))   [r :: real, n :: nat]
+fwd r \<and> n = k0
+  off: ERROR Type unification failed: Clash of types "nat" and "real"
+  on:  okp (ladd r (real n)) \<and> n = k0   [r :: real, n :: nat, k0 :: nat]
+pn (pick2c n (x::int)) = n \<and> prd x
+  off: pn n = n \<and> prd x   [n :: nat, x :: int]
+  on:  pn n = n \<and> prd x   [n :: nat, x :: int]
+fdupc []
+  off: okp [] \<and> okp []   []
+  on:  okp [] \<and> okp []   []
+fdup2c n \<and> sqrt k0 = 0
+  off: ERROR Type unification failed: Clash of types "nat" and "real"
+  on:  (on_real (real n) \<and> okp (real n)) \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat]
+fgx n
+  off: ERROR Type unification failed: Clash of types "nat" and "real"
+  on:  on_real (real (id n))   [n :: nat]
+gxc n
+  off: ERROR Type unification failed: Clash of types "nat" and "real"
+  on:  on_real (id (real n))   [n :: nat]
+cbsc (on_real n)
+  off: ERROR Type unification failed: Clash of types "nat" and "real"
+  on:  bsel (on_real (real n))   [n :: nat]
+G2 = pickr Kf \<and> ggrp G2
+  off, Refine first: G2 = gpk \<and> ggrp G2   [G2 :: 'a grp]
+  on, Refine first:  G2 = gpk \<and> ggrp G2   [G2 :: 'a grp]

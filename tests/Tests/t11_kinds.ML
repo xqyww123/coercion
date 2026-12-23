@@ -12,7 +12,10 @@ Coercion_Prototype_T11.thy after its constants:
   - "fixed": each head always decided to one term;
   - "tagged": decided by the type that a check before the engine wrote on the tagged terms as a
     written parameter, which it reads with inst; "tagged_final" the same, only in final rounds;
-  - "refine_then": a negative control of the audit of R1 that breaks a guarantee of 11.2.
+  - "refine_then": a negative control of the audit of R1 that breaks a guarantee of 11.2;
+  - "result" (active under t11_result): decided by the head of its result type to a term that
+    drops its operand and writes the operand's type on its abstraction; under t11_result_refine it
+    first answers Refine with that term's type, as concept does.
 The test theory says which stand-in is which text.
 *)
 
@@ -44,6 +47,7 @@ val var_active = Attrib.setup_config_bool \<^binding>\<open>t11_var\<close> (K t
 val term_active = Attrib.setup_config_bool \<^binding>\<open>t11_term\<close> (K true);
 val fixed_active = Attrib.setup_config_bool \<^binding>\<open>t11_fixed\<close> (K true);
 val tagged_active = Attrib.setup_config_bool \<^binding>\<open>t11_tagged\<close> (K true);
+val result_active = Attrib.setup_config_bool \<^binding>\<open>t11_result\<close> (K false);
 
 (*the negative controls of the audit of R1*)
 val controls_active = Attrib.setup_config_bool \<^binding>\<open>t11_controls\<close> (K false);
@@ -391,6 +395,35 @@ fun refine_then_kind head refined decided : Deferred_Node.node_kind =
     examine = fn ctxt => fn _ => answer ctxt,
     examine_final = fn ctxt => fn _ => map (answer ctxt),
     report = report_by "refine_then",
+    decided = K (K [])}
+  end;
+
+
+(* the result kind *)
+
+val result_refine = Attrib.setup_config_bool \<^binding>\<open>t11_result_refine\<close> (K false);
+
+(*table: a type constructor, the term decided where the node's result has it as its head*)
+fun result_kind head (table: (string * term) list) : Deferred_Node.node_kind =
+  let
+    fun decide ctxt T =
+      (case T of
+        Type ("fun", [_, Type (a, _)]) =>
+          (case AList.lookup (op =) table a of
+            SOME t =>
+              if Config.get ctxt result_refine andalso
+                not (Sign.typ_instance (Proof_Context.theory_of ctxt) (T, fastype_of t))
+              then Deferred_Node.Refine (fastype_of t)
+              else Deferred_Node.Decide t
+          | NONE => Deferred_Node.Wait)
+      | _ => Deferred_Node.Wait);
+  in
+   {active = fn ctxt => Config.get ctxt result_active,
+    recognize = fn ctxt => fn t =>
+      (count #recognized ctxt; (case t of Const (c, _) => c = head | _ => false)),
+    examine = fn ctxt => fn _ => fn {typ, ...} => decide ctxt typ,
+    examine_final = fn ctxt => fn _ => map (fn {typ, ...} => decide ctxt typ),
+    report = report_by "result",
     decided = K (K [])}
   end;
 

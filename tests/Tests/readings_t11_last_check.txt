@@ -4,3 +4,6 @@
 on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot_xpos t) (mk j) + r2)
   on_real (real_of_int (xpos (mk k)) + r) \<and> on_real (real_of_int (xpos (mk j)) + r2)   [k :: int, r :: real, j :: int, r2 :: real]
   2 learning runs, 0 calls of the var kind in learning runs
+ldot_xpos (mkP i) + r
+  real_of_int (xpos (mk i)) + r   [i :: int, r :: real]
+  0 learning runs, 0 calls of the var kind in learning runs

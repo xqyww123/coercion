@@ -60,7 +60,7 @@ filter (\<lambda>H. K \<in> dot_subs H \<and> K = G) Hg (mirrored)
   plain E(C): same
 vmul ((\<lambda>t. ldot_val t) (mk k)) y1
   reading: pval (mk k) * y1   [k :: ??'a, y1 :: real, t :: point]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 vmul ((\<lambda>t. ldot_val t) (mk k)) y1 = r \<and> sqrt n = 0
   reading: pval (mk k) * y1 = r \<and> sqrt (real n) = 0   [k :: ??'a, y1 :: real, r :: real, n :: nat, t :: point]
   plain E(C): same
@@ -113,22 +113,22 @@ tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0 (mirrored)
   plain E(C): same
 dot_px p = n
   reading: px p = n   [p :: pt, n :: nat]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 dot_px p = n (mirrored)
   reading: n = px p   [n :: nat, p :: pt]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 (\<lambda>t. ldot_xpos t) (mk k) = i
   reading: xpos (mk k) = i   [k :: ??'a, i :: int, t :: point]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 (\<lambda>t. ldot_xpos t) (mk k) = i (mirrored)
   reading: i = xpos (mk k)   [i :: int, k :: ??'a, t :: point]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 vmul G K = G
   reading: gmul G K = G   [G :: 'a grp, K :: 'a grp]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 vmul G K = G (mirrored)
   reading: G = gmul G K   [G :: 'a grp, K :: 'a grp]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0
   reading: at_mon H w \<and> prd (gf H) \<and> sqrt (real k0) = 0   [H :: ??'a grp, w :: ??'a mon, k0 :: nat]
   plain E(C): same
@@ -158,10 +158,10 @@ on_real (pdot pl p)
   plain E(C): same
 \<forall>z::nat. pn (lvl k0) = z
   reading: \<forall>z. pn (ladd k0 z) = z   [k0 :: nat, z :: nat]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 \<forall>z::nat. pn (lvl k0) = z (mirrored)
   reading: \<forall>z. z = pn (ladd k0 z)   [k0 :: nat, z :: nat]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 \<forall>z::real. on_real (lvl n)
   reading: \<forall>z. on_real (ladd (real n) z)   [n :: nat, z :: real]
   plain E(C): same
@@ -172,10 +172,10 @@ on_real (pdot pl p)
   by hand: \<forall>(z::real) (w::nat). on_real (ladd (real w) z)
 \<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = r
   reading: \<forall>p m. sop1 (str3 (px p)) {m} = r   [r :: real, p :: pt, m :: nat]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 \<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = r (mirrored)
   reading: \<forall>p m. r = sop1 (str3 (px p)) {m}   [r :: real, p :: pt, m :: nat]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 \<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = n
   reading: \<forall>p m. sop1 (str3 (px p)) {m} = real n   [n :: nat, p :: pt, m :: nat]
   plain E(C): same
@@ -186,16 +186,16 @@ on_real (pdot pl p)
   by hand: \<forall>p (m::nat). real n = sop1 (str3 (px p)) {m}
 wtag s = n \<and> wpick = x
   reading: s = n \<and> pkn = x   [s :: nat, n :: nat, x :: nat]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 wtag s = n \<and> wpick = x (mirrored)
   reading: x = pkn \<and> n = s   [x :: nat, n :: nat, s :: nat]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 wpick = x \<and> wtag s = n
   reading: pkn = x \<and> s = n   [x :: nat, s :: nat, n :: nat]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 wpick = x \<and> wtag s = n (mirrored)
   reading: n = s \<and> x = pkn   [n :: nat, s :: nat, x :: nat]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 on_real wpick \<and> wtag s = n
   reading: on_real (real pkn) \<and> s = n   [s :: nat, n :: nat]
   plain E(C): same
@@ -234,22 +234,22 @@ fzero = y2 \<and> on_big y2 (mirrored)
   plain E(C): same
 fpx p = n
   reading: px p = n   [p :: pt, n :: nat]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 fpx p = n (mirrored)
   reading: n = px p   [n :: nat, p :: pt]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 on_real (fpx p)
   reading: on_real (real (px p))   [p :: pt]
   plain E(C): same
 on_real (fts p A)
   reading: on_real (sop1 (str3 (px p)) A)   [p :: pt, A :: nat set]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 fts p A = r
   reading: sop1 (str3 (px p)) A = r   [p :: pt, A :: nat set, r :: real]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 fts p A = r (mirrored)
   reading: r = sop1 (str3 (px p)) A   [r :: real, p :: pt, A :: nat set]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 tsel0 (str2 (fpx p)) r = r \<and> sqrt k0 = 0
   reading: sop (str2 (px p)) r = r \<and> sqrt (real k0) = 0   [p :: pt, r :: real, k0 :: nat]
   plain E(C): same
@@ -270,10 +270,10 @@ fts4 (fid (fpxs q)) r = r \<and> sqrt k0 = 0 (mirrored)
   plain E(C): same
 ?vsq n = k0 \<and> pn (?vsq n) = k0
   reading: pn n = k0 \<and> pn (pn n) = k0   [n :: nat, k0 :: nat]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 ?vsq n = k0 \<and> pn (?vsq n) = k0 (mirrored)
   reading: k0 = pn (pn n) \<and> k0 = pn n   [k0 :: nat, n :: nat]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 ?vsq n = k0 \<and> sqrt (?vsq n) = r
   reading: pn n = k0 \<and> sqrt (real (pn n)) = r   [n :: nat, k0 :: nat, r :: real]
   plain E(C): same
@@ -282,10 +282,10 @@ fts4 (fid (fpxs q)) r = r \<and> sqrt k0 = 0 (mirrored)
   plain E(C): same
 ?vsq n = k0 \<and> fsq n = k0
   reading: pn n = k0 \<and> pn n = k0   [n :: nat, k0 :: nat]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 ?vsq n = k0 \<and> fsq n = k0 (mirrored)
   reading: k0 = pn n \<and> k0 = pn n   [k0 :: nat, n :: nat]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 on_real (fsq n) \<and> ?vsq n = k0
   reading: on_real (real (pn n)) \<and> pn n = k0   [n :: nat, k0 :: nat]
   plain E(C): same
@@ -305,21 +305,17 @@ on_real (fsq n) \<and> ?vsq n = k0 (mirrored)
   reading: (0 = sqrt (real k0) \<and> w2 = ladd x2 y2) \<and> z2 = ladd x2 y2   [k0 :: nat, w2 :: ??'a, x2 :: ??'a, y2 :: ??'a, z2 :: ??'a]
   plain E(C): same
 cbs n
-  reading: ERROR Type unification failed: "cbs n" cannot be read as "bsel n": only one of them allows coercions on "n"
-  plain E(C): reads bsel n   [n :: nat]
-  case: 6.5: the comparison of permissions (4.2 rule 5) fails
-  (X2): the comparison of permissions fails where ordinary type inference reads E(C) bsel n   [n :: nat]
+  reading: bsel n   [n :: nat]
+  plain E(C): not read: the attempt reads the text (X1)
 cbs n \<and> sqrt k0 = 0
-  reading: ERROR Type unification failed: "cbs n" cannot be read as "bsel n": only one of them allows coercions on "n"
-  plain E(C): reads bsel n \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat]
-  case: 6.5: the comparison of permissions (4.2 rule 5) fails
+  reading: bsel n \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat]
+  plain E(C): same
 cbs n \<and> sqrt k0 = 0 (mirrored)
-  reading: ERROR Type unification failed: "cbs n" cannot be read as "bsel n": only one of them allows coercions on "n"
-  plain E(C): reads 0 = sqrt (real k0) \<and> bsel n   [k0 :: nat, n :: nat]
-  case: 6.5: the comparison of permissions (4.2 rule 5) fails
+  reading: 0 = sqrt (real k0) \<and> bsel n   [k0 :: nat, n :: nat]
+  plain E(C): same
 bsel (cbs n)
   reading: bsel (bsel n)   [n :: nat]
-  plain E(C): same
+  plain E(C): not read: the attempt reads the text (X1)
 bsel (cbs n) \<and> sqrt k0 = 0
   reading: bsel (bsel n) \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat]
   plain E(C): same
@@ -403,3 +399,114 @@ fmem xs2 \<and> (\<lambda>t. dot_ih t) ns (mirrored)
 (\<lambda>t. dot_ih t) ns \<and> fmem xs2 (mirrored)
   reading: ERROR T11 kind field: not decided: dot_mem, dot_ih
   plain E(C): none: a node is undecided
+pn (pick2 n (x::int)) = n \<and> prd x
+  reading: pn n = n \<and> prd x   [n :: nat, x :: int]
+  plain E(C): not read: the attempt reads the text (X1)
+pn (pick2 n (x::int)) = n \<and> prd x (mirrored)
+  reading: prd x \<and> n = pn n   [x :: int, n :: nat]
+  plain E(C): not read: the attempt reads the text (X1)
+pn (pick2 n ((\<lambda>t. ldot_xpos t) (mk k))) = n
+  reading: pn n = n   [n :: nat]
+  plain E(C): same
+pn (pick2 n ((\<lambda>t. ldot_xpos t) (mk k))) = n (mirrored)
+  reading: n = pn n   [n :: nat]
+  plain E(C): same
+pn (pick2 n ((\<lambda>t. ldot_xpos t) (mk k))) = n \<and> sqrt k0 = 0
+  reading: pn n = n \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat]
+  plain E(C): same
+pn (pick2 n ((\<lambda>t. ldot_xpos t) (mk k))) = n \<and> sqrt k0 = 0 (mirrored)
+  reading: 0 = sqrt (real k0) \<and> n = pn n   [k0 :: nat, n :: nat]
+  plain E(C): same
+fdup []
+  reading: okp [] \<and> okp []   []
+  plain E(C): not read: the attempt reads the text (X1)
+fdup2 n \<and> sqrt k0 = 0
+  reading: (on_real (real n) \<and> okp n) \<and> sqrt (real k0) = 0   [n :: nat, k0 :: nat]
+  plain E(C): same
+fdup2 n \<and> sqrt k0 = 0 (mirrored)
+  reading: 0 = sqrt (real k0) \<and> on_real (real n) \<and> okp n   [k0 :: nat, n :: nat]
+  plain E(C): same
+fdup2 ((\<lambda>t. ldot_xpos t) (mk k))
+  reading: on_real (real_of_int (xpos (mk k))) \<and> okp (xpos (mk k))   [k :: ??'a, t :: point, t :: point]
+  plain E(C): same
+\<forall>y::nat. fall (fid y)
+  reading: \<forall>y z. okp (ladd z y)   [y :: nat, z :: nat]
+  plain E(C): not read: the attempt reads the text (X1)
+\<forall>w::pt. fall (dot_px w)
+  reading: \<forall>w z. okp (ladd z (px w))   [w :: pt, z :: nat]
+  plain E(C): not read: the attempt reads the text (X1)
+hnum x \<and> okp x
+  reading: True \<and> okp x   [x :: ??'a]
+  plain E(C): not read: the attempt reads the text (X1)
+hnum x \<and> okp x (mirrored)
+  reading: okp x \<and> True   [x :: ??'a]
+  plain E(C): not read: the attempt reads the text (X1)
+hnum x \<and> x = b
+  reading: ERROR Type unification failed: No type arity bool :: numeral
+  plain E(C): none: a node is undecided
+hnum x \<and> x = b (mirrored)
+  reading: ERROR Type unification failed: No type arity bool :: numeral
+  plain E(C): none: a node is undecided
+ftt (dot_px pz) \<and> pz = p
+  reading: sop (str2 (px pz)) 0 = sop (str2 (px pz)) 1 \<and> pz = p   [pz :: pt, p :: pt]
+  plain E(C): not read: the attempt reads the text (X1)
+ftt (dot_px pz) \<and> pz = p (mirrored)
+  reading: p = pz \<and> sop (str2 (px pz)) 0 = sop (str2 (px pz)) 1   [p :: pt, pz :: pt]
+  plain E(C): not read: the attempt reads the text (X1)
+ftt (dot_px pz) \<and> pz = p \<and> sqrt k0 = 0
+  reading: sop (str2 (px pz)) 0 = sop (str2 (px pz)) 1 \<and> pz = p \<and> sqrt (real k0) = 0   [pz :: pt, p :: pt, k0 :: nat]
+  plain E(C): same
+ftt (dot_px pz) \<and> pz = p \<and> sqrt k0 = 0 (mirrored)
+  reading: (0 = sqrt (real k0) \<and> p = pz) \<and> sop (str2 (px pz)) 0 = sop (str2 (px pz)) 1   [k0 :: nat, p :: pt, pz :: pt]
+  plain E(C): same
+cbs (on_real n)
+  reading: bsel (on_real (real n))   [n :: nat]
+  plain E(C): same
+egs Kx = {n} \<and> prd Kx
+  reading: {} = {n} \<and> prd Kx   [n :: nat, Kx :: nat grp]
+  plain E(C): not read: the attempt reads the text (X1)
+egs Kx = {n} \<and> prd Kx (mirrored)
+  reading: prd Kx \<and> {n} = {}   [Kx :: nat grp, n :: nat]
+  plain E(C): not read: the attempt reads the text (X1)
+?vep Kx = {n} \<and> prd Kx
+  reading: {} = {n} \<and> prd Kx   [n :: nat, Kx :: nat grp]
+  plain E(C): not read: the attempt reads the text (X1)
+?vep Kx = {n} \<and> prd Kx (mirrored)
+  reading: prd Kx \<and> {n} = {}   [Kx :: nat grp, n :: nat]
+  plain E(C): not read: the attempt reads the text (X1)
+fwf n
+  reading: okp (ladd (real n) rw)   [n :: nat, rw :: real]
+  plain E(C): same
+fwc n
+  reading: okp (real n)   [n :: nat]
+  plain E(C): same
+fws n
+  reading: aps n (\<lambda>w. on_real (real w))   [n :: nat, w :: nat]
+  plain E(C): same
+fwf r
+  reading: okp (ladd r rw)   [r :: real, rw :: real]
+  plain E(C): not read: the attempt reads the text (X1)
+fwc r
+  reading: okp r   [r :: real]
+  plain E(C): not read: the attempt reads the text (X1)
+fws r
+  reading: aps r on_real   [r :: real, w :: real]
+  plain E(C): not read: the attempt reads the text (X1)
+fwd r
+  reading: okp (ladd r (real n))   [r :: real, n :: nat]
+  plain E(C): same
+  by hand: okp (ladd r (real n))
+fwd r \<and> n = k0
+  reading: okp (ladd r (real n)) \<and> n = k0   [r :: real, n :: nat, k0 :: nat]
+  plain E(C): same
+  by hand: okp (ladd r (real n)) \<and> n = k0
+fwd r \<and> n = k0 (mirrored)
+  reading: k0 = n \<and> okp (ladd r (real n))   [k0 :: nat, n :: nat, r :: real]
+  plain E(C): same
+  by hand: k0 = n \<and> okp (ladd r (real n))
+G2 = pickr Kf \<and> ggrp G2
+  reading: G2 = gpk \<and> ggrp G2   [G2 :: 'a grp]
+  plain E(C): not read: the attempt reads the text (X1)
+G2 = pickr Kf \<and> ggrp G2 (mirrored)
+  reading: ggrp G2 \<and> gpk = G2   [G2 :: 'a grp]
+  plain E(C): not read: the attempt reads the text (X1)
