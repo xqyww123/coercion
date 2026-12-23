@@ -3,15 +3,15 @@
 状态（2026-12-20，发布暂缓之后）：
 - 改写和验证只做 Isabelle 系统库（第 1 节第 30、32 条）。AFP 与 benchmark 不在本次工作范围内，不作为验收或发布的前提。
   - 系统库的检查做完：全库构建通过，存进库的定理与原版一致。最后 13 处 `rename_abs`（5 个 `.thy`）经过代码评审，已提交：私有树 `9efc582`。
-- 发布（TR1）暂缓，最后统一发布（第 1 节第 33 条）。到时按次序先发布下面三层：`sledgehammer_fact_trigger`、`default_fact_qualifiers`、`global_form`；合进来的 431a44a 里这三层都有还没发布的提交（`global_form` 的最新发布 `global_form/2` 在它之前 9 个提交）。
-  - 2026-12-23：`global_form/3` 已发布（concept E 告知；带 `default_fact_qualifiers/2`、`sledgehammer_fact_trigger/4`、`try0_interrupt_fix/1`），还没合进私有树。
+- 发布（TR1）暂缓，最后统一发布（第 1 节第 33 条）。
+  - 2026-12-23：base 的三层已经发布：`global_form/3`（concept E 告知；带 `default_fact_qualifiers/2`、`sledgehammer_fact_trigger/4`、`try0_interrupt_fix/1`）。作者下令合并：私有树 `4567898` 合进 `global_form/3`，没有冲突；`tools/required_sessions.txt` 的 session 与两个测试 session 在 cslh19 上 build 通过，测试记录不变。stock 树随之移到 beb201d。
 - 还没有做的：阶段 3（13.3 第 3 条：报错、`coercion_trace`、`print_coercions`、手册、`NEWS`），不依赖发布。
   - 报错：文字作者已批准（第 1 节第 34 条，第 12 节）；引擎与测试已改，测试通过、计时（成功的路径没有可量出的开销）、两轮代码评审都做完（2026-12-22，cslh19；MLML `stage3/messages/`）。作者批准后已提交：私有树 `fc5b1a4`，本仓库随后一个提交（第 1 节第 34 条）。
 - 做完：去掉「恰好用一次」那一遍（2026-12-10 定下，一直没实现，2026-12-22 核对时发现）。
   - 内容：第 3 节第 26 条（`stage3/abbrev_review/DECISION.md`）；同一遍做第 27 条的 D4、D5、D6（`stage3/design_audit/DECISION.md` 第 3 节第 6 步）与最外层 abstraction 上的类型同 head 的 operand 类型 unify（`stage3/node_simplify/DECISION.md` 第 4 点）。
   - 2026-12-23：引擎与测试已改，测试通过（MLML `stage3/once/`）；代码评审、修改的复查、Fable 复查（abbrev 第 25 条与 D7 (a)，`stage3/once/fable_rereview/DECISION.md`）都做完，按裁定改完；族 8 重量过（13.4，`filter` 的超出作者接受）。作者批准（第 1 节第 35 条），修正 B 做完、测试通过之后提交：私有树 `b416f0e`，本仓库随后一个提交。
   - census 之后的两件（第 27 条 D7 (c)；node 简化决定第 6 点，外层的 bound 变量作 node 的参数）在这一遍之后。
-- 首次发布要的文件：`README.md` 与 `tools/required_sessions.txt` 已在 `afcdcb5`；`tools/patched_files.txt`、`tools/signature_additions.txt` 要等合进 global_form 的发布之后生成。
+- 首次发布要的文件：`README.md` 与 `tools/required_sessions.txt` 已在 `afcdcb5`；`tools/patched_files.txt`、`tools/signature_additions.txt` 在发布时生成（合进的 base 现在是 `global_form/3`，有 base tag）。
 - 第一次用到的设计改了（第 1 节第 29 条，第 3 节第 25 条）：规则在 MLML 的 `stage3/redesign/DECISION.md` 1.1，机制在 `stage3/redesign/DECISION_MECHANISM.md` 第 2 节。
   - 已提交（作者 2026-12-17 批准提交清单）：私有树 `1cde1e4`（引擎）与 `197b80f`（系统库的 55 个文件，第 1 节第 30 条）；feature 仓库里测试与本计划随后一个提交。
   - 已做：三轮代码评审与按裁定的修改；探针 467 条、换序文本 680 对、测试（录制关着对照）、变异检查（全部杀掉）、计时（13.4「改设计之后的计时」），都在 cslh19 上（`stage3/redesign/mechanism/IMPL_REPORT.md`）。
