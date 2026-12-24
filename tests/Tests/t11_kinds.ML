@@ -295,8 +295,9 @@ fun placeholders names ts ctxt =
 
 fun same_term (t, u) = Term.map_types (K dummyT) t aconv Term.map_types (K dummyT) u;
 
-(*keys: (term, decided term), a bound variable of the surrounding text written as its level;
-  default: decided when the first argument contains a schematic variable, in a final round*)
+(*keys: (term, decided term), a bound variable of the surrounding text written as its index at the
+  node's place; default: decided when the first argument contains a schematic variable, in a final
+  round*)
 fun term_kind heads keys default : Deferred_Node.node_kind =
   let
     fun by_term ({args, ...}: Deferred_Node.node) =

@@ -1,10 +1,10 @@
-\<forall>z::nat. pn (lvl k0) = z
+\<forall>z::nat. pn (lvl k0 z) = z
   stock: \<forall>z. pn (ladd k0 z) = z   [k0 :: nat, z :: nat]
   new:   \<forall>z. pn (ladd k0 z) = z   [k0 :: nat, z :: nat]
-\<forall>z::real. on_real (lvl n)
+\<forall>z::real. on_real (lvl n z)
   stock: \<forall>z. on_real (ladd (real n) z)   [n :: nat, z :: real]
   new:   \<forall>z. on_real (ladd (real n) z)   [n :: nat, z :: real]
-\<forall>z::real. \<forall>w::nat. on_real (lvl w)
+\<forall>z::real. \<forall>w::nat. on_real (lvl w z)
   stock: \<forall>z w. on_real (ladd (real w) z)   [z :: real, w :: nat]
   new:   \<forall>z w. on_real (ladd (real w) z)   [z :: real, w :: nat]
 \<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = r
@@ -13,6 +13,9 @@
 \<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = n
   stock: \<forall>p m. sop1 (str3 (px p)) {m} = real n   [n :: nat, p :: pt, m :: nat]
   new:   \<forall>p m. sop1 (str3 (px p)) {m} = real n   [n :: nat, p :: pt, m :: nat]
+\<forall>p. ftb p
+  stock: \<forall>p z. okp (sop1 (str3 (px p)) z)   [p :: pt, z :: nat set]
+  new:   \<forall>p z. okp (sop1 (str3 (px p)) z)   [p :: pt, z :: nat set]
 wtag s = n \<and> wpick = x
   stock: s = n \<and> pkn = x   [s :: nat, n :: nat, x :: nat]
   new:   s = n \<and> pkn = x   [s :: nat, n :: nat, x :: nat]

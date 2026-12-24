@@ -156,17 +156,17 @@ tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r \<and> at_mon H w \<and> sqrt
 on_real (pdot pl p)
   reading: on_real (real (px p))   [p :: pt]
   plain E(C): same
-\<forall>z::nat. pn (lvl k0) = z
+\<forall>z::nat. pn (lvl k0 z) = z
   reading: \<forall>z. pn (ladd k0 z) = z   [k0 :: nat, z :: nat]
   plain E(C): not read: the attempt reads the text (X1)
-\<forall>z::nat. pn (lvl k0) = z (mirrored)
+\<forall>z::nat. pn (lvl k0 z) = z (mirrored)
   reading: \<forall>z. z = pn (ladd k0 z)   [k0 :: nat, z :: nat]
   plain E(C): not read: the attempt reads the text (X1)
-\<forall>z::real. on_real (lvl n)
+\<forall>z::real. on_real (lvl n z)
   reading: \<forall>z. on_real (ladd (real n) z)   [n :: nat, z :: real]
   plain E(C): same
   by hand: \<forall>z::real. on_real (ladd (real n) z)
-\<forall>z::real. \<forall>w::nat. on_real (lvl w)
+\<forall>z::real. \<forall>w::nat. on_real (lvl w z)
   reading: \<forall>z w. on_real (ladd (real w) z)   [z :: real, w :: nat]
   plain E(C): same
   by hand: \<forall>(z::real) (w::nat). on_real (ladd (real w) z)
@@ -184,6 +184,9 @@ on_real (pdot pl p)
   reading: \<forall>p m. real n = sop1 (str3 (px p)) {m}   [n :: nat, p :: pt, m :: nat]
   plain E(C): same
   by hand: \<forall>p (m::nat). real n = sop1 (str3 (px p)) {m}
+\<forall>p. ftb p
+  reading: \<forall>p z. okp (sop1 (str3 (px p)) z)   [p :: pt, z :: nat set]
+  plain E(C): not read: the attempt reads the text (X1)
 wtag s = n \<and> wpick = x
   reading: s = n \<and> pkn = x   [s :: nat, n :: nat, x :: nat]
   plain E(C): not read: the attempt reads the text (X1)

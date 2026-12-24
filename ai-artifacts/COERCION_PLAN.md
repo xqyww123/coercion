@@ -13,7 +13,7 @@
   - 2026-12-23：引擎与测试已改，测试通过（MLML `stage3/once/`）；代码评审、修改的复查、Fable 复查（abbrev 第 25 条与 D7 (a)，`stage3/once/fable_rereview/DECISION.md`）都做完，按裁定改完；族 8 重量过（13.4，`filter` 的超出作者接受）。作者批准（第 1 节第 35 条），修正 B 做完、测试通过之后提交：私有树 `b416f0e`，本仓库随后一个提交。
   - census 之后的两件（第 27 条 D7 (c)；node 简化决定第 6 点，外层的 bound 变量作 node 的参数）在这一遍之后；细节已定（第 1 节第 38 条）。
 - 做完（2026-12-24）：报错说明的条件（第 1 节第 38 条）与 R1.7（第 3 节第 25 条）一起改了引擎；测试通过，代码评审通过；发行版的逐行探针与 census 改动前后两轮全部相同（按设计审计第 3 节第 7 步重跑 census，范围是 Isabelle 发行版；原版文本上的 census 与 12 月的 census A 只差一条报错的大小写；MLML `stage3/cycleA/`）。作者批准后已提交：私有树 `1ddb8bb`，本仓库随后一个提交。
-  - 接着做第 6 点（补丁已写好，MLML `stage3/point6/`），再做第 5 点。
+  - 第 6 点（外层 bound 变量作 node 的参数，去掉层号）：已实现，测试通过（记录里只有三段 `lvl` 文本改了写法，另加一段 `∀p. ftb p`），代码评审通过、按裁定改完（MLML `stage3/point6/`）；作者批准后已提交：私有树 `42289bb`，本仓库随后一个提交。之后做第 5 点。
 - 首次发布要的文件：`README.md` 与 `tools/required_sessions.txt` 已在 `afcdcb5`；`tools/patched_files.txt`、`tools/signature_additions.txt` 在发布时生成（合进的 base 现在是 `global_form/3`，有 base tag）。
 - 第一次用到的设计改了（第 1 节第 29 条，第 3 节第 25 条）：规则在 MLML 的 `stage3/redesign/DECISION.md` 1.1，机制在 `stage3/redesign/DECISION_MECHANISM.md` 第 2 节。
   - 已提交（作者 2026-12-17 批准提交清单）：私有树 `1cde1e4`（引擎）与 `197b80f`（系统库的 55 个文件，第 1 节第 30 条）；feature 仓库里测试与本计划随后一个提交。
@@ -1839,7 +1839,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 1. 求解器读的文本，读法与「相对于决定之前所做的选择的 E(C)」由参考版本从头解出的读法 `aconv`；
 2. 7.1 的尝试读不出的文本（求解器读出，或以它的报错告终）：直接读 E(C) 的结果（同一个读法、另一个读法、或报错及其类别）按文本记下，变了就失败。尝试读出的文本不读直接的 E(C)：那里没有 choice step，它的 E(C) 引擎也用普通类型推断读，由第 3 件的 (X1) 断言（第 1 节第 35 条）；
 3. (X1)（stage 0 与 7.1 的尝试）、(X2) 对着普通类型推断断言；违背 11.2 保证的 stand-in 作反面的对照；
-4. 需要 coercion、又用到 written parameter、作 node 参数的外层 bound 变量、写在常量上的类型、只由所选的 term 带进来的变量、已声明类型的变量外面的 constraint 的文本，读法手写。
+4. 需要 coercion、又用到 written parameter、node 参数里的外层 bound 变量、写在常量上的类型、只由所选的 term 带进来的变量、已声明类型的变量外面的 constraint 的文本，读法手写。
 - 引擎为此交出：读出这段文本、或以它的报错告终的那次推断的 node 表（含应用失败的决定）；每个 node 得到的 `Refine` 答案；求解器在每个决定时的状态；按记录取 parameter 的生成入口；从给定的 substitution 与约束出发的求解入口；两种写法的 E(C)。
 - 原型的审计（`prototype/prototype_audit.ML`，2026-12-06）照上面做，覆盖 T11 里每段带 node 的文本（74 段，两种次序共 125 种，两个求解器）：
   - 第 1 件：求解器读出的 158 次全部 `aconv`。第 3 件：(X1)、(X2) 全部成立。第 4 件：手写的 17 种全部一致。

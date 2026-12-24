@@ -17,7 +17,7 @@ text \<open>T11 of the plan (13.5): deferred nodes, with stand-in kinds (\<^file
   \<^item> \<open>pdot pl x\<close> is decided as \<open>dot_px x\<close> is; the decided term does not use its first argument
     \<open>pl\<close> (kind \<open>payload\<close>, as dot_syntax's carrier with its payload).
   \<^item> \<open>lvl\<close>, \<open>cbs\<close>, \<open>fpx\<close>, \<open>fts\<close>, \<open>fts3\<close>, \<open>fts4\<close>, \<open>fid\<close>, \<open>fpxs\<close>, \<open>fmem\<close>, \<open>fsq\<close>,
-    \<open>fzero\<close>, \<open>fall\<close>, \<open>fred\<close>, \<open>fsl\<close>, \<open>fkn\<close>, \<open>cwa\<close>, \<open>cwn\<close>, \<open>capp2\<close>, \<open>fvr\<close> are always
+    \<open>fzero\<close>, \<open>fall\<close>, \<open>fred\<close>, \<open>fsl\<close>, \<open>fkn\<close>, \<open>cwa\<close>, \<open>cwn\<close>, \<open>capp2\<close>, \<open>fvr\<close>, \<open>ftb\<close> are always
     decided to one term each (kind \<open>fixed\<close>, see \<open>fixed_table\<close> below).
   \<^item> \<open>wtag t\<close>: a check at stage -200 writes the written parameter \<open>?'k\<close> on \<open>t\<close>; \<open>wpick\<close> is
     decided by the type \<open>?'k\<close> reads as, which its kind reads with \<open>inst\<close> (kind \<open>tagged\<close>):
@@ -89,7 +89,7 @@ consts
   sop2 :: "sx \<Rightarrow> real \<Rightarrow> real"
   pdot :: "'n \<Rightarrow> 'a \<Rightarrow> 'b"
   ladd :: "'a \<Rightarrow> 'a \<Rightarrow> 'a"
-  lvl :: "'a \<Rightarrow> 'b"
+  lvl :: "'a \<Rightarrow> 'b \<Rightarrow> 'c"
   wtag :: "'a \<Rightarrow> 'a"
   wpick :: 'a
   pkn :: nat
@@ -112,6 +112,7 @@ consts
   fzero :: 'a
   fts3 :: "'a \<Rightarrow> 'b"
   fall :: "'a \<Rightarrow> bool"
+  ftb :: "'a \<Rightarrow> bool"
   fid :: "'a \<Rightarrow> 'b"
   fpxs :: "'a \<Rightarrow> sx"
   fts4 :: "'a \<Rightarrow> 'b \<Rightarrow> 'c"
@@ -258,7 +259,7 @@ val term_keys =
       (const \<^const_name>\<open>sop1\<close> $ (const \<^const_name>\<open>str3\<close> $ (const \<^const_name>\<open>px\<close> $ free "p")) $
         (const \<^const_name>\<open>gf\<close> $ free "H")),
       const \<^const_name>\<open>sop2\<close>),
-    (const \<^const_name>\<open>str3\<close> $ (const \<^const_name>\<open>px\<close> $ Bound 0), const \<^const_name>\<open>sop1\<close>),
+    (const \<^const_name>\<open>str3\<close> $ (const \<^const_name>\<open>px\<close> $ Bound 1), const \<^const_name>\<open>sop1\<close>),
     (const \<^const_name>\<open>str2\<close> $ (const \<^const_name>\<open>px\<close> $ free "p"), const \<^const_name>\<open>sop\<close>),
     (const \<^const_name>\<open>str2\<close> $
       (const \<^const_name>\<open>str2\<close> $ (const \<^const_name>\<open>px\<close> $ (const \<^const_name>\<open>pq\<close> $ free "q"))),
@@ -277,7 +278,7 @@ val fixed_table =
       abs (HOLogic.mk_imp
         (const \<^const_name>\<open>okp\<close> $ Bound 0, pw $ u $ const \<^const_name>\<open>on_real\<close>));
   in
-   [(\<^const_name>\<open>lvl\<close>, abs (const \<^const_name>\<open>ladd\<close> $ Bound 0 $ Bound 1)),
+   [(\<^const_name>\<open>lvl\<close>, abs (Abs ("b", dummyT, const \<^const_name>\<open>ladd\<close> $ Bound 1 $ Bound 0))),
     (\<^const_name>\<open>cbs\<close>, const \<^const_name>\<open>bsel\<close>),
     (\<^const_name>\<open>fpx\<close>, abs (const \<^const_name>\<open>dot_px\<close> $ Bound 0)),
     (\<^const_name>\<open>fts\<close>,
@@ -298,6 +299,11 @@ val fixed_table =
     (\<^const_name>\<open>fall\<close>,
       abs (const \<^const_name>\<open>All\<close> $ Abs ("z", dummyT,
         const \<^const_name>\<open>okp\<close> $ (const \<^const_name>\<open>ladd\<close> $ Bound 0 $ Bound 1)))),
+    (\<^const_name>\<open>ftb\<close>,
+      abs (const \<^const_name>\<open>All\<close> $ Abs ("z", dummyT,
+        const \<^const_name>\<open>okp\<close> $
+          (const \<^const_name>\<open>tsel1\<close> $
+            (const \<^const_name>\<open>str3\<close> $ (const \<^const_name>\<open>px\<close> $ Bound 1)) $ Bound 0)))),
     (\<^const_name>\<open>fsq\<close>, abs (Var (("vsq", 0), dummyT) $ Bound 0)),
     (\<^const_name>\<open>fkn\<close>,
       abs (HOLogic.mk_imp (const \<^const_name>\<open>okp\<close> $ Bound 0,
@@ -513,8 +519,11 @@ Prototype_Readings.compare_all \<^context> "readings_t11.txt"
 \<close>
 
 text \<open>The interface of 11.2 to 11.4 as the draft \<^verbatim>\<open>lookup_design/DESIGN.md\<close> states it:
-  \<^item> a bound variable of the surrounding text in a decided term, and in \<open>args ()\<close>, is written as
-    its level (\<open>lvl\<close>; the key \<open>str3 (px (Bound 0))\<close> of the term kind);
+  \<^item> a decided term has no loose bound variable: a bound variable of the surrounding text that a
+    decision needs is an argument of the node (\<open>lvl\<close>, decided to \<open>\<lambda>a b. ladd a b\<close>);
+  \<^item> in \<open>args ()\<close> every bound variable of the surrounding text is an index at the node's place
+    (the key \<open>str3 (px (Bound 1))\<close> of the term kind, under \<open>\<forall>p. \<forall>m\<close>, and under \<open>\<forall>p\<close> and the
+    binder of the decided term of \<open>ftb\<close>, \<open>\<lambda>a. \<forall>z. okp (tsel1 (str3 (px a)) z)\<close>);
   \<^item> a written parameter in a decided term, and in the argument of \<open>inst\<close>, is read through the
     table of the preparation (\<open>wpick\<close> after \<open>wtag\<close>; \<open>?'w\<close> on \<open>pw\<close> in both terms of \<open>cwa\<close> and
     \<open>cwn\<close>, which the batch does not have); a node is examined again when an answer of \<open>inst\<close>
@@ -548,11 +557,12 @@ text \<open>The interface of 11.2 to 11.4 as the draft \<^verbatim>\<open>lookup
 
 ML_val \<open>
 Prototype_Readings.compare_all \<^context> "readings_t11_interface.txt"
- [\<open>\<forall>z::nat. pn (lvl k0) = z\<close>,
-  \<open>\<forall>z::real. on_real (lvl n)\<close>,
-  \<open>\<forall>z::real. \<forall>w::nat. on_real (lvl w)\<close>,
+ [\<open>\<forall>z::nat. pn (lvl k0 z) = z\<close>,
+  \<open>\<forall>z::real. on_real (lvl n z)\<close>,
+  \<open>\<forall>z::real. \<forall>w::nat. on_real (lvl w z)\<close>,
   \<open>\<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = r\<close>,
   \<open>\<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = n\<close>,
+  \<open>\<forall>p. ftb p\<close>,
   \<open>wtag s = n \<and> wpick = x\<close>,
   \<open>wpick = x \<and> wtag s = n\<close>,
   \<open>on_real wpick \<and> wtag s = n\<close>,
@@ -636,7 +646,7 @@ text \<open>The whole text of an error of the engine (section 12) with nodes: a 
   its decided term drops); an error found when the copy of a final round is solved (11.5), with
   other nodes in the batch; the operand of a node found in a decided term, under a binder, failing
   when the decision generates it (\<open>fhn\<close>, decided to \<open>hnt\<close> applied to its argument, which \<open>hnt\<close>
-  drops: \<open>u\<close> written at its level).\<close>
+  drops: \<open>u\<close> written as the variable of its binder).\<close>
 
 ML_val \<open>
 Prototype_Readings.compare_errors \<^context> "readings_t11_engine_errors.txt"
@@ -744,14 +754,16 @@ text \<open>The audit of R1 (11.8; the draft's 4.5, by \<^file>\<open>prototype_
   is named (a text that the attempt reads is covered by (X1)).  Check 3: (X1) at stage 0 and in
   the attempt of 7.1, and (X2) at -100, against ordinary type inference of E(C), written unreduced
   (its redexes contracted afterwards).  Check 4: the texts that need a coercion and use a written
-  parameter, a level, a type written on a constant, a variable that only a decided term brings in
-  (\<open>fvr\<close>) or a constraint around a declared variable (\<open>fwd\<close>) have their reading written by
-  hand.  The result kind is active here (\<open>pickr\<close>: a type a decided term writes on its abstraction,
-  11.4).  A text whose error comes while a node is undecided has no plain E(C) where no kind
-  decides that node (\<open>dot_ih\<close> on \<open>nat list\<close>, \<open>?vmul\<close> and \<open>?vpick\<close> on untyped arguments,
-  \<open>dot_mem\<close> found in \<open>fmem xs2\<close>); where the kind would decide it (\<open>dot_parent\<close>, whose final
-  round the error comes before), E(C) is written by hand.  The readings here are those of the check
-  at -100, before stage 0 (adhoc overloading leaves \<open>mk\<close> unresolved).\<close>
+  parameter, a bound variable of the surrounding text in the arguments of a node (\<open>lvl\<close>,
+  \<open>str3\<close>), a type
+  written on a constant, a variable that only a decided term brings in (\<open>fvr\<close>) or a constraint
+  around a declared variable (\<open>fwd\<close>) have their reading written by hand.  The result kind is
+  active here (\<open>pickr\<close>: a type a decided term writes on its abstraction, 11.4).  A text whose
+  error comes while a node is undecided has no plain E(C) where no kind decides that node
+  (\<open>dot_ih\<close> on \<open>nat list\<close>, \<open>?vmul\<close> and \<open>?vpick\<close> on untyped arguments, \<open>dot_mem\<close> found in
+  \<open>fmem xs2\<close>); where the kind would decide it (\<open>dot_parent\<close>, whose final round the error comes
+  before), E(C) is written by hand.  The readings here are those of the check at -100, before
+  stage 0 (adhoc overloading leaves \<open>mk\<close> unresolved).\<close>
 
 ML_val \<open>
 let
@@ -778,8 +790,8 @@ Prototype_Audit.audit (Config.put T11_Kinds.result_active true \<^context>)
       ["capp2 id on_real", "capp2 id on_real \<and> sqrt k0 = 0",
        "capp2 id on_real \<and> sqrt k0 = 0 (mirrored)"],
   expected =
-   [("\<forall>z::real. on_real (lvl n)", "\<forall>z::real. on_real (ladd (real n) z)"),
-    ("\<forall>z::real. \<forall>w::nat. on_real (lvl w)",
+   [("\<forall>z::real. on_real (lvl n z)", "\<forall>z::real. on_real (ladd (real n) z)"),
+    ("\<forall>z::real. \<forall>w::nat. on_real (lvl w z)",
       "\<forall>(z::real) (w::nat). on_real (ladd (real w) z)"),
     ("\<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = n",
       "\<forall>p (m::nat). sop1 (str3 (px p)) {m} = real n"),
@@ -839,11 +851,12 @@ Prototype_Audit.audit (Config.put T11_Kinds.result_active true \<^context>)
   \<open>prd (dot_f (if b then G else M))\<close>,
   \<open>tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r \<and> at_mon H w \<and> sqrt k0 = 0\<close>,
   \<open>on_real (pdot pl p)\<close>,
-  \<open>\<forall>z::nat. pn (lvl k0) = z\<close>,
-  \<open>\<forall>z::real. on_real (lvl n)\<close>,
-  \<open>\<forall>z::real. \<forall>w::nat. on_real (lvl w)\<close>,
+  \<open>\<forall>z::nat. pn (lvl k0 z) = z\<close>,
+  \<open>\<forall>z::real. on_real (lvl n z)\<close>,
+  \<open>\<forall>z::real. \<forall>w::nat. on_real (lvl w z)\<close>,
   \<open>\<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = r\<close>,
   \<open>\<forall>p. \<forall>m::nat. tsel1 (str3 (px p)) {m} = n\<close>,
+  \<open>\<forall>p. ftb p\<close>,
   \<open>wtag s = n \<and> wpick = x\<close>,
   \<open>wpick = x \<and> wtag s = n\<close>,
   \<open>on_real wpick \<and> wtag s = n\<close>,
