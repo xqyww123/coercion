@@ -1,0 +1,111 @@
+sqrt x = 2 \<and> x \<le> card A
+  Coercion inference for "sqrt x = 2 \<and> x \<le> card A":
+  Coercions:
+    real x   (nat to real), at "sqrt x"
+  Types of variables without a written type:
+    x :: nat
+      Fixed by its uses.
+sqrt y = 2 \<and> y \<le> card A \<and> pint y
+  Coercion inference for "sqrt y = 2 \<and> y \<le> card A \<and> pint y":
+  Coercions:
+    real y   (nat to real), at "sqrt y"
+    int y   (nat to int), at "pint y"
+  Types of variables without a written type:
+    y :: nat
+      Fixed by its uses.
+sqrt y = 2 \<and> pint y
+  Coercion inference for "sqrt y = 2 \<and> pint y":
+  Coercions:
+    real_of_int y   (int to real), at "sqrt y"
+  Types of variables without a written type:
+    y :: int
+      From all its uses: the greatest type below real (at "sqrt y"), int (at "pint y").
+sqrt (xs ! 1) = 2 \<and> xs ! 0 = n
+  Coercion inference for "sqrt (xs ! 1) = 2 \<and> xs ! 0 = n":
+  Coercions:
+    real (xs ! 1)   (nat to real), at "sqrt (xs ! 1)"
+  Types of variables without a written type:
+    xs :: nat list
+      Fixed by its uses.
+sqrt (xs ! 1) = 2 \<and> pint (xs ! 0)
+  Coercion inference for "sqrt (xs ! 1) = 2 \<and> pint (xs ! 0)":
+  Coercions:
+    real_of_int (xs ! 1)   (int to real), at "sqrt (xs ! 1)"
+  Types of variables without a written type:
+    xs :: int list
+      From all its uses: int is the greatest type below real (at "sqrt (xs ! 1)"), int (at "pint (xs ! 0)").
+map f ns = rs \<and> sqrt n = 2
+  Coercion inference for "map f ns = rs \<and> sqrt n = 2":
+  Coercions:
+    real n   (nat to real), at "sqrt n"
+  Types of variables without a written type:
+    f :: nat \<Rightarrow> real
+      From all its uses: nat is the least type above nat (at "map f ns").
+      From all its uses: real is the greatest type below real (at "map f ns = rs").
+\<forall>x\<in>A. sqrt x = 2
+  Coercion inference for "\<forall>x\<in>A. sqrt x = 2":
+  Coercions:
+    real x   (nat to real), at "sqrt x"
+  Types of variables without a written type:
+    x :: nat
+      From all its uses: the least type above nat (at "\<forall>x\<in>A. sqrt x = 2").
+z \<and> sqrt n = 2
+  Coercion inference for "z \<and> sqrt n = 2":
+  Coercions:
+    real n   (nat to real), at "sqrt n"
+  Types of variables without a written type:
+    z :: bool
+      Fixed by its uses.
+x = y \<and> sqrt n = 2
+  Coercion inference for "x = y \<and> sqrt n = 2":
+  Coercions:
+    real n   (nat to real), at "sqrt n"
+  Types of variables without a written type:
+    x :: 'b
+      No use gives it a type.
+    y :: 'b
+      No use gives it a type.
+n \<le> card A
+  no message
+(n :: real) - 1 = r
+  Coercion inference for "n - 1 = r":
+  Coercions:
+    real n   (nat to real), at "n :: real"
+rs = ns
+  Coercion inference for "rs = ns":
+  Coercions:
+    map real ns   (nat list to real list), at "rs = ns"
+\<forall>k::nat. sqrt k \<le> r
+  Coercion inference for "\<forall>k. sqrt k \<le> r":
+  Coercions:
+    real k   (nat to real), at "sqrt k"
+on_real (((\<lambda>k. n) :: nat \<Rightarrow> real) 0)
+  Coercion inference for "on_real ((\<lambda>k. n) 0)":
+  Coercions:
+    real n   (nat to real), at "(\<lambda>k. n) :: nat \<Rightarrow> real"
+filter (\<lambda>H. dot_parent H \<noteq> H) Hg
+  Coercion inference for "filter (\<lambda>H. dot_parent H \<noteq> H) Hg":
+  Coercions:
+    g2m H   ('a grp to 'a mon), at "parent H \<noteq> H"
+  Types of variables without a written type:
+    H :: 'a grp
+      Fixed by its uses.
+  Notations decided after the other types were chosen:
+    "dot_parent H" as "parent H"
+fkn x \<and> on_real wpickf
+  Coercion inference for "fkn x \<and> on_real wpickf":
+  Coercions:
+    real pkn   (nat to real), at "on_real pkn"
+  Types of variables without a written type:
+    x :: 'b
+      No use gives it a type.
+  Notations decided after the other types were chosen:
+    "fkn x" as "okp x \<longrightarrow> okp pkn"
+    "wpickf" as "pkn"
+"sqrt x = 2", "x \<le> card A"
+  Coercion inference for "sqrt x = 2" and "x \<le> card A":
+  Coercions:
+    real x   (nat to real), at "sqrt x"
+  Types of variables without a written type:
+    x :: nat
+      Fixed by its uses.

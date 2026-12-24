@@ -1,0 +1,19 @@
+M B = 0 \<Longrightarrow> B \<in> tm_sets M
+  Coercion inference for "M B = 0 \<Longrightarrow> B \<in> tm_sets M":
+  Coercions:
+    tm_app M   ('a tm to 'a set \<Rightarrow> real), at "M B"
+  Types of variables without a written type:
+    M :: 'a tm
+      The type of its first use, 'b set \<Rightarrow> 'c (at "M B"), does not fit all its uses.
+      As the operator of "M B": the greatest type below 'a set \<Rightarrow> real (at "M B"), 'a tm (at "tm_sets M").
+    B :: 'a set
+      Fixed by its uses.
+B \<in> tm_sets M \<Longrightarrow> M B = 0
+  Coercion inference for "B \<in> tm_sets M \<Longrightarrow> M B = 0":
+  Coercions:
+    tm_app M   ('a tm to 'a set \<Rightarrow> real), at "M B"
+  Types of variables without a written type:
+    B :: 'a set
+      Fixed by its uses.
+    M :: 'a tm
+      The type of its first use, at "tm_sets M".

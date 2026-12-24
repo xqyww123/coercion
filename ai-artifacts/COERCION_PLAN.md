@@ -5,7 +5,8 @@
   - 系统库的检查做完：全库构建通过，存进库的定理与原版一致。最后 13 处 `rename_abs`（5 个 `.thy`）经过代码评审，已提交：私有树 `9efc582`。
 - 发布（TR1）暂缓，最后统一发布（第 1 节第 33 条）。
   - 2026-12-23：base 的三层已经发布：`global_form/3`（concept E 告知；带 `default_fact_qualifiers/2`、`sledgehammer_fact_trigger/4`、`try0_interrupt_fix/1`）。作者下令合并：私有树 `4567898` 合进 `global_form/3`，没有冲突；`tools/required_sessions.txt` 的 session 与两个测试 session 在 cslh19 上 build 通过，测试记录不变。stock 树随之移到 beb201d。
-- 还没有做的：阶段 3（13.3 第 3 条：报错、`coercion_trace`、`print_coercions`、手册、`NEWS`），不依赖发布。
+- 做完：阶段 3（13.3 第 3 条：报错、`coercion_trace`、`print_coercions`、手册、`NEWS`），不依赖发布。
+  - `coercion_trace` 与 `print_coercions`、手册、`NEWS`：文字作者已批（第 1 节第 36、37 条）；测试通过、计时（选项关着时没有可量出的开销）、代码评审与修改的核对都做完（2026-12-23/24，cslh19；MLML `stage3/tools/`）。作者批准后已提交：私有树 `d206fcb`，本仓库随后一个提交。
   - 报错：文字作者已批准（第 1 节第 34 条，第 12 节）；引擎与测试已改，测试通过、计时（成功的路径没有可量出的开销）、两轮代码评审都做完（2026-12-22，cslh19；MLML `stage3/messages/`）。作者批准后已提交：私有树 `fc5b1a4`，本仓库随后一个提交（第 1 节第 34 条）。
 - 做完：去掉「恰好用一次」那一遍（2026-12-10 定下，一直没实现，2026-12-22 核对时发现）。
   - 内容：第 3 节第 26 条（`stage3/abbrev_review/DECISION.md`）；同一遍做第 27 条的 D4、D5、D6（`stage3/design_audit/DECISION.md` 第 3 节第 6 步）与最外层 abstraction 上的类型同 head 的 operand 类型 unify（`stage3/node_simplify/DECISION.md` 第 4 点）。
@@ -276,6 +277,11 @@
     - 修正 B：声明了类型的变量，在所选的 term 里每次出现都带着声明的 constraint（设计稿 4.2 规则 3，11.2）；kind 写在它外面的类型因此是 coercion 的目标，不论文本里有没有这个变量（原先有它时是类型冲突）。
     - 族 8 在补丁上重量（13.4）：`filter` 在 N = 10、100 时是 1.66–1.95 倍，超出第 15 条接受的 1.53；修改前的引擎（`fc5b1a4`）同一轮同样超出，原因没有拆开量过。作者接受。
     - 修正 B 做完、测试通过之后提交，连同两个新的记录文件 `readings_t11_args.txt`、`readings_t11_args.first_use.txt`。
+36. **`coercion_trace` 与 `print_coercions` 的文字**（2026-12-23 14:30 UTC 前后）。会话拟了两个工具印出的文字与例子（手写，MLML `stage3/tools/DRAFT.md`），作者：「`coercion_trace` 赞同」「`print_coercions` 赞同」「可以这样定」。内容写在第 12 节「工具」；实现后照报错那次，把试验版实际印出的文字报给作者。
+37. **两个工具试验版印出的文字**（2026-12-24 03:00 UTC 前后）。会话把试验版实际印出的文字、代码评审的 17 条意见与处理报给作者，作者：「批准」「可以，按你建议来」。内容写在第 12 节「工具」。
+    - 一轮选的是变量类型里的一部分（`xs :: int list` 的元素）时，印第 36 条那一行、冒号后加 `T is `（T 是那一部分的类型）；措辞由 Fable 定，因为列出的界属于那一部分。
+    - 与稿子不同的三处保留：稿子的例 1 印 `Fixed by its uses.`（`nat` 之下没有别的 head，`y` 由 forced step 得类型）；operator 那一轮的行像其他各轮一样列各个界与位置；一起读的几个 term 在标题里用 `and` 连起来。
+    - `print_coercions` 列新引擎用的 coercion：开着原版推断、theory merge 成环时，环上的也列在 `coercions on a cycle, not used:` 下，保持（会话的建议）。
 
 ## 2. 会话按授权所作的决定
 
@@ -956,7 +962,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
   - 一项不取时，这个变量离开表，那一遍重跑，它不把类型传给别的变量（第 3 节第 25 条第 7 点）。
 - C0 不报错；waiting part 的条件对它不适用（它的值来自文本，不来自界；试探照样保护它），等 node 的部分照步骤 A 不取。
 - 例：`0 < sqrt (n - 1) ∧ P_int (n - 1)`：第一次用到给 `real`，在 `?m2 <: int` 处 `real` 不是候选（条件 1 到 3 不成立），不取；各轮读成 `n :: int`，没有报错（只做 fit trial 时这是 E2）。
-- 例：`sqrt y = 2 ∧ y ≤ card A ∧ P_int y`：第一次用到给 `real`，不取；用处是 `real`、`nat`、`int`，取 `nat`。
+- 例：`sqrt y = 2 ∧ y ≤ card A ∧ P_int y`：第一次用到给 `real`，不取；各轮里 C1 先给 `≤` 的参数取 `nat`（`card A` 之上最小的），`nat` 之下没有别的 head，`y` 由 forced step 得 `nat`（`coercion_trace` 印 `Fixed by its uses.`）。
 - 例：`0 < sqrt (n - 1) ∧ P_int n`：一种顺序由 C0 定，另一种由各轮定，读法相同，都是 `sqrt (real (n - 1))`；原版对调成 `P_int n ∧ …` 时与此相同，照写的次序读成 `sqrt (real n - 1)`（实测）。
 - 例：`x ∈ units G ∧ is_grp G`：`G :: _ grp` 是第一个不动点上 F5 给的（替身里没有 coercion 进 `grp`），两种顺序都读成 `G :: 'a grp`（原版一种顺序报错）。
 
@@ -1910,8 +1916,17 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
   ```
 
 工具：
-- **`coercion_trace`**（configuration option，默认关）：对每个进入 7.2 的 batch 给一条 tracing 消息，含每个插入的 coercion、它作用的 term 及其两个类型；每个没写类型的变量被选定的类型以及是哪一步选的、由哪些 term 的界决定的；每个 final round 应用了和丢弃了哪些答案。
-- **`print_coercions`**：另外显示每一项是登记的还是推导的（及其路径）、每个 map function 的 variance、`coercion_args` 表。
+- **`coercion_trace`**（configuration option，默认关；第 1 节第 36、37 条，文字与例子在 MLML 的 `stage3/tools/DRAFT.md`，实际印出的在测试记录 `readings_tools_trace*.txt`）：新引擎读出的、普通类型推断读不出的文本，各给一条 tracing 消息；不需要 coercion 的文本、以报错告终的文本、原版推断都不印。一起读的几个 term 合给一条。
+  - `Coercion inference for "…":`（几个 term 写成 `"a" and "b"`），然后 `Coercions:`：每个插入的 coercion 写成应用，带两个类型与所在的应用（`real y   (nat to real), at "sqrt y"`；在写明的类型处写 `at "(λk. n) :: nat ⇒ real"`）。
+  - `Types of variables without a written type:`：每个没写类型的变量的类型，下面几行说由来，依次是：
+    - 第一次用到给的不合全部用处：`The type of its first use, real (at "sqrt y"), does not fit all its uses.`；
+    - 第一次用到给的（整个类型或其中一部分）：`The type of its first use, at "sqrt x".`，只印一次；
+    - 各轮从全部用处取：`From all its uses: the greatest type below …` / `the least type above …`，每个界带它的位置；operator 那一轮写 `As the operator of "M B": the greatest type below …`；
+    - 一轮选的是类型里的一部分时，每一部分一行，从左到右，冒号后加那一部分的类型：`From all its uses: int is the greatest type below real (at "sqrt (xs ! 1)"), int (at "pint (xs ! 0)").`；
+    - 以上都没有：`Fixed by its uses.`；类型仍是变量：`No use gives it a type.`。
+  - 有在 final round 定下的 node 时：`Notations decided after the other types were chosen:`，每个写成 `"p.x" as "px p"`。
+  - 记录只在选项开着时做，关着时没有开销（13.4 族 8 的计时，修改前后相同）。
+- **`print_coercions`**（第 1 节第 36、37 条）：列新引擎用的 coercion。原来的三段之外，每一项标 `declared` 或 `derived: f :: …, then g :: …`（路径取引擎用的那条，与引擎共用同一个函数；derived 的两个类型由各步合一得出，合不上时印 `_ xa <: _ xb`）；每个 map function 后列各参数的 variance（`(contravariant, covariant)`，固定的参数写 `fixed to nat`）；新的一段 `constants with coercion arguments (coercion_args):`；有成环的 coercion 时一段 `coercions on a cycle, not used:`。
 - **打印**不变：coercion 照它是的那个常量打印。想放一个 coercion 而不写出函数名，就把目标类型写在 term 上：`(n :: real) - 1`、`(G :: _ monoid)`。
 
 ## 13. 实现
@@ -2131,7 +2146,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
      - 短评（MLML 的 `stage2/review2/judge.md`）：其余都达标；一条成立：打开 sort 的规则只看剩余 parameter，漏了文本里写的 sort。照裁定改成对每个类型变量问「读回去时拿不回它的 sort」（`Proof_Context.default_sort`），T13 加一段写了 sort 的文本。
        - 照裁定的次序验证：改之前那段文本印成 `(w::'d)`；改之后只有那两行变成 `(w::'d::real_normed_vector)`，别的记录不变；在 T13 的 context 里把两行各读一遍，旧的报「`'d::type` not of sort `real_normed_vector`」，新的读得出（`stage2/build/b11.log` 到 `b13.log`）。
        - 这一处改动由一个只读的 agent 复查（`stage2/review2/check_sort_fix.md`）：照裁定做了；提了一条测试的空缺（context 声明的 class sort 没有见证），会话照它加了一段，那一行印成 `(u::'e)`、不带 sort，别的记录不变（`b14.log`、`b15.log`）。评审到此结束。
-3. **报错、`coercion_trace`、`print_coercions`、手册、`NEWS`**。
+3. **报错、`coercion_trace`、`print_coercions`、手册、`NEWS`**。做完（私有树 `fc5b1a4`、`d206fcb`）。
 4. **deferred node 的使用方**：dot_syntax 由它的会话在本 feature 上重建，concept 的记号登记它的 kind。
    - Pure 的登记表、能处理 node 的推断、引擎在 −100 对 node 的处理与测试 T11 属于阶段 1（第 2 节第 20 条）。
 5. **改写**（TR3）。

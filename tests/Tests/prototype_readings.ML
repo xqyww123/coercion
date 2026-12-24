@@ -47,8 +47,7 @@ sig
   val compare_batch: Proof.context -> string -> Input.source list -> unit
   val position_types: Proof.context -> string -> Input.source list -> unit
   val counts: Proof.context -> Input.source -> string
-  val solver_counts: (Proof.context -> term list -> (string * int) list) -> Proof.context ->
-    term list -> (string * int) list
+  val solver_counts: (Proof.context -> term list -> 'a) -> Proof.context -> term list -> 'a
   val term_counts: Proof.context -> term list -> string
   val compare_counts: Proof.context -> string -> Input.source list -> unit
 end;
@@ -582,7 +581,8 @@ fun position_types ctxt name srcs = check_lines ctxt name (fn ctxt =>
 
 (*the counts that infer (Coercion_Inference.infer_counts or infer_operation_counts) gives of the
   engine's solver on terms, on the batch that Syntax.check_terms makes of them; none when plain
-  type inference reads them, or when the engine's error comes before its solver*)
+  type inference reads them, or when the engine's error comes before its solver.  Also any other
+  result of the engine on that batch (Coercion_Inference.trace_text)*)
 fun solver_counts infer ctxt ts0 =
   let
     val new = engine true ctxt;

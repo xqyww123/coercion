@@ -1,0 +1,88 @@
+Complex_Main
+  coercions between base types:
+  int <: real   using "real_of_int", declared
+  int <: complex   using "complex_of_int", declared
+  nat <: int   using "int", declared
+  nat <: real   using "real", declared
+  nat <: complex   using "complex_of_nat", declared
+  rat <: complex   using "complex_of_rat", declared
+  real <: complex   using "complex_of_real", declared
+  other coercions:
+  coercion maps:
+  fun: "\<lambda>f g h x. g (h (f x))"   (contravariant, covariant)
+  list: "map"   (covariant)
+  prod: "\<lambda>f g (x, y). (f x, g y)"   (covariant, covariant)
+  constants with coercion arguments (coercion_args):
+  NO_MATCH: - -
+  case_abs: -
+  case_cons: - -
+  case_elem: - +
+  case_guard: - + -
+Coercion_Tools
+  coercions between base types:
+  int <: real   using "real_of_int", declared
+  int <: complex   using "complex_of_int", declared
+  nat <: int   using "int", declared
+  nat <: real   using "real", declared
+  nat <: complex   using "complex_of_nat", declared
+  rat <: complex   using "complex_of_rat", declared
+  real <: complex   using "complex_of_real", declared
+  ta <: tb   using "ta_tb", declared
+  ta <: tc   derived: ta_tb :: ta \<Rightarrow> tb, then tb_tc :: tb \<Rightarrow> tc
+  ta <: td   derived: ta_tb :: ta \<Rightarrow> tb, then tb_td :: tb \<Rightarrow> td
+  tb <: tc   using "tb_tc", declared
+  tb <: td   using "tb_td", declared
+  tc <: td   using "tc_td", declared
+  cb <: ce   using "cb_ce", declared
+  cq <: cp   using "cq_cp", declared
+  cz <: ca   using "cz_ca", declared
+  small <: big   using "s2b", declared
+  other coercions:
+  (int, ?'a, nat) tf <: ?'a xb   using "tf_xb", declared
+  (?'a, ?'b) vb <: (nat, ?'b) va   using "vb_va", declared
+  (?'a, ?'b) vc <: (nat, nat) va   derived: vc_vb :: (?'a, ?'b) vc \<Rightarrow> (?'a, nat) vb, then vb_va :: (?'a, ?'b) vb \<Rightarrow> (nat, ?'b) va
+  (?'a, ?'b) vc <: (?'a, nat) vb   using "vc_vb", declared
+  (?'a, ?'b) wb <: (?'a, ?'b list) wa   using "wb_wa", declared
+  (?'a, ?'b) wc <: (?'a, ?'b list list) wa   derived: wc_wb :: (?'a, ?'b) wc \<Rightarrow> (?'a, ?'b list) wb, then wb_wa :: (?'a, ?'b) wb \<Rightarrow> (?'a, ?'b list) wa
+  (?'a, ?'b) wc <: (?'a, ?'b list) wb   using "wc_wb", declared
+  ?'a xa <: (nat, ?'a, nat) tf   using "xa_tf", declared
+  _ xa <: _ xb   derived: xa_tf :: ?'a xa \<Rightarrow> (nat, ?'a, nat) tf, then tf_xb :: (int, ?'a, nat) tf \<Rightarrow> ?'a xb
+  ?'a grp <: ?'a mon   using "g2m", declared
+  ?'a rng <: ?'a mon   using "r2m", declared
+  coercion maps:
+  fun: "\<lambda>f g h x. g (h (f x))"   (contravariant, covariant)
+  list: "map"   (covariant)
+  prod: "\<lambda>f g (x, y). (f x, g y)"   (covariant, covariant)
+  tf: "map_tf"   (covariant, invariant, fixed to nat)
+  constants with coercion arguments (coercion_args):
+  NO_MATCH: - -
+  app2r: -
+  at_mon: -
+  bsel: -
+  case_abs: -
+  case_cons: - -
+  case_elem: - +
+  case_guard: - + -
+  cref: -
+  cwa: -
+  cwn: -
+  dot_carrier: -
+  dot_f: -
+  dot_g: -
+  dot_ih: -
+  dot_mem: -
+  dot_parent: -
+  dot_pq: -
+  dot_px: -
+  dot_subs: -
+  fid: -
+  fts4: - -
+  ldot_val: -
+  ldot_xpos: -
+  pdot: - -
+  three_args: + - 0
+  coercions on a cycle, not used:
+  ca <: cb   using "ca_cb"
+  cb <: ca   using "cb_ca"
+  cp <: cr   using "cp_cr"
+  cr <: cp   using "cr_cp"
