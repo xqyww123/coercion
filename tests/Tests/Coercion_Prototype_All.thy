@@ -32,6 +32,7 @@ theory Coercion_Prototype_All
     Coercion_Redesign_Fun
     Coercion_Redesign_Ereal
     Coercion_Redesign_Guard
+    Coercion_Redesign_Events
     Coercion_Errors
     Coercion_Tools
 begin

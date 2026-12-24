@@ -24,6 +24,32 @@ on_tu x \<and> (if bb then x else q2) = r2 \<and> on_tu y
   
   No type is written for "x"; its type "tu" was inferred.
   Writing another type for it may resolve this error.
+on_tu (ts ! 0) \<and> (if bb then ts ! 1 else q2) = r2
+  Type unification failed: No common supertype of "tu" and "kk"
+  
+  These applications do not fit together:
+  
+  Operator:  If bb :: ??'a \<Rightarrow> ??'a \<Rightarrow> ??'a
+  Operand:   ts ! 1 :: tu
+  
+  Operator:  (=) (if bb then ts ! 1 else q2) :: ??'b \<Rightarrow> bool
+  Operand:   r2 :: kk
+  
+  No type is written for "ts"; its type "tu list" was inferred.
+  Writing another type for it may resolve this error.
+sqrt (ts ! 1) = 2 \<and> P_int (ts ! 0) \<and> on_tu y \<and> on_m2 y \<and> ts ! 2 = y
+  Type unification failed: No common supertype of "int" and "l0"
+  
+  These applications do not fit together:
+  
+  Operator:  (=) :: ??'a \<Rightarrow> ??'a \<Rightarrow> bool
+  Operand:   ts ! 2 :: int
+  
+  Operator:  (=) (ts ! 2) :: ??'a \<Rightarrow> bool
+  Operand:   y :: l0
+  
+  No types are written for "ts" and "y"; their types "int list" and "l0" were inferred.
+  Writing other types for them may resolve this error.
 fpa x \<and> fpb x
   Type unification failed: No common subtype of "pa" and "pb"
   

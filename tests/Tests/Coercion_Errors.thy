@@ -107,6 +107,7 @@ consts
   l0m2 :: "l0 \<Rightarrow> m2"
   tum1 :: "tu \<Rightarrow> m1"
   on_tu :: "tu \<Rightarrow> bool"
+  on_m2 :: "m2 \<Rightarrow> bool"
   qa2pa :: "qa \<Rightarrow> pa"
   qb2pb :: "qb \<Rightarrow> pb"
   fpa :: "pa \<Rightarrow> bool"
@@ -126,6 +127,8 @@ ML_val \<open>
 Prototype_Readings.compare_errors \<^context> "readings_errors_2.txt"
  [\<open>on_tu x \<and> (if bb then x else q2) = r2\<close>,
   \<open>on_tu x \<and> (if bb then x else q2) = r2 \<and> on_tu y\<close>,
+  \<open>on_tu (ts ! 0) \<and> (if bb then ts ! 1 else q2) = r2\<close>,
+  \<open>sqrt (ts ! 1) = 2 \<and> P_int (ts ! 0) \<and> on_tu y \<and> on_m2 y \<and> ts ! 2 = y\<close>,
   \<open>fpa x \<and> fpb x\<close>,
   \<open>fpa x \<and> fpb y \<and> x = y\<close>,
   \<open>fpa x \<and> fpb y \<and> x = z \<and> y = z\<close>,

@@ -1,0 +1,136 @@
+sqrt (cc n0) = 2 \<and> r \<le> card B
+  subtype constraints generated: 20
+  parameters created: 3
+  rounds: 3
+  rounds among the operators' types: 0
+  fit trials: 3
+  constraint steps: 0
+  constraint steps in trials: 0
+  updates of the occurrence index: 0
+  constraints and obligations the worklist rule looks at: 0
+  counter, flag, property and mark updates: 0
+  heads looked at: 12
+  parameters visited for condition 3: 1
+  steps of the search of the order: 0
+  constraints that enter against the order: 0
+  labels of the order written: 0
+  constraints a merge enters into the order: 0
+  constraints and obligations touched by applying a log: 0
+  steps of sweeps of waiting parts: 0
+  obligation steps: 0
+  type nodes normalized: 80
+  constraints and parameters read by a sweep of G: 27
+  constraints read by passes of the forced steps: 38
+  first-use passes: 1
+  insertion points read by first-use passes: 21
+  first-use types tested: 1
+  first-use types taken: 1
+  parameters created by first-use passes: 17
+  points at which a first-use pass reached the limit on created parameters: 0
+  applications entered or left by first-use passes: 8
+  table entries examined by first-use passes: 16
+  type nodes read by first-use passes: 62
+  parameters marked as giving no type that have a head after a first-use pass: 0
+  parameters visited for C0's tests: 0
+cc n0 + r = x \<and> r \<le> card B
+  subtype constraints generated: 20
+  parameters created: 3
+  rounds: 5
+  rounds among the operators' types: 0
+  fit trials: 5
+  constraint steps: 0
+  constraint steps in trials: 0
+  updates of the occurrence index: 0
+  constraints and obligations the worklist rule looks at: 0
+  counter, flag, property and mark updates: 0
+  heads looked at: 13
+  parameters visited for condition 3: 1
+  steps of the search of the order: 0
+  constraints that enter against the order: 0
+  labels of the order written: 0
+  constraints a merge enters into the order: 0
+  constraints and obligations touched by applying a log: 0
+  steps of sweeps of waiting parts: 0
+  obligation steps: 0
+  type nodes normalized: 94
+  constraints and parameters read by a sweep of G: 43
+  constraints read by passes of the forced steps: 62
+  first-use passes: 1
+  insertion points read by first-use passes: 21
+  first-use types tested: 2
+  first-use types taken: 2
+  parameters created by first-use passes: 21
+  points at which a first-use pass reached the limit on created parameters: 0
+  applications entered or left by first-use passes: 10
+  table entries examined by first-use passes: 24
+  type nodes read by first-use passes: 74
+  parameters marked as giving no type that have a head after a first-use pass: 0
+  parameters visited for C0's tests: 2
+x = cc n0 \<and> sqrt x = 2 \<and> r \<le> card B
+  subtype constraints generated: 28
+  parameters created: 3
+  rounds: 4
+  rounds among the operators' types: 0
+  fit trials: 4
+  constraint steps: 0
+  constraint steps in trials: 0
+  updates of the occurrence index: 0
+  constraints and obligations the worklist rule looks at: 0
+  counter, flag, property and mark updates: 0
+  heads looked at: 15
+  parameters visited for condition 3: 2
+  steps of the search of the order: 0
+  constraints that enter against the order: 0
+  labels of the order written: 0
+  constraints a merge enters into the order: 0
+  constraints and obligations touched by applying a log: 0
+  steps of sweeps of waiting parts: 0
+  obligation steps: 0
+  type nodes normalized: 109
+  constraints and parameters read by a sweep of G: 49
+  constraints read by passes of the forced steps: 70
+  first-use passes: 1
+  insertion points read by first-use passes: 29
+  first-use types tested: 2
+  first-use types taken: 2
+  parameters created by first-use passes: 21
+  points at which a first-use pass reached the limit on created parameters: 0
+  applications entered or left by first-use passes: 10
+  table entries examined by first-use passes: 16
+  type nodes read by first-use passes: 82
+  parameters marked as giving no type that have a head after a first-use pass: 0
+  parameters visited for C0's tests: 2
+{cc n0, r} = S \<and> r \<le> card B
+  subtype constraints generated: 21
+  parameters created: 5
+  rounds: 3
+  rounds among the operators' types: 0
+  fit trials: 3
+  constraint steps: 0
+  constraint steps in trials: 0
+  updates of the occurrence index: 0
+  constraints and obligations the worklist rule looks at: 0
+  counter, flag, property and mark updates: 0
+  heads looked at: 7
+  parameters visited for condition 3: 0
+  steps of the search of the order: 0
+  constraints that enter against the order: 0
+  labels of the order written: 0
+  constraints a merge enters into the order: 0
+  constraints and obligations touched by applying a log: 0
+  steps of sweeps of waiting parts: 0
+  obligation steps: 0
+  type nodes normalized: 82
+  constraints and parameters read by a sweep of G: 25
+  constraints read by passes of the forced steps: 44
+  first-use passes: 1
+  insertion points read by first-use passes: 22
+  first-use types tested: 2
+  first-use types taken: 2
+  parameters created by first-use passes: 22
+  points at which a first-use pass reached the limit on created parameters: 0
+  applications entered or left by first-use passes: 12
+  table entries examined by first-use passes: 26
+  type nodes read by first-use passes: 81
+  parameters marked as giving no type that have a head after a first-use pass: 0
+  parameters visited for C0's tests: 1

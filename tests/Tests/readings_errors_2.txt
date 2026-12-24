@@ -2,6 +2,10 @@ on_tu x \<and> (if bb then x else q2) = r2
   on_tu (l0tu x) \<and> (if bb then l0m2 x else l2m2 q2) = kkm2 r2   [x :: l0, bb :: bool, q2 :: l2, r2 :: kk]
 on_tu x \<and> (if bb then x else q2) = r2 \<and> on_tu y
   on_tu (l0tu x) \<and> (if bb then l0m2 x else l2m2 q2) = kkm2 r2 \<and> on_tu y   [x :: l0, bb :: bool, q2 :: l2, r2 :: kk, y :: tu]
+on_tu (ts ! 0) \<and> (if bb then ts ! 1 else q2) = r2
+  on_tu (l0tu (ts ! 0)) \<and> (if bb then l0m2 (ts ! 1) else l2m2 q2) = kkm2 r2   [ts :: l0 list, bb :: bool, q2 :: l2, r2 :: kk]
+sqrt (ts ! 1) = 2 \<and> P_int (ts ! 0) \<and> on_tu y \<and> on_m2 y \<and> ts ! 2 = y
+  Type unification failed: No common supertype of "int" and "l0"
 fpa x \<and> fpb x
   Type unification failed: No common subtype of "pa" and "pb"
 fpa x \<and> fpb y \<and> x = y
