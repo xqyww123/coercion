@@ -33,7 +33,7 @@ on_real wpick \<and> wtag s = n
 wpick = x \<and> wtag s = n
   0 final rounds, 4 examinations, 7 deferred nodes looked at
 ?vsq n = k0 \<and> sqrt (?vsq n) = r
-  0 parameters created, 3562 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 0 parameters visited for condition 3, 0 first-use passes, 0 insertion points read by first-use passes, 0 first-use types tested, 0 first-use types taken, 1 solves, 0 final rounds, 4 examinations
+  0 parameters created, 3562 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 0 parameters visited for condition 3, 0 first-use passes, 0 insertion points read by first-use passes, 0 first-use types tested, 0 first-use types taken, 1 solves, 0 final rounds, 3 examinations
 ?vsq n = k0 \<and> fsq n = k0
   0 final rounds, 2 examinations, 10 deferred nodes looked at
 on_real (fsq n) \<and> ?vsq n = k0

@@ -70,7 +70,9 @@ structure Learning = Proof_Data (type T = bool; fun init _ = false);
 (*with the sorts of a class operation*)
 fun const name = Const (name, Consts.the_constraint (Sign.consts_of \<^theory>) name);
 
-(*a candidate of type P fits T: they unify, the type variables of T that are no parameters fixed*)
+(*a candidate of type P fits T: P, read as the type of a decided term (each type variable and
+  dummy type a new parameter, rule 2 of the draft's 4.2), unifies with T, the type variables of T
+  that are no parameters fixed*)
 fun fits ctxt T P =
   let
     val T' =
@@ -78,7 +80,9 @@ fun fits ctxt T P =
           if Type_Infer.is_param xi then U else TFree ("'_rigid_" ^ x ^ string_of_int i, S)
         | U => U);
     val maxidx = Term.maxidx_of_typ T';
-    val P' = Logic.incr_tvar (maxidx + 1) P;
+    val (P', _) =
+      Deferred_Node.read_decided_typ P
+        ([], [], ({params = Vartab.empty, vars = Vartab.empty}, maxidx + 1));
   in
     can (Sign.typ_unify (Proof_Context.theory_of ctxt) (T', P'))
       (Vartab.empty, Int.max (maxidx, Term.maxidx_of_typ P'))

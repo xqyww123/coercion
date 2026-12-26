@@ -307,6 +307,68 @@ on_real (fsq n) \<and> ?vsq n = k0 (mirrored)
 ?vl x2 y2 = z2 \<and> ?vl x2 y2 = w2 \<and> sqrt k0 = 0 (mirrored)
   reading: (0 = sqrt (real k0) \<and> w2 = ladd x2 y2) \<and> z2 = ladd x2 y2   [k0 :: nat, w2 :: ??'a, x2 :: ??'a, y2 :: ??'a, z2 :: ??'a]
   plain E(C): same
+?vz n \<and> ?vz k0
+  reading: (okp n \<longrightarrow> (\<forall>z. okp z)) \<and> (okp k0 \<longrightarrow> (\<forall>z. okp z))   [n :: nat, k0 :: nat, z :: ??'a, z :: ??'a]
+  plain E(C): not read: the attempt reads the text (X1)
+?vz n \<and> ?vz k0 (mirrored)
+  reading: (okp k0 \<longrightarrow> (\<forall>z. okp z)) \<and> (okp n \<longrightarrow> (\<forall>z. okp z))   [k0 :: nat, n :: nat, z :: ??'a, z :: ??'a]
+  plain E(C): not read: the attempt reads the text (X1)
+?vz n \<and> ?vz r
+  reading: (okp (real n) \<longrightarrow> (\<forall>z. okp z)) \<and> (okp r \<longrightarrow> (\<forall>z. okp z))   [n :: nat, r :: real, z :: ??'a, z :: ??'a]
+  plain E(C): same
+  by hand: (okp (real n) \<longrightarrow> (\<forall>z::'b. okp z)) \<and> (okp r \<longrightarrow> (\<forall>z::'b. okp z))
+?vz n \<and> ?vz r (mirrored)
+  reading: (okp r \<longrightarrow> (\<forall>z. okp z)) \<and> (okp (real n) \<longrightarrow> (\<forall>z. okp z))   [r :: real, n :: nat, z :: ??'a, z :: ??'a]
+  plain E(C): same
+  by hand: (okp r \<longrightarrow> (\<forall>z::'b. okp z)) \<and> (okp (real n) \<longrightarrow> (\<forall>z::'b. okp z))
+?vf p = n \<and> ?vf pz = k0
+  reading: px p = n \<and> px pz = k0   [p :: pt, n :: nat, pz :: pt, k0 :: nat]
+  plain E(C): not read: the attempt reads the text (X1)
+?vf p = n \<and> ?vf pz = k0 (mirrored)
+  reading: k0 = px pz \<and> n = px p   [k0 :: nat, pz :: pt, n :: nat, p :: pt]
+  plain E(C): not read: the attempt reads the text (X1)
+on_real (?vf p) \<and> ?vf pz = k0
+  reading: on_real (real (px p)) \<and> px pz = k0   [p :: pt, pz :: pt, k0 :: nat]
+  plain E(C): same
+  by hand: on_real (real (px p)) \<and> px pz = k0
+on_real (?vf p) \<and> ?vf pz = k0 (mirrored)
+  reading: k0 = px pz \<and> on_real (real (px p))   [k0 :: nat, pz :: pt, p :: pt]
+  plain E(C): same
+  by hand: k0 = px pz \<and> on_real (real (px p))
+?vsw n k0 = k0 \<and> ?vsw n = pn
+  reading: ladd k0 n = k0 \<and> (\<lambda>c. ladd c n) = pn   [k0 :: nat, n :: nat, c :: nat]
+  plain E(C): not read: the attempt reads the text (X1)
+?vsw n k0 = k0 \<and> ?vsw n = pn (mirrored)
+  reading: pn = (\<lambda>c. ladd c n) \<and> k0 = ladd k0 n   [n :: nat, k0 :: nat, c :: nat]
+  plain E(C): not read: the attempt reads the text (X1)
+?vsw n k0 = k0 \<and> ?vsw n = pn \<and> sqrt k0 = 0
+  reading: ladd k0 n = k0 \<and> (\<lambda>c. ladd c n) = pn \<and> sqrt (real k0) = 0   [k0 :: nat, n :: nat, c :: nat]
+  plain E(C): same
+  by hand: ladd k0 n = k0 \<and> (\<lambda>c. ladd c n) = pn \<and> sqrt (real k0) = 0
+?vsw n k0 = k0 \<and> ?vsw n = pn \<and> sqrt k0 = 0 (mirrored)
+  reading: (0 = sqrt (real k0) \<and> pn = (\<lambda>c. ladd c n)) \<and> k0 = ladd k0 n   [k0 :: nat, n :: nat, c :: nat]
+  plain E(C): same
+  by hand: (0 = sqrt (real k0) \<and> pn = (\<lambda>c. ladd c n)) \<and> k0 = ladd k0 n
+?vu n = c \<and> ?vu n = d
+  reading: of_nat (pn n) = c \<and> of_nat (pn n) = d   [n :: nat, c :: ??'a, d :: ??'a]
+  plain E(C): not read: the attempt reads the text (X1)
+?vu n = c \<and> ?vu n = d (mirrored)
+  reading: d = of_nat (pn n) \<and> c = of_nat (pn n)   [d :: ??'a, n :: nat, c :: ??'a]
+  plain E(C): not read: the attempt reads the text (X1)
+?vu n = k0 \<and> ?vu n = r
+  reading: of_nat (pn n) = k0 \<and> real (of_nat (pn n)) = r   [n :: nat, k0 :: nat, r :: real]
+  plain E(C): same
+  by hand: of_nat (pn n) = k0 \<and> real (of_nat (pn n)) = r
+?vu n = k0 \<and> ?vu n = r (mirrored)
+  reading: r = real (of_nat (pn n)) \<and> k0 = of_nat (pn n)   [r :: real, n :: nat, k0 :: nat]
+  plain E(C): same
+  by hand: r = real (of_nat (pn n)) \<and> k0 = of_nat (pn n)
+?vi x2 = z2 \<and> ?vi y2 = w2
+  reading: x2 = z2 \<and> y2 = w2   [x2 :: ??'a, z2 :: ??'a, y2 :: ??'a, w2 :: ??'a]
+  plain E(C): not read: the attempt reads the text (X1)
+?vi x2 = z2 \<and> ?vi y2 = w2 (mirrored)
+  reading: w2 = y2 \<and> z2 = x2   [w2 :: ??'a, y2 :: ??'a, z2 :: ??'a, x2 :: ??'a]
+  plain E(C): not read: the attempt reads the text (X1)
 cbs n
   reading: bsel n   [n :: nat]
   plain E(C): not read: the attempt reads the text (X1)

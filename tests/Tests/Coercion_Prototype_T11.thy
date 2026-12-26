@@ -10,15 +10,15 @@ text \<open>T11 of the plan (13.5): deferred nodes, with stand-in kinds (\<^file
   \<^item> \<open>vmul x y\<close> and \<open>vadd x y\<close>: a check at stage -200 makes each occurrence a schematic variable
     of its own, of type \<open>?t \<Rightarrow> ?t \<Rightarrow> ?t\<close> with \<open>?t\<close> a written parameter, the head of a node
     of a kind whose heads are schematic variables, each with candidates (kind \<open>var\<close>, with
-    \<open>Refine\<close>); \<open>?vpick\<close>, \<open>?vone\<close>, \<open>?vsq\<close> and \<open>?vl\<close>, written as schematic variables, are heads
-    of that kind of type \<open>?a\<close>.
+    \<open>Refine\<close>); \<open>?vpick\<close>, \<open>?vone\<close>, \<open>?vsq\<close>, \<open>?vl\<close>, \<open>?vz\<close>, \<open>?vf\<close>, \<open>?vsw\<close>, \<open>?vu\<close> and \<open>?vi\<close>,
+    written as schematic variables, are heads of that kind of type \<open>?a\<close>.
   \<^item> \<open>tsel s x\<close>, \<open>tsel0 s x\<close> and \<open>tsel1 s x\<close> are decided by the term of their first argument
     \<open>s\<close> (kind \<open>term\<close>).
   \<^item> \<open>pdot pl x\<close> is decided as \<open>dot_px x\<close> is; the decided term does not use its first argument
     \<open>pl\<close> (kind \<open>payload\<close>, as dot_syntax's carrier with its payload).
   \<^item> \<open>lvl\<close>, \<open>cbs\<close>, \<open>fpx\<close>, \<open>fts\<close>, \<open>fts3\<close>, \<open>fts4\<close>, \<open>fid\<close>, \<open>fpxs\<close>, \<open>fmem\<close>, \<open>fsq\<close>,
-    \<open>fzero\<close>, \<open>fall\<close>, \<open>fred\<close>, \<open>fsl\<close>, \<open>fkn\<close>, \<open>cwa\<close>, \<open>cwn\<close>, \<open>capp2\<close>, \<open>fvr\<close>, \<open>ftb\<close> are always
-    decided to one term each (kind \<open>fixed\<close>, see \<open>fixed_table\<close> below).
+    \<open>fzero\<close>, \<open>fall\<close>, \<open>fred\<close>, \<open>fsl\<close>, \<open>fkn\<close>, \<open>cwa\<close>, \<open>cwn\<close>, \<open>capp2\<close>, \<open>fvr\<close>, \<open>ftb\<close>, \<open>fon\<close> are
+    always decided to one term each (kind \<open>fixed\<close>, see \<open>fixed_table\<close> below).
   \<^item> \<open>wtag t\<close>: a check at stage -200 writes the written parameter \<open>?'k\<close> on \<open>t\<close>; \<open>wpick\<close> is
     decided by the type \<open>?'k\<close> reads as, which its kind reads with \<open>inst\<close> (kind \<open>tagged\<close>):
     \<open>pkn\<close>, \<open>pki\<close> or \<open>pkr\<close> for \<open>nat\<close>, \<open>int\<close> or \<open>real\<close>, written at \<open>?'k\<close>;
@@ -124,6 +124,7 @@ consts
   aps :: "'x \<Rightarrow> ('x \<Rightarrow> bool) \<Rightarrow> bool"
   fvr :: "'a \<Rightarrow> bool"
   cref :: "'a \<Rightarrow> bool"
+  fon :: "'a \<Rightarrow> 'b"
 
 text \<open>Heads whose decided terms drop or copy an argument (plan section 3 item 26), and the forms
   in which a decided term writes types (section 3 item 27, D7 (a)).\<close>
@@ -237,6 +238,28 @@ val var_table =
   ("vone", [const \<^const_name>\<open>one_ng\<close>, const \<^const_name>\<open>one_ig\<close>]),
   ("vsq", [const \<^const_name>\<open>pn\<close>]),
   ("vl", [const \<^const_name>\<open>ladd\<close>]),
+  (*constants and an inner slot without types: in the one reading of the head (11.2) their
+    instances and the slot are the same in every node's copy*)
+  ("vz",
+    [Abs ("x", TVar (("'a", 0), []),
+      HOLogic.mk_imp (Const (\<^const_name>\<open>okp\<close>, dummyT) $ Bound 0,
+        Const (\<^const_name>\<open>All\<close>, dummyT) $
+          Abs ("z", dummyT, Const (\<^const_name>\<open>okp\<close>, dummyT) $ Bound 0)))]),
+  (*a node of the field kind in the term*)
+  ("vf", [Abs ("x", \<^typ>\<open>pt\<close>, const \<^const_name>\<open>dot_px\<close> $ Bound 0)]),
+  (*two outermost abstractions: a node with one argument keeps the second*)
+  ("vsw",
+    let
+      val ladd = const \<^const_name>\<open>ladd\<close>;
+      val a = domain_type (fastype_of ladd);
+    in [Abs ("a", a, Abs ("c", a, ladd $ Bound 0 $ Bound 1))] end),
+  (*a node of the fixed kind in the term, decided to a term whose result type its argument does
+    not fix: in the one reading of the head that node's head has one instance*)
+  ("vu",
+    let val fon = const \<^const_name>\<open>fon\<close>
+    in [Abs ("x", domain_type (fastype_of fon), fon $ Bound 0)] end),
+  (*an outermost slot without a type*)
+  ("vi", [Abs ("x", dummyT, Bound 0)]),
   (*terms that drop their operand, of the types nat grp \<Rightarrow> nat set and int grp \<Rightarrow> int set: the
     generalization ?g grp \<Rightarrow> ?g set ties the operand to the result*)
   ("vep",
@@ -359,7 +382,10 @@ val fixed_table =
     (\<^const_name>\<open>fwd\<close>,
       abs (const \<^const_name>\<open>okp\<close> $
         (const \<^const_name>\<open>ladd\<close> $ Bound 0 $
-          (Const ("_type_constraint_", \<^typ>\<open>real \<Rightarrow> real\<close>) $ Free ("n", dummyT)))))]
+          (Const ("_type_constraint_", \<^typ>\<open>real \<Rightarrow> real\<close>) $ Free ("n", dummyT))))),
+    (*a result type that the argument does not fix*)
+    (\<^const_name>\<open>fon\<close>,
+      abs (const \<^const_name>\<open>of_nat\<close> $ (const \<^const_name>\<open>pn\<close> $ Bound 0)))]
   end;
 
 (*the result kind's term: the operand dropped, its type written on the abstraction, the type
@@ -537,6 +563,16 @@ text \<open>The interface of 11.2 to 11.4 as the draft \<^verbatim>\<open>lookup
     the nearest undecided node past the decided ones (\<open>tsel0 (str2 (fpx p))\<close>, \<open>fts3 (fpx p)\<close>);
   \<^item> a schematic-variable head has one decision, which all its nodes take at once, those found in
     decided terms too (\<open>?vsq\<close>, \<open>fsq\<close>);
+  \<^item> its decided term is read once, and its nodes share that reading, each with its own
+    arguments: a constant or a slot without a type in it is the same in every copy (\<open>?vz\<close>: the
+    bound variables \<open>z\<close> of the two copies have one type, and where one argument is a \<open>nat\<close> and
+    the other a \<open>real\<close>, the first \<open>okp\<close> is used at \<open>real\<close> in both copies), and so is an
+    outermost slot without a type (\<open>?vi\<close>, decided to \<open>\<lambda>x. x\<close>: \<open>x2\<close> and \<open>y2\<close> have one type); a
+    node found in it is a node in each copy (\<open>?vf\<close>), with its head at one instance in all of
+    them (\<open>?vu\<close>, decided to \<open>\<lambda>x. fon x\<close>, \<open>fon\<close> to \<open>\<lambda>a. of_nat (pn a)\<close>: the copies' results have
+    one type, and in \<open>?vu n = k0 \<and> ?vu n = r\<close> the second is coerced); nodes with different
+    numbers of arguments share it (\<open>?vsw\<close>, decided to \<open>\<lambda>a c. ladd c a\<close>: the copy with one
+    argument keeps the abstraction over \<open>c\<close>);
   \<^item> the \<open>coercion_args\<close> entry of a constant of a decided term governs only the place where an
     argument lands, never the argument's inside (\<open>cbs\<close>, decided to \<open>bsel\<close>, whose operand forbids
     coercions: read alone (T4) as in a batch with an unrelated term, and with the coercions off
@@ -583,6 +619,15 @@ Prototype_Readings.compare_all \<^context> "readings_t11_interface.txt"
   \<open>on_real (fsq n) \<and> ?vsq n = k0\<close>,
   \<open>?vsq n = k0 \<and> on_real (fsq n)\<close>,
   \<open>?vl x2 y2 = z2 \<and> ?vl x2 y2 = w2 \<and> sqrt k0 = 0\<close>,
+  \<open>?vz n \<and> ?vz k0\<close>,
+  \<open>?vz n \<and> ?vz r\<close>,
+  \<open>?vf p = n \<and> ?vf pz = k0\<close>,
+  \<open>on_real (?vf p) \<and> ?vf pz = k0\<close>,
+  \<open>?vsw n k0 = k0 \<and> ?vsw n = pn\<close>,
+  \<open>?vsw n k0 = k0 \<and> ?vsw n = pn \<and> sqrt k0 = 0\<close>,
+  \<open>?vu n = c \<and> ?vu n = d\<close>,
+  \<open>?vu n = k0 \<and> ?vu n = r\<close>,
+  \<open>?vi x2 = z2 \<and> ?vi y2 = w2\<close>,
   \<open>cbs n\<close>,
   \<open>cbs n \<and> sqrt k0 = 0\<close>,
   \<open>bsel (cbs n)\<close>,
@@ -756,8 +801,9 @@ text \<open>The audit of R1 (11.8; the draft's 4.5, by \<^file>\<open>prototype_
   (its redexes contracted afterwards).  Check 4: the texts that need a coercion and use a written
   parameter, a bound variable of the surrounding text in the arguments of a node (\<open>lvl\<close>,
   \<open>str3\<close>), a type
-  written on a constant, a variable that only a decided term brings in (\<open>fvr\<close>) or a constraint
-  around a declared variable (\<open>fwd\<close>) have their reading written by hand.  The result kind is
+  written on a constant, a variable that only a decided term brings in (\<open>fvr\<close>), a constraint
+  around a declared variable (\<open>fwd\<close>) or nodes that share the reading of their schematic-variable
+  head (\<open>?vz\<close>, \<open>?vf\<close>, \<open>?vsw\<close>, \<open>?vu\<close>) have their reading written by hand.  The result kind is
   active here (\<open>pickr\<close>: a type a decided term writes on its abstraction, 11.4).  A text whose
   error comes while a node is undecided has no plain E(C) where no kind decides that node
   (\<open>dot_ih\<close> on \<open>nat list\<close>, \<open>?vmul\<close> and \<open>?vpick\<close> on untyped arguments, \<open>dot_mem\<close> found in
@@ -815,6 +861,22 @@ Prototype_Audit.audit (Config.put T11_Kinds.result_active true \<^context>)
     ("fzero = r \<and> sqrt k0 = 0", "0 = r \<and> sqrt (real k0) = 0"),
     ("fzero = r \<and> sqrt k0 = 0 (mirrored)", "0 = sqrt (real k0) \<and> r = 0"),
     ("fvr n", "on_real (ladd (real n) r)"),
+    ("?vz n \<and> ?vz r",
+      "(okp (real n) \<longrightarrow> (\<forall>z::'b. okp z)) \<and> " ^
+        "(okp r \<longrightarrow> (\<forall>z::'b. okp z))"),
+    ("?vz n \<and> ?vz r (mirrored)",
+      "(okp r \<longrightarrow> (\<forall>z::'b. okp z)) \<and> " ^
+        "(okp (real n) \<longrightarrow> (\<forall>z::'b. okp z))"),
+    ("on_real (?vf p) \<and> ?vf pz = k0", "on_real (real (px p)) \<and> px pz = k0"),
+    ("on_real (?vf p) \<and> ?vf pz = k0 (mirrored)",
+      "k0 = px pz \<and> on_real (real (px p))"),
+    ("?vsw n k0 = k0 \<and> ?vsw n = pn \<and> sqrt k0 = 0",
+      "ladd k0 n = k0 \<and> (\<lambda>c. ladd c n) = pn \<and> sqrt (real k0) = 0"),
+    ("?vsw n k0 = k0 \<and> ?vsw n = pn \<and> sqrt k0 = 0 (mirrored)",
+      "(0 = sqrt (real k0) \<and> pn = (\<lambda>c. ladd c n)) \<and> k0 = ladd k0 n"),
+    ("?vu n = k0 \<and> ?vu n = r", "of_nat (pn n) = k0 \<and> real (of_nat (pn n)) = r"),
+    ("?vu n = k0 \<and> ?vu n = r (mirrored)",
+      "r = real (of_nat (pn n)) \<and> k0 = of_nat (pn n)"),
     ("fwd r", "okp (ladd r (real n))"),
     ("fwd r \<and> n = k0", "okp (ladd r (real n)) \<and> n = k0"),
     ("fwd r \<and> n = k0 (mirrored)", "k0 = n \<and> okp (ladd r (real n))")]}
@@ -877,6 +939,15 @@ Prototype_Audit.audit (Config.put T11_Kinds.result_active true \<^context>)
   \<open>on_real (fsq n) \<and> ?vsq n = k0\<close>,
   \<open>?vsq n = k0 \<and> on_real (fsq n)\<close>,
   \<open>?vl x2 y2 = z2 \<and> ?vl x2 y2 = w2 \<and> sqrt k0 = 0\<close>,
+  \<open>?vz n \<and> ?vz k0\<close>,
+  \<open>?vz n \<and> ?vz r\<close>,
+  \<open>?vf p = n \<and> ?vf pz = k0\<close>,
+  \<open>on_real (?vf p) \<and> ?vf pz = k0\<close>,
+  \<open>?vsw n k0 = k0 \<and> ?vsw n = pn\<close>,
+  \<open>?vsw n k0 = k0 \<and> ?vsw n = pn \<and> sqrt k0 = 0\<close>,
+  \<open>?vu n = c \<and> ?vu n = d\<close>,
+  \<open>?vu n = k0 \<and> ?vu n = r\<close>,
+  \<open>?vi x2 = z2 \<and> ?vi y2 = w2\<close>,
   \<open>cbs n\<close>,
   \<open>cbs n \<and> sqrt k0 = 0\<close>,
   \<open>bsel (cbs n)\<close>,
@@ -946,10 +1017,13 @@ text \<open>The solves: one, and a copy solved for each final round.  \<open>tse
   \<open>tsel0\<close> past the decided \<open>tsel1\<close> (11.4).  The attempt reads \<open>(\<lambda>t. dot_px t) p = n\<close>: the
   node waits on the type of \<open>t\<close> and is examined again when it is bound (11.3), without a final
   round.  The payload of \<open>pdot\<close> is an equation: no final round.  \<open>wpick\<close> is examined again
-  when the type it read with \<open>inst\<close> changes, at -100 and at stage 0: no final round.  The other
-  node of \<open>?vsq\<close>, and the node \<open>?vsq\<close> in the decided term of \<open>fsq\<close>, take the head's decision at
-  once, without an examination of their own.  The decision of the node \<open>dot_px\<close> in the decided
-  term of \<open>fpx\<close> marks \<open>tsel0\<close> past \<open>fpx\<close>; in \<open>fts3 (fpx p)\<close> it marks the node \<open>tsel0\<close> found in
+  when the type it read with \<open>inst\<close> changes, at -100 and at stage 0: no final round.  In the
+  attempt the other node of \<open>?vsq\<close> takes the head's decision without an examination of its own; in
+  the solver both nodes are examined at one fixpoint, and the second answer is not applied.  The
+  node \<open>?vsq\<close> in the decided term of \<open>fsq\<close> takes the head's decision at once, without an
+  examination of its own, except in the attempt of \<open>on_real (fsq n) \<and> ?vsq n = k0\<close>, where its
+  own decision is the head's.  The decision of the node \<open>dot_px\<close> in the decided term of \<open>fpx\<close>
+  marks \<open>tsel0\<close> past \<open>fpx\<close>; in \<open>fts3 (fpx p)\<close> it marks the node \<open>tsel0\<close> found in
   the decided term of \<open>fts3\<close>, which took \<open>fpx p\<close> as its argument: no final round.  In
   \<open>fts4 (fid (fpxs q)) r\<close>, \<open>fid\<close> and \<open>fpxs\<close> are decided at the first fixpoint and \<open>fts4\<close> at
   the second, where the node \<open>tsel0\<close> of its decided term takes \<open>fid\<close> as its child; \<open>dot_px\<close>,
