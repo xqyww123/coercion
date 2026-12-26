@@ -5,6 +5,7 @@
   - 系统库的检查做完：全库构建通过，存进库的定理与原版一致。最后 13 处 `rename_abs`（5 个 `.thy`）经过代码评审，已提交：私有树 `9efc582`。
 - 发布（TR1）暂缓，最后统一发布（第 1 节第 33 条）。
   - 2026-12-23：base 的三层已经发布：`global_form/3`（concept E 告知；带 `default_fact_qualifiers/2`、`sledgehammer_fact_trigger/4`、`try0_interrupt_fix/1`）。作者下令合并：私有树 `4567898` 合进 `global_form/3`，没有冲突；`tools/required_sessions.txt` 的 session 与两个测试 session 在 cslh19 上 build 通过，测试记录不变。stock 树随之移到 beb201d。
+  - 2026-12-26：作者下令合并 `global_form/5`（B5 告知；比 `/3` 多 `default_fact_qualifiers` 的类型名查找与 `sledgehammer_fact_trigger` 的两处，改了 Pure 的 `proof_context.ML`）：私有树 `21eadf7`，没有冲突；两个测试 session 与手册在 cslh19 上通过，222 个记录不变。stock 树随之移到 fc0338a。
 - 做完：阶段 3（13.3 第 3 条：报错、`coercion_trace`、`print_coercions`、手册、`NEWS`），不依赖发布。
   - `coercion_trace` 与 `print_coercions`、手册、`NEWS`：文字作者已批（第 1 节第 36、37 条）；测试通过、计时（选项关着时没有可量出的开销）、代码评审与修改的核对都做完（2026-12-23/24，cslh19；MLML `stage3/tools/`）。作者批准后已提交：私有树 `d206fcb`，本仓库随后一个提交。
   - 报错：文字作者已批准（第 1 节第 34 条，第 12 节）；引擎与测试已改，测试通过、计时（成功的路径没有可量出的开销）、两轮代码评审都做完（2026-12-22，cslh19；MLML `stage3/messages/`）。作者批准后已提交：私有树 `fc5b1a4`，本仓库随后一个提交（第 1 节第 34 条）。
@@ -17,7 +18,7 @@
   - 第 5 点（一个 schematic-变量 head 的所选的 term 读一次，各 node 共用；第 3 节第 27 条 D7 (c)）：已实现，测试通过；代码评审（含 Fable 定的那次简短复查）通过，按裁定改完（MLML `stage3/point5/`）；作者批准后已提交：私有树 `d5f3024`，本仓库随后一个提交。
     - 已有的记录只变一行：`?vsq n = k0 ∧ sqrt (?vsq n) = r` 的检查次数 4 → 3（尝试里第二个 `?vsq` 走到时 head 已有决定，直接取，不再问 kind，设计稿 4.3）；新文本 9 段。
     - 同样的测试在没有第 5 点的引擎上：只有 `?vz` 的文本读法不同（两个 `z` 各一个类型，`okp n` 不插 coercion）。评审提出的 `?vu` 文本在改 E(C) 之前 (X1)、(X2) 都不成立，改后成立：所选的 term 里找到的 node 在给普通类型推断的 E(C) 里一律套上 head 的类型。
-- 首次发布要的文件：`README.md` 与 `tools/required_sessions.txt` 已在 `afcdcb5`；`tools/patched_files.txt`、`tools/signature_additions.txt` 在发布时生成（合进的 base 现在是 `global_form/3`，有 base tag）。
+- 首次发布要的文件：`README.md` 与 `tools/required_sessions.txt` 已在 `afcdcb5`；`tools/patched_files.txt`、`tools/signature_additions.txt` 在发布时生成（合进的 base 现在是 `global_form/5`，有 base tag）。
 - 第一次用到的设计改了（第 1 节第 29 条，第 3 节第 25 条）：规则在 MLML 的 `stage3/redesign/DECISION.md` 1.1，机制在 `stage3/redesign/DECISION_MECHANISM.md` 第 2 节。
   - 已提交（作者 2026-12-17 批准提交清单）：私有树 `1cde1e4`（引擎）与 `197b80f`（系统库的 55 个文件，第 1 节第 30 条）；feature 仓库里测试与本计划随后一个提交。
   - 已做：三轮代码评审与按裁定的修改；探针 467 条、换序文本 680 对、测试（录制关着对照）、变异检查（全部杀掉）、计时（13.4「改设计之后的计时」），都在 cslh19 上（`stage3/redesign/mechanism/IMPL_REPORT.md`）。
