@@ -1,0 +1,13 @@
+diff --git a/src/HOL/Probability/Projective_Limit.thy b/src/HOL/Probability/Projective_Limit.thy
+index 78f3391..7403193 100644
+--- a/src/HOL/Probability/Projective_Limit.thy
++++ b/src/HOL/Probability/Projective_Limit.thy
+@@ -162,7 +162,7 @@ proof (rule emeasure_lim)
+       unfolding *[symmetric] by simp
+     note * this
+   } note R = this
+-  have "\<forall>n. \<exists>K. emeasure (P (J n)) (B n) - emeasure (P' n) K \<le> 2 powr (-n) * ?a \<and> compact K \<and> K \<subseteq> fm n ` B n"
++  have "\<forall>n. \<exists>K. emeasure (P (J n)) (B n) - emeasure (P' n) K \<le> 2 powr (- real n) * ?a \<and> compact K \<and> K \<subseteq> fm n ` B n"
+   proof
+     fix n show "\<exists>K. emeasure (P (J n)) (B n) - emeasure (P' n) K \<le> ennreal (2 powr - real n) * ?a \<and>
+         compact K \<and> K \<subseteq> fm n ` B n"

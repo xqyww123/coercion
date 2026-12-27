@@ -1,0 +1,6 @@
+feature: Isabelle2026/coercion
+release_tag: Isabelle2026/coercion/1
+commit: 21eadf7fd126d5afabd3841138b488e4716bd8ae
+base_tag: Isabelle2026/global_form/5
+base_commit: fc0338a3f931ca559faab500734d753bf6aae469
+build_string_prefix: Isabelle2026
