@@ -215,7 +215,8 @@ fun show_pattern ctxt t =
 fun file ctxt name =
   Path.append (Resources.master_directory (Proof_Context.theory_of ctxt)) (Path.basic name);
 
-(*the first difference of the lines from the recorded file, as lines of an error*)
+(*the first difference of the lines from the recorded file, as lines of an error, followed by the
+  first 200 lines now (for a failure seen only in a build log)*)
 fun differences ctxt name lines =
   let
     (*under the text it belongs to: the last line that is not indented*)
@@ -231,7 +232,9 @@ fun differences ctxt name lines =
     else
       (case first "" (split_lines (File.read path)) (lines @ [""]) of
         [] => []
-      | lines' => ("The readings differ from " ^ name ^ ", first at:") :: lines')
+      | lines' =>
+          ("The readings differ from " ^ name ^ ", first at:") :: lines' @
+            ("The first lines now:" :: map (prefix "  ") (take 200 lines)))
   end;
 
 (*a test fails with these lines, or passes*)
