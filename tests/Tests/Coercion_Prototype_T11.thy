@@ -1229,10 +1229,10 @@ in
   T17.text_case "the solver gives the reading" on \<open>on_real (dot_px p)\<close> @
   T17.text_case "coercions off" off \<open>dot_px p = n\<close> @
   Isabelle_System.with_tmp_dir "t17" (fn dir =>
-    T17.text_case "census, the engine's reading" (census (File.platform_path dir) on)
+    T17.text_case "census, the engine's reading" (census (File.standard_path dir) on)
       \<open>on_real (dot_px p)\<close> @
     T17.text_case "census, stock's reading"
-      (census (File.platform_path dir) (Config.put Coercion_Inference.coercion_legacy true on))
+      (census (File.standard_path dir) (Config.put Coercion_Inference.coercion_legacy true on))
       \<open>on_real (dot_px p)\<close>) @
   T17.text_case "a later stage fails, ovl at bool" on \<open>dot_px p = n \<and> ovl\<close> @
   T17.text_case "a later stage fails, ovl at bool, coercions off" off \<open>dot_px p = n \<and> ovl\<close> @

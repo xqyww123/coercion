@@ -79,7 +79,7 @@ fun records dir ctxt =
 fun census_run dir legacy ctxt =
   let
     val ctxt' = Config.put Coercion_Inference.coercion_legacy legacy ctxt;
-    val ctxt'' = Config.put Coercion_Inference.census (File.platform_path dir) ctxt';
+    val ctxt'' = Config.put Coercion_Inference.census (File.standard_path dir) ctxt';
     val changed =
       batches |> map_filter (fn batch =>
         if same (read ctxt' batch, read ctxt'' batch) then NONE
