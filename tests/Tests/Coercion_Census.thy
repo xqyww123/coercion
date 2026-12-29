@@ -7,9 +7,9 @@ text \<open>T13, the census (plan 10.3): with the option \<open>coercion_census\
   read differently, with its category.  The records are the same under both settings, carry no
   markup, and are compared with \<open>census_t13.txt\<close>, without their times and with the position
   written as "this command" when it is the one of this command.  Pattern mode compares without the
-  beta normalization of stage 0.  The node batch uses a stand-in kind of T11: the original
-  inference rejects it under the switch, in the census as in the check.  The test runs on Linux
-  only, where the census is supported (\<open>etc/options\<close>).\<close>
+  beta normalization of stage 0.  The node batch uses a stand-in kind of T11: the engine reads it
+  under either setting, and the census records a fixed error for the original (11.7).  The test
+  runs on Linux only, where the census is supported (\<open>etc/options\<close>).\<close>
 
 context
   fixes G :: "'a grp" and M :: "'a mon" and x :: 'a and ff :: "('a grp \<Rightarrow> bool) \<Rightarrow> bool"
@@ -44,7 +44,7 @@ val batches =
   (declared_u, [\<open>norm u \<le> j - 1 \<and> P_int j\<close>]),
     (*changed, a sort the context declares: no sort printed*)
   (I, [\<open>G = M\<close>]),  (*gain*)
-  (I, [\<open>on_real (dot_px p)\<close>]),  (*gain: a node, rejected by the original inference*)
+  (I, [\<open>on_real (dot_px p)\<close>]),  (*gain: a node; the original has no reading*)
   (I, [\<open>(k::int) < length xs \<Longrightarrow> xs ! k = y1\<close>]),  (*loss*)
   (I, [\<open>units (id G) = {}\<close>, \<open>inverse n0 = z0\<close>]),  (*gain, a batch of two*)
   (I, [\<open>x2 = q \<and> x2 = r\<close>]),  (*both errors: no record*)

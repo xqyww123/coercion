@@ -41,4 +41,9 @@ text \<open>Every test on \<open>Complex_Main\<close>.  The two tests on \<open>
   \<open>Coercion_Prototype_R4_Examples\<close>) are in a session of their own: stock cannot merge their map
   function of \<open>fun\<close> with the one of \<open>Complex_Main\<close>.\<close>
 
+text \<open>The header option of \<open>Coercion_Prototype_R4_Definition\<close> does not reach this theory, which
+  imports it: the default holds here.\<close>
+
+ML_val \<open>\<^assert> (Config.get \<^context> Coercion_Inference.coercion_legacy)\<close>
+
 end

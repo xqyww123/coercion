@@ -1,13 +1,22 @@
 # Isabelle 的 coercion 系统：设计文档
 
-状态（2026-12-20，发布暂缓之后）：
-- 改写和验证只做 Isabelle 系统库（第 1 节第 30、32 条）。AFP 与 benchmark 不在本次工作范围内，不作为验收或发布的前提。
-  - 系统库的检查做完：全库构建通过，存进库的定理与原版一致。最后 13 处 `rename_abs`（5 个 `.thy`）经过代码评审，已提交：私有树 `9efc582`。
-- 发布（TR1）暂缓，最后统一发布（第 1 节第 33 条）。
-  - **2026-12-28 作者：工作没做完不发布**（「你都没做完为啥要想着发布？？？」）。发布等下面的都做完、验证过之后。
-    - 同日作者定：原版推断长期保留，开关默认新引擎（第 1 节第 39 条），census 也保留（只需在 Linux 上可用），所以 10.5 的 TR5 只剩删仅测试用的开关 `first_use`；TR4 是把默认值改成 `false` 并核对整个发行版。实施方案与评审在 MLML 的 `stage3/tr45/`（评审之后要照第 39 条改写，再复评）。
-    - 第 3 节第 15 条已结案（concept D 2026-12-28：concept 的 theory 都不开 coercion，直接由新引擎读，不需要 census）；第 1 条的名字全部定了，都保留现名（第 1 节第 39、40 条）。
-  - 会话的错误（2026-12-27/28）：把发布当成了剩下的最后一步，按 10.5 的 TR1 发布做了：feature 仓库加了 `LICENSE`、`tools/license.txt`（BSD-3-Clause，作者定）、`tools/patched_files.txt`、`tools/signature_additions.txt`、`tools/release_build.sh`；tag `Isabelle2026/coercion/1`、`/2`、`/3`（私有树的空提交 `eace463`、`1e0b425` 换号）已推送到 isabelle-patched 与本仓库。conda 频道上什么都没发布（三次试跑都没走到 publish）。
+状态（2026-12-29）：
+- **现行做法**：原版推断长期保留，默认由它读；`coercion_legacy = false`（theory 头部、session 的 `ROOT`、`-o`）选新引擎（第 1 节第 39、42 条）。含 node 的 batch，连同与它一起读的 term，在两种设置下都由新引擎读（11.7）。census 保留，只在 Linux 上可用（第 39 条）。仅测试用的开关 `first_use` 已删（第 39 条）。
+  - 本文档里凡讲开关 `first_use` 关着时的读法、记录、测法的句子，都是删掉之前的记录；现行的只有它开着时的做法（7.2 的步骤 2b、2c，7.6 的 C0）。
+  - 10.5 原来的过渡步骤（TR1 到 TR5）随第 39、42 条结束：没有「终态只有新引擎」，也不删开关、census 与原版推断。
+- **范围**：改写和验证只做 Isabelle 系统库（第 1 节第 30、32 条）。AFP 与 benchmark 不在范围内（第 41 条）；默认是原版，它们的读法不变。
+- **已提交**（私有树 / 本仓库）：
+  - 默认改成新引擎、删掉 `first_use`：`7d4514b` / `c19d364`（2026-12-29）；整个发行版用新引擎读，存下的定理与 stock 逐条核对过（MLML `stage3/tr45/dist/d2/`）。
+  - 默认改回原版（第 42 条）与合并成环警告的文字（第 12 节）：核对中，通过后提交（作者已下令；MLML `stage3/tr45/PLAN.md` 第 5 节）。
+  - 之前各步的提交：引擎 `1cde1e4`、系统库的改写 `197b80f` 与 `9efc582`（第 1 节第 30 条）；报错 `fc5b1a4`；`coercion_trace` 等工具与手册 `d206fcb`；去掉「恰好用一次」`b416f0e`；报错说明的条件 `1ddb8bb`；node 接口第 6、5 点 `42289bb`、`d5f3024`；合并 base `global_form/5`：`21eadf7`（stock 树在 fc0338a）。
+- **没做完的**（细节在第 3 节与第 13 节）：
+  - 发布：作者 2026-12-28「你都没做完为啥要想着发布？？？」，等全部做完、验证过、作者下令（第 1 节第 33 条）。下一个编号 4；发布时重新生成 `tools/patched_files.txt` 与 `tools/signature_additions.txt`（后者还列着 `first_use`）。
+  - 进 MLML 自己用的 daily（第 41 条）：在上面的提交之后，由维护 dev_patches 的会话照作者的命令做。
+  - 在 MLML 里登记本仓库（作者下令）。
+  - 别的会话：dot_syntax（第 3 节第 8 条；11.1 的第 5、6 点）；concept 的几件确认（第 3 节第 19、26 条）。
+  - 会话自己的：T13 在删掉关着时的记录之后丢了几种记录的覆盖，要补文本（13.5）；13.5 里没写成的测试（T3 的全部排列、T9 的 `cls`、T12）；设计稿第 10 节没跑的探针；13.4 两个只记录的比值与「n 个记号读同一个 placeholder」的计时；手册生成一次 PDF；手册写上 `coercion_census`；设计稿 6.3 补 C0 那一步的论证，并更新它的开头。
+- 以下是 2026-12-28 之前的状态行，留作各步的凭据（数据、目录、提交）；与上面不一致处以上面为准。
+- 会话的错误（2026-12-27/28）：把发布当成了剩下的最后一步，按 10.5 的 TR1 发布做了：feature 仓库加了 `LICENSE`、`tools/license.txt`（BSD-3-Clause，作者定）、`tools/patched_files.txt`、`tools/signature_additions.txt`、`tools/release_build.sh`；tag `Isabelle2026/coercion/1`、`/2`、`/3`（私有树的空提交 `eace463`、`1e0b425` 换号）已推送到 isabelle-patched 与本仓库。conda 频道上什么都没发布（三次试跑都没走到 publish）。
   - 试跑查出的 Windows 问题：测试给 `coercion_census` 的目录用了 `File.platform_path`，已改成 `File.standard_path`（本仓库 `dc25860`）；census 在 Windows 上只留下最后一条记录（`census_append` 用 `File.append`，机制没查清），不修（census 只需在 Linux 上可用，第 1 节第 39 条），测 census 的测试改成只在 Linux 上跑。测试框架出错时多打印当前输出的前 200 行（`75dfadf`）。
   - 2026-12-23：base 的三层已经发布：`global_form/3`（concept E 告知；带 `default_fact_qualifiers/2`、`sledgehammer_fact_trigger/4`、`try0_interrupt_fix/1`）。作者下令合并：私有树 `4567898` 合进 `global_form/3`，没有冲突；`tools/required_sessions.txt` 的 session 与两个测试 session 在 cslh19 上 build 通过，测试记录不变。stock 树随之移到 beb201d。
   - 2026-12-26：作者下令合并 `global_form/5`（B5 告知；比 `/3` 多 `default_fact_qualifiers` 的类型名查找与 `sledgehammer_fact_trigger` 的两处，改了 Pure 的 `proof_context.ML`）：私有树 `21eadf7`，没有冲突；两个测试 session 与手册在 cslh19 上通过，222 个记录不变；`tools/required_sessions.txt` 的 15 个 session 也 build 通过（提交之后补跑）。stock 树随之移到 fc0338a。
@@ -82,9 +91,9 @@
 - **type slot**：`Abs (x, T, b)` 里的 `T`。
 - **没有声明类型的变量**：`Proof_Context.def_type` 查不到类型、或查到的是 dummy type 的 free 或 schematic 变量，或者 binder 上没写类型的 bound 变量。
   - 查到 dummy type 的，是固定时没写类型、要随后面的文本一起定类型的变量（`lemma fixes n shows …` 的 `n`、`obtain`、`for`）。
-- **没有写类型的变量**（简称没写类型的变量）：没有声明类型，并且它的第一次出现（阅读次序）上没写类型的变量；后面出现上写的类型是转换的目标（D3，7.2 步骤 2b）。它的类型由它第一次用到定（7.2 步骤 2c、7.6 的 C0，第 1 节第 27 条）。
+- **没有写类型的变量**（简称没写类型的变量）：没有声明类型，并且它的第一次出现（解析次序）上没写类型的变量；后面出现上写的类型是转换的目标（D3，7.2 步骤 2b）。它的类型由它第一次用到定（7.2 步骤 2c、7.6 的 C0，第 1 节第 27 条）。
 - **第一次用到给的类型**：一个没写类型的变量在步骤 2c 那一遍结束时的类型（7.3 之后的「第一次用到给的类型」一段）。
-- **阅读次序**（暂名）：walk order 改两处：一个应用里的后读部分排在别的部分之后读（operator 也算一部分）；紧包着一个后读部分的 insertion point 的 constraint 在它内部之前读。
+- **解析次序**（作者 2026-12-29 定名，原暂名「阅读次序」）：walk order 改两处：一个应用里的后读部分排在别的部分之后读（operator 也算一部分）；紧包着一个后读部分的 insertion point 的 constraint 在它内部之前读。
   - 后读部分：abstraction；或一个应用，它的 head 按它在 batch 里所带的类型还要更多的 operand，并且它有一个 operand 是后读部分（`λ(a, b). …` 展开成的 `case_prod (λa b. …)` 就是）。按类型定，不点名常量。
   - 认 abstraction、认 operand 是不是后读部分时，看穿 insertion point 与不写类型的 constraint。
   - 应用的 head 同 7.3：去掉包着它的 insertion point 与 constraint 之后的那个 term。所以 position constraint 不影响判断：直接写的 `case_prod (λa b. …)` 与 `λ(a, b). …` 展开成的一样是后读部分；作 operand 的 `map (λx. …)`、`f ∘ (λx. …)` 也是。
@@ -105,7 +114,7 @@
 - **fit trial**：把一个候选赋值放到求解状态的一个副本上，只运行它触发的 forced step，看有没有冲突；副本随后丢弃。
 - **deferred node**（简称 node）：head 被某个登记的 node kind 认出的应用（第 11 节）。字段访问 `x.f`、concept 的记号都是。
   - 一个 node 的类型的 **result part**：node 自身的类型，即它的 head 作用于它全部参数之后的类型。只出现在这里的 parameter 使它所在的 part 等待（7.6、11.4）。
-- **能处理 node 的推断**：Pure 里的一个函数，是普通类型推断的那一遍 walk 加上对 deferred node 的处理（11.3）。暂名 `Deferred_Node.infer_types`，名字待作者定。
+- **能处理 node 的推断**：Pure 里的一个函数，是普通类型推断的那一遍 walk 加上对 deferred node 的处理（11.3）：`Deferred_Node.infer_types`（名字已定，第 1 节第 40 条）。
 - **walk order**：生成约束时走 batch 的顺序：各 term 按次序；term 内部 operator 先于 operand，从左到右（7.3）。
 - **last check**：求解之后，对每个 kind 调用一次 `examine_final`，给它它在 final round 里决定的 node（在最终类型上）（11.6）。
 - **placeholder**：concept 在 stage −200 的那一步为它还没解析的记号留下的 `Var`；concept 的 kind 认得它。
@@ -135,12 +144,12 @@
    - 含义：插 coercion 是引擎的正常工作，不是例外路径；今天文本里 coercion 少，不能用来为开销或较弱的处理开脱。
 5. **没写类型的变量不重要**（2026-11-30）：「这种情况相对不是很重要，我们可以一定程度上要求用始终给 variables 给类型，因此你也许可以选取性能更好的那个。我的意思是，在这一点上你可以平衡性能与功能」。
 6. **不必遵守原版的行为**（2026-11-30）：「不需要遵守 Isabelle 原本的行为。你认为行为合理即可」；问及范围，答「新引擎整体」。
-   - 含义（提问时已向作者说明）：终态只有新引擎；今天读法会变的旧文本由本项目改写，把原来的读法写明；哪种读法合理由会话 coercion 决定并报告。
+   - 含义（提问时已向作者说明）：终态只有新引擎；今天读法会变的旧文本由本项目改写，把原来的读法写明；哪种读法合理由会话 coercion 决定并报告。「终态只有新引擎」已由第 39、42 条取代（原版长期保留，默认由它读）。
    - 仍归作者定：名字、每一次 build。
 7. **concept 继续用 Isabelle 的 coercion 机制**（2026-11-30，对会话 concept D）：「新的 agent "coercion" 正在修复 Isabelle 的 coercion 机制。你这边继续保留使用 Isabelle coercion 机制」。
    - **登记不等新引擎**（2026-12-02 12:31 UTC，对会话 concept D；它问的是 major parent 的视图「第一版就登记」成 coercion，还是「等新引擎做好再登记」）：「第一版就登记」。
    - 后果：引擎进补丁（10.5 的 TR1）之前，`Complex_Main` 上用 concept 的 theory 由原版读；4.2 里悄悄读成更弱命题的那几类文本，在这些 theory 里实际存在。
-   - 换成新引擎读时，这些文本的读法会变：变对，或变成报错。10.5 怎样对待这些 theory 还没定（第 3 节第 15 条）。
+   - 换成新引擎读时，这些文本的读法会变：变对，或变成报错。怎样对待这些 theory 已定（第 3 节第 15 条，已结案：concept 的 theory 都不开 coercion）。
 8. **评审意见由会话处理**（2026-12-01，看过第四轮评审的意见之后）：「不需要跟我讨论的我交给你自决」。
 9. **原版的缺陷不报给 Isabelle 的开发者**（2026-12-02）：问「是否报给 Isabelle 的开发者」，答「不用」。
 10. **feature 仓库是否提交由会话决定**（2026-12-02）：「你可以自决是否要提交」。
@@ -296,23 +305,31 @@
 38. **报错说明的条件；node 接口第 5、6 点的细节**（2026-12-24 08:20 UTC 前后）。两组都由 Fable agent 定（中性任务书），会话报给作者，作者：「批准，写进计划和设计文档」，随后「批准提交与推送」。
     - 报错末尾「No type is written for … was inferred」那段：变量的类型或其中一部分是某一步选出来的就列进来（原来只看整个类型），文字不变（第 12 节；MLML `stage3/errors_inferred/DECISION.md`）。起因：`coercion_trace` 的代码评审发现，外层由 forced step 给出（如 `list`）、里面的 parameter 被选中的变量不列，列不列取决于无关的声明。
     - node 接口第 5、6 点（第 3 节第 27 条 D7 (c)、node 简化决定第 6 点）的细节（`stage3/d7c_point6/DECISION.md`，写在 11.1、11.2、11.4）：`t` 不含 loose bound 变量；接口不给 node 的深度（concept D 问的）；一个 schematic-变量 head 的所选的 term 读一次、各 node 共用整个读法；先做第 6 点，第 5 点单独一个提交，含一次短复审。
-39. **原版推断长期保留，开关默认新引擎**（2026-12-28 10:40 UTC 前后）。会话报了两种推断怎样并存、保留与删除的利弊，给了三条路：（A）长期保留开关，默认新引擎；（B）删掉原版；（C）长期保留开关，默认原版。作者：「接受 旧版的缺陷对选它的人照旧」「赞同 (A)」，名字：「legacy 这个名字就挺好的」。
-    - 取代第 2 节第 1 条的「终点只有新引擎」与第 6 条「含义」里的同一句：终态是两种推断都在，`coercion_legacy` 默认 `false`，选 `true` 的 theory 或 session 由原版读。
+39. **原版推断长期保留，开关默认新引擎**（2026-12-28 10:40 UTC 前后；「默认新引擎」已由第 42 条改回原版，其余照旧）。会话报了两种推断怎样并存、保留与删除的利弊，给了三条路：（A）长期保留开关，默认新引擎；（B）删掉原版；（C）长期保留开关，默认原版。作者：「接受 旧版的缺陷对选它的人照旧」「赞同 (A)」，名字：「legacy 这个名字就挺好的」。
+    - 取代第 2 节第 1 条的「终点只有新引擎」与第 6 条「含义」里的同一句：终态是两种推断都在，`coercion_legacy` 默认 `false`，选 `true` 的 theory 或 session 由原版读（默认值后由第 42 条改回 `true`）。
     - 维护量（会话报的）：原版推断的代码与 Isabelle 原版逐字相同，保留就是不改；要维护的只是接缝：切换的那个函数、两边共用的 coercion 数据（原版要的自动推导的复合 coercion 等都留着）、测试里拿原版作对照的那一列、文档里讲开关的话。
     - census 保留（作者同日：「赞同 census 保留，在 Linux 上用就够了，不需要兼容 Windows, Max」）：以后改引擎、升级 Isabelle 版本时比两种推断的读法要用它。Windows 上丢记录的问题不修；测 census 的测试只在 Linux 上跑。
     - 仅测试用的开关 `first_use` 连同关着时的代码路径删掉（作者同日：「赞同 first_use 开关删掉」）。
     - 删掉复合 coercion 的那个问题随之不用问（原版要用它们）。
 40. **写 Isabelle/ML 的人用到的名字交给会话定**（2026-12-29）。会话逐条讲了第 3 节第 1 条里发布出去的名字，作者：「写 Isabelle/ML 的人会用到的 全都交给你自决」。会话定：都保留现名（`Coercion_Inference`、`Deferred_Node` 与它们的文件，`Deferred_Node.add_node_kind`、`node_kind`、`node`、`decision`（`Decide`、`Refine`、`Wait`）、`Deferred_Node.infer_types`，`Syntax_Phases.add_term_check_reports`，以及 Pure 与引擎之间的其余导出）。用户在 theory 里写的 `coercion_legacy`、`coercion_census`、`coercion_trace`，作者同日：「接受」。第 3 节第 1 条的名字至此全部定了（测试 session 与仅测试用的设置归会话，第 2 节第 20 条）。
+41. **AFP 照旧不管；本 feature 进 MLML 自己用的 daily**（2026-12-29）。会话报告：默认值改成新引擎之后，AFP 没有核对过（第五次 census 的 9 条 `loss` 里 8 条在 AFP）。作者：「AFP 照旧不管，靠 NEWS 说明」「这个 feature 进 MLML 自己用的 daily」。
+    - 当时定：AFP 的 theory 要原版的读法时，由用户写 `coercion_legacy = true`（NEWS 的 INCOMPATIBILITY 一段）。第 42 条之后不需要了：默认就是原版。不在新引擎下重跑 AFP 的 census，也不改写 AFP（第 32 条照旧）。
+    - 进 daily 的办法（会话建议，作者：「按你建议来」）：coercion 加进 dev_patches 的 base 列表（`base = Isabelle2026/concept Isabelle2026/coercion`），不挂在 concept 下面（concept 用不到它）；合并与移动 daily 由维护 dev_patches 的会话照作者的命令做。dev_patches 下一次发布要等 coercion 先发布。
+42. **默认值改回原版推断，新引擎写明才用**（2026-12-29）。会话报告了新默认值下 AFP 与 benchmark 的读法变化之后，作者：「建议默认采用 legacy，只有显式打开时才使用新版 coercion 你觉得如何？」；会话赞同，作者：「可以」。
+    - 取代第 39 条里「开关默认新引擎」：`coercion_legacy` 默认 `true`；theory 头部、session 的 `ROOT` 或 `-o` 写 `false` 才用新引擎。第 39 条其余照旧：原版长期保留，census 保留（只在 Linux 上），`first_use` 不恢复。
+    - 含 node 的 batch 照旧在两种设置下都由新引擎读（11.7）。
+    - 所以现有文本在默认设置下读法都不变：AFP（第 41 条的那句随之不必）、benchmark、MLML 自己的 session；NEWS 不写 INCOMPATIBILITY；benchmark 不必另外固定用原版。
+    - 维护时照旧用 `false` 读整个系统库并比 census，新引擎才一直有测试。
 
 ## 2. 会话按授权所作的决定
 
 依据第 1 节第 5、6、8 条。标准：读法合理、不依赖书写先后、不违背写出来的类型、开销小。
 这些都已报告作者；作者可以推翻任何一条。
 
-1. **过渡分五步，终点只有新引擎**（10.5）。
-   - 在默认值翻转之前，新引擎只对「为它写的新文本」打开；本项目在过渡开始时已有的 session 与发行版一样，先普查、再改写、最后才切换。
-2. **没写类型的变量的类型规则**：常量实例先取它那些有类型的操作数之上的最小类型；然后变量取它所有用处之下的最大类型（7.6）。**已被作者推翻**（第 1 节第 27 条）：改成第一次用到决定（7.2 步骤 2c、7.6 的 C0，待评审与作者批细节，第 3 节第 25 条）；这一条只剩 C0 不 fit 的变量用（7.6 的各轮）。代码在新规则实现之前仍是这一条。
-   - 例：`sqrt x = 2 ∧ x ≤ card A` 里 `x :: nat`，读成 `sqrt (real x) = 2 ∧ x ≤ card A`。
+1. **过渡分五步，终点只有新引擎**（10.5）。**已由第 1 节第 39、42 条取代**：没有终点，原版长期保留并且是默认；新引擎只对写了 `false` 的文本打开（10.5）。
+   - 原来的：在默认值翻转之前，新引擎只对「为它写的新文本」打开；本项目在过渡开始时已有的 session 与发行版一样，先普查、再改写、最后才切换。
+2. **没写类型的变量的类型规则**：常量实例先取它那些有类型的操作数之上的最小类型；然后变量取它所有用处之下的最大类型（7.6）。**已被作者推翻**（第 1 节第 27 条）：改成第一次用到决定（7.2 步骤 2c、7.6 的 C0；细节已定并已实现，第 3 节第 25 条）；这一条只剩 C0 不取的变量用（7.6 的各轮）。
+   - 例（旧规则下）：`sqrt x = 2 ∧ x ≤ card A` 里 `x :: nat`，读成 `sqrt (real x) = 2 ∧ x ≤ card A`。现在第一次用到给 `x :: real`。
 3. **变量先于没有下界的常量实例**（7.6 的 C2 先于 C3）保留，因为它保证性质 P6。
    - 例：`0 < sqrt (n div 2) ∧ P_int n`（`P_int :: int ⇒ bool`）读成 `sqrt (real (n div 2))`，与声明 `n :: int` 后相同。
 4. **条件 3**（7.6）保留，按需计算，不维护单独的数据。
@@ -323,7 +340,7 @@
    - 例：`∀n::nat. sqrt n ≤ n - 1` 读成 `sqrt (real n) ≤ real (n - 1)`；要实数减法就写 `real n - 1`。
 8. **node 的 R1 靠论证加审计**，不为它多做一次推断；last check 仍按构造成立（11.6、11.8）。
    - last check 只问在 final round 里决定的 node：它们是在副本上决定的，真状态之后可能选得不同；不动点上 `examine` 的决定由 kind 的保证管（第 3 节第 27 条 D6）。
-9. **过渡期内，含 node 的 batch 在两种设置下都由新引擎读**（11.7；Fable agent 2026-12-10，第 3 节第 27 条 D1，替换原来的「原版推断遇到含 node 的 batch 就报错」：那个报错什么也不保护，原版对它本来没有读法，却要每个用点语法或 concept 的 theory 写头部选项）。
+9. **含 node 的 batch 在两种设置下都由新引擎读**（11.7；Fable agent 2026-12-10，第 3 节第 27 条 D1，替换原来的「原版推断遇到含 node 的 batch 就报错」：那个报错什么也不保护，原版对它本来没有读法，却要每个用点语法或 concept 的 theory 写头部选项）。
 10. **开销的条件**（13.4；依据第 1 节第 11 条）：
     - 进补丁之前要通过的是：闸门 2（整个检查对原版，最多 2 倍）与 T14 (a)（操作计数不随长度增长）。两者都已通过。
     - 闸门 1 改成按语料加权，在 census 之后判定（阶段 2），不是进补丁的条件：在典型语料上（AFP 里开着 coercion 的 theory），全部类型检查的总耗时，新引擎不超过「coercion 都已写明、只用普通类型推断」的 1.2 倍。
@@ -396,13 +413,13 @@
     - `Decide` 只带 term，不带类型：`Decide of term | Refine of typ | Wait`（`Choose` 已去掉）。
 20. **阶段 1 的分层**（2026-12-07 定；报告作者之后，他说「上次说的五件分层决定可以写进计划」）。
     - **deferred node 在阶段 1 与引擎一起进补丁**（13.3 第 1 条）。理由：原型里它已经和两个求解器长在一起，分开搬、以后再装回来等于做两遍。
-    - **Pure 里 node 的代码在一个新文件 `src/Pure/deferred_node.ML`**（structure `Deferred_Node`，暂名），在 `src/Pure/ROOT.ML` 里紧接 `type_infer_context.ML` 加载。
+    - **Pure 里 node 的代码在一个新文件 `src/Pure/deferred_node.ML`**（structure `Deferred_Node`），在 `src/Pure/ROOT.ML` 里紧接 `type_infer_context.ML` 加载。
       - 理由：补丁改 Isabelle 原有的文件越少，跟进 Isabelle 新版本时冲突越少；这部分约一千行，是一整块。
       - `type_infer_context.ML` 只有小改动：导出带 sort 的 unifier、那一遍 walk、prepare 的表；unifier 的报错文字改成用到时才生成。行为与报错文字不变。
-      - 第 3 节第 1 条里 Pure 接口的暂定名字因此在 `Deferred_Node` 之下。
+      - 第 3 节第 1 条里 Pure 接口的名字因此在 `Deferred_Node` 之下。
     - **按 context 推导并缓存的数据**（第 6 节）是 `Subtyping` 数据的一部分，惰性计算：数据每变一次最多算一次，同原型。
     - **只给测试用的设置不对用户可见**：选求解器、交接的界限与交接的不动点、T14 (b)、(c) 的检查方式、打印计数的 trace，都是 ML 层的 `Config`，不登记 attribute。
-      - 阶段 1 里用户可见的新名字只有 `coercion_legacy`；`coercion_census`、`coercion_trace`（第 12 节）在以后的阶段加（第 3 节第 1 条）。
+      - 阶段 1 里用户可见的新名字只有 `coercion_legacy`；`coercion_census`、`coercion_trace`（第 12 节）在以后的阶段加了（第 3 节第 1 条）。
     - **测试在 feature 仓库的 `contrib/coercion/tests/`**，有自己的 `ROOT`，不在 Isabelle 树里，不进补丁；照 light_locale 的先例（`contrib/light_locale/tests/`），build 时加 `-d contrib/coercion/tests`。
 21. **测试上的两件**（2026-12-07；阶段 1 代码评审的 T4、T3；作者：「与测试相关的你自决」，第 1 节第 20 条）。
     - **T14 (a) 的全部计数与记录文件 `counts_t14a.txt` 比较**，像别的记录文件一样：不同就失败，只在录制开关打开时重写。原有的断言（不随长度增长、几项具体的数）保留。
@@ -428,13 +445,13 @@
    - 选项：`coercion_legacy`、`coercion_census`（两者长期保留，第 1 节第 39 条）、`coercion_trace`。
    - 文件与 structure：`src/Tools/coercion_inference.ML`、`Coercion_Inference`；`src/Pure/deferred_node.ML`、`Deferred_Node`（第 2 节第 20 条）。
    - Pure 的接口：`Deferred_Node.decision`（`Decide`、`Refine`、`Wait`）、`node`（`head`、`typ`、`args`、`inst`）、`node_kind`（`active`、`recognize`、`examine`、`examine_final`、`report`、`decided`）、`add_node_kind`；检查 stage 的报告通道 `Syntax_Phases.add_term_check_reports`（11.6）。
-   - 能处理 node 的那个推断函数：暂名 `Deferred_Node.infer_types`（dot_syntax 的原型叫它 `Type_Infer_Context.standard_check`）。
+   - 能处理 node 的那个推断函数：`Deferred_Node.infer_types`（dot_syntax 的原型叫它 `Type_Infer_Context.standard_check`）。
    - Pure 给引擎的导出：`Type_Infer_Context.unify`、`walk`、`prepare_tables`；给 stage 0 带 node 的推断：`err_appl`（应用处的报错，第 12 节）。
    - 测试 session：`Coercion_Tests`、`Coercion_Tests_Main`（在 feature 仓库的 `contrib/coercion/tests/`，第 2 节第 20 条）。其中的 theory 沿用原型的名字（`Coercion_Prototype_All` 等），因为记录文件里写着 theory 名。
-   - 仅测试用的设置：ML 层的 `Config`，不登记 attribute，不对用户可见（第 2 节第 20 条）；暂名 `Coercion_Inference.solver`、`small`、`sweeps`、`sweeps0`、`takeover`、`check`、`trace`。
+   - 仅测试用的设置：ML 层的 `Config`，不登记 attribute，不对用户可见（第 2 节第 20 条）；名字由会话定：`Coercion_Inference.solver`、`small`、`sweeps`、`sweeps0`、`takeover`、`check`、`trace`。
 2. **每一次 build 的命令**（会话只跑作者下令过的 build）。
    - 阶段 1：在私有树里 build Pure、`HOL`、`HOL-Library` 与 `contrib/coercion/tests` 的两个测试 session，命令在 13.3 第 1 条。**已下令**（第 1 节第 17 条，连同会话里类似的 build）。
-   - 过渡步骤 TR2：census 第一次运行。TR3：第二次运行及改写后的重复运行。TR4：默认值翻转后的重建。
+   - 过渡步骤 TR2：census 第一次运行。TR3：第二次运行及改写后的重复运行。TR4：默认值翻转后的重建。都已做完（第 1 节第 22、30 条）。作者 2026-12-18 授权 cslh19 上的任意构建；本机的构建仍要作者下令。
 3. （已定：原版的缺陷不报给 Isabelle 的开发者，第 1 节第 9 条。）
 14. （已定：原来的闸门 1 不再是进补丁的条件，改成按语料加权、census 之后判定；第 1 节第 11 条、第 2 节第 10 条，数据在 13.4。）
 18. **R1 取什么形式**（第 8 轮评审提出，2026-12-03；**已定：出路一**，第 1 节第 12 条；评审经过在 `concept_d_record.md` 与 `round8/` 到 `round11/`）。下面留着当时的三条出路，供重写 11.1、11.8 时对照。
@@ -450,14 +467,14 @@
       - 不能只在「决定之前做过从上方取值的 choice step」时才再解：只做过从下方取值的、甚至没做过 choice step 的文本，读法也可以不同（第 22 条的实跑 `csame x9 i`、`hh x9 n`）。所以这条出路要对每个带 node 又要由求解器读的 batch 都再解一遍。
     - 出路二因同样的例子不能让 R1 照 11.1 原样成立（第 9 轮裁判，B.1 与 D.0）。
     - concept D 说它最低需要三条（它的技术看法）：结果恰是 E(C) 加上引擎插的 coercion，决定不被换掉；不需要任何 coercion 就读得出的 E(C)，带 node 读出来是同一个项；读法不依赖符号在文本里的先后。出路一若保住这三条它可以接受。
-      - 这三条在出路一下是否成立，还没有论证（重写设计稿第 6 节时论证）。
+      - 这三条在出路一下以放宽后的（相对的）形式论证过：设计稿 6.2、6.3，第 11 轮评审通过（11.1、11.8）。论证里还缺 C0 那一步（`stage3/rule_debate/DECISION.md` 1.4 要求的），待补。
 19. **`#` 与 `[]` 对引擎不再特殊**（已定：作者去掉了 `Cons` 规则，第 1 节第 13 条）。引擎这边不需要 concept 拒绝顶替它们，11.2 里关于 `Cons`、`Nil` 的保证也去掉了。
     - 仍有一条对所有符号都成立的限制：被 concept 顶替的符号，几个候选对类型的要求结构不同时，运算数之间需要 coercion 的文本会报错（11.8「候选之间共享结构不同的 kind」）。`#` 被顶替后也是如此。
     - concept 要不要为了导入者的方便而不许顶替 `#` 与 `[]`，是 concept 那边的问题，由 concept D 与作者定；已告知 concept D。
 20. **所选的 term 里带 `coercion_args` 条目的常量由谁管**（第 8 轮评审）。**已定**（Fable agent，2026-12-10，随第 26 条去掉「恰好用一次」）：什么也不比较。所选的 term 里常量的 `coercion_args` 条目只管参数落到的那个位置，从不管参数内部；参数内部的许可由参数写下处定（E(C) 的 (a)，11.1）。这同 11.4 对 node 的 head 的规则，也同 Isabelle 的先后：coercion 在展开 abbreviation 之前推断，abbreviation 主体里常量的条目从不伸进操作数。
     - 原来的「许可比较」（设计稿 4.2 规则 5）去掉：它唯一的前提「每个参数恰好用一次」没有了，留着只是对可信的 kind 做运行时检查，并且拒绝读得出的文本（`cbs n` 现在读成 `bsel n`）。
-    - concept D 请求过 `Decide` 冲突时也经 kind 的 `report` 来报（现在 11.5 是引擎直接报 E7）：没有定。
-21. node 视图新入口的名字（设计稿暂名 `inst`）：并入第 1 条的名字清单。
+    - concept D 请求过 `Decide` 冲突时也经 kind 的 `report` 来报（11.5 是引擎直接报 E7）：已不需要。Fable 的设计审计（MLML `stage3/design_audit/DECISION.md` D1）认定，许可比较去掉之后这个请求的理由就没有了，`report` 只剩一种原因；E7 的文字本来就写出记号与它读成的东西（第 12 节）。
+21. node 视图新入口的名字 `inst`：已定，保留（第 1 节第 40 条）。
 23. **为 concept 加的东西，哪些是通用需求**（作者 2026-12-03 13:24 UTC 令会话先判断，随后说明细节由会话自己定，第 1 节第 14 条；下面是会话所定，2026-12-04）。
     - **准则**（会话所定）：第 11 节是引擎的一个通用接口，管「含义要等类型才能定的写法」。接口里的每一样东西都要有一个不提 concept 也成立的理由。concept 与 dot_syntax 一样只是使用方，由使用方来适应接口。别的会话提的接口要求，由会话照这条准则判；过不了的不做，由提出的那一方自己想办法，涉及用户可见的限制时由那一方报作者。
     - 背后的通用需求只有一个：推类型、插 coercion 的过程中，按类型从几个候选 term 里定一个。Isabelle 已有这个设施：adhoc overloading（`Pure/Tools/adhoc_overloading.ML`）。
@@ -519,14 +536,14 @@
     - T3，引擎进了 heap 之后怎样做变异检查：**会话已定**（第 2 节第 21 条）。
 25. **「第一次用到决定」的细节**（第 1 节第 27 条）。**已定**（评审之后 Fable agent 决定，2026-12-10，第 1 节第 28 条；评审、决定全文与原版的实测在 MLML 的 `stage3/first_use_review/`，`DECISION.md` 第 2 节是全部条文）。评审认定原先写的 2c 与 C0 有错（C0 只做 fit trial 就取，会把原版能读的文本变成报错；「仍未赋值」的范围漏掉函数、list、set 类型的变量；「binder 的上下文先定」在真实文本里从不生效），照下面改写。
     - **2026-12-14 起改设计**（第 1 节第 29 条；全部在 MLML 的 `stage3/redesign/`）。本条以下各点凡与此不同的，以此为准。
-      - 规则：`DECISION.md` 1.1（Fable agent 的 `DECISION_TERM.md` 定「一个应用定类型」，经四稿与四轮评审）。没写类型的变量取在阅读次序里第一个到达它的类型；在类型参数处，是这一个应用的有类型 operand 给这个参数的类型之上、sort 允许的最小类型，应用读完时才给；外层运算不再抬高它，只有必须同类型的位置（集合的元素、`case` 的分支）属于第一次用到；固定位置的类型立即给，是最终的。
+      - 规则：`DECISION.md` 1.1（Fable agent 的 `DECISION_TERM.md` 定「一个应用定类型」，经四稿与四轮评审）。没写类型的变量取在解析次序里第一个到达它的类型；在类型参数处，是这一个应用的有类型 operand 给这个参数的类型之上、sort 允许的最小类型，应用读完时才给；外层运算不再抬高它，只有必须同类型的位置（集合的元素、`case` 的分支）属于第一次用到；固定位置的类型立即给，是最终的。
       - 机制：`DECISION_MECHANISM.md` 第 2 节（Fable agent 2026-12-16 定）。原来「先给 head、再随后面的 operand 移动」的 pass 两轮评审共查出十组与顺序有关的读法，整个换掉：有类型的部分先作为参数的界等着，两个参数之间的约束也等着，应用读完时一次取最小上界。与顺序无关由构造保证（680 对换序文本 0 对不同）。
       - C0：按 Rule 3 测一次，用 forced step 取一次；没有每一步之后的检查，没有 fit trial，没有第二次求解；第一次用到给的类型里的类型参数不强加 sort 与共用。下面第 3 条「每一步之后」与「fit」的说法作废。
       - 实现与检查：`mechanism/IMPL_REPORT.md`；评审：`production/review/`、`production/review6/`、`mechanism/review/`。功能与计算代价作者已签收：`DECISION.md` 第 6 节（第 1 节第 29 条）。
       - 提交前的代码评审（2026-12-17，MLML `stage3/precommit_review/`，`JUDGE.md`）：参数从界拿到不带参数的 head 时，引擎漏了把界再关联一次（2.3 第 2 步），在不带参数与带参数的类型之间有 coercion 时读错；已改，测试与 AFP 的复查见那里的 `RUNS_REPORT.md` 与 `runs/e2/compare.txt`。
       - 同一评审的 R1.7：`fold_reading` 的事件预过滤 `live` 比 `DECISION.md` 1.2 多藏一种应用（唯一直接的 `Param_Point` 是 operator 的 obligation 的）；改它动每一批的事件，当时留到下一轮。
         - 2026-12-24 照评审的 E3 改了（去掉 `has_application` 与 `live`；MLML `stage3/cycleA/E3_NOTE.md`）：测试里只有新加的角落 theory（`Coercion_Redesign_Events`）的计数变了（进出的应用 8→10 等、读的类型节点 ±1 或 2），读法都不变；G1 不重跑（评审裁定：G1 用到的构造里旧的预过滤与「没合并」相同）；发行版逐行探针改动前后 120,237 行全部相同。按 E3 留下。
-    - **辩论与 node 简化之后的修订**（又一个 Fable agent 对照辩论裁判、node 简化调查与 concept D 的意见定，2026-12-10；全文在 MLML 的 `stage3/rule_debate/DECISION.md`）：第一次用到给的类型没取的变量不把类型传给别的变量（一次去掉一个，重跑那一遍；`Real_Vector_Spaces.thy:2467` 因此读成原版的 `∃X :: nat ⇒ real`）；那一遍按「阅读次序」（第 0 节）读，binder 的范围先于 body；C0 在 node 检查之后的不动点做，不在等 node 的部分里选，那一遍读写出了已有决定的 batch；C0 仍一个一个取、没有报错。下面各条照此改。
+    - **辩论与 node 简化之后的修订**（又一个 Fable agent 对照辩论裁判、node 简化调查与 concept D 的意见定，2026-12-10；全文在 MLML 的 `stage3/rule_debate/DECISION.md`）：第一次用到给的类型没取的变量不把类型传给别的变量（一次去掉一个，重跑那一遍；`Real_Vector_Spaces.thy:2467` 因此读成原版的 `∃X :: nat ⇒ real`）；那一遍按「解析次序」（第 0 节）读，binder 的范围先于 body；C0 在 node 检查之后的不动点做，不在等 node 的部分里选，那一遍读写出了已有决定的 batch；C0 仍一个一个取、没有报错。下面各条照此改。
     - 与原版相同的：与有类型的项比较也算用到；没有 head 的第一次用到只传下 sort 与共用；一个应用 unify 不上时，类型经 coercion 相连（2c 对这条 constraint 单独跑 F1 到 F5，剩下的能 unify 就 unify）。
     - 与原版不同的，各有理由：
       1. 等式给的类型（声明的、写在出现处或 binder 上的、position constraint、不许 coercion 处的 operand）在那一遍开始时就已知：`∀n::nat. x ≤ n ∧ sqrt x = 2` 读成 `x :: nat`。理由：4.2 第一条（原版在 body 之后才知道 binder 写的类型）、第七条，P3。
@@ -545,9 +562,9 @@
          「能保住」由 C0 逐个 head 判断：条件 1 到 3、fit，以及试取的每一步之后这一步碰到的每个 parameter 仍有候选 head（条件 1 到 3 与 fit；没有 typed bound 的经它上下有 typed bound 的 parameter 查，7.6 C0）。例：`fc x ∧ fe y ∧ x = y`（`tr` 到 `tc`、`te` 有 coercion，`tc`、`te` 各自往上到 `u1`、`u2`，没有公共的上层类型；没有 `u1`、`u2` 时 fit 已看得出）：`y` 的 `te` 使 `x = y` 两边的公共类型没有可取的 head，不取，`y` 由各轮定成 `tr`，读成 `fc x ∧ fe (tr2e y) ∧ x = tr2c y`（实测；原版与开关关着报错）。
       4. 不整批换算法：原版因别处失败而整批用第二算法读时，这里仍取第一次用到（4.3 第 1 条，4.2 第六条）。例：Extended_Real 上 `f (x::real) ∧ g y ∧ x = y` 读成 `y :: ereal`、`ereal x = y`，同原版；开关关着读成 `y :: real`、`g (ereal y)`（实测，MLML 的 `stage3/probes_review/probes_ereal.txt`）。
       5. node：第一次用到读写出了已有决定的 batch，与一个 node 的值比较的变量等它决定，所以 `p.xpos ≤ n ∧ sqrt n = 2` 读成 `n :: int`，同写成 `xpos p`（作者签收过的「不认识 node」大部分不再成立）。剩下的是功能代价 F-1（下面）。
-      6. 「第一次」是阅读次序，不是原版的 walk order：binder 的范围先于 body（原版先走 body，于是在集合与 filter 上换第二算法、在 list 上读弱）。随之：在 body 里与这个 bound 变量比较的别的变量看到范围的类型（功能代价 F-2）。
+      6. 「第一次」是解析次序，不是原版的 walk order：binder 的范围先于 body（原版先走 body，于是在集合与 filter 上换第二算法、在 list 上读弱）。随之：在 body 里与这个 bound 变量比较的别的变量看到范围的类型（功能代价 F-2）。
       7. 第一次用到给的类型没取的变量不把类型传给别的变量（原版在这里整批换第二算法）。
-    - 细节：变量按第一次出现的阅读次序一个一个取；有带类型的项流入的地方只取能取的最小类型（逆变处最大），只给 sort 的第一次用到在那里只在不改变这个最小（最大）类型时取；C0 没有自己的报错；开销在 P11。
+    - 细节：变量按第一次出现的解析次序一个一个取；有带类型的项流入的地方只取能取的最小类型（逆变处最大），只给 sort 的第一次用到在那里只在不改变这个最小（最大）类型时取；C0 没有自己的报错；开销在 P11。
     - **要作者签收的功能代价**（2026-12-10 修订带来的，第 1 节第 28 条）。作者 2026-12-10 都签收了：「F1 签」「F2 签」「F3 签」。
       - F-1（原第 5 条剩下的）：一个没写类型的变量本身是记号的参数（字段访问的 object）时，它在记号决定之前定类型。例：`xs.mem n ∧ on_rl xs`（`on_rl :: real list ⇒ bool`，`n :: nat`）读成 `xs :: real list`、`mem xs (real n)`；写成 `mem xs n ∧ on_rl xs` 时 `xs :: nat list`。理由：记号要等 object 有了类型才能决定；在放宽后的 R1 之内，第 1 节第 27 条之前就有（实测：开关关着同样读成 `xs :: real list`，MLML 的 `stage3/probes_review/probes_f1.txt`）。
         - F-1 也会使文本读不出（实测）：`(q.g ∧ 2 = sqrt q) ∧ p.f = q`（`p :: point`，`p.f :: int`，字段 `g` 只在 `int` 上）报错，`q` 先由 `sqrt q` 定成 `real`；开关关着与原版（字段写明）都读成 `q :: int`；写成 `q = p.f ∧ sqrt q = 2 ∧ q.g` 时正常。作者 2026-12-10 签收：「签收」。
@@ -577,9 +594,9 @@
     - D1 `coercion_legacy` 为 true 时含 node 的 batch 是错误：**改**。含活动 kind 的 node 的 batch 在两种设置下都由新引擎读（原版对它本来没有读法）；`reject_under_legacy` 与 reason `Legacy` 去掉，`report` 不再带 `reason`（与 `decided` 一起算一次接口改动）；census 对这种 batch 记一行固定的 `gain`。随之改 §2 第 9 条、10.2、10.5 TR1（头部选项只给为新引擎写的 theory）、11.7、§12 E7、13.1、T13，第 15 条最后一点的约束没有了。
     - D2 定义方程左边是 pattern 的规则（第 1 节第 23 条第五点、第 25 条）。作者 2026-12-10 把 D2、D3 交给会话自决：「这两个都交给你自决了，最好跟 an Opus or Fable agent 讨论确认一下」。一个独立的 Opus agent 审过（全文在 MLML 的 `stage3/design_audit/D2_D3_CONFIRM.md`），会话定：
       - **先测，按测的结果定，不预设去掉。** Opus 指出右边是 abstraction 的定义（`Lucas_Lehmer.thy:657`、`Fourier.thy:267`、最小例 `definition f :: "real ⇒ real" where "f ≡ λx. x + n00"`）不靠旧规则的收窄也会把左边整个转换：slot 由 body 里的第一次用到定，比声明的定义域窄时左边经 `fun` 的 map function 转换，定义包报错；原版（经第二算法）读得出。
-      - 那两段与最小例现在可能不再分开三种设置：阅读次序先读包着 abstraction 的 insertion point，`f` 的定义域先给 slot 类型（census 第三次运行之后的评审按代码推断，MLML 的 `stage3/census3/review/`）；以实测为准。
+      - 那两段与最小例现在可能不再分开三种设置：解析次序先读包着 abstraction 的 insertion point，`f` 的定义域先给 slot 类型（census 第三次运行之后的评审按代码推断，MLML 的 `stage3/census3/review/`）；以实测为准。
       - 在引擎的一份副本上分三种设置测：规则开、规则关、**规则收窄**（左边的 pattern 本身那一处是等式，内部照一般的许可，7.3；`operand` 里改一行）。
-        - 只在开关 `first_use` 开着时测；在 7.6 C0 的检查、7.6「各步」一轮的选择与后读部分（第 0 节阅读次序）都实现之后测（C0 不取的变量由各轮定，所以三者都影响结果）。
+        - 只在开关 `first_use` 开着时测；在 7.6 C0 的检查、7.6「各步」一轮的选择与后读部分（第 0 节解析次序）都实现之后测（C0 不取的变量由各轮定，所以三者都影响结果）。
         - 测的文本：T15、`readings_loss_definitions.txt`、34 条记录的复本（其中 4 条是筛选的误报，左边没变，只判左边）、上面三段、`loss_g` 改成先写 `a mod n00`、一段前提在前的复本；census 第三次运行的 7 条（构造子声明成 coercion，写在 pattern 上）的复本与一段 L007 形状的；`Lucas_Lehmer.thy:657` 的形状；没写类型的常量 `fun h where "h 0 = n00" | "h (Suc n) = sqrt n"`。先记原版的读法。
         - 复本放在没有到 `fun` 的 coercion 的 context 里；一条记录的 context 有这样的 coercion 时，另在有的 context 里测。
         - 开关关着时保留原规则：pattern 本身那一处与内部都是等式（7.3「定义方程的左边」与步骤 2c 那段）。所以开关存在期间 `Specified_Vars`、`read_multi_specs_for` 与 `inductive.ML` 那行都留着（T15 的 `f n00 ∈ loss_s f` 只因左边内部禁 coercion 才失败）。
@@ -636,7 +653,7 @@
      - 「所选的 term 可以不用 payload」现在是一般规则（第 26 条），不再靠例外；`- -` 只为让 node 在不动点能被检查。
    - 接口在 2026-12-10 变了（91a28a9、8512494）：`node_kind` 多了字段 `decided`（没什么可报的写 `K (K [])`；dot_syntax 可以从 `args ()` 里的 payload 取位置，报所选字段的 markup）；`report` 不再带 `reason`（`Legacy` 已去掉，含 node 的 batch 在两种设置下都由新引擎读）；`batch ()` 把没被问到的已决定 node 写成没约化的形式（第 26 条，实现之后）；last check 只问 final round 里的决定（第 27 条 D6，实现之后）。
    - last check 的开销：kind 的 `examine_final` 若每次都跑 learning run（11.8 的对应表是这样写 dot_syntax 的），last check 就要再跑一次（11.6 的例子：两次而不是一次），11.1 已批的倍数要按这个重算。它若先按类型决定、只对类型定不了的 node 跑 learning run，last check 在最终类型上不需要 learning run（原型的 stand-in 是这样，实测一次）。
-15. **TR1 之前写下的 concept theory 怎样过渡**（会话与 concept D 定；起因是第 1 节第 7 条的「第一版就登记」）。
+15. **TR1 之前写下的 concept theory 怎样过渡**（会话与 concept D 定；起因是第 1 节第 7 条的「第一版就登记」）。**已结案**（concept D 2026-12-28，Fable 的决定在 MLML 的 `ai-artifacts/concept_D_open_items_2026-12-15/fable/coercion_transition.md`）：concept 的 theory 都不开 coercion，两种推断都不运行；不为 concept 跑 census，什么都不事先改写，不给现有 theory 写 `coercion_legacy`。下面是当时的问题。
     - 10.5 的 TR1 把用 concept 的 theory 都当成「TR1 之前没有读法」的文本，让它们在头部写 `coercion_legacy = false`。
     - concept 的第一版先于 TR1，所以 TR1 之前写下的 concept theory 已有原版的读法，上面的前提对它们不成立。
     - 要定的：它们像 TR1 时已有的 session 那样先 census 再改写，还是在 TR1 直接改由新引擎读、逐段核对读法变了的文本。
@@ -795,7 +812,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 2. **声明的类型是等式**：由 7.3 表里「已声明的变量」那一行实现，不另走一遍。
    - 写在这样的变量某次出现上的类型仍是 coercion 的目标：`fixes n :: nat` 时 `(n :: real)` 读成 `real n`。
 
-   2b. **写在没有声明类型的变量上的类型**（D3，第 3 节第 27 条）：第一次出现处写的类型就是变量的类型，生成（7.3）时与变量的 parameter（bound 变量：它的 type slot）unify，同声明，没有退路；「第一次」是第一次用到那一遍的阅读次序。生成之前按阅读次序把 batch 走一遍，找出每个变量第一次出现处写的类型：生成照 walk order 走，不知道哪一处在阅读次序里最先。写在以后出现处的类型是 coercion 的目标。
+   2b. **写在没有声明类型的变量上的类型**（D3，第 3 节第 27 条）：第一次出现处写的类型就是变量的类型，生成（7.3）时与变量的 parameter（bound 变量：它的 type slot）unify，同声明，没有退路；「第一次」是第一次用到那一遍的解析次序。生成之前按解析次序把 batch 走一遍，找出每个变量第一次出现处写的类型：生成照 walk order 走，不知道哪一处在解析次序里最先。写在以后出现处的类型是 coercion 的目标。
    - bound 变量：写在 binder 上的类型，否则写在 body 里第一次出现处的类型，是 slot 的类型；两处都没写时按 binder 的上下文（第 3 节第 25 条第 2 点），否则第一次用到（2c）。
    - 例：`(n::nat) > 0 ⟹ ln (n::real) > 0` 读成 `n :: nat`、`ln (real n)`。对调成 `ln (n::real) > 0 ⟹ (n::nat) > 0` 是 E1：`no coercion from "real" to "nat"`；原版与开关关着读成 `n :: nat`（实测，MLML 的 `stage3/probes_review/probes_d3_ln.txt`；D3 的功能代价 (a)，作者签收）。
    - 测试用的开关 `first_use` 关着时是原来的步骤 2b：带着作用域里的 binder 走一遍。
@@ -872,7 +889,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
   - 读的是带 insertion point 的工作 batch，照写出函数不约化地写出：未决的 node 是 head 作用于参数（head 不透明，node 自己 operand 处的 insertion point 照读）；已决定的 node 是 `(λy⃗. body) a⃗`，每个参数在写下处一次，`body` 里参数落到的每一处有它的 insertion point；没用到的参数在 node 处给一条 constraint：它的类型对 head 的那个 operand 类型（node 自己那个 operand 处的 insertion point）。
     - 2026-12-23 起如此（随去掉「恰好用一次」，第 3 节第 26 条）。之前的过渡做法把 body 写成代入了参数的样子；换了之后 T14 (a) 开着 `first_use` 的族 8a、8d、8j 每个 node 多读一个 slot（族 8j 的「table entries examined」每个 node 多 1），读法不变。
   - 出发的 substitution 只含等式：生成之后的 substitution；一个决定的生成或一个 `Refine` 造的等式也记进去；C0 取的类型也记进去。forced step 与各轮给的类型不进去。
-  - 次序：阅读次序（第 0 节）。`Ball A (λx. …)`、`sum (λx. …) A`、`map (λx. …) xs`、`Let t (λx. …)`、`case_prod (λa b. …) p`、`(λx. b) t`：先读范围的 constraint，再读包着 abstraction 的 constraint（给 slot 类型），再读 body。
+  - 次序：解析次序（第 0 节）。`Ball A (λx. …)`、`sum (λx. …) A`、`map (λx. …) xs`、`Let t (λx. …)`、`case_prod (λa b. …) p`、`(λx. b) t`：先读范围的 constraint，再读包着 abstraction 的 constraint（给 slot 类型），再读 body。
     - 写成 pattern 的 binder 一样：`Let t (case_prod (λa b. …))`（`let (a, b) = t in …`）、`Ball A (case_prod …)`（`∀(a, b)∈A. …`）、`map (case_prod …) xs`；`case_prod (λa b. …)` 是后读部分（第 0 节）。
     - `sum (λx. …) (Collect (λx. …))` 仍先读范围：`Collect (λx. …)` 不再要 operand，不是后读部分。
   - 跳过：一边（按副本读）含「第一次用到给的类型没取的变量」的类型里的 parameter 的 constraint。
@@ -970,7 +987,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 
 **C0，没写类型的变量取第一次用到给的类型**（第 1 节第 27 条；第 3 节第 25 条，Fable agent 2026-12-10）。
 - 做法（`stage3/rule_debate/DECISION.md` 2.3）：
-  - 表：还没处理的没写类型的变量，按第一次出现的阅读次序（slot 按它的 abstraction）；一个决定把它的已决定的应用里的 slot 与新变量加进表。表、「第一次用到给的类型没取的变量」的集合、那一遍出发的 substitution 都是求解状态的字段，副本、交接与审计都带着。
+  - 表：还没处理的没写类型的变量，按第一次出现的解析次序（slot 按它的 abstraction）；一个决定把它的已决定的应用里的 slot 与新变量加进表。表、「第一次用到给的类型没取的变量」的集合、那一遍出发的 substitution 都是求解状态的字段，副本、交接与审计都带着。
   - 何时：每个 forced step 不动点上，node 的检查没有应用任何答案、表不空时，在选一轮之前（快版本先应用日志）。
   - 步骤 A：只取类型的未赋值 parameter 都不在「等 node 的部分」里的项（「等 node 的部分」：含一个只出现在某个未决 node 类型的结果部分里的 parameter 的部分；等 operator obligation 不算）。没有这样的项就照常进各轮。final round 的副本里没有未决的 node，每项都取。
   - 步骤 B：跑那一遍。步骤 C：在试探状态上按表的次序逐项加第一次用到给的类型，同下面第 3 步，两处改动：类型已全部赋值的项也试，同第一次用到的类型一致才取；有带类型的项流入 `T` 的 parameter `p` 处（`p` 在 covariant 处且有 typed lower bound，或在 contravariant 处且有 typed upper bound），`h` 还须是通过检验的 head 里最小的（逆变处最大）。这代替原来的「有带类型的下界就跳过」，作者签收的「binder 的上下文给了类型的变量取那个类型」由此对各种写法都成立。
@@ -1228,7 +1245,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
   - 例（原型实测）：`map (λH :: 'a mon. units H = {}) Gs`（`Gs :: 'a grp list`，CM）读成 `map (λH. units (g2m H) = {}) Gs`，`H :: 'a grp`。命题是所写的那个 abstraction 与 coercion 的复合，含义不变；打印出的 binder 类型不是所写的。
   - 类型写在某次出现上时也一样（原型实测）：`∀H∈S. units (H :: 'a mon) = {}`（`S :: 'a grp set`，CM）读成 `∀H∈S. units (g2m H) = {}`，`H :: 'a grp`。
 - **P4 读法不依赖书写先后**（合取项、`=` 的两侧、`if` 的分支、batch 里的 term）。有论证；测试 T3 检查。
-  - 例外（第 1 节第 27 条）：没写类型的变量取它在阅读次序里第一次用到给的类型（7.6 的 C0），所以它的类型、连同由它而定的读法，随先后变（`x ≤ card A ∧ sqrt x = 2` 是 `nat`，对调后是 `real`）。每个变量都声明了或写了类型的文本，P4 照旧成立；C0 里不 fit、由各轮定类型的变量也不随先后变。
+  - 例外（第 1 节第 27 条）：没写类型的变量取它在解析次序里第一次用到给的类型（7.6 的 C0），所以它的类型、连同由它而定的读法，随先后变（`x ≤ card A ∧ sqrt x = 2` 是 `nat`，对调后是 `real`）。每个变量都声明了或写了类型的文本，P4 照旧成立；C0 里不 fit、由各轮定类型的变量也不随先后变。
   - list 的元素的次序不在其内：list 是嵌套的项，元素换位置就是换了嵌套的层（第 2 节第 14 条）。
   - 别的右结合的构造子链不在其内：set 字面量对称，只是因为 `set` 在 HOL 里没有 map function（第 14 节）；在声明了这样一个 map function 的 theory 里，coercion 落在哪里、没写类型的元素取什么类型，可以随嵌套而变，同任何子项一样。
   - 引擎自己的各步（包括一个 final round 里应用哪些答案）不依赖书写先后；kind 的回答也不依赖（11.2 对 `examine_final` 的保证），只有 kind 自己数据里的先后除外（11.1 的 (X3)）。
@@ -1280,7 +1297,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
       - 例（13.4 的族 11，实测）：`M = A1 ∧ … ∧ M = AN`，`M` 没写类型，一轮冲突，N 次单个试探，每次都给 `M` 赋值：这两项是 Θ(N²)（「occurrence index 的更新」N = 100 时约 5.4 万、N = 1000 时约 504 万，其中 F8 的索引占 N² + N + 3；「worklist 规则看过的」约 5.2 万与 502 万），别的计数都是线性的。
     - 再没有别的可走时，在等待的 operator 的类型之间做的一轮（7.6）：每轮把整个状态扫一遍（两个版本都是）。这样的轮只沿一条互相挡着的等待 operator 的链一轮接一轮，互不相干的在同一轮里；k 轮连续花 Θ(k × 状态的大小)，不加维护的数据就没有对 k 线性的做法。没有族量它；扫描读过的量照常计数。
     - 条件 3 每轮花「这一轮各 region 的并」乘以其中不同的 (sort, head set) 对的个数，后者不超过 batch 里的 sort 数乘以 H。一个 parameter 在好几轮里被走到，只会经由一个被许多 constraint 共用的 parameter。
-    - 步骤 2b（开关 `first_use` 关着时）：一个变量上 d 个不同的所写类型要 d² 个试探 constraint（含 `_` 的所写类型每次出现各算一个）。开关开着时（D3）是生成之前按阅读次序的一遍，线性。
+    - 步骤 2b（开关 `first_use` 关着时）：一个变量上 d 个不同的所写类型要 d² 个试探 constraint（含 `_` 的所写类型每次出现各算一个）。开关开着时（D3）是生成之前按解析次序的一遍，线性。
     - 第一次用到（开关开着时；`stage3/rule_debate/DECISION.md` 2.5，`stage3/impl_review/DECISION.md` 2.1、2.2）：
       - 那一遍（7.3，2026-12-16 起的机制，MLML `stage3/redesign/DECISION_MECHANISM.md` 第 5 节）：写出并读一次 batch；每个 insertion point 跑一遍 forced step（没有类型参数、无标记、无等着的界时先试一次 unification）；每个参数从它的界取 head 恰好一次；两个参数合成一个时按大小合并，读链至多约 log₂（这些走链不计数）；界在应用之间整体移交、常数时间合并。可能超过线性的两处：abstraction 的 slot 还有参数时，每次 `Slot` 把当前应用里等着的等式看一遍，一个应用下读到 N 个这样的 abstraction 是 N² / 2（如带没写类型的 scrutinee 的多态 datatype 的 `case`，实测 N²/2 + 10.5 N + 12 个表项，scrutinee 写了类型时 10 N + 10），计在「first-use 那一遍看过的表项」里；成环的 constraint 使关闭重复到参数个数的防护为止。
       - 每有一个第一次用到给的类型没取的变量，那一遍从头再跑一次，C0 的试探也从表的第一项重来：V 个没写类型的变量最坏是 V 遍、约 V²/2 次试探。
@@ -1460,7 +1477,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 3. **没有声明类型、用在几种类型上的变量**：同原版，取第一次用到的类型（7.6 的 C0，第 1 节第 27 条）。与原版不同的地方：
    - 第一次出现上写的类型是变量的类型，后面出现上写的类型是转换的目标（D3）；第一次写的类型比后面写的大时报 E1，原版读得出（`even (p::int) ⟹ (y::int)^2 mod (p::nat) = 0 ⟹ y < p`，作者签收）。
    - 第一次用到的类型到不了它别的某个用处时，取能到达全部用处的最大类型；原版在这里第一算法失败，整批由第二算法重读，或报错（`x ∈ units G ∧ is_grp G` 的一种顺序）。
-   - 「第一次」是阅读次序（binder 的范围先于 body，第 0 节）：同原版第一算法，但不随一处冲突把整批换成另一个算法。
+   - 「第一次」是解析次序（binder 的范围先于 body，第 0 节）：同原版第一算法，但不随一处冲突把整批换成另一个算法。
 4. **coercion 从数据移到函数上**：`map g ns` 读成 `map (λx. g (real x)) ns`，不再是 `map g (map real ns)`。含义相同，term 不同。
    - binder 上写了类型的 abstraction 也一样：`map (λH :: 'a mon. units H = {}) Gs` 读成 `map (λH. units (g2m H) = {}) Gs`，打印出的 `H` 是上下文的类型 `'a grp`（P3）。
 5. **coercion 移出多态常量**：`on_big (s2b (id H))`，不再是 `on_big (id (s2b H))`。
@@ -1481,41 +1498,42 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 
 benchmark（miniF2F、PutnamBench）：带 `nat` 类型 binder、body 是实数值的命题属于第 1 种；在后一次出现上写类型的属于第 3 种。它们的 goal term 会变，所以在改写之前用原版推断读。
 
-### 10.2 过渡期的开关
+### 10.2 开关 `coercion_legacy`
 
-- **只有一个开关，只在一个函数里读**：stage −100 的检查。它用 `term_check'` 登记，从而认得自己的输出。
+开关长期保留，默认 `true`（原版推断）；`false` 选新引擎（第 1 节第 39、42 条）。
+
+- **只有一个开关，只在一个函数里读**：stage −100 的检查（`coercion_inference.ML` 的 `check`）。它用 `term_check'` 登记，从而认得自己的输出。
 
 ```ML
-structure Own_Output = Proof_Data (type T = term list option; fun init _ = NONE);
-
 fun check ts ctxt =
   if not (Config.get ctxt Subtyping.coercion_enabled) then NONE
+  else if (case Own_Output.get ctxt of SOME us => eq_list pointer_eq (ts, us) | NONE => false)
+  then NONE
   else
     let
-      val legacy = Config.get ctxt coercion_legacy;
+      val legacy = Config.get ctxt coercion_legacy andalso not (has_nodes ctxt ts);
       val dir = Config.get ctxt census;
-      val marked = not legacy orelse dir <> "";  (*the original reads its own output again*)
+      (*the original reads its own output again*)
+      val marked = not legacy orelse dir <> "";
+      val (ts', reports) =
+        if dir <> "" then census_reading dir legacy ctxt ts
+        else if legacy then (infer_original ctxt ts, NONE)
+        else infer_reports ctxt ts;
     in
-      if marked andalso
-        (case Own_Output.get ctxt of SOME us => eq_list pointer_eq (ts, us) | NONE => false)
-      then NONE
+      if eq_list (op aconv) (ts, ts') then NONE
       else
-        let
-          val ts' =
-            if dir <> "" then census_reading dir legacy ctxt ts
-            else if legacy then infer_original ctxt ts
-            else infer ctxt ts;
-        in
-          if eq_list (op aconv) (ts, ts') then NONE
-          else SOME (ts', if marked then Own_Output.put (SOME ts') ctxt else ctxt)
-        end
+        SOME (ts',
+          ctxt
+          |> marked ? Own_Output.put (SOME ts')
+          |> fold Syntax_Phases.add_term_check_reports (the_list reports))
     end;
 ```
 
   - 跳过自己的输出是可靠的（实测）：同一 stage 内，循环把上一个检查返回的 (terms, context) 传给下一个，所以下一遍里本检查收到的正是自己的输出；同 stage 的另一个检查改了 batch 时，它照常再跑；这个 context 不会活过一次 `check_terms`。
-  - 不开 census 时，`true` 分支照原版的样子在自己的输出上再跑一遍原版（结果不变）；开着 census 时也跳过，否则每个 batch 要把两种推断各多跑一遍、统计数成两倍。
-  - `infer_original` 是过渡期里的原版推断，只写在一处：先 `Deferred_Node.reject_under_legacy`（11.7），再 `Subtyping.coercion_infer_types`。检查的 `true` 分支与 census 都用它。
-  - 开关为 `true` 的分支在结果和开销上都与原版相同。
+  - 不开 census 时，原版那一支照原版的样子在自己的输出上再跑一遍原版（结果不变）；开着 census 时也跳过，否则每个 batch 要把两种推断各多跑一遍、统计数成两倍。
+  - 开关看的是整个 batch：含活动 kind 的 node 的 batch（`has_nodes`）连同其中别的 term 都由新引擎读（11.7）。
+  - `infer_original` 就是 `Subtyping.coercion_infer_types`，只写在一处；检查的原版一支与 census 都用它。这一支在结果和开销上都与原版相同。
+  - 新引擎那一支（`infer_reports`）另外交出 `decided` 的报告（11.6），检查把它们记进 context。
 - **声明方式**：`Config.declare_option_bool ("coercion_legacy", \<^here>)`，不用 `Attrib.setup_option_bool`（后者会同时登记一个 attribute）。`etc/options` 里：`option coercion_legacy : bool = true for content`。
 - **一段文本的设置从哪里来**，按这个次序：
   1. 它所在 theory 头部的 `options [coercion_legacy = …]`，或 `ROOT` 里的 `theories [coercion_legacy = …] T`。头部选项只作用于该 theory 的 body，不作用于它 import 的 theory，也不作用于 import 它的 theory（在 PIDE 下实测）。
@@ -1570,7 +1588,8 @@ fun check ts ctxt =
   - 不弄坏任何证明的含义改变；
   - 由一条已记录的改变引出的后续改变（没写类型定义的常量的类型等），它们只在弄坏东西的地方显现；
   - 带 `skip_proofs` 时，`rule_tac` 一类 tactic 在终结步里读的字符串；这种损坏在第二次运行时出现。
-- **census 决定什么**：默认值翻转之前要改写哪些文本，以及何时可以翻转和删除。它不决定新文本是否由新引擎读。每条 `loss` 记录同时是对引擎的一次检验：要么是设计意图中的报错，要么是要修的缺陷。
+- **census 决定什么**：当初决定了系统库要改写哪些文本（第 1 节第 30 条）。census 长期保留（第 1 节第 39 条，只在 Linux 上可用）：改引擎、升级 Isabelle 版本时，用它列出两种推断读法不同的文本，并与上一次的记录比较。每条 `loss` 记录同时是对引擎的一次检验：要么是设计意图中的报错，要么是要修的缺陷。
+- 上面「运行」一条的三次运行与 AFP、benchmark 的部分是当初的安排；范围收窄到系统库之后（第 1 节第 32 条）只做了系统库的。`build_thorough` 那句：改 `etc/options` 的默认值，heap 检查同样看不出，要换新的用户目录（MLML `stage3/tr45/PLAN.md`）。
 
 ### 10.4 用户怎样处理读法变了的文本
 
@@ -1582,25 +1601,18 @@ fun check ts ctxt =
 - 对匹配旧 term 的证明：`of_nat_diff`、`of_nat_add`、`map_map`、`o_def`，或把 term 照旧读法打印的样子写出来。
 - **本项目的改写规则**：一条 census 记录的改写办法是把原版的读法写明，原版插入的每个 coercion 都写在它的位置上（后面的步骤按名字引用 bound 变量时，连原版的 bound 名一起）。这样的文本普通类型推断就读得出，所以两种设置下都读成原版的 term（P2）。
 
-### 10.5 过渡步骤与终态
+### 10.5 两种推断怎样并存
 
-终态只有新引擎（第 1 节第 6 条）。开关和 census 的用途是找出读法会变的文本，并在这些文本改写完之前保持每个 build 能过。
+原来的过渡步骤（TR1 发布、TR2 census、TR3 改写、TR4 翻转默认值、TR5 删除）已由第 1 节第 39、42 条取代：没有「终态只有新引擎」，开关、census 与原版推断都长期保留，默认是原版。
 
-1. **TR1，阶段 1 发布引擎**，`coercion_legacy` 默认 `true`：任何 theory 的读法都不变。
-   - 含 concept 或点语法的 node 的 batch 在两种设置下都由新引擎读（11.7），不需要头部选项。`false` 只设在为新引擎写的 theory 上（在头部写 `options [coercion_legacy = false]`）；本项目在 TR1 之后新建的 session，在它的 `ROOT` 里写 `options [coercion_legacy = false]`。
-   - 已有的 session 的 `ROOT` 不设它，启动 PIDE 和 REPL 进程的地方也不设它。本项目在 TR1 时已有的 session 与发行版同样对待：TR2 列出它们的记录，TR3 改写，TR4 起才用 `false` 读。
-   - 所以 TR1 靠「theory 头部的选项只对本 theory 生效」；它在 PIDE 与 Isa-REPL 下都已实测成立（第 3 节第 10 条）。
-   - benchmark 的运行仍固定用 `true`（它们的 REPL 进程带 `-o`，它们的基础 session 的 `ROOT` 里写 `options [coercion_legacy = true]`），防的是误带的 `-o`。
-2. **TR2，census 第一次运行**（已许可，第 1 节第 22 条）。
-3. **TR3，改写**。只改写和验证 Isabelle 系统库（第 1 节第 32 条）。发行版的改动随本 feature 的补丁交付。
-   - `loss` 与 `changed` 按 10.4 的规则改写；约束变量名按原版印出来的名字写；`gain` 不改。具体例外与两种推断下的构建、读法核对结果见第 1 节第 30 条。
-4. **TR4，默认值翻转**成 `false`；TR1 的固定设置去掉。带 `-o build_thorough` 重建（作者下令）。
-5. **TR5，删除**：选项 `coercion_legacy` 及其 `etc/options` 条目；检查函数的 `true` 分支；选项 `coercion_census` 与本仓库里 `toplevel.ML` 的补丁文件；`Subtyping.coercion_infer_types` 以及 `subtyping.ML` 里只有它用到的部分（两个算法和 `gen_coercion`）；`transitive_coercion` 里照原版做法复合的那个分支（只留改名分开的做法；它今天用 `coercion_infer_types` 给复合定类型，届时改用普通类型推断）。
-   - 定义方程左边的 pattern（第 3 节第 27 条 D2 留了收窄的规则）：`operand` 里按开关 `first_use` 分的那一处只留开着的一支；`Specified_Vars`、`spec_patterns` 留着；`read_multi_specs_for` 与 `inductive.ML` 那行还要不要，那时用 T15 的 `f n00 ∈ loss_s f` 测了再定。
-   - `subtyping.ML` 里保留：数据（连同按 context 推导并缓存的数据）、attribute、`print_coercions`、以及引擎复用的东西（`update_coerce_arg`、variance 的计算）。带 sort 的 unifier 引擎用的是 `type_infer_context.ML` 导出的（13.2）。
-
-在 TR4 之前，用 `true` 读的 theory 里不含 node 的 batch 由原版读（4.2 的失败现象照旧）；含 concept 或点语法的 node 的 batch 由新引擎读（11.7）。
-TR1 之前写下的 concept theory 怎样对待还没定（第 3 节第 15 条）。
+- **默认（`true`）**：不含 node 的 batch 由原版读，读法与 Isabelle2026 相同（4.2 的失败现象照旧）；含活动 kind 的 node 的 batch，连同与它一起读的 term，由新引擎读（11.7）。
+- **`false`**：写在 theory 头部（`options [coercion_legacy = false]`，只作用于这个 theory，在 PIDE 与 Isa-REPL 下实测成立，第 3 节第 10 条）、session 的 `ROOT` 或 `-o` 上；为新引擎写的 theory 与 session 这样写。
+- **系统库**：改写过的 55 个文件（第 1 节第 30 条）在两种设置下都读成原版的 term（10.4 的改写规则，P2）；整个发行版在两种设置下都 build 通过，存下的定理与 stock 逐条核对过（MLML `stage3/tr45/`）。
+- **AFP 与 benchmark**：不在范围内（第 1 节第 32、41 条）；默认下读法不变，不需要另外固定设置。
+- **concept**：concept 的 theory 都不开 coercion，两种推断都不运行；含 concept 的 node 的 batch 由新引擎读（第 3 节第 15 条，已结案）。
+- **两套推断的维护**：原版推断的代码（两个算法）与上游相同，只去掉了它自己登记检查的那几行（`subtyping.ML` 别处的改动见 13.1）；两者之间只有 stage −100 的检查（10.2）、census（10.3）与合并成环的警告（第 12 节）这几处接缝。
+- **`subtyping.ML` 照旧保留的**：两个算法、`gen_coercion`、`Subtyping.coercion_infer_types`；数据（连同按 context 推导并缓存的数据）、attribute、`print_coercions`，以及引擎复用的东西（`update_coerce_arg`、variance 的计算）。`transitive_coercion` 先照原版做法复合，失败时才用改名分开的做法（第 1 节第 19 条）。带 sort 的 unifier 引擎用的是 `type_infer_context.ML` 导出的（13.2）。
+- **定义方程左边的 pattern**（第 3 节第 27 条 D2）：`operand` 里只剩收窄的规则；`Specified_Vars`、`spec_patterns`、`read_multi_specs_for` 与 `inductive.ML` 那行都留着（原版推断要用）。
 
 ## 11. 给「含义要等类型才能定的写法」的通用接口（deferred node）
 
@@ -1650,7 +1662,7 @@ type node_kind =
 val add_node_kind: string -> node_kind -> Context.generic -> Context.generic;
 ```
 
-（`Choose` 与 reason `Clash` 已去掉：没有使用方，而它是 P4 唯一的例外，第 3 节第 23 条。`inst` 是新加的，名字待作者定，第 3 节第 21 条。）
+（`Choose` 与 reason `Clash` 已去掉：没有使用方，而它是 P4 唯一的例外，第 3 节第 23 条。`inst` 是新加的，名字已定，第 1 节第 40 条。）
 
 - `active`：在 context 里查一下，从不遍历 batch。`recognize`：认一个 head：一个 `Const`，或一个 schematic 变量（同一个未知量可以作好几个应用的 head，11.4）。
   - head 外面的 `_type_constraint_`（parser 给常量加的 position constraint、prepare 给带类型的 `Var` 加的所写类型）先全部去掉，只对剩下的 `Const` 或 `Var` 调用 `recognize`。
@@ -1728,7 +1740,7 @@ val add_node_kind: string -> node_kind -> Context.generic -> Context.generic;
 ### 11.3 stage 0：能处理 node 的推断
 
 - `Type_Infer_Context.infer_types` 仍是原来的函数，不检查任何 node。检查之外的调用者继续调用它。
-- 能处理 node 的推断是 Pure 的新文件 `deferred_node.ML` 里的函数（暂名 `Deferred_Node.infer_types`，名字待作者定）。stage 0 的标准检查调用它；没有活动的 kind、或 batch 里没有 node 时，它调用 `Type_Infer_Context.infer_types`，与今天完全一样。
+- 能处理 node 的推断是 Pure 的新文件 `deferred_node.ML` 里的函数（`Deferred_Node.infer_types`）。stage 0 的标准检查调用它；没有活动的 kind、或 batch 里没有 node 时，它调用 `Type_Infer_Context.infer_types`，与今天完全一样。
 - 它是普通类型推断的那一遍 walk；被认出的 node 在它的参数推断完之后检查。
 - 一次检查之后仍未决的 node（答的是 `Wait` 或 `Refine`），按它在这次检查时的类型 `T` 里的 parameter 放进一个 waiting index（按 parameter 查「哪些 node 在等它」的表）。
   - 其中一个 parameter 被绑定时（它自己的 `Refine` 绑定的也算），或者它因为参数内部的 node 被决定而被标记时，再看它一次；只有它被标记了、或 `T` 变了，才再检查（11.4）。
@@ -1836,7 +1848,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
   - 与第 3 节第 26 条去掉「恰好用一次」无关：`decided` 列的是 node；参数里的一个 node 不论所选的 term 用这个参数几次都是一个 node。
   - 开销：没有活动 kind 或 batch 里没有 node 时，`check_terms` 读一个空槽；有 node 被决定时，每次这样的推断多一个 closure 和一次 context 更新；检查成功并开着报告时，每个 kind 调用一次 `decided`，`args ()` 只在 kind 要时才算。T14 (a) 的计数与闸门 2 不受影响。
 
-### 11.7 原版推断下（只在过渡期）
+### 11.7 原版推断下（开关为 `true`，即默认）
 
 开着 coercion 且开关为 `true` 时，含活动 kind 的 node 的 batch 也由新引擎读：原版对它本来没有读法，开关只在两种推断都能读的 batch 上选（第 3 节第 27 条 D1）。引擎在它自己的输出上再跑时认出那是自己的输出，不交给原版。census 下这种 batch 不跑原版，记一行固定的 `gain`。关着 coercion 时，stage 0 在两种设置下都照常服务。
 
@@ -1933,10 +1945,10 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
   Coercions form a cycle after the theory merge:
     from "Base.a" to "Base.b"
     from "Base.b" to "Base.a"
-  The coercion inference does not use them, except under the option "coercion_legacy".
+  The new coercion inference (option "coercion_legacy = false") does not use them.
   Delete one of them (attribute "coercion_delete") to make the others usable.
   ```
-  - TR5 删掉 `coercion_legacy` 时，第四行的「except …」半句随之去掉。
+  - 第四行原是 `The coercion inference does not use them, except under the option "coercion_legacy".`；默认值改回原版之后（第 1 节第 42 条），会话建议改成现在的样子，作者 2026-12-29：「可以，警告文字照你建议改」。
 - 在这样的数据上再声明 coercion、推导不出复合时的报错：
   ```
   Cannot derive the coercion from "Base.q" to "Base.s": the declared coercions form a cycle.
@@ -2164,7 +2176,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
        - 结果：`gain` 0、`loss` 70、`names` 1180、`changed` 770；312 万个 batch，2.79% 用了求解器；闸门 1 的加权倍数 1.084（上限 1.2；cslh19 当时负载约 18），只看求解器的 batch 7.05 倍。汇总与记录在 MLML 的 `stage3/census3/summary3/`。
        - 70 条里 19 条第一次也是 `loss`，51 条新出现；第一次的 214 条里 186 条不再是。
        - 逐条分析（四个 Opus agent，MLML 的 `stage3/census3/loss_analysis/`，`SYNTHESIS.md` 是汇总）：C0 与 `F` 里带 sort 的 parameter unify 不查（34 条）；C0 的检查只看顶上，漏了 invariant 参数里的冲突（10 条）；P7 的缺口（13 条，其中 4 条是 E4：同一轮里一起赋值的 parameter，有的「条件 1 留下的 head」含带类型参数的 head，有的不含）；定义左边的 pattern 规则挡了声明成 coercion 的构造子（7 条，第 3 节第 27 条 D2）；D3 的设计内报错（5 条）；作者签收的代价 (a)（1 条）。四类各写了最小的复现文本，在没改的引擎上实测都同分析所料（MLML 的 `stage3/census3/probe/`）。
-       - 修法经评审（MLML 的 `stage3/census3/review/`）：C0 每一步之后的检查（7.6 C0）；一步能选出的 parameter 里，若有的「条件 1 留下的 head」含带类型参数的 head，这一轮只选这些（7.6「各步」）；后读部分（第 0 节阅读次序）；D2 只在开关开着时测，判据与语料照评审改（第 3 节第 27 条 D2）。
+       - 修法经评审（MLML 的 `stage3/census3/review/`）：C0 每一步之后的检查（7.6 C0）；一步能选出的 parameter 里，若有的「条件 1 留下的 head」含带类型参数的 head，这一轮只选这些（7.6「各步」）；后读部分（第 0 节解析次序）；D2 只在开关开着时测，判据与语料照评审改（第 3 节第 27 条 D2）。
        - 复现文本已在没改的引擎上记成测试（`Coercion_Loss_Census3*.thy`，2026-12-13）：预计的读法都成立；两段文本今天违背 P6，暂时只记读法、不断言性质，修好之后改回（守卫那段 `(∀x∈S. ln (x - 1) = 0) ∧ S = A`，开关开着；`y = c3wrap x ∧ x ∈ ℚ ∧ y = c3Tc`，开关关着）。实现后第四次运行。
      - 已提交并推送（作者：「可以提交」，2026-12-08）：私有树的 census 代码（`coercion_inference.ML`、`etc/options`）是 `cd4fefc`；本仓库随后的那个提交带 T13、`tests/ROOT`、计划、`census/toplevel.patch`。
      - cslh19 上的私有树已撤下工作区的 census 改动并拉到 `40b4be4`（工作区干净），feature 仓库拉到 `f41dc55`（2026-12-09）。
@@ -2177,9 +2189,9 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 3. **报错、`coercion_trace`、`print_coercions`、手册、`NEWS`**。做完（私有树 `fc5b1a4`、`d206fcb`）。
 4. **deferred node 的使用方**：dot_syntax 由它的会话在本 feature 上重建，concept 的记号登记它的 kind。
    - Pure 的登记表、能处理 node 的推断、引擎在 −100 对 node 的处理与测试 T11 属于阶段 1（第 2 节第 20 条）。
-5. **改写**（TR3）。
-6. **默认值翻转**（TR4）。
-7. **删除**（TR5）。
+5. **改写**（TR3）：做完，系统库的 55 个文件与 13 处 `rename_abs`（私有树 `197b80f`、`9efc582`；第 1 节第 30 条）。
+6. **默认值翻转**（TR4）：翻成 `false`（`7d4514b`，2026-12-29）之后，又由第 1 节第 42 条改回 `true`（核对中，MLML `stage3/tr45/PLAN.md` 第 5 节）。
+7. **删除**（TR5）：只删了仅测试用的开关 `first_use`（`7d4514b`）；开关、census 与原版推断长期保留（第 1 节第 39 条）。
 
 ### 13.4 开销闸门
 
@@ -2399,7 +2411,8 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
     - 最后一条本想走到评审找到的那个层号 bug（`place_terms` 在第 0 层写找到的 node 的 spine），没走到：在没改的引擎上同样印出 `u`。另试六种写法（`¬ u`、`on_big u` 两种顺序；`pdot` 的 payload 里带所选的 term 的参数，两种）也都没走到：找到的 node 的 operand 在决定生成它时类型已经定了，报错当场带着那个应用的位置，不经过 spine。这个修改靠代码评审确认。
   - 标了「计数」的文本要在别处带一个需要 coercion 的地方，否则尝试就读完了，求解器不运行（0 次求解）。原型里的文本与读法在 `Coercion_Prototype_T11.thy` 与 `readings_t11*.txt`。
 - **T12 终止**：`f f`、`f (f, f)`、`x = [x]`（没声明）以 E6 告终；一个 `sets` 那样的 coercion 加循环约束以 E6 告终而不是死循环；`x = {x} ∧ g x` 的两种顺序（也进 T3）；在随机 coercion graph 上的小型随机测试。
-- **T13 census**（阶段 2；`Coercion_Census.thy`，记录文件 `census_t13.txt`）：开着 census 读十六个 batch，两种设置各一遍，每种设置写进自己的临时目录。
+- **T13 census**（阶段 2；`Coercion_Census.thy`，记录文件 `census_t13.txt`）：开着 census 读十六个 batch，两种设置各一遍，每种设置写进自己的临时目录。只在 Linux 上跑（census 只在 Linux 上可用，第 1 节第 39 条）。
+  - 待补：删掉 `first_use` 关着时的记录之后，记录只剩 11 条，原先由关着的那种设置给出的几种记录（类型不同的 free 变量那一行、`X` 一类、`m < length zs` 剩下的类型 parameter）没有了，`x2 = q ∧ x2 = r` 现在给 `gain`；要补在第一次用到下仍读法不同的文本，并改 `Coercion_Census.thy` 那几处注释。
   - 断言：开着 census 返回的读法与关着时相同；两种设置下的记录相同；记录里没有 markup；记录（去掉时间，位置是这条命令时写成「this command」）与记录文件逐行相同。
   - batch 覆盖四种类别（`names`；`changed`，带类型不同的 free 变量与常量实例的差；`gain`，含两个 term 的 batch；`loss`），pattern 模式下只差 redex 的 `changed`，以及三种没有记录的：两边都报错、两边读法相同、普通类型推断读得出。
   - 另有：在 proof 的 body 里 fix、没写类型的变量（照 `Real_Vector_Spaces.thy` 里 `obtain X` 的写法），记录写它的外部名；一个剩余 parameter（印成 `'c`）；一个带 class sort 的剩余 parameter（那一行带 sort）；一个写在文本里的 sort，所在 context 没有声明那个类型变量（那一行带 sort）；一个 context 声明了 class sort 的类型变量（那一行不带 sort）；一个 T11 的 stand-in kind 的 node，两种设置下都是 `gain`（原版推断拒绝它）。
@@ -2603,7 +2616,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 - **learning run 不另设保证或机制**：里面不会有 node 被决定（11.6）。typ 的检查没有报告通道：没有用处。
 - **不在 HOL 里新增 map function**（如给 `set` 的 `image`）：它会改变所有开着 coercion 处的数值读法；theory 自己仍可以声明。
 - **每对 head 不允许多个 coercion；声明时不告警；声明时不检查 lattice**。
-- **开关没有 attribute、没有按块的形式**：theory 头部的选项已经给出按 theory 的范围；开关在 TR5 反正要删。
+- **开关没有 attribute、没有按块的形式**：theory 头部的选项已经给出按 theory 的范围。当初的另一个理由「开关在 TR5 反正要删」已随第 1 节第 39 条不成立；开关长期保留之后要不要按块的形式，待 Fable 定。
 - **不在 waiting part 里做 C1**：它会使只有一种读法的文本报错。
 - **不把同一轮里冲突的最小值 unify 掉**（如把 `x = q ∧ x = r` 读成 `x :: complex`）：那是变相的打破平局，并且多写一句话会把变量的类型变宽。
 - **不做惰性的环检测**：晚出现的环不及时收缩，会让本该冲突的 fit trial 通过，从而改变读法。
@@ -2622,7 +2635,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 - 开销（P11）：原型的快版本数过操作（13.3），没有计时。
   - F6 的 O(m^{3/2}) 对有合并的序列只是估计（P11）；测过的会用到搜索的文本只有族 12 和几段带环的短文本。
 - 带类型参数的 head 上的完备性（P7）是猜想。
-- 没写类型的变量的读法依赖阅读次序（第 0 节；第 1 节第 27 条，P4 的例外）。阅读次序定义在 term 的结构上，记号展开后的结构可能与书写次序不同；binder 的范围先于 body，所以 `∑i∈A. f i` 与书写次序一致。
+- 没写类型的变量的读法依赖解析次序（第 0 节；第 1 节第 27 条，P4 的例外）。解析次序定义在 term 的结构上，记号展开后的结构可能与书写次序不同；binder 的范围先于 body，所以 `∑i∈A. f i` 与书写次序一致。
 - R1 是论证加审计，不是按构造成立。
 - 改写的工作量要到 census 第一次运行之后才知道。
 - 7.6「这些轮怎样计算」是快版本唯一的规格。原型的快版本照它写成，在全部测试上与参考版本逐个不动点对照相同（T14 (b)、(c)）；这些测试没有覆盖 deferred node（阶段 0b）。

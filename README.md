@@ -1,18 +1,18 @@
 # Coercion inference
 
 This package gives Isabelle2026 a new coercion inference: the step that decides where coercions
-such as `real` and `int` go when a term is read. By default, the new inference reads every theory,
-and some terms read differently than in Isabelle2026, or not at all. Isabelle2026's own inference
-stays: a theory selects it in its header, and for that theory only:
+such as `real` and `int` go when a term is read. By default, Isabelle2026's own inference reads
+every theory, as before. A theory selects the new inference in its header, and for that theory
+only:
 
 ```
 theory T
   imports Complex_Main
-  options [coercion_legacy = true]
+  options [coercion_legacy = false]
 begin
 ```
 
-A session selects it for all its theories with `options [coercion_legacy = true]` in its ROOT.
+A session selects it for all its theories with `options [coercion_legacy = false]` in its ROOT.
 
 ## Why
 
@@ -48,8 +48,8 @@ The new inference follows these rules:
   declaration that Isabelle2026 aborts there with an ML exception gets an error message instead.
   The new inference does not use the coercions on the cycle.
 - A package built on this one may register notations whose meaning waits for the types (the
-  interface `Deferred_Node`). Terms with such notations are always read by the new inference,
-  because Isabelle2026's has no reading of them.
+  interface `Deferred_Node`). Terms with such notations, and the terms read together with them,
+  are always read by the new inference, because Isabelle2026's has no reading of the notations.
 
 The package also edits 54 theories and one ML file of the HOL sessions so that the new inference
 reads the statements of the distribution as Isabelle2026 does. The edits write out types and name

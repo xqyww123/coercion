@@ -504,9 +504,9 @@ context
     and Kf :: "'a fam"
 begin
 
-text \<open>The readings, with stock's (a node under stock's inference is the kind's error, 11.7) and
-  the properties of the engine's tests (P2 among them: a text that needs no coercion is read
-  the same with the coercions off, at stage 0, as on).\<close>
+text \<open>The readings, with stock's (a batch with a node is read by the engine under either setting,
+  11.7) and the properties of the engine's tests (P2 among them: a text that needs no coercion is
+  read the same with the coercions off, at stage 0, as on).\<close>
 
 ML_val \<open>
 Prototype_Readings.compare_all \<^context> "readings_t11.txt"

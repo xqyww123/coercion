@@ -1,12 +1,11 @@
 theory Coercion_Prototype_R4_Definition
   imports Coercion_Prototype_R4_CM
+  options [coercion_legacy = false]
 begin
 
-text \<open>The definition of \<open>Coercion_Prototype_R4_CM\<close> read by the engine, the default (10.2): the
-  assertion checks the shipped default (a build under \<open>coercion_legacy = true\<close> fails here), and
-  that the header option of \<open>Coercion_Prototype_R4_CM\<close> does not reach this theory.  The definition
-  is read by its command, where no setting of the solver reaches: it is read once, by the default
-  solver.\<close>
+text \<open>The definition of \<open>Coercion_Prototype_R4_CM\<close> read by the engine, which the header option of
+  this theory selects (10.2), as the assertion checks.  The definition is read by its command, where
+  no setting of the solver reaches: it is read once, by the default solver.\<close>
 
 definition f_new :: "real \<Rightarrow> real" where "f_new (x::real) = x + c0"
 
