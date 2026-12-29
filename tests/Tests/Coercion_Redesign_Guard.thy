@@ -44,8 +44,8 @@ let
        "  new:   " ^ outcome new] @ map count keys
     end;
 in
-  Prototype_Readings.recorded_once (Prototype_Readings.first_use_only \<^context>)
-    "readings_redesign_guard.txt" (fn ctxt => (maps (lines ctxt) [100, 150, 250, 300], []))
+  Prototype_Readings.recorded_once \<^context> "readings_redesign_guard.txt"
+    (fn ctxt => (maps (lines ctxt) [100, 150, 250, 300], []))
 end
 \<close>
 

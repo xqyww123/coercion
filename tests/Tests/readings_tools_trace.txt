@@ -1,10 +1,10 @@
 sqrt x = 2 \<and> x \<le> card A
   Coercion inference for "sqrt x = 2 \<and> x \<le> card A":
   Coercions:
-    real x   (nat to real), at "sqrt x"
+    real (card A)   (nat to real), at "x \<le> card A"
   Types of variables without a written type:
-    x :: nat
-      Fixed by its uses.
+    x :: real
+      The type of its first use, at "sqrt x".
 sqrt y = 2 \<and> y \<le> card A \<and> pint y
   Coercion inference for "sqrt y = 2 \<and> y \<le> card A \<and> pint y":
   Coercions:
@@ -12,6 +12,7 @@ sqrt y = 2 \<and> y \<le> card A \<and> pint y
     int y   (nat to int), at "pint y"
   Types of variables without a written type:
     y :: nat
+      The type of its first use, real (at "sqrt y"), does not fit all its uses.
       Fixed by its uses.
 sqrt y = 2 \<and> pint y
   Coercion inference for "sqrt y = 2 \<and> pint y":
@@ -19,20 +20,22 @@ sqrt y = 2 \<and> pint y
     real_of_int y   (int to real), at "sqrt y"
   Types of variables without a written type:
     y :: int
+      The type of its first use, real (at "sqrt y"), does not fit all its uses.
       From all its uses: the greatest type below real (at "sqrt y"), int (at "pint y").
 sqrt (xs ! 1) = 2 \<and> xs ! 0 = n
   Coercion inference for "sqrt (xs ! 1) = 2 \<and> xs ! 0 = n":
   Coercions:
-    real (xs ! 1)   (nat to real), at "sqrt (xs ! 1)"
+    real n   (nat to real), at "xs ! 0 = n"
   Types of variables without a written type:
-    xs :: nat list
-      Fixed by its uses.
+    xs :: real list
+      The type of its first use, at "xs ! 1".
 sqrt (xs ! 1) = 2 \<and> pint (xs ! 0)
   Coercion inference for "sqrt (xs ! 1) = 2 \<and> pint (xs ! 0)":
   Coercions:
     real_of_int (xs ! 1)   (int to real), at "sqrt (xs ! 1)"
   Types of variables without a written type:
     xs :: int list
+      The type of its first use, real list (at "xs ! 1"), does not fit all its uses.
       From all its uses: int is the greatest type below real (at "sqrt (xs ! 1)"), int (at "pint (xs ! 0)").
 map f ns = rs \<and> sqrt n = 2
   Coercion inference for "map f ns = rs \<and> sqrt n = 2":
@@ -40,15 +43,14 @@ map f ns = rs \<and> sqrt n = 2
     real n   (nat to real), at "sqrt n"
   Types of variables without a written type:
     f :: nat \<Rightarrow> real
-      From all its uses: nat is the least type above nat (at "map f ns").
-      From all its uses: real is the greatest type below real (at "map f ns = rs").
+      The type of its first use, at "map f ns".
 \<forall>x\<in>A. sqrt x = 2
   Coercion inference for "\<forall>x\<in>A. sqrt x = 2":
   Coercions:
     real x   (nat to real), at "sqrt x"
   Types of variables without a written type:
     x :: nat
-      From all its uses: the least type above nat (at "\<forall>x\<in>A. sqrt x = 2").
+      The type of its first use, at "\<forall>x\<in>A. sqrt x = 2".
 z \<and> sqrt n = 2
   Coercion inference for "z \<and> sqrt n = 2":
   Coercions:
@@ -105,7 +107,7 @@ fkn x \<and> on_real wpickf
 "sqrt x = 2", "x \<le> card A"
   Coercion inference for "sqrt x = 2" and "x \<le> card A":
   Coercions:
-    real x   (nat to real), at "sqrt x"
+    real (card A)   (nat to real), at "x \<le> card A"
   Types of variables without a written type:
-    x :: nat
-      Fixed by its uses.
+    x :: real
+      The type of its first use, at "sqrt x".

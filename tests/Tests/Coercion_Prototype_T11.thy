@@ -578,11 +578,8 @@ text \<open>The interface of 11.2 to 11.4 as the draft \<^verbatim>\<open>lookup
     coercions: read alone (T4) as in a batch with an unrelated term, and with the coercions off
     (P2); under \<open>bsel\<close>);
   \<^item> a schematic-variable head is no variable, and a type slot of a decided term is a variable's
-    type (\<open>vmul\<close> with \<open>THE\<close>; \<open>fall\<close>; \<open>fsl\<close>, whose slot \<open>w\<close> C2 sets to \<open>real\<close>, from
-    above, before C3 sets the instance of \<open>THE\<close> below it to \<open>int\<close>: \<open>okp\<close> is used at \<open>real\<close>;
-    were the slot no variable's type, C3 would set that instance first, and C1 would set the slot
-    to \<open>int\<close>.  With the switch first_use on, \<open>w\<close> takes the type of its binder's range,
-    \<open>int\<close>, and \<open>okp\<close> is used at \<open>int\<close>.  \<open>fred\<close> reads the same either way: its slot \<open>w\<close>
+    type (\<open>vmul\<close> with \<open>THE\<close>; \<open>fall\<close>; \<open>fsl\<close>, whose slot \<open>w\<close> takes the type of its binder's
+    range, \<open>int\<close>, by its first use, and \<open>okp\<close> is used at \<open>int\<close>; \<open>fred\<close>, whose slot \<open>w\<close>
     is under an operand that forbids coercions);
   \<^item> stage 0 and the attempt of 7.1 walk the decided application (round 10's probes 1 and 6:
     \<open>cwa\<close> and \<open>cwn\<close>, \<open>capp2\<close>);
@@ -1010,9 +1007,9 @@ text \<open>The solves: one, and a copy solved for each final round.  \<open>tse
   next one, without a final round.  \<open>?vpick\<close> is decided once the forced steps give its argument a
   type.  The object of \<open>H.parent\<close> is in the part of its result, which waits: a final round.
   In \<open>at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0\<close> the object of \<open>H.f\<close> has the type
-  \<open>?a grp\<close>, and \<open>?a\<close> is in one constraint, \<open>?w <: ?a mon\<close>.  The first round (C2) gives \<open>w\<close>
-  the head \<open>mon\<close>, and the forced steps remove the constraint without assigning \<open>?a\<close>: the node
-  is examined at the next fixpoint, and decided there.  In the \<open>tsel1\<close> text the same happens to
+  \<open>?a grp\<close>, and \<open>?a\<close> is in one constraint, \<open>?w <: ?a mon\<close>.  C0 gives \<open>w\<close> the head
+  \<open>mon\<close> of its first use, and the forced steps remove the constraint without assigning
+  \<open>?a\<close>: the node is examined at the next fixpoint, and decided there.  In the \<open>tsel1\<close> text the same happens to
   \<open>H.f\<close> after \<open>tsel1\<close> was decided and \<open>tsel0\<close> examined again: the decision of \<open>H.f\<close> marks
   \<open>tsel0\<close> past the decided \<open>tsel1\<close> (11.4).  The attempt reads \<open>(\<lambda>t. dot_px t) p = n\<close>: the
   node waits on the type of \<open>t\<close> and is examined again when it is bound (11.3), without a final

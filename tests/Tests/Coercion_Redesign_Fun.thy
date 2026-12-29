@@ -3,10 +3,9 @@ theory Coercion_Redesign_Fun
 begin
 
 text \<open>Texts that decide the rules by which first use types an untyped variable (the pass, C0 by
-  its test, no check after its steps), from the probes of the redesign: each list is read with
-  the switch \<open>Coercion_Inference.first_use\<close> on, under every setting of the solver, and compared
-  with its record \<open>readings_redesign_fun_k.first_use.txt\<close>.  Where the order of operands is the
-  point, both orders are texts of their own.\<close>
+  its test, no check after its steps), from the probes of the redesign: each list is read under
+  every setting of the solver and compared with its record \<open>readings_redesign_fun_k.txt\<close>.  Where
+  the order of operands is the point, both orders are texts of their own.\<close>
 
 text \<open>With a coercion into fun: the waiting operators of plan 7.6.\<close>
 
@@ -25,8 +24,7 @@ context
 begin
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_fun_1.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_fun_1.txt"
  [\<open>M B = 0 \<Longrightarrow> B \<in> msets M\<close>,
   \<open>B \<in> msets M \<Longrightarrow> M B = 0\<close>,
   \<open>sqrt (f i) = 2 \<and> f i \<le> card A\<close>,

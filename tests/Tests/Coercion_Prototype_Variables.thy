@@ -3,9 +3,9 @@ theory Coercion_Prototype_Variables
 begin
 
 text \<open>A variable without a written type next to a typed term in the branches of a conditional:
-  the instance of \<open>If\<close> takes the least type above its typed branch, and the variable at most
-  that type.  Stock gives the variable the type of its first use.  (The text is from the session
-  of concept's notation, 2026-12-01.)\<close>
+  C0 gives the variable the type of its first use, as stock does; at a branch, that is the least
+  type above the typed branch.  (The text is from the session of concept's notation,
+  2026-12-01.)\<close>
 
 context
   fixes G :: "'a grp" and M :: "'a mon" and b :: bool

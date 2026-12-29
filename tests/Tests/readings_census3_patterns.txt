@@ -22,3 +22,27 @@ map (\<lambda>(a, b). a \<le> m \<and> ln m = 0) nps
 map (case_prod (\<lambda>a b. a \<le> m \<and> ln m = 0)) nps
   stock: map (\<lambda>(a, b). a \<le> m \<and> ln (real m) = 0) nps   [m :: nat, nps :: (nat \<times> nat) list, a :: nat, b :: nat]
   new:   map (\<lambda>(a, b). a \<le> m \<and> ln (real m) = 0) nps   [m :: nat, nps :: (nat \<times> nat) list, a :: nat, b :: nat]
+let (x, z) = np in x \<le> m \<and> sqrt m = 2, in the other order (P4 not asserted: first use took a type)
+  new:   let (x, z) = np in 2 = sqrt m \<and> real x \<le> m   [np :: nat \<times> nat, m :: real, x :: nat, z :: nat]
+  first-use types taken: 3 as written, 3 in the other order
+\<forall>(x, z)\<in>B2. sqrt x > 0 \<and> x \<le> m, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>(x, z)\<in>B2. x \<le> m \<and> 0 < sqrt (real x)   [B2 :: (nat \<times> nat) set, m :: nat, x :: nat, z :: nat]
+  first-use types taken: 3 as written, 3 in the other order
+map (\<lambda>(x, z). sqrt (x - z)) nps, in the other order (P4 not asserted: first use took a type)
+  new:   map (\<lambda>(x, z). sqrt (real (x - z))) nps   [nps :: (nat \<times> nat) list, x :: nat, z :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+\<Sum>(x, z)\<in>B2. sqrt (x - 1), in the other order (P4 not asserted: first use took a type)
+  new:   \<Sum>(x, z)\<in>B2. sqrt (real (x - 1))   [B2 :: (nat \<times> nat) set, x :: nat, z :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+let ((x, y), z) = npp in x \<le> m \<and> sqrt m = 2, in the other order (P4 not asserted: first use took a type)
+  new:   let ((x, y), z) = npp in 2 = sqrt m \<and> real x \<le> m   [npp :: (nat \<times> nat) \<times> nat, m :: real, x :: nat, y :: nat, z :: nat]
+  first-use types taken: 4 as written, 4 in the other order
+\<Sum>x | x \<in> A. sqrt (x - 1), in the other order (P4 not asserted: first use took a type)
+  new:   \<Sum>x | x \<in> A. sqrt (real (x - 1))   [A :: nat set, x :: nat, x :: nat]
+  first-use types taken: 2 as written, 2 in the other order
+map (\<lambda>(a, b). a \<le> m \<and> ln m = 0) nps, in the other order (P4 not asserted: first use took a type)
+  new:   map (\<lambda>(a, b). 0 = ln m \<and> real a \<le> m) nps   [m :: real, nps :: (nat \<times> nat) list, a :: nat, b :: nat]
+  first-use types taken: 3 as written, 3 in the other order
+map (case_prod (\<lambda>a b. a \<le> m \<and> ln m = 0)) nps, in the other order (P4 not asserted: first use took a type)
+  new:   map (\<lambda>(a, b). 0 = ln m \<and> real a \<le> m) nps   [m :: real, nps :: (nat \<times> nat) list, a :: nat, b :: nat]
+  first-use types taken: 3 as written, 3 in the other order

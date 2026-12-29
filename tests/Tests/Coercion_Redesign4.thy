@@ -3,10 +3,9 @@ theory Coercion_Redesign4
 begin
 
 text \<open>Texts that decide the rules by which first use types an untyped variable (the pass, C0 by
-  its test, no check after its steps), from the probes of the redesign: each list is read with
-  the switch \<open>Coercion_Inference.first_use\<close> on, under every setting of the solver, and compared
-  with its record \<open>readings_redesign_4_k.first_use.txt\<close>.  Where the order of operands is the
-  point, both orders are texts of their own.\<close>
+  its test, no check after its steps), from the probes of the redesign: each list is read under
+  every setting of the solver and compared with its record \<open>readings_redesign_4_k.txt\<close>.  Where
+  the order of operands is the point, both orders are texts of their own.\<close>
 
 text \<open>The texts of the focused re-review (MLML \<^verbatim>\<open>stage3/redesign/review3/RULINGS.md\<close>).\<close>
 
@@ -28,8 +27,7 @@ begin
 text \<open>M. Ruling 1: the branches of a case are operands of one application.\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_4_1.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_4_1.txt"
  [\<open>(case oo of None \<Rightarrow> ns | Some a \<Rightarrow> rs) = ys\<close>,
   \<open>(case oo of None \<Rightarrow> rs | Some a \<Rightarrow> ns) = ys\<close>,
   \<open>(case oo of None \<Rightarrow> n0 | Some a \<Rightarrow> r) = z\<close>,
@@ -57,8 +55,7 @@ Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
 text \<open>N. Rulings 4, 6 and 8: function argument types.  Ruling 5: the pair with one parameter.\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_4_2.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_4_2.txt"
  [\<open>g = (if bb then c3fn else on_real)\<close>,
   \<open>g = (if bb then on_real else c3fn)\<close>,
   \<open>g = (if bb then fi else fr)\<close>,
@@ -85,8 +82,7 @@ text \<open>O. Ruling 7: a parameter that gives no type, at a position whose typ
   twice.\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_4_3.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_4_3.txt"
  [\<open>even y \<and> n0 = y * pi\<close>,
   \<open>even y \<and> (n0, y * pi) \<in> Id\<close>,
   \<open>even y \<and> (y * pi, n0) \<in> Id\<close>,

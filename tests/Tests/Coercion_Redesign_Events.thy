@@ -10,7 +10,7 @@ text \<open>The first-use pass on applications of \<open>cc\<close>, a constant 
   \<^verbatim>\<open>stage3/precommit_review/JUDGE.md\<close>, R1.7 and E3).  Ordinary type inference reads E3's texts
   as they stand, so each takes the conjunct \<open>r \<le> card B\<close>, which needs a coercion and brings
   the engine in.  The readings, under every setting of the solver, and the operation counts,
-  under the default solver, each with the switch \<open>Coercion_Inference.first_use\<close> on.\<close>
+  under the default solver.\<close>
 
 consts cc :: "'a"
 
@@ -22,7 +22,6 @@ begin
 
 ML_val \<open>
 let
-  val ctxt = Prototype_Readings.first_use_only \<^context>;
   val srcs =
     [\<open>sqrt (cc n0) = 2 \<and> r \<le> card B\<close>, \<open>cc n0 + r = x \<and> r \<le> card B\<close>,
      \<open>x = cc n0 \<and> sqrt x = 2 \<and> r \<le> card B\<close>, \<open>{cc n0, r} = S \<and> r \<le> card B\<close>];
@@ -32,9 +31,9 @@ let
         (Prototype_Readings.solver_counts Coercion_Inference.infer_operation_counts ctxt'
           [Syntax.parse_term ctxt' (Syntax.implode_input src)]);
 in
-  Prototype_Readings.check_lines ctxt "readings_redesign_events.txt" (fn ctxt' =>
+  Prototype_Readings.check_lines \<^context> "readings_redesign_events.txt" (fn ctxt' =>
     Prototype_Readings.readings I Prototype_Readings.show ctxt' srcs);
-  Prototype_Readings.recorded_once ctxt "readings_redesign_events_counts.txt" (fn ctxt' =>
+  Prototype_Readings.recorded_once \<^context> "readings_redesign_events_counts.txt" (fn ctxt' =>
     (maps (counts ctxt') srcs, []))
 end
 \<close>

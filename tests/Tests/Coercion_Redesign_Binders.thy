@@ -15,8 +15,7 @@ context
 begin
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_binders.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_binders.txt"
  [\<open>\<forall>xs\<in>set xss. sqrt (hd xs) > 0\<close>,
   \<open>\<forall>x\<in>set ns. sqrt (x - 1) \<ge> 0\<close>,
   \<open>\<forall>x\<in>set rs. x = n0\<close>,

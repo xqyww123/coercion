@@ -92,14 +92,9 @@ context
   fixes Hs :: "('b msr \<Rightarrow> bool) set" and Ms :: "'b msr set"
 begin
 
-text \<open>The last text, an operator bound by \<open>\<lambda>f\<close> and applied to \<open>g\<close>, ends in an error by design
-  with the switch first_use off (P7, the operator line): no step can choose the type of \<open>f\<close>, below
-  which the type of \<open>g\<close> lies, so the waiting operators all become functions, while F5 has made the
-  type of the first \<open>f x\<close> an \<open>fm\<close>.  With the switch on, C0 gives \<open>g\<close> the type of its first use,
-  and the text reads as the original reads it.  Its counts tell the round among the operators'
-  types apart from the default.  The batch
-  after the texts is the statement of \<open>measurable_PiF\<close> (\<open>HOL-Probability.Fin_Map\<close>, record L067)
-  with stand-ins.\<close>
+text \<open>The last text, an operator bound by \<open>\<lambda>f\<close> and applied to \<open>g\<close>: C0 gives \<open>g\<close> the type of its
+  first use, and the text reads as the original reads it.  The batch after the texts is the
+  statement of \<open>measurable_PiF\<close> (\<open>HOL-Probability.Fin_Map\<close>, record L067) with stand-ins.\<close>
 
 ML_val \<open>
 let
@@ -121,15 +116,13 @@ Prototype_Readings.recorded \<^context> "readings_loss_waiting.txt" (fn ctxt =>
          [\<open>\<And>x. x \<in> msp N \<Longrightarrow> fdom (f x) \<in> I \<and> (\<forall>i\<in>fdom (f x). (f x) i \<in> msp (M i))\<close>,
           \<open>\<And>J S. J \<in> I \<Longrightarrow> (\<And>i. i \<in> J \<Longrightarrow> S i \<in> msets (M i)) \<Longrightarrow>
             f -` (Pi2 J S) \<inter> msp N \<in> msets N\<close>,
-          \<open>f \<in> meas N (PiF2 I M)\<close>]))] @
-   [Loss_Readings.counts ctxt
-     (Input.string_of (List.last texts), Loss_Readings.parsed (List.last texts))]))
+          \<open>f \<in> meas N (PiF2 I M)\<close>]))]))
 end
 \<close>
 
-text \<open>T16 (13.5), with the switch \<open>Coercion_Inference.first_use\<close> on only: the plan's example
-  of 7.6 "when nothing else can move", step 2, \<open>A \<in> sets M \<Longrightarrow> M A = 0\<close> (\<open>msets\<close> for \<open>sets\<close>;
-  \<open>em\<close> and \<open>pm2m\<close> stand for the coercions \<open>emeasure\<close> and \<open>measure_pmf\<close>), and its other order.
+text \<open>T16 (13.5): the plan's example of 7.6 "when nothing else can move", step 2,
+  \<open>A \<in> sets M \<Longrightarrow> M A = 0\<close> (\<open>msets\<close> for \<open>sets\<close>; \<open>em\<close> and \<open>pm2m\<close> stand for the
+  coercions \<open>emeasure\<close> and \<open>measure_pmf\<close>), and its other order.
   As written, C0 takes the first-use type of \<open>M\<close>, an \<open>msr\<close>, and step 2 is not reached.  In the
   other order the first use of \<open>M\<close> is as an operator, C0 does not take that function type, and
   the round of step 2 among the operators' types makes \<open>M\<close> an \<open>msr\<close>: \<open>em M A\<close> (MLML
@@ -139,7 +132,6 @@ text \<open>T16 (13.5), with the switch \<open>Coercion_Inference.first_use\<clo
 ML_val \<open>
 let
   val texts = [\<open>A \<in> msets M \<Longrightarrow> M A = 0\<close>, \<open>M A = 0 \<Longrightarrow> A \<in> msets M\<close>];
-  val first_use = Prototype_Readings.first_use_only \<^context>;
   fun step_2 ctxt src =
     let
       val counts =
@@ -152,8 +144,8 @@ let
     end;
   fun reached b = "step 2 " ^ (if b then "reached" else "not reached");
 in
-  Prototype_Readings.compare_all first_use "readings_t16_waiting.txt" texts;
-  Prototype_Readings.recorded_once first_use "readings_t16_waiting_step2.txt" (fn ctxt =>
+  Prototype_Readings.compare_all \<^context> "readings_t16_waiting.txt" texts;
+  Prototype_Readings.recorded_once \<^context> "readings_t16_waiting_step2.txt" (fn ctxt =>
     let
       val results =
         (texts ~~ [false, true]) |> map (fn (src, expected) =>

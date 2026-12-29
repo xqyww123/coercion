@@ -2,23 +2,21 @@ theory Coercion_Prototype_T16
   imports Coercion_Prototype_T11
 begin
 
-text \<open>T16 of the plan (13.5): first use (7.3, the first-use pass; 7.6, C0).  Every test here runs
-  only with the switch \<open>Coercion_Inference.first_use\<close> on, so its records are the files
-  \<open>readings_t16*.first_use.txt\<close>.  The texts are those that the decisions on first use name for
-  T16 (MLML \<^verbatim>\<open>stage3/first_use_review/DECISION.md\<close> 2.6,
+text \<open>T16 of the plan (13.5): first use (7.3, the first-use pass; 7.6, C0).  The texts are those
+  that the decisions on first use name for T16 (MLML \<^verbatim>\<open>stage3/first_use_review/DECISION.md\<close> 2.6,
   \<^verbatim>\<open>stage3/rule_debate/DECISION.md\<close> section 4) and those of D3 (plan section 3 item 27).
   The pairs of orders that the decisions name are written out; besides, the properties of
   \<open>compare_all\<close> record the reading of the other order of every text in which C0 took a first-use
   type, and assert P4 for the others.
 
-  Three items are read by tests on other theories, whose records with the switch on hold them:
+  Three items are read by tests on other theories, whose records hold them:
   \<open>f x \<and> g y \<and> x = y\<close> on \<open>Extended_Real\<close>, with and without \<open>x::real\<close>, is
-  \<open>readings_r4_ereal.first_use.txt\<close> (\<open>Coercion_Prototype_R4_Ereal\<close>); D3's
-  \<open>\<forall>H\<in>S. units (H::'a mon) = {}\<close> on \<open>Main\<close> is \<open>readings_r4_main.first_use.txt\<close>
+  \<open>readings_r4_ereal.txt\<close> (\<open>Coercion_Prototype_R4_Ereal\<close>); D3's
+  \<open>\<forall>H\<in>S. units (H::'a mon) = {}\<close> on \<open>Main\<close> is \<open>readings_r4_main.txt\<close>
   (\<open>Coercion_Prototype_R4_Main\<close>, session \<open>Coercion_Tests_Main\<close>); \<open>M A = 0 \<Longrightarrow> A \<in> sets M\<close>,
   which reaches step 2 of 7.6 "when nothing else can move", and its other order, on the stand-ins
-  of the waiting operators, are \<open>readings_t16_waiting.first_use.txt\<close> and
-  \<open>readings_t16_waiting_step2.first_use.txt\<close> (\<open>Coercion_Loss\<close>).
+  of the waiting operators, are \<open>readings_t16_waiting.txt\<close> and
+  \<open>readings_t16_waiting_step2.txt\<close> (\<open>Coercion_Loss\<close>).
 
   Stand-ins:
   \<^item> \<open>xs !! i\<close> (\<open>inth\<close>) is the \<open>nth\<close> of a list at an \<open>int\<close> (HOL-IMP's \<open>Compiler.thy\<close>);
@@ -58,7 +56,7 @@ structure T16 =
 struct
 
 (*a text that the decisions say reads the same in both orders, with the reason they give: P4
-  asserted with the switch first_use on; the first-use types C0 took in each order recorded*)
+  asserted; the first-use types C0 took in each order recorded*)
 fun same_in_both_orders ctxt name cases =
   Prototype_Readings.recorded ctxt name (fn ctxt =>
     let
@@ -138,7 +136,7 @@ context
 begin
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>) "readings_t16.txt"
+Prototype_Readings.compare_all \<^context> "readings_t16.txt"
  [\<open>0 \<le> i \<Longrightarrow> (xs @ ys) !! i = (if i < size xs then xs !! i else ys !! (i - size xs))\<close>,
   \<open>x \<le> card A \<and> sqrt x = 2\<close>,
   \<open>sqrt x = 2 \<and> x \<le> card A\<close>,
@@ -165,20 +163,19 @@ text \<open>P6 in its single forms: (c) only a variable whose first-use type is 
   reading gives it.\<close>
 
 ML_val \<open>
-Prototype_Readings.check_lines (Prototype_Readings.first_use_only \<^context>)
-  "readings_t16_declared.txt" (fn ctxt =>
-    T16.declared ctxt
-     [(\<open>k \<le> a \<Longrightarrow> mb a k = c\<close>, [("k", \<^typ>\<open>nat\<close>)]),
-      (\<open>x = y \<and> sqrt x = 2 \<and> P_int y\<close>, [("y", \<^typ>\<open>int\<close>)])] @
-    T16.declared_alone ctxt
-     [\<open>0 \<le> i \<Longrightarrow> (xs @ ys) !! i = (if i < size xs then xs !! i else ys !! (i - size xs))\<close>,
-      \<open>x \<le> card A \<and> sqrt x = 2\<close>,
-      \<open>sqrt x = 2 \<and> x \<le> card A\<close>,
-      \<open>sqrt (f i) = 2 \<and> f i \<le> card A\<close>,
-      \<open>f i \<le> card A \<and> sqrt (f i) = 2\<close>,
-      \<open>sqrt (hd ns) = 2 \<and> hd ns \<le> card A\<close>,
-      \<open>hd ns \<le> card A \<and> sqrt (hd ns) = 2\<close>,
-      \<open>P_int y \<and> y \<le> card A \<and> sqrt y = 2\<close>])
+Prototype_Readings.check_lines \<^context> "readings_t16_declared.txt" (fn ctxt =>
+  T16.declared ctxt
+   [(\<open>k \<le> a \<Longrightarrow> mb a k = c\<close>, [("k", \<^typ>\<open>nat\<close>)]),
+    (\<open>x = y \<and> sqrt x = 2 \<and> P_int y\<close>, [("y", \<^typ>\<open>int\<close>)])] @
+  T16.declared_alone ctxt
+   [\<open>0 \<le> i \<Longrightarrow> (xs @ ys) !! i = (if i < size xs then xs !! i else ys !! (i - size xs))\<close>,
+    \<open>x \<le> card A \<and> sqrt x = 2\<close>,
+    \<open>sqrt x = 2 \<and> x \<le> card A\<close>,
+    \<open>sqrt (f i) = 2 \<and> f i \<le> card A\<close>,
+    \<open>f i \<le> card A \<and> sqrt (f i) = 2\<close>,
+    \<open>sqrt (hd ns) = 2 \<and> hd ns \<le> card A\<close>,
+    \<open>hd ns \<le> card A \<and> sqrt (hd ns) = 2\<close>,
+    \<open>P_int y \<and> y \<le> card A \<and> sqrt y = 2\<close>])
 \<close>
 
 end
@@ -190,8 +187,7 @@ context
 begin
 
 ML_val \<open>
-T16.same_in_both_orders (Prototype_Readings.first_use_only \<^context>)
-  "readings_t16_same_order.txt"
+T16.same_in_both_orders \<^context> "readings_t16_same_order.txt"
  [(\<open>0 < sqrt (n - 1) \<and> P_int n\<close>, "by C0 in one order, by the rounds in the other"),
   (\<open>x \<in> units G \<and> is_grp G\<close>, "by F5")]
 \<close>
@@ -215,8 +211,7 @@ context
 begin
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_t16_binders.txt"
+Prototype_Readings.compare_all \<^context> "readings_t16_binders.txt"
  [\<open>\<forall>H\<in>S. units H = {} \<longrightarrow> H = K\<close>,
   \<open>map (\<lambda>H. units H = {} \<longrightarrow> H = K) Gs\<close>,
   \<open>let H = K in units H = {} \<longrightarrow> H = K\<close>,
@@ -253,8 +248,7 @@ context
 begin
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_t16_pass.txt"
+Prototype_Readings.compare_all \<^context> "readings_t16_pass.txt"
  [\<open>f (n, y) \<and> y = m\<close>,
   \<open>mon_op G y \<and> y = m\<close>]
 \<close>
@@ -266,8 +260,7 @@ context
 begin
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_t16_nat.txt"
+Prototype_Readings.compare_all \<^context> "readings_t16_nat.txt"
  [\<open>f (x, n) \<and> x \<le> card A\<close>,
   \<open>\<forall>k<n. sqrt k \<le> sqrt (n - 1)\<close>,
   \<open>i \<in> {0..<n} \<Longrightarrow> 0 \<le> sqrt i\<close>]
@@ -288,8 +281,7 @@ context
 begin
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_t16_d3.txt"
+Prototype_Readings.compare_all \<^context> "readings_t16_d3.txt"
  [\<open>n < length xs \<and> (n::real) / 2 < 1\<close>,
   \<open>x \<le> card A \<and> (x::real) = 2\<close>,
   \<open>(y::int)^2 mod (p::nat) = 0 \<Longrightarrow> even (p::int) \<Longrightarrow> y < p\<close>,
@@ -322,8 +314,7 @@ context
 begin
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_t16_nodes.txt"
+Prototype_Readings.compare_all \<^context> "readings_t16_nodes.txt"
  [\<open>dot_xpos p \<le> n \<and> sqrt n = 2\<close>,
   \<open>sqrt n = 2 \<and> dot_xpos p \<le> n\<close>,
   \<open>xpos p \<le> n \<and> sqrt n = 2\<close>,
@@ -338,7 +329,7 @@ Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
 \<close>
 
 ML_val \<open>
-T11_Setup.counts (Prototype_Readings.first_use_only \<^context>) "readings_t16_node_counts.txt"
+T11_Setup.counts \<^context> "readings_t16_node_counts.txt"
  [\<open>dot_xpos p \<le> n \<and> sqrt n = 2\<close>,
   \<open>sqrt n = 2 \<and> dot_xpos p \<le> n\<close>,
   \<open>dot_px pp = y \<and> sqrt y = 2\<close>,
@@ -380,8 +371,7 @@ context
 begin
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_t16_errors.txt"
+Prototype_Readings.compare_all \<^context> "readings_t16_errors.txt"
  [\<open>z < 1 \<and> f z\<close>,
   \<open>fc x \<and> fe y \<and> x = y\<close>]
 \<close>
@@ -391,7 +381,7 @@ text \<open>The counts of \<open>fc x \<and> fe y \<and> x = y\<close> with \<op
   trial; the one counted is the round's.\<close>
 
 ML_val \<open>
-T11_Setup.counts (Prototype_Readings.first_use_only \<^context>) "readings_t16_error_counts.txt"
+T11_Setup.counts \<^context> "readings_t16_error_counts.txt"
  [\<open>fc x \<and> fe y \<and> x = y \<and> y = w\<close>,
   \<open>fc x \<and> fe y \<and> y = w \<and> x = y\<close>]
 \<close>
@@ -412,7 +402,7 @@ consts sq_nth :: "'a sq \<Rightarrow> nat \<Rightarrow> 'a"
 declare [[coercion sq_nth]]
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>) "readings_t16_fun.txt"
+Prototype_Readings.compare_all \<^context> "readings_t16_fun.txt"
  [\<open>sqrt (f i) = 2 \<and> f i \<le> card A\<close>,
   \<open>f i \<le> card A \<and> sqrt (f i) = 2\<close>]
 \<close>

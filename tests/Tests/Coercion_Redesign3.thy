@@ -3,10 +3,9 @@ theory Coercion_Redesign3
 begin
 
 text \<open>Texts that decide the rules by which first use types an untyped variable (the pass, C0 by
-  its test, no check after its steps), from the probes of the redesign: each list is read with
-  the switch \<open>Coercion_Inference.first_use\<close> on, under every setting of the solver, and compared
-  with its record \<open>readings_redesign_3_k.first_use.txt\<close>.  Where the order of operands is the
-  point, both orders are texts of their own.\<close>
+  its test, no check after its steps), from the probes of the redesign: each list is read under
+  every setting of the solver and compared with its record \<open>readings_redesign_3_k.txt\<close>.  Where
+  the order of operands is the point, both orders are texts of their own.\<close>
 
 text \<open>The texts of the re-review (MLML \<^verbatim>\<open>stage3/redesign/review2/RULINGS.md\<close>).\<close>
 
@@ -36,8 +35,7 @@ text \<open>J. Ruling 1: which occurrence decides; the corners for three places.
   Ruling 11.\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_3_1.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_3_1.txt"
  [\<open>z = x * nat \<lfloor>sqrt x\<rfloor>\<close>,
   \<open>z = nat \<lfloor>sqrt x\<rfloor> * x\<close>,
   \<open>c3cg n0 x (c3h x)\<close>,
@@ -55,8 +53,7 @@ Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
 text \<open>K. Ruling 2: operands whose types have arguments; ruling 16.\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_3_2.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_3_2.txt"
  [\<open>ys = (if bb then ns else rs)\<close>,
   \<open>ys = (if bb then rs else ns)\<close>,
   \<open>(case oo of None \<Rightarrow> ns | Some a \<Rightarrow> rs) = ys\<close>,
@@ -81,8 +78,7 @@ text \<open>L. Rulings 6, 12, 13, 14: sharing; no type.  The last six: review 5 
   where unification fails, related part by part; a mark at a fixed position).\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_3_3.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_3_3.txt"
  [\<open>xs @ ys = [] \<and> hd xs mod 2 = 0 \<and> sqrt (hd ys) = 2\<close>,
   \<open>x = y \<and> x mod 2 = 0 \<and> y \<le> r\<close>,
   \<open>even y \<and> z = n0 + y * pi\<close>,

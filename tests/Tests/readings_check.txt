@@ -40,3 +40,30 @@ r # ([i, y] :: int list)
 [r, i] @ [y]
   stock: (r # map real_of_int [i]) @ [y]   [r :: real, i :: int, y :: real]
   new:   (r # map real_of_int [i]) @ [y]   [r :: real, i :: int, y :: real]
+[r, i, y], in the other order (P4 not asserted: first use took a type)
+  new:   r # map real_of_int [i, y]   [r :: real, i :: int, y :: int]
+  first-use types taken: 1 as written, 1 in the other order
+[y, r, i], in the other order (P4 not asserted: first use took a type)
+  new:   y # r # map real_of_int [i]   [y :: real, r :: real, i :: int]
+  first-use types taken: 1 as written, 1 in the other order
+r # i # y # [], in the other order (P4 not asserted: first use took a type)
+  new:   r # map real_of_int [i, y]   [r :: real, i :: int, y :: int]
+  first-use types taken: 1 as written, 1 in the other order
+y # r # i # [], in the other order (P4 not asserted: first use took a type)
+  new:   y # r # map real_of_int [i]   [y :: real, r :: real, i :: int]
+  first-use types taken: 1 as written, 1 in the other order
+Cons r (Cons i (Cons y Nil)), in the other order (P4 not asserted: first use took a type)
+  new:   r # map real_of_int [i, y]   [r :: real, i :: int, y :: int]
+  first-use types taken: 1 as written, 1 in the other order
+Cons y (Cons r (Cons i Nil)), in the other order (P4 not asserted: first use took a type)
+  new:   y # r # map real_of_int [i]   [y :: real, r :: real, i :: int]
+  first-use types taken: 1 as written, 1 in the other order
+r # [i, y], in the other order (P4 not asserted: first use took a type)
+  new:   r # map real_of_int [i, y]   [r :: real, i :: int, y :: int]
+  first-use types taken: 1 as written, 1 in the other order
+r # ([i, y] :: int list), in the other order (P4 not asserted: first use took a type)
+  new:   r # map real_of_int [i, y]   [r :: real, i :: int, y :: int]
+  first-use types taken: 1 as written, 1 in the other order
+[r, i] @ [y], in the other order (P4 not asserted: first use took a type)
+  new:   (r # map real_of_int [i]) @ [y]   [r :: real, i :: int, y :: real]
+  first-use types taken: 1 as written, 1 in the other order

@@ -4,7 +4,8 @@ begin
 
 text \<open>Events that remove waiting roots without changing a constraint (\<open>em\<close>, declared in
   \<open>Coercion_Prototype_Test2\<close>, is a coercion into \<open>fun\<close>): an operator without a written type
-  becomes a function by a choice step, and the parts that waited for it must be served after it.
+  becomes a function, by its first use (C0) or, in the last text, by a choice step, and the parts
+  that waited for it must be served after it.
   The counts of the last text show that a waiting root that occurs in no constraint waits.\<close>
 
 consts

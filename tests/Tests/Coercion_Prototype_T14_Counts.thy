@@ -20,11 +20,9 @@ text \<open>T14 (a) of the plan: the operation counts of the incremental solver 
   that gives no type has a head when its pass ends.
   Family 8 (deferred nodes, with the stand-in kinds of \<open>Coercion_Prototype_T11\<close>) also counts
   the learning runs, and must have the copies, final rounds and learning runs that 13.4 names.
-  The families of first use (8j, 16 to 25 and 27 to 31) run last, and only with the switch on.  All
-  counts are compared with \<open>counts_t14a.txt\<close>, and with the switch
-  \<open>Coercion_Inference.first_use\<close> on with \<open>counts_t14a.first_use.txt\<close>.  The terms
-  are built in ML.  A text that takes longer than a minute fails, and the families after it are
-  not run.\<close>
+  The families of first use (8j, 16 to 25 and 27 to 31) run last.  All counts are compared with
+  \<open>counts_t14a.txt\<close>.  The terms are built in ML.  A text that takes longer than a minute fails,
+  and the families after it are not run.\<close>
 
 text \<open>The node kinds are active only for family 8.\<close>
 
@@ -69,10 +67,11 @@ setup \<open>fn thy =>
   end\<close>
 
 text \<open>Family 12 (on the stand-ins of \<open>Coercion_Prototype_Order\<close>): the type of each level
-  of the text goes through a parameter between two types of head \<open>vbox\<close>.  The first round
-  gives every such parameter the head; the two constraints that this yields at a level join the
-  parameters of the level below to those of the level above, and the second of them enters
-  against the order.\<close>
+  of the text goes through a parameter between two types of head \<open>vbox\<close>.  In 12a the first
+  round gives every such parameter the head; the two constraints that this yields at a level join
+  the parameters of the level below to those of the level above, and the second of them enters
+  against the order.  In 12b C0 gives the heads by the first uses of the bound variables, and no
+  round runs.\<close>
 
 text \<open>Family 7: two forests of views between heads with two type arguments, of 10 and of 100
   heads; head \<open>i > 0\<close> has the parent \<open>(i - 1) div 3\<close>, and its view keeps the arguments,
@@ -206,7 +205,7 @@ fun families ctxt =
       in conjs (map (fn k => eq (Free ("M", dummyT)) (A k)) (upto1 n)) end),
   ("12a a chain that the first round links, the outer link created first",
     fn n => on_real $ fold (K through_box) (upto1 n) (Free ("n0", nat))),
-  ("12b a chain that the first round links, the inner link created first",
+  ("12b a chain that C0 links, the inner link created first",
     fn n =>
       let
         fun level k t =
@@ -582,15 +581,11 @@ fun test ctxt name =
                   (Exn.Res _, Exn.Res _) => run rest
                 | _ => [])
             end;
-      val on = Config.get ctxt Coercion_Inference.first_use;
       val results =
         run (map (rpair counts) (families ctxt) @ map (rpair node_counts) (node_families ctxt) @
           map (rpair (node_counts o Config.put T11_Kinds.learn_always true))
             (learning_variants ctxt) @
-          (if on then
-            map (rpair node_counts) first_use_node_families @
-              map (rpair counts) first_use_families
-           else []));
+          map (rpair node_counts) first_use_node_families @ map (rpair counts) first_use_families);
       fun show (family, (Exn.Res small, Exn.Res large)) =
             let val (n, n') = sizes family in
               ("family " ^ family) ::

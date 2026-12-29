@@ -50,8 +50,8 @@ on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot
   stock: on_real (real_of_int (xpos (mk k)) + r) \<and> on_real (real_of_int (xpos (mk j)) + r2)   [k :: int, r :: real, j :: int, r2 :: real]
   new:   on_real (real_of_int (xpos (mk k)) + r) \<and> on_real (real_of_int (xpos (mk j)) + r2)   [k :: int, r :: real, j :: int, r2 :: real]
 y1 = ?vpick x1 \<and> y1 = G \<and> y1 = R
-  stock: ERROR Type unification failed: No types fit all of these applications
-  new:   ERROR Type unification failed: No types fit all of these applications
+  stock: ERROR T11 kind var: not decided: ?vpick
+  new:   ERROR T11 kind var: not decided: ?vpick
 tsel (str (dot_px p) n) r = r
   stock: sop (str (px p) (real n)) r = r   [p :: pt, n :: nat, r :: real]
   new:   sop (str (px p) (real n)) r = r   [p :: pt, n :: nat, r :: real]
@@ -94,3 +94,42 @@ tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r \<and> at_mon H w \<and> sqrt
 on_real (pdot pl p)
   stock: on_real (real (px p))   [p :: pt]
   new:   on_real (real (px p))   [p :: pt]
+(\<lambda>t. ldot_xpos t) (mk k) + r, in the other order (P4 not asserted: first use took a type)
+  new:   real_of_int (xpos (mk k)) + r   [k :: int, r :: real]
+  first-use types taken: 2 as written, 2 in the other order
+(\<lambda>t. ldot_xpos t) (mk k) < sqrt 2, in the other order (P4 not asserted: first use took a type)
+  new:   real_of_int (xpos (mk k)) < sqrt 2   [k :: int]
+  first-use types taken: 2 as written, 2 in the other order
+prd (dot_f x) \<and> x = dot_g y \<and> is_mon x, in the other order (P4 not asserted: first use took a type)
+  new:   (is_mon x \<and> g2m (yg y) = x) \<and> prd (mf x)   [x :: 'a mon, y :: 'a yt]
+  first-use types taken: 1 as written, 1 in the other order
+filter (\<lambda>H. dot_parent H \<noteq> H) Hg, in the other order (P4 not asserted: first use took a type)
+  new:   filter (\<lambda>H. g2m H \<noteq> parent H) Hg   [Hg :: 'a grp list, H :: 'a grp]
+  first-use types taken: 2 as written, 2 in the other order
+map (\<lambda>p. dot_px p) ps = rs, in the other order (P4 not asserted: first use took a type)
+  new:   rs = map real (map px ps)   [rs :: real list, ps :: pt list, p :: pt]
+  first-use types taken: 1 as written, 1 in the other order
+filter (\<lambda>H. p0 \<in> dot_carrier H \<and> p0 = q0) Hs, in the other order (P4 not asserted: first use took a type)
+  new:   filter (\<lambda>H. q0 = p0 \<and> real p0 \<in> gcarrier H) Hs   [q0 :: nat, p0 :: nat, Hs :: real grp list, H :: real grp]
+  first-use types taken: 1 as written, 1 in the other order
+filter (\<lambda>H. K \<in> dot_subs H \<and> K = G) Hg, in the other order (P4 not asserted: first use took a type)
+  new:   filter (\<lambda>H. G = K \<and> g2m K \<in> subs H) Hg   [G :: 'a grp, K :: 'a grp, Hg :: 'a grp list, H :: 'a grp]
+  first-use types taken: 1 as written, 1 in the other order
+vmul ((\<lambda>t. ldot_val t) (mk k)) y1 = r \<and> sqrt n = 0, in the other order (P4 not asserted: first use took a type)
+  new:   0 = sqrt (real n) \<and> r = pval (mk k) * y1   [n :: nat, r :: real, k :: int, y1 :: real]
+  first-use types taken: 4 as written, 4 in the other order
+on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot_xpos t) (mk j) + r2), in the other order (P4 not asserted: first use took a type)
+  new:   on_real (real_of_int (xpos (mk j)) + r2) \<and> on_real (real_of_int (xpos (mk k)) + r)   [j :: int, r2 :: real, k :: int, r :: real]
+  first-use types taken: 4 as written, 4 in the other order
+tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0, in the other order (P4 not asserted: first use took a type)
+  new:   ERROR Type unification failed: The meaning of "tsel (str2 (?vmul a1 b1)) a1" is not clear
+  first-use types taken: 2 as written, 2 in the other order
+at_mon H w \<and> prd (dot_f H) \<and> sqrt k0 = 0, in the other order (P4 not asserted: first use took a type)
+  new:   (0 = sqrt (real k0) \<and> prd (gf H)) \<and> at_mon H w   [k0 :: nat, H :: 'b grp, w :: 'b mon]
+  first-use types taken: 2 as written, 2 in the other order
+tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r \<and> at_mon H w \<and> sqrt k0 = 0, in the other order (P4 not asserted: first use took a type)
+  new:   (0 = sqrt (real k0) \<and> at_mon H w) \<and> r = sop2 (str2 (sop1 (str3 (px p)) (gf H))) r   [k0 :: nat, H :: nat grp, w :: nat mon, r :: real, p :: pt]
+  first-use types taken: 2 as written, 2 in the other order
+on_real (pdot pl p), in the other order (P4 not asserted: first use took a type)
+  new:   on_real (real (px p))   [p :: pt]
+  first-use types taken: 1 as written, 1 in the other order

@@ -3,10 +3,9 @@ theory Coercion_Redesign6
 begin
 
 text \<open>Texts that decide the rules by which first use types an untyped variable (the pass, C0 by
-  its test, no check after its steps), from the probes of the redesign: each list is read with
-  the switch \<open>Coercion_Inference.first_use\<close> on, under every setting of the solver, and compared
-  with its record \<open>readings_redesign_6_k.first_use.txt\<close>.  Where the order of operands is the
-  point, both orders are texts of their own.\<close>
+  its test, no check after its steps), from the probes of the redesign: each list is read under
+  every setting of the solver and compared with its record \<open>readings_redesign_6_k.txt\<close>.  Where
+  the order of operands is the point, both orders are texts of their own.\<close>
 
 text \<open>Review 4, ruling 2: a head that an earlier operand gave, met by an operand with a typed and
   an untyped part, in both component orders.  Expected: \<open>x :: real\<close> in the first eight texts of
@@ -31,8 +30,7 @@ context
 begin
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_6_1.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_6_1.txt"
  [\<open>c6aa n0 (r, x)\<close>,
   \<open>c6aa n0 (x, r)\<close>,
   \<open>c6ab n0 (x, y) r\<close>,
@@ -47,8 +45,7 @@ Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
 \<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_6_2.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_6_2.txt"
  [\<open>c6ff on_real (c3fn, g)\<close>,
   \<open>c6ff on_real (g, c3fn)\<close>,
   \<open>c6fb on_real (g, y) c3fn\<close>,
@@ -61,8 +58,7 @@ text \<open>The same at a head that has nothing above it (\<open>complex\<close>
   the untyped part while it may still be lowered.  Expected: \<open>g :: nat \<Rightarrow> bool\<close>.\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_6_3.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_6_3.txt"
  [\<open>c6ff c6oc (c3fn, g)\<close>,
   \<open>c6ff c6oc (g, c3fn)\<close>,
   \<open>c6fb c6oc (g, i0) c3fn\<close>,
@@ -73,8 +69,7 @@ text \<open>The element type of a set, raised at an invariant place, is the firs
   untyped element: a later operator works at that type.  Expected: \<open>x, z :: real\<close>.\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_6_4.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_6_4.txt"
  [\<open>S = {x, n0, r} \<and> z = x + n0\<close>,
   \<open>S = {r, n0, x} \<and> z = x + n0\<close>]
 \<close>
@@ -89,8 +84,7 @@ context
 begin
 
 ML_val \<open>
-Prototype_Readings.same_types_in_all_orders (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_6_5.txt"
+Prototype_Readings.same_types_in_all_orders \<^context> "readings_redesign_6_5.txt"
  [\<open>S = {xs, nb, rs}\<close>]
 \<close>
 
@@ -102,8 +96,7 @@ context
 begin
 
 ML_val \<open>
-Prototype_Readings.same_types_in_all_orders (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_6_6.txt"
+Prototype_Readings.same_types_in_all_orders \<^context> "readings_redesign_6_6.txt"
  [\<open>S = {gr, ns, x}\<close>,
   \<open>S = {gr, ns, x, rs}\<close>]
 \<close>

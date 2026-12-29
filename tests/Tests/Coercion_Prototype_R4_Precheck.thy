@@ -16,8 +16,7 @@ declare [[coercion cl]]
 
 text \<open>The last three texts: a parameter that gets a head without arguments from its bounds relates
   them again (MLML \<^verbatim>\<open>stage3/redesign/DECISION_MECHANISM.md\<close> 2.3 step 2), which reaches \<open>y\<close>
-  inside \<open>(\<in>) y\<close>.  Expected with first use on: \<open>y :: point\<close> in all three, and \<open>gq (pt y)\<close> in
-  the last two.\<close>
+  inside \<open>(\<in>) y\<close>.  Expected: \<open>y :: point\<close> in all three, and \<open>gq (pt y)\<close> in the last two.\<close>
 
 ML_val \<open>
 Prototype_Readings.compare_all \<^context> "readings_r4_precheck.txt"
@@ -48,8 +47,7 @@ let
           (case AList.lookup (op =) counts key of SOME k => string_of_int k | NONE => "none");
     in Input.string_of src :: map count keys end;
 in
-  Prototype_Readings.recorded_once (Prototype_Readings.first_use_only \<^context>)
-    "readings_r4_precheck_counts.txt"
+  Prototype_Readings.recorded_once \<^context> "readings_r4_precheck_counts.txt"
     (fn ctxt =>
       (maps (lines ctxt)
         [\<open>{x1} = x1 \<and> gp x1\<close>, \<open>x1 = {x1} \<and> gp x1\<close>,

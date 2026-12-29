@@ -3,10 +3,9 @@ theory Coercion_Redesign2
 begin
 
 text \<open>Texts that decide the rules by which first use types an untyped variable (the pass, C0 by
-  its test, no check after its steps), from the probes of the redesign: each list is read with
-  the switch \<open>Coercion_Inference.first_use\<close> on, under every setting of the solver, and compared
-  with its record \<open>readings_redesign_2_k.first_use.txt\<close>.  Where the order of operands is the
-  point, both orders are texts of their own.\<close>
+  its test, no check after its steps), from the probes of the redesign: each list is read under
+  every setting of the solver and compared with its record \<open>readings_redesign_2_k.txt\<close>.  Where
+  the order of operands is the point, both orders are texts of their own.\<close>
 
 text \<open>The texts the review and the decision on the first-use term ask for.\<close>
 
@@ -30,8 +29,7 @@ begin
 text \<open>G. Operand order and the end of the first use (rulings 1, 2; the decision's section 6).\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_2_1.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_2_1.txt"
  [\<open>y = r + x * n0\<close>,
   \<open>y = x * n0 + r\<close>,
   \<open>r = x * n0\<close>,
@@ -61,8 +59,7 @@ Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
 text \<open>H. Sorts (rulings 6, 15; the decision's section 6).\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_2_2.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_2_2.txt"
  [\<open>ln x = 0 \<and> x \<le> card A\<close>,
   \<open>x \<le> card A \<and> ln x = 0\<close>,
   \<open>(x \<le> n0) = (y \<le> r)\<close>,
@@ -86,8 +83,7 @@ Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
 text \<open>I. C0's test (rulings 3, 7, 13, 14, 16).\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_2_3.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_2_3.txt"
  [\<open>fc x \<and> fe y \<and> x = y\<close>,
   \<open>fc x \<and> fe y \<and> id x = y\<close>,
   \<open>on_tu x \<and> (if bb then x else q2) = r2\<close>,

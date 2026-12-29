@@ -9,8 +9,7 @@ text \<open>T14 (b) and (c) on texts that no recorded test has.  Each is read by
   parameter of \<open>x\<close> below the instance of \<open>+\<close>; \<open>int\<close> has a coercion into it, so
   F5 does not give \<open>x\<close> a type): the counters count constraints, not parameters.
   In the second text C1 selects a parameter with two direct typed lower bounds, the first of them
-  the lower one: the candidates of a round are those of a sweep.  Both texts are read with the
-  switch \<open>Coercion_Inference.first_use\<close> off and on.\<close>
+  the lower one: the candidates of a round are those of a sweep.\<close>
 
 consts
   pr_real :: "real \<Rightarrow> bool"
@@ -37,9 +36,8 @@ let
     end;
 in
   Prototype_Readings.conclude
-    (Prototype_Readings.each_first_use
-      (Config.put Coercion_Inference.coercion_legacy false \<^context>) (fn ctxt =>
-        maps (failures ctxt) [\<open>pr_real (x + x) \<and> pr_int x\<close>, \<open>(n::nat) = (i::int)\<close>]))
+    (maps (failures (Config.put Coercion_Inference.coercion_legacy false \<^context>))
+      [\<open>pr_real (x + x) \<and> pr_int x\<close>, \<open>(n::nat) = (i::int)\<close>])
 end
 \<close>
 

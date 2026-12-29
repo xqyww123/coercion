@@ -3,18 +3,16 @@ theory Coercion_Redesign_Ereal
 begin
 
 text \<open>Texts that decide the rules by which first use types an untyped variable (the pass, C0 by
-  its test, no check after its steps), from the probes of the redesign: each list is read with
-  the switch \<open>Coercion_Inference.first_use\<close> on, under every setting of the solver, and compared
-  with its record \<open>readings_redesign_ereal_k.first_use.txt\<close>.  Where the order of operands is the
-  point, both orders are texts of their own.\<close>
+  its test, no check after its steps), from the probes of the redesign: each list is read under
+  every setting of the solver and compared with its record \<open>readings_redesign_ereal_k.txt\<close>.  Where
+  the order of operands is the point, both orders are texts of their own.\<close>
 
 context
   fixes f :: "complex \<Rightarrow> bool" and g :: "ereal \<Rightarrow> bool"
 begin
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_ereal_1.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_ereal_1.txt"
  [\<open>f x \<and> g y \<and> x = y\<close>,
   \<open>f x \<and> g y \<and> id x = y\<close>,
   \<open>f (x::real) \<and> g y \<and> x = y\<close>,
@@ -30,8 +28,7 @@ context
 begin
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_ereal_2.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_ereal_2.txt"
  [\<open>S = {x, e, r}\<close>,
   \<open>S = {x, r, e}\<close>,
   \<open>S = {e, x, r}\<close>,

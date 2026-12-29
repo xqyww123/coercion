@@ -40,11 +40,11 @@ fun instance locale srcs ctxt =
     val ((propss, _, _, _, _), _) = Expression.read_goal_expression expr ctxt;
   in flat propss end;
 
-(*a command on a local theory of the theory of ctxt, under the switches of ctxt*)
+(*a command on a local theory of the theory of ctxt, under the switch coercion_legacy of ctxt*)
 fun on_theory f ctxt =
   Named_Target.theory_init (Proof_Context.theory_of ctxt)
-  |> fold (fn switch => Config.put switch (Config.get ctxt switch))
-    [Coercion_Inference.coercion_legacy, Coercion_Inference.first_use]
+  |> Config.put Coercion_Inference.coercion_legacy
+    (Config.get ctxt Coercion_Inference.coercion_legacy)
   |> f;
 
 fun spec src = ((Binding.empty_atts, text src), [], []);

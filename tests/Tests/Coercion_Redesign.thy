@@ -3,10 +3,9 @@ theory Coercion_Redesign
 begin
 
 text \<open>Texts that decide the rules by which first use types an untyped variable (the pass, C0 by
-  its test, no check after its steps), from the probes of the redesign: each list is read with
-  the switch \<open>Coercion_Inference.first_use\<close> on, under every setting of the solver, and compared
-  with its record \<open>readings_redesign_1_k.first_use.txt\<close>.  Where the order of operands is the
-  point, both orders are texts of their own.\<close>
+  its test, no check after its steps), from the probes of the redesign: each list is read under
+  every setting of the solver and compared with its record \<open>readings_redesign_1_k.txt\<close>.  Where
+  the order of operands is the point, both orders are texts of their own.\<close>
 
 text \<open>Stand-ins (no coercion into fun here).\<close>
 
@@ -82,8 +81,7 @@ begin
 text \<open>A. The three AFP texts.\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_1_1.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_1_1.txt"
  [\<open>nth_prime \<in> O(\<lambda>n. (n + 1) * ln (n + 1) + (n + 1) * ln (12 / exp 1))\<close>,
   \<open>(\<lambda>n::nat. -ln (1 - 1 / n) - 1 / n) \<in> O(\<lambda>n. 1 / n ^ 2)\<close>,
   \<open>(\<lambda>n. harm n - (ln n + euler_mascheroni + 1 / (2 * n))) \<in> O(\<lambda>n. 1 / n ^ 2)\<close>]
@@ -93,8 +91,7 @@ text \<open>B. An untyped variable compared or combined with a term of mixed typ
   first use is a comparison with a smaller type than a later use.\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_1_2.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_1_2.txt"
  [\<open>c = 2 * pi * \<i>\<close>,
   \<open>cos (x + n0 * (2 * pi)) = cos x\<close>,
   \<open>nx' = n0 * x0 ^ (n0 - 1) - nx\<close>,
@@ -116,8 +113,7 @@ Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
 text \<open>C. Plan 7.6 C0, section 2 items 2, 3, 7, example 9.\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_1_3.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_1_3.txt"
  [\<open>(\<forall>x\<in>S. ln (x - 1) = 0) \<and> S = An\<close>,
   \<open>fc x \<and> fe y \<and> x = y\<close>,
   \<open>y = csmult r Cc\<close>,
@@ -138,8 +134,7 @@ Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
 text \<open>D. The table of plan section 3 item 25 point 2.\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_1_4.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_1_4.txt"
  [\<open>\<forall>x\<in>An. sqrt (x - 1) \<ge> 0\<close>,
   \<open>on_real (let x = hd ns in sqrt (x - 1))\<close>,
   \<open>on_rl (map (\<lambda>x. sqrt (x - 1)) ns)\<close>,
@@ -151,8 +146,7 @@ Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
 text \<open>E. Texts of the earlier rulings.\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_1_5.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_1_5.txt"
  [\<open>f x \<le> n0 \<and> f y = r\<close>,
   \<open>\<forall>x\<in>An. x \<le> r\<close>,
   \<open>x \<le> card A \<and> {x, r} = S\<close>,
@@ -173,8 +167,7 @@ Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
 text \<open>F. The loss classes of census run 3 (texts of Census3_Probe), and D3.\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_1_6.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_1_6.txt"
  [\<open>c3dst c d < 1 \<and> c3on_pt c \<and> c3on_pt d\<close>,
   \<open>let (c0, c1) = c3pp in c3dst c0 c1 < 1 \<and> c3cpp (c0, c1)\<close>,
   \<open>n \<noteq> 0 \<Longrightarrow> \<bar>(\<Sum>p | c3pr p \<and> p \<le> n. ln p / of_nat p) - ln n\<bar> \<le> 7\<close>,

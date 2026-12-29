@@ -143,8 +143,7 @@ text \<open>7.6 "when nothing else can move", item 2, on stand-ins of \<open>Coe
   \<open>emeasure\<close>, a coercion into \<open>fun\<close>, declared last, since it changes the readings above, and
   \<open>tp_tm\<close> for \<open>measure_pmf\<close>: without a coercion into \<open>tm\<close>, F5 gives the type of \<open>M\<close> its head
   \<open>tm\<close> at the first fixpoint, and the round is not reached.  The round chooses the type of \<open>M\<close> in
-  both texts with \<open>first_use\<close> off, and in the first with it on; with it on, C0 takes the type of
-  the first use of \<open>M\<close> in the second, \<open>tm_sets M\<close>.\<close>
+  the first text; in the second, C0 takes the type of the first use of \<open>M\<close>, \<open>tm_sets M\<close>.\<close>
 
 typedecl 'a tm
 typedecl 'a tp

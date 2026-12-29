@@ -1,5 +1,6 @@
 theory Coercion_Prototype_R4_CM
   imports Coercion_Prototype_Test
+  options [coercion_legacy = true]
 begin
 
 consts
@@ -67,9 +68,12 @@ begin
   ML_val \<open>Prototype_Readings.compare_all \<^context> "readings_r4_bind_declared.txt" [\<open>0 < sqrt (n3 - ?x) \<and> P_int n3\<close>]\<close>
 end
 
-text \<open>A definition read by stock; \<open>Coercion_Prototype_R4_Definition\<close> reads the same one by the
-  engine: a theory sets \<open>coercion_legacy\<close> only in its header (10.2).\<close>
+text \<open>A definition read by stock, which the header option of this theory selects (10.2), as the
+  assertion after it checks; \<open>Coercion_Prototype_R4_Definition\<close> reads the same one by the engine.
+  The tests above set \<open>coercion_legacy\<close> on each reading themselves.\<close>
 
 definition f_stock :: "real \<Rightarrow> real" where "f_stock (x::real) = x + c0"
+
+ML_val \<open>\<^assert> (Config.get \<^context> Coercion_Inference.coercion_legacy)\<close>
 
 end

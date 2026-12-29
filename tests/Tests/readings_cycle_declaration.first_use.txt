@@ -1,3 +1,0 @@
-declare [[coercion cr_cs]]
-  Cannot derive the coercion from "Coercion_Cycle_Base.cq" to "Coercion_Cycle_Base.cs": the declared coercions form a cycle.
-  Delete one of them first (attribute "coercion_delete").

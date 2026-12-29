@@ -3,4 +3,7 @@ on_other (id (if b then w else c))
   new:   ERROR Type unification failed: No coercion from "big" to "other"
 on_other (id (pick H w)) \<and> H = Gb
   stock: ERROR Type unification failed: Clash of types "big" and "other"
-  new:   ERROR Type unification failed: No coercion from "big" to "other"
+  new:   ERROR Type unification failed: No types fit all of these applications
+on_other (id (pick H w)) \<and> H = Gb, in the other order (P4 not asserted: first use took a type)
+  new:   ERROR Type unification failed: No types fit all of these applications
+  first-use types taken: 2 as written, 1 in the other order

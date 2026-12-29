@@ -1,19 +1,18 @@
 # Coercion inference
 
 This package gives Isabelle2026 a new coercion inference: the step that decides where coercions
-such as `real` and `int` go when a term is read. For now it is off by default, and every theory
-reads as in Isabelle2026. A theory turns it on in its header, and for that theory only:
+such as `real` and `int` go when a term is read. By default, the new inference reads every theory,
+and some terms read differently than in Isabelle2026, or not at all. Isabelle2026's own inference
+stays: a theory selects it in its header, and for that theory only:
 
 ```
 theory T
   imports Complex_Main
-  options [coercion_legacy = false]
+  options [coercion_legacy = true]
 begin
 ```
 
-A session turns it on for all its theories with `options [coercion_legacy = false]` in its ROOT.
-Later versions of this package will make the new inference the default and then remove the
-option, together with Isabelle2026's own inference.
+A session selects it for all its theories with `options [coercion_legacy = true]` in its ROOT.
 
 ## Why
 
@@ -40,7 +39,7 @@ The new inference follows these rules:
 - It inserts coercions between type constructors with arguments, and follows a chain of declared
   coercions between two types that have none of their own, whatever the order of the declarations.
 
-## What changes with the default
+## What changes under either setting
 
 - A coercion declaration that Isabelle2026 rejects because its composition along a chain of
   coercions mixes up their type variables (for example with "Occurs check!") now succeeds. A
@@ -55,9 +54,9 @@ The new inference follows these rules:
 The package also edits 54 theories and one ML file of the HOL sessions so that the new inference
 reads the statements of the distribution as Isabelle2026 does. The edits write out types and name
 bound variables as Isabelle2026 prints them; Isabelle2026's inference reads the edited statements
-as before. Two places are left: `HOL-ex.Coercion_Examples`, which shows what Isabelle2026's
-inference does, and one pattern of `HOL-Probability.Levy`, which the two inferences read the same
-up to β-reduction.
+as before. Two places are left: `HOL-ex.Coercion_Examples`, which was written to show
+Isabelle2026's inference, and one pattern of `HOL-Probability.Levy`, which the two inferences read
+the same up to β-reduction.
 
 ## Sources
 

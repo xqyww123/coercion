@@ -18,7 +18,7 @@ is_grp G' \<and> x \<in> units G'
   new:   is_grp G' \<and> x \<in> units (g2m G')   [G' :: 'a grp, x :: 'a]
 x2 = r \<and> x2 = q
   stock: ERROR Type unification failed: Clash of types "rat" and "real"
-  new:   ERROR Type unification failed: No types fit all of these applications
+  new:   x2 = r \<and> complex_of_real x2 = complex_of_rat q   [x2 :: real, r :: real, q :: rat]
 0 < sqrt (hd ns - 1) \<and> P_int (hd ns)
   stock: 0 < sqrt (hd (map real_of_int ns) - 1) \<and> P_int (hd ns)   [ns :: int list, P_int :: int \<Rightarrow> bool]
   new:   0 < sqrt (real_of_int (hd ns - 1)) \<and> P_int (hd ns)   [ns :: int list, P_int :: int \<Rightarrow> bool]
@@ -67,3 +67,36 @@ x2 = r \<and> x2 = q
 [M, G, M]
   stock: ERROR Type unification failed: Clash of types "_ mon" and "_ grp"
   new:   [M, g2m G, M]   [M :: 'a mon, G :: 'a grp]
+ff (\<lambda>H. units H = {} \<longrightarrow> H = K), in the other order (P4 not asserted: first use took a type)
+  new:   ff (\<lambda>H. {} = units (g2m H) \<longrightarrow> K = H)   [ff :: ('a grp \<Rightarrow> bool) \<Rightarrow> bool, K :: 'a grp, H :: 'a grp]
+  first-use types taken: 1 as written, 1 in the other order
+\<forall>H. is_grp H \<and> x \<in> units H, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>H. x \<in> units (g2m H) \<and> is_grp H   [x :: 'a, H :: 'a grp]
+  first-use types taken: 1 as written, 0 in the other order
+is_grp G' \<and> x \<in> units G', in the other order (P4 not asserted: first use took a type)
+  new:   x \<in> units (g2m G') \<and> is_grp G'   [x :: 'a, G' :: 'a grp]
+  first-use types taken: 1 as written, 0 in the other order
+x2 = r \<and> x2 = q, in the other order (P4 not asserted: first use took a type)
+  new:   q = x2 \<and> complex_of_real r = complex_of_rat x2   [q :: rat, x2 :: rat, r :: real]
+  first-use types taken: 1 as written, 1 in the other order
+0 < sqrt (hd ns - 1) \<and> P_int (hd ns), in the other order (P4 not asserted: first use took a type)
+  new:   P_int (hd ns) \<and> 0 < sqrt (real_of_int (hd ns - 1))   [P_int :: int \<Rightarrow> bool, ns :: int list]
+  first-use types taken: 0 as written, 1 in the other order
+0 < sqrt (the_elem A0 - 1) \<and> P_int (the_elem A0), in the other order (P4 not asserted: first use took a type)
+  new:   P_int (the_elem A0) \<and> 0 < sqrt (real_of_int (the_elem A0 - 1))   [P_int :: int \<Rightarrow> bool, A0 :: int set]
+  first-use types taken: 0 as written, 1 in the other order
+(x5::real) \<ge> 0 \<Longrightarrow> x5 \<le> card A \<Longrightarrow> sqrt x5 \<le> sqrt (card A), in the other order (P4 not asserted: first use took a type)
+  new:   0 \<le> x5 \<Longrightarrow> x5 \<le> real (card A) \<Longrightarrow> sqrt x5 \<le> sqrt (real (card A))   [x5 :: real, A :: 'b set]
+  first-use types taken: 1 as written, 1 in the other order
+\<forall>x6. (x6::real) \<ge> 0 \<longrightarrow> x6 \<le> card A, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>x6\<ge>0. x6 \<le> real (card A)   [A :: 'b set, x6 :: real]
+  first-use types taken: 1 as written, 1 in the other order
+\<forall>H. units (H :: 'a mon) = {} \<and> is_grp H, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>H. is_grp H \<and> {} = units (g2m H)   [H :: 'a grp]
+  first-use types taken: 0 as written, 1 in the other order
+[r, n1, y7], in the other order (P4 not asserted: first use took a type)
+  new:   r # map real [n1, y7]   [r :: real, n1 :: nat, y7 :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+[y7, r, n1], in the other order (P4 not asserted: first use took a type)
+  new:   y7 # r # map real [n1]   [y7 :: real, r :: real, n1 :: nat]
+  first-use types taken: 1 as written, 1 in the other order

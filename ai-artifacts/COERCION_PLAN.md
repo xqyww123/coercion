@@ -4,6 +4,11 @@
 - 改写和验证只做 Isabelle 系统库（第 1 节第 30、32 条）。AFP 与 benchmark 不在本次工作范围内，不作为验收或发布的前提。
   - 系统库的检查做完：全库构建通过，存进库的定理与原版一致。最后 13 处 `rename_abs`（5 个 `.thy`）经过代码评审，已提交：私有树 `9efc582`。
 - 发布（TR1）暂缓，最后统一发布（第 1 节第 33 条）。
+  - **2026-12-28 作者：工作没做完不发布**（「你都没做完为啥要想着发布？？？」）。发布等下面的都做完、验证过之后。
+    - 同日作者定：原版推断长期保留，开关默认新引擎（第 1 节第 39 条），census 也保留（只需在 Linux 上可用），所以 10.5 的 TR5 只剩删仅测试用的开关 `first_use`；TR4 是把默认值改成 `false` 并核对整个发行版。实施方案与评审在 MLML 的 `stage3/tr45/`（评审之后要照第 39 条改写，再复评）。
+    - 第 3 节第 15 条已结案（concept D 2026-12-28：concept 的 theory 都不开 coercion，直接由新引擎读，不需要 census）；第 1 条的名字全部定了，都保留现名（第 1 节第 39、40 条）。
+  - 会话的错误（2026-12-27/28）：把发布当成了剩下的最后一步，按 10.5 的 TR1 发布做了：feature 仓库加了 `LICENSE`、`tools/license.txt`（BSD-3-Clause，作者定）、`tools/patched_files.txt`、`tools/signature_additions.txt`、`tools/release_build.sh`；tag `Isabelle2026/coercion/1`、`/2`、`/3`（私有树的空提交 `eace463`、`1e0b425` 换号）已推送到 isabelle-patched 与本仓库。conda 频道上什么都没发布（三次试跑都没走到 publish）。
+  - 试跑查出的 Windows 问题：测试给 `coercion_census` 的目录用了 `File.platform_path`，已改成 `File.standard_path`（本仓库 `dc25860`）；census 在 Windows 上只留下最后一条记录（`census_append` 用 `File.append`，机制没查清），不修（census 只需在 Linux 上可用，第 1 节第 39 条），测 census 的测试改成只在 Linux 上跑。测试框架出错时多打印当前输出的前 200 行（`75dfadf`）。
   - 2026-12-23：base 的三层已经发布：`global_form/3`（concept E 告知；带 `default_fact_qualifiers/2`、`sledgehammer_fact_trigger/4`、`try0_interrupt_fix/1`）。作者下令合并：私有树 `4567898` 合进 `global_form/3`，没有冲突；`tools/required_sessions.txt` 的 session 与两个测试 session 在 cslh19 上 build 通过，测试记录不变。stock 树随之移到 beb201d。
   - 2026-12-26：作者下令合并 `global_form/5`（B5 告知；比 `/3` 多 `default_fact_qualifiers` 的类型名查找与 `sledgehammer_fact_trigger` 的两处，改了 Pure 的 `proof_context.ML`）：私有树 `21eadf7`，没有冲突；两个测试 session 与手册在 cslh19 上通过，222 个记录不变；`tools/required_sessions.txt` 的 15 个 session 也 build 通过（提交之后补跑）。stock 树随之移到 fc0338a。
 - 做完：阶段 3（13.3 第 3 条：报错、`coercion_trace`、`print_coercions`、手册、`NEWS`），不依赖发布。
@@ -291,6 +296,13 @@
 38. **报错说明的条件；node 接口第 5、6 点的细节**（2026-12-24 08:20 UTC 前后）。两组都由 Fable agent 定（中性任务书），会话报给作者，作者：「批准，写进计划和设计文档」，随后「批准提交与推送」。
     - 报错末尾「No type is written for … was inferred」那段：变量的类型或其中一部分是某一步选出来的就列进来（原来只看整个类型），文字不变（第 12 节；MLML `stage3/errors_inferred/DECISION.md`）。起因：`coercion_trace` 的代码评审发现，外层由 forced step 给出（如 `list`）、里面的 parameter 被选中的变量不列，列不列取决于无关的声明。
     - node 接口第 5、6 点（第 3 节第 27 条 D7 (c)、node 简化决定第 6 点）的细节（`stage3/d7c_point6/DECISION.md`，写在 11.1、11.2、11.4）：`t` 不含 loose bound 变量；接口不给 node 的深度（concept D 问的）；一个 schematic-变量 head 的所选的 term 读一次、各 node 共用整个读法；先做第 6 点，第 5 点单独一个提交，含一次短复审。
+39. **原版推断长期保留，开关默认新引擎**（2026-12-28 10:40 UTC 前后）。会话报了两种推断怎样并存、保留与删除的利弊，给了三条路：（A）长期保留开关，默认新引擎；（B）删掉原版；（C）长期保留开关，默认原版。作者：「接受 旧版的缺陷对选它的人照旧」「赞同 (A)」，名字：「legacy 这个名字就挺好的」。
+    - 取代第 2 节第 1 条的「终点只有新引擎」与第 6 条「含义」里的同一句：终态是两种推断都在，`coercion_legacy` 默认 `false`，选 `true` 的 theory 或 session 由原版读。
+    - 维护量（会话报的）：原版推断的代码与 Isabelle 原版逐字相同，保留就是不改；要维护的只是接缝：切换的那个函数、两边共用的 coercion 数据（原版要的自动推导的复合 coercion 等都留着）、测试里拿原版作对照的那一列、文档里讲开关的话。
+    - census 保留（作者同日：「赞同 census 保留，在 Linux 上用就够了，不需要兼容 Windows, Max」）：以后改引擎、升级 Isabelle 版本时比两种推断的读法要用它。Windows 上丢记录的问题不修；测 census 的测试只在 Linux 上跑。
+    - 仅测试用的开关 `first_use` 连同关着时的代码路径删掉（作者同日：「赞同 first_use 开关删掉」）。
+    - 删掉复合 coercion 的那个问题随之不用问（原版要用它们）。
+40. **写 Isabelle/ML 的人用到的名字交给会话定**（2026-12-29）。会话逐条讲了第 3 节第 1 条里发布出去的名字，作者：「写 Isabelle/ML 的人会用到的 全都交给你自决」。会话定：都保留现名（`Coercion_Inference`、`Deferred_Node` 与它们的文件，`Deferred_Node.add_node_kind`、`node_kind`、`node`、`decision`（`Decide`、`Refine`、`Wait`）、`Deferred_Node.infer_types`，`Syntax_Phases.add_term_check_reports`，以及 Pure 与引擎之间的其余导出）。用户在 theory 里写的 `coercion_legacy`、`coercion_census`、`coercion_trace`，作者同日：「接受」。第 3 节第 1 条的名字至此全部定了（测试 session 与仅测试用的设置归会话，第 2 节第 20 条）。
 
 ## 2. 会话按授权所作的决定
 
@@ -412,8 +424,8 @@
 ## 3. 待定事项
 
 要作者定的：
-1. **名字**。在作者给出别的名字之前，方案用下面这些。
-   - 选项：`coercion_legacy`、`coercion_census`（两者过渡结束时删除）、`coercion_trace`。
+1. **名字**（已定，都保留现名：第 1 节第 39、40 条）。下面是定下的名字。
+   - 选项：`coercion_legacy`、`coercion_census`（两者长期保留，第 1 节第 39 条）、`coercion_trace`。
    - 文件与 structure：`src/Tools/coercion_inference.ML`、`Coercion_Inference`；`src/Pure/deferred_node.ML`、`Deferred_Node`（第 2 节第 20 条）。
    - Pure 的接口：`Deferred_Node.decision`（`Decide`、`Refine`、`Wait`）、`node`（`head`、`typ`、`args`、`inst`）、`node_kind`（`active`、`recognize`、`examine`、`examine_final`、`report`、`decided`）、`add_node_kind`；检查 stage 的报告通道 `Syntax_Phases.add_term_check_reports`（11.6）。
    - 能处理 node 的那个推断函数：暂名 `Deferred_Node.infer_types`（dot_syntax 的原型叫它 `Type_Infer_Context.standard_check`）。
@@ -600,9 +612,9 @@
     - D8 两个求解器与测试用的仪表：**留着**；改两句不对的话（11.8「都在引擎自己的路径之外」；F3 的查找在 7.5 写成规则）。
     - D9 罕见报错的记账：留着，去掉「同一轮」：`chosen` 改为 parameter ↦ 步骤，与 C0 记进 `chosen` 同一次改。
       - 2026-12-22 起「改报成 E4」不再有（第 12 节，作者批准的文字）；`chosen` 留着，给报错末尾「类型是推断出来的」那一句用。
-    - D10 复合 coercion：过渡期不变；TR5 时只存声明的 coercion、`transitive_coercion` 整个删掉（删掉作者批过的报错与退路，写 TR5 时再问作者）。
-    - D11 等待中的 operator 那一步：这一轮留着；它的候选过滤在 C0 之后重跑变异体 M3 来定去留；7.6 的例子已换成 C0 开着时仍走到这一步的（`M A = 0 ⟹ A ∈ sets M`）。
-    - D12 `f f` 在 482 轮之后以 E6 告终：先计时（`f f`、`f (f, f)`、`x = [x]`）；都在一秒左右以内就不改，否则按深度停止并送评审；结果写进第 15 节。
+    - D10 复合 coercion：不变。原版推断长期保留（第 1 节第 39 条），它要用自动推导的复合 coercion，所以 `transitive_coercion`、作者批过的报错与退路都留着；原定「TR5 时只存声明的 coercion、删掉 `transitive_coercion`」作废。
+    - D11 等待中的 operator 那一步：这一轮留着；候选的过滤也留着（Fable agent 2026-12-28，MLML 的 `stage3/tr45/d11/DECISION.md`；理由写在 7.6 那一步；作者 2026-12-28 准许写入）。原定「C0 之后重跑变异体 M3 来定去留」不做（变异测试不需要跑，作者 2026-12-17）。7.6 的例子已换成 C0 开着时仍走到这一步的（`M A = 0 ⟹ A ∈ sets M`）。
+    - D12 `f f` 在 482 轮之后以 E6 告终：先计时（`f f`、`f (f, f)`、`x = [x]`）；都在一秒左右以内就不改，否则按深度停止并送评审；结果写进第 15 节。已测（2026-12-28）：最慢的是有到 `fun` 的 coercion 时的 `x = [x]`，约 0.3 到 0.4 秒，不改。
     - D13（F8 只管直接的界）、D14（按末尾的 `TYPE` 认 position constraint）、D15（只有 concept 用的接口部分）、D16（`Decide` 只带 term）：留着。D15 的三件输入由 node 简化的决定定了（Fable agent 2026-12-10，MLML 的 `stage3/node_simplify/DECISION.md`）：
       - node 机制的大改造（先找决定、再按轮重读写出的文本）查过，不采用：轮里的决定会逃过对最终类型的检查，它的事后检验否掉 `vmul n r` 的正确决定，并推翻第 1 节第 12 条与「每批一次推断」。
       - `Refine` 现在不去掉：去掉「恰好用一次」之后，丢掉的参数的类型由 head 的类型（含 `Refine` 的答案）给，concept 要它（例：head `?c ⇒ ?d set`，所选的 term 丢掉 operand，没有 `Refine` 时结果类型读得太松）。
@@ -986,6 +998,8 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
   1. 还有未决的 node：一个 final round（11.5）；然后回到 forced step。
   2. 还有等待的 operator obligation：在它们的 `type(t)` 之间做一轮 choice step。
      - 候选是那些不出现在任何等待中的 obligation 的 `?d`、`?r` 里的 `type(t)`。
+       - 理由：等待中的 obligation 的 `?d`、`?r` 由 F7 在 operator 的类型定下之后给出，各轮从不选它们（它们是 waiting root）；这一轮放开的只是「与 waiting root 相连」。
+       - G 里没有表示 `?r` 依赖 `type(t)` 的边，这个先后只靠这一条：没有它，一轮可以把一个 operator 的类型和它的结果的类型一起选，后者那时通常只有 obligation 给的 `fun` 这一个界。
      - 这一轮同普通的一轮：照「各步」选，取值与报错也一样；只差两处：只在候选里选，不看「不在 waiting part 里」这一条。obligation 给的 typed upper bound `fun` 照常算。然后 forced step，回到 C1。
      - 只有 obligation 给的 `fun` 这一个 typed bound 的候选取 `fun`，F7 把它与 `?d ⇒ ?r` unify：这正是原来的默认的结果。
      - 一个候选也选不出时，全部等待中的 obligation 同时取 `type(t) = ?d ⇒ ?r`；forced step；回到 C1。
@@ -2437,6 +2451,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
       - 它只在这种时候起作用：第 2 步时没有一个 operator 的类型可选，而某个内层应用的结果的 parameter 可由 C3 选。operator 自己的类型通常先由 C2 选中，所以已有的文本都区分不了。
       - 为它构造的 `(λf. x ∈ msp N ⟶ fdom (f x) = I ∧ (f x) i ∈ S) g ∧ g ∈ meas N K` 照设计报 E0（P7 的 operator 一句，见 13.3 第 2 条）；M3 多出的那个候选（`f x` 的类型，作为 `(f x) i` 的 operator）只有 obligation 给的 `fun` 这一个界，C3 给它 `fun`，正是默认给的值，所以读法相同。
       - 改用计数杀它（13.5 的计数先例 `readings_r5_waiting_counts.txt`）：这段文本的计数记在 `readings_loss_waiting.txt` 里，M3 多出一个计入的 C3 轮（默认不计轮数），被这一行杀掉（2026-12-09 重跑）。
+      - 第一次用到之后这段文本不再走到第 2 步（`readings_loss_waiting.first_use.txt` 的计数是 0 rounds among the operators' types），这一行分不出 M3；M3 没有重跑，候选的过滤按第 3 节第 27 条 D11 留着。
     - M6「`spec_patterns` 不看穿写出的 `⋀` 外的 constraint」（复评 `stage2/review4/judge.md` 所加）：被 `loss_w` 杀掉（`stage2/mutation/run5.out`）。
     - 七个变异体全部被杀掉；M2a、M2b、M3 在评审之后的测试上重跑过（`stage2/mutation/run4.out`）。
     - M4「F8 不检查两侧 head 相同」：被 `readings_r4_cm.txt`（`[M, G, M]`）杀掉。
@@ -2614,7 +2629,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 - 第 9 节「新引擎」一列由参考版本实测；参考版本本身没有经过完整的评审。
 - 有到 `fun` 的 coercion 时，没写类型的 `f f` 要走很多轮才碰到个数防护：实测 482 轮（上限 1932 个 parameter，平均每轮创建约 4 个）。
   - 参考版本每轮都重扫，这段文本要 4 到 6 秒（几次运行在 4.3 到 5.8 秒之间；计数与最近一次的时间在 `timing_guard.txt`）；`f (f, f)`、`x = [x]` 只要几毫秒到几十毫秒，因为它们在 forced step 里或头几轮就碰到上限。
-  - 快版本每轮只做与变化成比例的工作；它在这段文本上的时间要测（T14 (a)）。
+  - 快版本每轮只做与变化成比例的工作。补丁上的引擎实测（2026-12-28，cslh19，私有树 `1e0b425`，默认求解器，五次取值，MLML `stage3/tr45/d12/`）：三段都以 E6 告终；`Complex_Main` 上 `f f` 不到 1 毫秒，`f (f, f)` 6 到 13 毫秒，`x = [x]` 5 毫秒；有到 `fun` 的 coercion（`em`）时 `f f` 18 到 28 毫秒，`f (f, f)` 44 到 62 毫秒，`x = [x]` 304 到 399 毫秒。都远在一秒以内，按第 3 节第 27 条 D12 不改。
 
 ## 16. 证据与讨论记录在哪里
 

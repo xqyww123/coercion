@@ -19,3 +19,6 @@ x7 = [x7]
 [A1, A2, G0]
   stock: ERROR Type unification failed: Clash of types "_ grpx" and "(_, _) mdl"
   new:   [mg A1, mg A2, G0]   [A1 :: ('r, 'v) mdl, A2 :: ('r, 'w) mdl, G0 :: 'r grpx]
+\<forall>M\<in>Ms. M A = n0, in the other order (P4 not asserted: first use took a type)
+  new:   \<forall>M\<in>Ms. real n0 = em M A   [Ms :: 'a msr set, n0 :: nat, A :: 'a set, M :: 'a msr]
+  first-use types taken: 1 as written, 1 in the other order

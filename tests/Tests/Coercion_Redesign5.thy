@@ -3,10 +3,9 @@ theory Coercion_Redesign5
 begin
 
 text \<open>Texts that decide the rules by which first use types an untyped variable (the pass, C0 by
-  its test, no check after its steps), from the probes of the redesign: each list is read with
-  the switch \<open>Coercion_Inference.first_use\<close> on, under every setting of the solver, and compared
-  with its record \<open>readings_redesign_5_k.first_use.txt\<close>.  Where the order of operands is the
-  point, both orders are texts of their own.\<close>
+  its test, no check after its steps), from the probes of the redesign: each list is read under
+  every setting of the solver and compared with its record \<open>readings_redesign_5_k.txt\<close>.  Where
+  the order of operands is the point, both orders are texts of their own.\<close>
 
 text \<open>A position whose type has one parameter twice, fed by one operand.\<close>
 
@@ -21,8 +20,7 @@ context
 begin
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_5_1.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_5_1.txt"
  [\<open>c5pp (n0, r) x\<close>,
   \<open>c5pp (r, n0) x\<close>,
   \<open>c5pp (x, n0) r\<close>,
@@ -47,8 +45,7 @@ context
 begin
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_5_2.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_5_2.txt"
  [\<open>c5pp (ns, rs) xs\<close>,
   \<open>c5pp (rs, ns) xs\<close>,
   \<open>c5pp (fi, fr) g\<close>,
@@ -69,8 +66,7 @@ context
 begin
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_5_3.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_5_3.txt"
  [\<open>S = {r, n0, m0, x}\<close>,
   \<open>S = {x, n0, m0, r}\<close>,
   \<open>{n0} \<union> {m0, x} = {r}\<close>,
@@ -95,8 +91,7 @@ context
 begin
 
 ML_val \<open>
-Prototype_Readings.same_types_in_all_orders (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_5_4.txt"
+Prototype_Readings.same_types_in_all_orders \<^context> "readings_redesign_5_4.txt"
  [\<open>S = {[r], [x], [n0]}\<close>,
   \<open>S = {Some r, Some x, Some n0}\<close>,
   \<open>S = {(r, m0), (x, m0), (n0, m0)}\<close>,

@@ -10,3 +10,15 @@ csmult x (csmult r Cc) = Cc
 y \<in> A \<and> y \<le> card B \<and> f A
   stock: real y \<in> A \<and> y \<le> card B \<and> f A   [y :: nat, A :: real set, B :: 'a set, f :: real set \<Rightarrow> bool]
   new:   real y \<in> A \<and> y \<le> card B \<and> f A   [y :: nat, A :: real set, B :: 'a set, f :: real set \<Rightarrow> bool]
+x * (r * \<i>) = 0, in the other order (P4 not asserted: first use took a type)
+  new:   0 = x * (complex_of_real r * \<i>)   [x :: complex, r :: real]
+  first-use types taken: 1 as written, 1 in the other order
+x * (\<i> * r) = 0, in the other order (P4 not asserted: first use took a type)
+  new:   0 = x * (\<i> * complex_of_real r)   [x :: complex, r :: real]
+  first-use types taken: 1 as written, 1 in the other order
+csmult x (csmult r Cc) = Cc, in the other order (P4 not asserted: first use took a type)
+  new:   Cc = csmult x (csmult (complex_of_real r) Cc)   [x :: complex, r :: real]
+  first-use types taken: 1 as written, 1 in the other order
+y \<in> A \<and> y \<le> card B \<and> f A, in the other order (P4 not asserted: first use took a type)
+  new:   (f A \<and> y \<le> card B) \<and> real y \<in> A   [f :: real set \<Rightarrow> bool, A :: real set, y :: nat, B :: 'a set]
+  first-use types taken: 2 as written, 3 in the other order

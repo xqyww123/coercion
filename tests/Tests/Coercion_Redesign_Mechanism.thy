@@ -3,10 +3,9 @@ theory Coercion_Redesign_Mechanism
 begin
 
 text \<open>Texts that decide the rules by which first use types an untyped variable (the pass, C0 by
-  its test, no check after its steps), from the probes of the redesign: each list is read with
-  the switch \<open>Coercion_Inference.first_use\<close> on, under every setting of the solver, and compared
-  with its record \<open>readings_redesign_mech_k.first_use.txt\<close>.  Where the order of operands is the
-  point, both orders are texts of their own.\<close>
+  its test, no check after its steps), from the probes of the redesign: each list is read under
+  every setting of the solver and compared with its record \<open>readings_redesign_mech_k.txt\<close>.  Where
+  the order of operands is the point, both orders are texts of their own.\<close>
 
 text \<open>The texts of review 6 (MLML \<^verbatim>\<open>stage3/redesign/production/review6/JUDGE.md\<close>, Part E:
   E1, E2 and the limits of E4 item 6), and texts of further rules of
@@ -31,8 +30,7 @@ begin
 text \<open>E1: each text in several orders of its elements or operands.\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_mech_1.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_mech_1.txt"
  [\<open>S = {[r], [x], [n0]}\<close>,
   \<open>S = {[x], [n0], [r]}\<close>,
   \<open>S = {[n0], [r], [x]}\<close>,
@@ -67,8 +65,7 @@ Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
 text \<open>E2: texts in both orders.\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_mech_2.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_mech_2.txt"
  [\<open>c5pp (n0, x + 1) r\<close>,
   \<open>c5pp (x + 1, n0) r\<close>,
   \<open>c5pp (ns, [x + 1]) rs\<close>,
@@ -115,8 +112,7 @@ Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
 text \<open>The limits that review 6 states (E4 item 6, and item 7's example).\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_mech_3.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_mech_3.txt"
  [\<open>(on_int, n0) = ((=) x, x)\<close>,
   \<open>((=) x, x) = (on_int, n0)\<close>,
   \<open>S = {y, x, r, x + n0}\<close>,
@@ -134,8 +130,7 @@ text \<open>The corners of \<^verbatim>\<open>stage3/redesign/DECISION.md\<close
   stands both at a place of an operator and inside an application at another place of it.\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_mech_4.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_mech_4.txt"
  [\<open>c3cg n0 x (c3h x)\<close>,
   \<open>c3cg x (c3h x) n0\<close>,
   \<open>c3cg (c3h x) n0 x\<close>,
@@ -169,8 +164,7 @@ text \<open>Typed operands on both sides of a parameter; sorts; two applications
   one gives the head; further orders of the texts above.\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_mech_5.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_mech_5.txt"
  [\<open>cm2 on_real n0 x\<close>,
   \<open>cm2 on_real x n0\<close>,
   \<open>cm2 on_int r x\<close>,
@@ -188,8 +182,7 @@ Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
 text \<open>Bound variables and their binder contexts (Rule 2(h), 2(i)).\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_mech_6.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_mech_6.txt"
  [\<open>map (\<lambda>x. sqrt (x - 1)) ns\<close>,
   \<open>map (\<lambda>x. x + r) ns = zs\<close>,
   \<open>zs = map (\<lambda>x. x + r) ns\<close>,
@@ -214,8 +207,7 @@ text \<open>A \<open>\<lambda>\<close> at a function position whose result type 
   type from the start (Rule 2(i)); a fixed position around the body gives its own type instead.\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all (Prototype_Readings.first_use_only \<^context>)
-  "readings_redesign_mech_7.txt"
+Prototype_Readings.compare_all \<^context> "readings_redesign_mech_7.txt"
  [\<open>fsum (\<lambda>k. x + n0) = r\<close>,
   \<open>sqrt (x + n0) = r\<close>]
 \<close>

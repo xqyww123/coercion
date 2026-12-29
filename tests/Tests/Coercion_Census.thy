@@ -8,7 +8,8 @@ text \<open>T13, the census (plan 10.3): with the option \<open>coercion_census\
   markup, and are compared with \<open>census_t13.txt\<close>, without their times and with the position
   written as "this command" when it is the one of this command.  Pattern mode compares without the
   beta normalization of stage 0.  The node batch uses a stand-in kind of T11: the original
-  inference rejects it under the switch, in the census as in the check.\<close>
+  inference rejects it under the switch, in the census as in the check.  The test runs on Linux
+  only, where the census is supported (\<open>etc/options\<close>).\<close>
 
 context
   fixes G :: "'a grp" and M :: "'a mon" and x :: 'a and ff :: "('a grp \<Rightarrow> bool) \<Rightarrow> bool"
@@ -89,21 +90,23 @@ fun census_run dir legacy ctxt =
 in
 
 val _ =
-  Prototype_Readings.recorded_once \<^context> "census_t13.txt" (fn ctxt =>
-    Isabelle_System.with_tmp_dir "census" (fn dir =>
-      let
-        val ((legacy_records, legacy_markup), legacy_changed) =
-          census_run (dir + Path.basic "legacy") true ctxt;
-        val ((engine_records, engine_markup), engine_changed) =
-          census_run (dir + Path.basic "engine") false ctxt;
-      in
-        (legacy_records,
-          map (prefix "The census changes the reading of stock: ") legacy_changed @
-          map (prefix "The census changes the reading of the engine: ") engine_changed @
-          (if legacy_records = engine_records then []
-           else ["The records differ under the two settings"]) @
-          (if legacy_markup orelse engine_markup then ["The records contain markup"] else []))
-      end));
+  if ML_System.platform_is_linux then
+    Prototype_Readings.recorded_once \<^context> "census_t13.txt" (fn ctxt =>
+      Isabelle_System.with_tmp_dir "census" (fn dir =>
+        let
+          val ((legacy_records, legacy_markup), legacy_changed) =
+            census_run (dir + Path.basic "legacy") true ctxt;
+          val ((engine_records, engine_markup), engine_changed) =
+            census_run (dir + Path.basic "engine") false ctxt;
+        in
+          (legacy_records,
+            map (prefix "The census changes the reading of stock: ") legacy_changed @
+            map (prefix "The census changes the reading of the engine: ") engine_changed @
+            (if legacy_records = engine_records then []
+             else ["The records differ under the two settings"]) @
+            (if legacy_markup orelse engine_markup then ["The records contain markup"] else []))
+        end))
+  else ();
 
 end
 \<close>

@@ -26,7 +26,7 @@ prd (dot_f x) \<and> x = dot_g y \<and> is_mon x
   reading: prd (gf x) \<and> x = yg y \<and> is_mon (g2m x)   [x :: 'a grp, y :: 'a yt]
   plain E(C): same
 prd (dot_f x) \<and> x = dot_g y \<and> is_mon x (mirrored)
-  reading: (is_mon (g2m x) \<and> yg y = x) \<and> prd (gf x)   [x :: 'a grp, y :: 'a yt]
+  reading: (is_mon x \<and> g2m (yg y) = x) \<and> prd (mf x)   [x :: 'a mon, y :: 'a yt]
   plain E(C): same
 vmul n r
   reading: real n * r   [n :: nat, r :: real]
@@ -74,10 +74,10 @@ on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot
   reading: on_real (real_of_int (xpos (mk j)) + r2) \<and> on_real (real_of_int (xpos (mk k)) + r)   [j :: ??'a, r2 :: real, k :: ??'b, r :: real, t :: point, t :: point]
   plain E(C): same
 y1 = ?vpick x1 \<and> y1 = G \<and> y1 = R
-  reading: ERROR Type unification failed: No types fit all of these applications
+  reading: ERROR T11 kind var: not decided: ?vpick
   plain E(C): none: a node is undecided
 y1 = ?vpick x1 \<and> y1 = G \<and> y1 = R (mirrored)
-  reading: ERROR Type unification failed: No types fit all of these applications
+  reading: ERROR T11 kind var: not decided: ?vpick
   plain E(C): none: a node is undecided
 tsel (str (dot_px p) n) r = r
   reading: sop (str (px p) (real n)) r = r   [p :: pt, n :: nat, r :: real]
@@ -397,7 +397,7 @@ fred
   reading: app2r on_real (real_of_int (THE q. pint q))   [w :: real, q :: int]
   plain E(C): same
 fsl
-  reading: aps (THE q. pint q) (\<lambda>w. okp (real_of_int w) \<longrightarrow> on_real (real_of_int w))   [q :: int, w :: int]
+  reading: aps (THE q. pint q) (\<lambda>w. okp w \<longrightarrow> on_real (real_of_int w))   [q :: int, w :: int]
   plain E(C): same
 fkn x \<and> on_real wpickf
   reading: (okp x \<longrightarrow> okp pkn) \<and> on_real (real pkn)   [x :: ??'a]

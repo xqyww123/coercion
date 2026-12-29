@@ -5,13 +5,9 @@ text is read under the original inference (coercion_legacy, "stock") and under t
 ("new"); the readings are compared with a recorded file next to the theory, and properties P2, P4,
 P5, P6 and P10 and T14 (d) of ai-artifacts/COERCION_PLAN.md are checked on the engine's reading.
 A difference is an error.  A test named by its recorded file runs under each setting of the solver
-(recorded), unless its reading is one that no setting reaches (recorded_once).
-
-Every test runs with the test-only switch Coercion_Inference.first_use off and on (13.5), each with
-a recorded file of its own: off, the file named; on, that name with ".first_use" before its
-extension.  A test of first use alone runs only with the switch on (first_use_only).  With the
-switch on, P4 is asserted only for a text in which C0 took no first-use type in either order; for
-the others the reading of the other order is recorded.
+(recorded), unless its reading is one that no setting reaches (recorded_once).  P4 is asserted
+only for a text in which C0 took no first-use type in either order; for the others the reading of
+the other order is recorded.
 
 A text is an Input.source with its position, so that it is read as a text of a theory is: the
 parser puts a position constraint around a constant written with mixfix syntax only where the
@@ -22,13 +18,11 @@ signature PROTOTYPE_READINGS =
 sig
   val record: bool Config.T
   val settings: (string * (Proof.context -> Proof.context)) list
-  val first_use_only: Proof.context -> Proof.context
   val show: Proof.context -> term -> string
   val show_terms: Proof.context -> term list -> string
   val reading_case: Proof.context -> ('a -> string) -> string * (Proof.context -> 'a) -> string
   val check_first_use: Proof.context -> term -> term Exn.result * int * int
   val conclude: string list -> unit
-  val each_first_use: Proof.context -> (Proof.context -> string list) -> string list
   val recorded_once: Proof.context -> string ->
     (Proof.context -> string list * string list) -> unit
   val recorded: Proof.context -> string -> (Proof.context -> string list * string list) -> unit
@@ -83,26 +77,6 @@ fun pide_modes f x =
   Print_Mode.with_modes [Syntax_Trans.no_bracketsN, Syntax_Trans.no_type_bracketsN] f x;
 
 
-(** the settings of the switch first_use **)
-
-(*a test of first use alone (T16): it runs only with the switch on*)
-structure First_Use_Only = Proof_Data (type T = bool; fun init _ = false);
-val first_use_only = First_Use_Only.put true;
-
-fun first_use_settings ctxt = if First_Use_Only.get ctxt then [true] else [false, true];
-
-fun with_first_use on = Config.put Coercion_Inference.first_use on;
-
-fun first_use_label on = "first use " ^ (if on then "on" else "off");
-
-(*the recorded file of a setting: with the switch on, ".first_use" before the extension*)
-fun setting_file on name =
-  if on then
-    let val (base, ext) = Path.split_ext (Path.basic name)
-    in Path.implode (Path.ext ext (Path.ext "first_use" base)) end
-  else name;
-
-
 (** readings as text **)
 
 fun var_types t =
@@ -154,16 +128,13 @@ val _ =
        NONE))));
 
 (*the engine's reading of a parsed term, the first-use types that C0 took in it, and the
-  parameters that give no type and have a head after a first-use pass: none with the switch
-  first_use off, when the solver does not run, or when the inference fails otherwise than by a
-  clash*)
+  parameters that give no type and have a head after a first-use pass: none when the solver does
+  not run, or when the inference fails otherwise than by a clash*)
 fun check_first_use ctxt t =
   let
     val new = engine true ctxt;
-    val on = Config.get ctxt Coercion_Inference.first_use;
     val noted = Unsynchronized.ref NONE;
-    val reading =
-      Exn.result (Syntax.check_term (if on then Noted_Batch.put (SOME noted) new else new)) t;
+    val reading = Exn.result (Syntax.check_term (Noted_Batch.put (SOME noted) new)) t;
     val counts =
       (case ! noted of
         SOME ts =>
@@ -240,11 +211,6 @@ fun differences ctxt name lines =
 (*a test fails with these lines, or passes*)
 fun conclude failures = if null failures then () else error (cat_lines failures);
 
-(*a test that records nothing: its failures under each setting of the switch first_use*)
-fun each_first_use ctxt f =
-  first_use_settings ctxt |> maps (fn on =>
-    map (prefix (first_use_label on ^ ": ")) (f (with_first_use on ctxt)));
-
 (*one run of a test named by its recorded file: the body gives the lines for the file and the
   other failures.  The run that records writes the file first, when the readings are recorded*)
 fun run_recorded records ctxt name body =
@@ -256,23 +222,15 @@ fun run_recorded records ctxt name body =
       then File.write (file ctxt name) (cat_lines lines' ^ "\n") else ();
   in conclude (differences ctxt name lines' @ failures) end;
 
-(*a test under each setting of the switch first_use, with the recorded file of the setting*)
-fun each_setting ctxt name test =
-  first_use_settings ctxt |> List.app (fn on =>
-    test (with_first_use on ctxt) (setting_file on name)
-      handle ERROR msg => error ("With " ^ first_use_label on ^ ":\n" ^ msg));
-
-(*in the context as it is, but for the switch first_use: a test that sets its solver itself, or
-  whose reading no setting reaches*)
-fun recorded_once ctxt name body =
-  each_setting ctxt name (fn ctxt' => fn name' => run_recorded true ctxt' name' body);
+(*in the context as it is: a test that sets its solver itself, or whose reading no setting
+  reaches*)
+fun recorded_once ctxt name body = run_recorded true ctxt name body;
 
 (*under each setting of the solver; recorded from the first one, the reference solver*)
 fun recorded ctxt name body =
-  each_setting ctxt name (fn ctxt' => fn name' =>
-    settings |> map_index I |> List.app (fn (i, (setting, put)) =>
-      run_recorded (i = 0) (put ctxt') name' body
-        handle ERROR msg => error ("Under the setting " ^ setting ^ ":\n" ^ msg)));
+  settings |> map_index I |> List.app (fn (i, (setting, put)) =>
+    run_recorded (i = 0) (put ctxt) name body
+      handle ERROR msg => error ("Under the setting " ^ setting ^ ":\n" ^ msg));
 
 fun check_lines ctxt name body = recorded ctxt name (fn ctxt' => (body ctxt', []));
 
@@ -448,8 +406,8 @@ fun text_properties ctxt extra src =
             val (r', k', m') = check_first_use ctxt (mirror t);
           in ((Exn.map_res mirror r, r'), (k, k'), m + m') end) ());
     val marked_heads = (case orders of SOME (Exn.Res (_, _, m)) => m | _ => 0);
-    (*with the switch first_use on, P4 is asserted only where C0 took no first-use type in either
-      order (13.5 T3); elsewhere the reading in the other order is recorded*)
+    (*P4 is asserted only where C0 took no first-use type in either order (13.5 T3); elsewhere the
+      reading in the other order is recorded*)
     val (order_lines, order_asserted) =
       (case orders of
         SOME (Exn.Res ((_, r'), (k, k'), _)) =>
