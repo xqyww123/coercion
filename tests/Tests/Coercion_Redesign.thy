@@ -68,6 +68,7 @@ consts
   c3cpp :: "(int \<times> int) \<times> (int \<times> int) \<Rightarrow> bool"
   c3pr :: "'a::normalization_semidom \<Rightarrow> bool"
   c3on_pt :: "int \<times> int \<Rightarrow> bool"
+  Qf9 :: "(real \<Rightarrow> bool \<Rightarrow> bool) \<Rightarrow> bool"
 
 context
   fixes A :: "'a set" and An :: "nat set" and ns :: "nat list" and n0 :: nat and i0 :: int
@@ -159,6 +160,8 @@ Prototype_Readings.compare_all \<^context> "readings_redesign_1_5.txt"
   \<open>\<forall>x\<in>An. sqrt x > 0 \<and> x \<le> m\<close>,
   \<open>(\<forall>x\<in>S. sqrt (x - 1) \<ge> 0) \<and> S = An\<close>,
   \<open>(\<forall>H\<in>S. units H = {} \<longrightarrow> H = K) \<and> S = T\<close>,
+  (*also in Coercion_Redesign_Fun: an operator whose type is a function type in the pass*)
+  \<open>Qf9 f9 \<and> f9 x9 (x9 = n0)\<close>,
   \<open>x = y \<and> sqrt x = 2 \<and> P_int y\<close>,
   \<open>x \<le> y \<and> sqrt x = 2 \<and> Suc x = k \<and> P_int y\<close>,
   \<open>\<forall>H. units (id H) = {} \<longrightarrow> H = K\<close>]

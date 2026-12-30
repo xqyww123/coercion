@@ -5,9 +5,10 @@ text is read under the original inference (coercion_legacy, "stock") and under t
 ("new"); the readings are compared with a recorded file next to the theory, and properties P2, P4,
 P5, P6 and P10 and T14 (d) of ai-artifacts/COERCION_PLAN.md are checked on the engine's reading.
 A difference is an error.  A test named by its recorded file runs under each setting of the solver
-(recorded), unless its reading is one that no setting reaches (recorded_once).  P4 is asserted
-only for a text in which C0 took no first-use type in either order; for the others the reading of
-the other order is recorded.
+(recorded), unless its reading is one that no setting reaches (recorded_once).  P4 compares the
+reading with that in each order of the operands (13.5 T3) in which C0 took no first-use type,
+where it took none as written either; where it took one as written or with all operands swapped,
+the reading with all of them swapped is recorded.
 
 A text is an Input.source with its position, so that it is read as a text of a theory is: the
 parser puts a position constraint around a constant written with mixfix syntax only where the
@@ -29,6 +30,7 @@ sig
   val check_lines: Proof.context -> string -> (Proof.context -> string list) -> unit
   val same_result: Proof.context -> term Exn.result * term Exn.result -> bool
   val mirror: term -> term
+  val mirror_at: (int -> bool) -> term -> term * int
   val same_types_in_all_orders: Proof.context -> string -> Input.source list -> unit
   val takeovers: (string * (Proof.context -> Proof.context)) list
   val with_properties: Proof.context -> Input.source list -> string list ->
@@ -297,20 +299,51 @@ fun dest_literal t =
 
 in
 
-fun mirror (Abs (x, T, b)) = Abs (x, T, mirror b)
-  | mirror (t as _ $ _) =
-      (case dest_literal t of
-        SOME (elems, tail) =>
-          fold_rev (fn (f, a) => fn l => f $ a $ l)
-            (map #1 elems ~~ rev (map (mirror o #2) elems)) tail
-      | NONE =>
-          (case dest_app t of
-            (f, SOME c, [a, b]) =>
-              if member (op =) swapped c then f $ mirror b $ mirror a
-              else f $ mirror a $ mirror b
-          | (f, SOME \<^const_name>\<open>If\<close>, [c, a, b]) => f $ mirror c $ mirror b $ mirror a
-          | (f, _, args) => Term.list_comb (mirror f, map mirror args)))
-  | mirror t = t;
+(*the term in the other order at the places that sel selects, by their numbers in pre-order, and
+  the number of places; a set literal with fewer than two elements is no place*)
+fun mirror_at sel t0 =
+  let
+    fun mir (Abs (x, T, b)) i = mir b i |>> (fn b' => Abs (x, T, b'))
+      | mir (t as _ $ _) i =
+          (case dest_literal t of
+            SOME (elems as _ :: _ :: _, tail) =>
+              let val (args, i') = fold_map mir (map #2 elems) (i + 1) in
+                (fold_rev (fn (f, a) => fn l => f $ a $ l)
+                  (map #1 elems ~~ (if sel i then rev args else args)) tail, i')
+              end
+          | _ =>
+              (case dest_app t of
+                (f, SOME c, [a, b]) =>
+                  let
+                    val place = member (op =) swapped c;
+                    val (a', i1) = mir a (if place then i + 1 else i);
+                    val (b', i2) = mir b i1;
+                  in (if place andalso sel i then f $ b' $ a' else f $ a' $ b', i2) end
+              | (f, SOME \<^const_name>\<open>If\<close>, [c, a, b]) =>
+                  let
+                    val (c', i1) = mir c (i + 1);
+                    val (a', i2) = mir a i1;
+                    val (b', i3) = mir b i2;
+                  in (if sel i then f $ c' $ b' $ a' else f $ c' $ a' $ b', i3) end
+              | (f, _, args) =>
+                  let
+                    val (f', i1) = mir f i;
+                    val (args', i2) = fold_map mir args i1;
+                  in (Term.list_comb (f', args'), i2) end))
+      | mir t i = (t, i);
+  in mir t0 0 end;
+
+val mirror = #1 o mirror_at (K true);
+
+(*the selections of n places for P4: all where n is at most 4, else each single place and each
+  place left out*)
+fun selections n =
+  let val places = 0 upto n - 1 in
+    if n <= 4 then
+      map (fn bits => fn i => member (op =) bits i)
+        (fold (fn i => fn bitss => bitss @ map (cons i) bitss) places [[]])
+    else maps (fn i => [fn j => j = i, fn j => j <> i]) places
+  end;
 
 (*the constants whose two operands have one type; union and inter are abbreviations before the
   check*)
@@ -395,7 +428,9 @@ fun text_properties ctxt extra src =
       | _ => NONE);
 
     (*P4: the readings in both orders, the first mirrored, the first-use types C0 took in each,
-      and the parameters that give no type and have a head after a pass, in both*)
+      and the parameters that give no type and have a head after a pass, in both; and the other
+      orders, where C0 took no first-use type as written, each with the reading as written in that
+      order and the readings in it*)
     val orders =
       if guard then NONE
       else
@@ -403,24 +438,43 @@ fun text_properties ctxt extra src =
           let
             val t = Syntax.parse_term new (text src);
             val (r, k, m) = check_first_use ctxt t;
-            val (r', k', m') = check_first_use ctxt (mirror t);
-          in ((Exn.map_res mirror r, r'), (k, k'), m + m') end) ());
-    val marked_heads = (case orders of SOME (Exn.Res (_, _, m)) => m | _ => 0);
+            val t_mirrored = mirror t;
+            val (r', k', m') = check_first_use ctxt t_mirrored;
+            val others =
+              if k <> 0 then []
+              else
+                selections (#2 (mirror_at (K false) t))
+                |> map_filter (fn sel =>
+                  let val t' = #1 (mirror_at sel t)
+                  in if t' aconv t orelse t' aconv t_mirrored then NONE else SOME (sel, t') end)
+                |> distinct (op aconv o apply2 #2)
+                |> map (fn (sel, t') =>
+                  let val (r'', k'', _) = check_first_use ctxt t'
+                  in ((Exn.map_res (#1 o mirror_at sel) r, r''), k'') end);
+          in ((Exn.map_res mirror r, r'), (k, k'), m + m', others) end) ());
+    val marked_heads = (case orders of SOME (Exn.Res (_, _, m, _)) => m | _ => 0);
     (*P4 is asserted only where C0 took no first-use type in either order (13.5 T3); elsewhere the
       reading in the other order is recorded*)
-    val (order_lines, order_asserted) =
+    val order_lines =
       (case orders of
-        SOME (Exn.Res ((_, r'), (k, k'), _)) =>
-          if k = 0 andalso k' = 0 then ([], true)
+        SOME (Exn.Res ((_, r'), (k, k'), _, _)) =>
+          if k = 0 andalso k' = 0 then []
           else
-            ([s ^ ", in the other order (P4 not asserted: first use took a type)",
-              "  new:   " ^ pr r',
-              "  first-use types taken: " ^ string_of_int k ^ " as written, " ^
-                string_of_int k' ^ " in the other order"], false)
-      | _ => ([], true));
+            [s ^ ", in the other order (P4 not asserted: first use took a type)",
+             "  new:   " ^ pr r',
+             "  first-use types taken: " ^ string_of_int k ^ " as written, " ^
+               string_of_int k' ^ " in the other order"]
+      | _ => []);
+    (*asserted only where C0 takes no first-use type in either of the two orders compared;
+      13.5 T3: every other order too*)
     fun order () =
       (case orders of
-        SOME (Exn.Res (results, _, _)) => differ results
+        SOME (Exn.Res (results, (0, k'), _, others)) =>
+          (if k' = 0 then differ results else NONE)
+          |> (fn NONE =>
+                get_first (fn (results', k'') => if k'' = 0 then differ results' else NONE) others
+              | failure => failure)
+      | SOME (Exn.Res _) => NONE
       | SOME (Exn.Exn exn) => Exn.reraise exn
       | NONE => NONE);
 
@@ -462,7 +516,7 @@ fun text_properties ctxt extra src =
         (("P2", plain) ::
           (if guard then []
            else
-            [("P10", stable)] @ (if order_asserted then [("P4", order)] else []) @
+            [("P10", stable), ("P4", order)] @
             [("P5", batch), ("P6", declared), ("T14 (d)", takes_over),
              ("a marked parameter has no head", fn () =>
                 if marked_heads = 0 then NONE

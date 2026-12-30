@@ -13,6 +13,9 @@ c = 2 * pi * \<i>
 x \<le> card A \<and> sqrt x = 2
   stock: x \<le> card A \<and> sqrt (real x) = 2   [x :: nat, A :: 'a set]
   new:   x \<le> card A \<and> sqrt (real x) = 2   [x :: nat, A :: 'a set]
+Qf9 f9 \<and> f9 x9 (x9 = n0)
+  stock: Qf9 f9 \<and> f9 x9 (x9 = real n0)   [f9 :: real \<Rightarrow> bool \<Rightarrow> bool, x9 :: real, n0 :: nat]
+  new:   Qf9 f9 \<and> f9 x9 (x9 = real n0)   [f9 :: real \<Rightarrow> bool \<Rightarrow> bool, x9 :: real, n0 :: nat]
 M B = 0 \<Longrightarrow> B \<in> msets M, in the other order (P4 not asserted: first use took a type)
   new:   0 = em M B \<Longrightarrow> B \<in> msets M   [M :: 'b msr, B :: 'b set]
   first-use types taken: 1 as written, 1 in the other order
@@ -28,3 +31,6 @@ c = 2 * pi * \<i>, in the other order (P4 not asserted: first use took a type)
 x \<le> card A \<and> sqrt x = 2, in the other order (P4 not asserted: first use took a type)
   new:   2 = sqrt x \<and> x \<le> real (card A)   [x :: real, A :: 'a set]
   first-use types taken: 1 as written, 1 in the other order
+Qf9 f9 \<and> f9 x9 (x9 = n0), in the other order (P4 not asserted: first use took a type)
+  new:   f9 (real x9) (n0 = x9) \<and> Qf9 f9   [f9 :: real \<Rightarrow> bool \<Rightarrow> bool, x9 :: nat, n0 :: nat]
+  first-use types taken: 2 as written, 1 in the other order

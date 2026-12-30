@@ -407,4 +407,54 @@ Prototype_Readings.compare_all \<^context> "readings_t16_fun.txt"
   \<open>f i \<le> card A \<and> sqrt (f i) = 2\<close>]
 \<close>
 
+text \<open>The audit of R1 (plan 11.8) where a coercion leads into \<open>fun\<close>: an applied variable \<open>f\<close>
+  whose first-use type C0 does not take before the last decision, a node \<open>k1z\<close> decided in a
+  final round only, and an operand of \<open>f\<close> where coercions are forbidden (\<open>k1kid\<close>, the first
+  operand of \<open>k1w2\<close>).  Before the relative reading took C0's data from the state at the last
+  decision (plan section 2 item 23), check 1 failed on the first two texts: the relative solve
+  skipped the points of \<open>x\<close> and read \<open>x :: nat\<close>, the engine \<open>x :: real\<close> (MLML
+  \<open>stage3/legacy_followups/k1_probe\<close>).  In the third, C0 takes the first-use type of \<open>f\<close>.
+  Mirrored, the first use of \<open>x\<close> that C0 takes before the last decision is \<open>on_real x\<close>,
+  whereas in plain E(C) it is \<open>x \<le> k1n\<close>.\<close>
+
+typedecl 'a k1m
+
+consts
+  k1em :: "'a k1m \<Rightarrow> 'a set \<Rightarrow> real"
+  k1kid :: "'a \<Rightarrow> 'a"
+  k1w2 :: "'a \<Rightarrow> 'a \<Rightarrow> bool"
+  k1n :: nat
+  k1z :: 'a
+
+declare [[coercion k1em]] [[coercion_args k1kid -]] [[coercion_args k1w2 - +]]
+
+setup \<open>
+  let
+    val kind =
+      T11_Kinds.fixed_kind [(\<^const_name>\<open>k1z\<close>, Const (\<^const_name>\<open>k1n\<close>, dummyT))];
+  in
+    (*decided in final rounds only*)
+    Context.theory_map (Deferred_Node.add_node_kind "t16_final"
+      {active = #active kind, recognize = #recognize kind,
+       examine = fn _ => fn _ => fn _ => Deferred_Node.Wait,
+       examine_final = #examine_final kind, report = #report kind, decided = #decided kind})
+  end
+\<close>
+
+ML_val \<open>
+Prototype_Audit.audit \<^context>
+ {batch = T11_Setup.batch_term, hand = [],
+  cases =
+    map (rpair ("6.4: C0 takes the first use of x, at on_real x, before the last decision " ^
+        "(k1z in a final round); in plain E(C) the first use of x is x \<le> k1n, which gives nat"))
+      ["on_real (k1kid (f x)) \<and> k1w2 (f x) k1n \<and> on_real x \<and> x \<le> k1z (mirrored)",
+       "on_real (k1kid (f x)) \<and> k1w2 (f x) k1n \<and> sqrt x = 2 \<and> x \<le> k1z (mirrored)",
+       "on_real (k1kid (f x)) \<and> on_real x \<and> x \<le> k1z (mirrored)"],
+  expected = []}
+ "readings_t16_audit.txt"
+ [\<open>on_real (k1kid (f x)) \<and> k1w2 (f x) k1n \<and> on_real x \<and> x \<le> k1z\<close>,
+  \<open>on_real (k1kid (f x)) \<and> k1w2 (f x) k1n \<and> sqrt x = 2 \<and> x \<le> k1z\<close>,
+  \<open>on_real (k1kid (f x)) \<and> on_real x \<and> x \<le> k1z\<close>]
+\<close>
+
 end

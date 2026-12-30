@@ -52,3 +52,16 @@ on_other (id (pick H w)) \<and> H = Gb
   
   No type is written for "H"; its type "other group" was inferred.
   Writing another type for it may resolve this error.
+fc9 x \<and> fe9 y \<and> x = (y :: _::cls)
+  Type unification failed: No common subtype of "te9" and "tc9" has sort "cls"
+  
+  These applications do not fit together:
+  
+  Operator:  fe9 :: te9 \<Rightarrow> bool
+  Operand:   y :: ??'a
+  
+  Operator:  (=) x :: tc9 \<Rightarrow> bool
+  Operand:   y :: ??'a
+  
+  No type is written for "x"; its type "tc9" was inferred.
+  Writing another type for it may resolve this error.

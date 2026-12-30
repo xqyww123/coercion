@@ -183,6 +183,26 @@ consts
 declare [[coercion pt]] [[coercion c3fl2r]] [[coercion c3iv_of]] [[coercion c3tag2box]]
   [[coercion m2b]] [[coercion m2o]] [[coercion b2t]]
 
+text \<open>A conflict outside P7's conditions (13.5 T9; review 3 of round 3, 3.3): \<open>tc9\<close> and \<open>te9\<close>
+  have the lower bound \<open>tr9\<close> in common, nothing above either, and only \<open>te9\<close> is an instance of
+  \<open>cls\<close>; the only reading of \<open>fc9 x \<and> fe9 y \<and> x = (y :: _::cls)\<close> has \<open>x :: tr9\<close>, \<open>y :: te9\<close>.\<close>
+
+class cls
+
+typedecl tr9
+typedecl tc9
+typedecl te9
+
+instance te9 :: cls ..
+
+consts
+  tr2c9 :: "tr9 \<Rightarrow> tc9"
+  tr2e9 :: "tr9 \<Rightarrow> te9"
+  fc9 :: "tc9 \<Rightarrow> bool"
+  fe9 :: "te9 \<Rightarrow> bool"
+
+declare [[coercion tr2c9]] [[coercion tr2e9]]
+
 context
   fixes p :: point and c :: small and b :: bool and Gb :: "big group"
 begin
@@ -193,9 +213,132 @@ Prototype_Readings.compare_errors \<^context> "readings_errors_3.txt"
   \<open>c3in_r a I \<and> c3in_i a I\<close>,
   \<open>c3tr A = (1::real) \<and> c3on_cbox A\<close>,
   \<open>on_other (id (if b then w else c))\<close>,
-  \<open>on_other (id (pick H w)) \<and> H = Gb\<close>]
+  \<open>on_other (id (pick H w)) \<and> H = Gb\<close>,
+  \<open>fc9 x \<and> fe9 y \<and> x = (y :: _::cls)\<close>]
 \<close>
 
 end
+
+
+section \<open>Small random tests (13.5 T12)\<close>
+
+text \<open>For each of 30 coercion graphs over the types \<open>rt0\<close> to \<open>rt4\<close> (each coercion \<open>rcij\<close> from
+  \<open>rti\<close> to \<open>rtj\<close>, \<open>i < j\<close>, is in the graph or not), 8 texts, conjunctions of two to four atoms, are
+  read under every setting of the solver.  Each ends in a reading or an error, with no other
+  exception, and all settings give the same result; there are texts of both kinds.  A fixed linear
+  congruential generator chooses the graphs and the texts, so each run reads the same.  The texts
+  are read from strings, without positions.\<close>
+
+typedecl rt0
+typedecl rt1
+typedecl rt2
+typedecl rt3
+typedecl rt4
+
+consts
+  rc01 :: "rt0 \<Rightarrow> rt1"
+  rc02 :: "rt0 \<Rightarrow> rt2"
+  rc03 :: "rt0 \<Rightarrow> rt3"
+  rc04 :: "rt0 \<Rightarrow> rt4"
+  rc12 :: "rt1 \<Rightarrow> rt2"
+  rc13 :: "rt1 \<Rightarrow> rt3"
+  rc14 :: "rt1 \<Rightarrow> rt4"
+  rc23 :: "rt2 \<Rightarrow> rt3"
+  rc24 :: "rt2 \<Rightarrow> rt4"
+  rc34 :: "rt3 \<Rightarrow> rt4"
+  rp0 :: "rt0 \<Rightarrow> bool"
+  rp1 :: "rt1 \<Rightarrow> bool"
+  rp2 :: "rt2 \<Rightarrow> bool"
+  rp3 :: "rt3 \<Rightarrow> bool"
+  rp4 :: "rt4 \<Rightarrow> bool"
+  ra0 :: rt0
+  ra1 :: rt1
+  ra2 :: rt2
+  ra3 :: rt3
+  ra4 :: rt4
+
+ML_val \<open>
+local
+
+val n = 5;
+val edges = maps (fn i => map (pair i) (i + 1 upto n - 1)) (0 upto n - 1);
+
+(*a number below k, and the next state*)
+fun pick k s =
+  let val s' = (s * 1103515245 + 12345) mod 2147483648
+  in ((s' div 65536) mod k, s') end;
+
+fun graph ctxt s =
+  fold (fn (i, j) => fn (ctxt', s) =>
+      let
+        val (b, s') = pick 2 s;
+        val c = "rc" ^ string_of_int i ^ string_of_int j;
+        val coercion = Proof_Context.read_const {proper = true, strict = true} ctxt' c;
+      in (if b = 1 then Context.proof_map (Subtyping.add_coercion coercion) ctxt' else ctxt', s')
+      end)
+    edges (ctxt, s);
+
+val vars = ["x", "y", "z"];
+
+fun atom s =
+  let
+    val (k, s1) = pick 5 s;
+    val (i, s2) = pick n s1;
+    val (v, s3) = pick 3 s2;
+    val (w, s4) = pick 3 s3;
+    val (x, y, a) = (nth vars v, nth vars w, string_of_int i);
+    val text =
+      (case k of
+        0 => "rp" ^ a ^ " " ^ x
+      | 1 => x ^ " = " ^ y
+      | 2 => x ^ " = ra" ^ a
+      | 3 => "rp" ^ a ^ " (if b then " ^ x ^ " else " ^ y ^ ")"
+      | _ => "{" ^ x ^ ", " ^ y ^ "} = {ra" ^ a ^ "}");
+  in (text, s4) end;
+
+fun text s =
+  let val (m, s1) = pick 3 s
+  in fold_map (K atom) (1 upto m + 2) s1 |>> space_implode " \<and> " end;
+
+fun read ctxt (name, put) t =
+  let val ctxt' = ctxt |> Config.put Coercion_Inference.coercion_legacy false |> put
+  in (name, Exn.result (Syntax.read_term ctxt') t) end;
+
+fun case_of ctxt t (failures, (reads, errors)) =
+  let
+    val results = map (fn setting => read ctxt setting t) Prototype_Readings.settings;
+    val (_, first) = hd results;
+    val raised =
+      results |> map_filter (fn (name, Exn.Exn exn) =>
+          (case exn of
+            ERROR _ => NONE
+          | _ => SOME (quote t ^ " raises under " ^ name ^ ": " ^ Runtime.exn_message exn))
+        | _ => NONE);
+    val differ =
+      results |> map_filter (fn (name, r) =>
+        if Prototype_Readings.same_result ctxt (first, r) then NONE
+        else SOME (quote t ^ " reads differently under " ^ name));
+    val counts = (case first of Exn.Res _ => (reads + 1, errors) | _ => (reads, errors + 1));
+  in (failures @ raised @ differ, counts) end;
+
+fun run 0 _ _ acc = acc
+  | run g ctxt s acc =
+      let
+        val (ctxt', s1) = graph ctxt s;
+        val (texts, s2) = fold_map (K text) (1 upto 8) s1;
+      in run (g - 1) ctxt s2 (fold (case_of ctxt') texts acc) end;
+
+in
+
+val _ =
+  let val (failures, (reads, errors)) = run 30 \<^context> 1 ([], (0, 0)) in
+    Prototype_Readings.conclude
+      (failures @
+        (if reads = 0 then ["no random text reads"] else []) @
+        (if errors = 0 then ["no random text ends in an error"] else []))
+  end;
+
+end
+\<close>
 
 end

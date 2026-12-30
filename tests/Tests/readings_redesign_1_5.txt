@@ -34,6 +34,9 @@ k \<le> a \<Longrightarrow> mb a k = c
 (\<forall>H\<in>S. units H = {} \<longrightarrow> H = K) \<and> S = T
   stock: ERROR Type unification failed: Clash of types "_ Coercion_Redesign.grp" and "_ Coercion_Redesign.mon"
   new:   (\<forall>H\<in>S. Coercion_Redesign.units (Coercion_Redesign.g2m H) = {} \<longrightarrow> H = K) \<and> S = T   [S :: 'b Coercion_Redesign.grp set, K :: 'b Coercion_Redesign.grp, T :: 'b Coercion_Redesign.grp set, H :: 'b Coercion_Redesign.grp]
+Qf9 f9 \<and> f9 x9 (x9 = n0)
+  stock: Qf9 f9 \<and> f9 x9 (x9 = real n0)   [f9 :: real \<Rightarrow> bool \<Rightarrow> bool, x9 :: real, n0 :: nat]
+  new:   Qf9 f9 \<and> f9 x9 (x9 = real n0)   [f9 :: real \<Rightarrow> bool \<Rightarrow> bool, x9 :: real, n0 :: nat]
 x = y \<and> sqrt x = 2 \<and> P_int y
   stock: x = real_of_int y \<and> sqrt x = 2 \<and> P_int y   [x :: real, y :: int]
   new:   x = real_of_int y \<and> sqrt x = 2 \<and> P_int y   [x :: real, y :: int]
@@ -79,6 +82,9 @@ k \<le> a \<Longrightarrow> mb a k = c, in the other order (P4 not asserted: fir
 (\<forall>H\<in>S. units H = {} \<longrightarrow> H = K) \<and> S = T, in the other order (P4 not asserted: first use took a type)
   new:   T = S \<and> (\<forall>H\<in>S. {} = Coercion_Redesign.units (Coercion_Redesign.g2m H) \<longrightarrow> K = H)   [T :: 'b Coercion_Redesign.grp set, S :: 'b Coercion_Redesign.grp set, K :: 'b Coercion_Redesign.grp, H :: 'b Coercion_Redesign.grp]
   first-use types taken: 0 as written, 2 in the other order
+Qf9 f9 \<and> f9 x9 (x9 = n0), in the other order (P4 not asserted: first use took a type)
+  new:   f9 (real x9) (n0 = x9) \<and> Qf9 f9   [f9 :: real \<Rightarrow> bool \<Rightarrow> bool, x9 :: nat, n0 :: nat]
+  first-use types taken: 2 as written, 1 in the other order
 x = y \<and> sqrt x = 2 \<and> P_int y, in the other order (P4 not asserted: first use took a type)
   new:   (P_int y \<and> 2 = sqrt x) \<and> real_of_int y = x   [y :: int, x :: real]
   first-use types taken: 1 as written, 2 in the other order

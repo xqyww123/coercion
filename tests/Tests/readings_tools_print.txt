@@ -80,6 +80,9 @@ Coercion_Tools
   ldot_val: -
   ldot_xpos: -
   pdot: - -
+  pfz: -
+  pxa: -
+  pxb: -
   three_args: + - 0
   coercions on a cycle, not used:
   ca <: cb   using "ca_cb"

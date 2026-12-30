@@ -575,3 +575,39 @@ G2 = pickr Kf \<and> ggrp G2
 G2 = pickr Kf \<and> ggrp G2 (mirrored)
   reading: ggrp G2 \<and> gpk = G2   [G2 :: 'a grp]
   plain E(C): not read: the attempt reads the text (X1)
+pxa xs9 \<and> pxb ys9 \<and> xs9 @ ys9 = zs9
+  reading: True \<and> True \<and> xs9 @ map int ys9 = zs9   [xs9 :: int list, ys9 :: nat list, zs9 :: int list]
+  plain E(C): same
+pxa xs9 \<and> pxb ys9 \<and> xs9 @ ys9 = zs9 (mirrored)
+  reading: (zs9 = xs9 @ map int ys9 \<and> True) \<and> True   [zs9 :: int list, xs9 :: int list, ys9 :: nat list]
+  plain E(C): same
+pxa xs9 \<and> pxb ys9 \<and> xs9 = ys9
+  reading: True \<and> True \<and> xs9 = map int ys9   [xs9 :: int list, ys9 :: nat list]
+  plain E(C): same
+pxa xs9 \<and> pxb ys9 \<and> xs9 = ys9 (mirrored)
+  reading: (map int ys9 = xs9 \<and> True) \<and> True   [ys9 :: nat list, xs9 :: int list]
+  plain E(C): same
+pfz z9 \<and> sqrt z9 = 0 \<and> xs9 @ ys9 = zs9
+  reading: (okp xs9 \<and> okp ys9) \<and> sqrt z9 = 0 \<and> xs9 @ map int ys9 = zs9   [xs9 :: int list, ys9 :: nat list, z9 :: real, zs9 :: int list]
+  plain E(C): same
+pfz z9 \<and> sqrt z9 = 0 \<and> xs9 @ ys9 = zs9 (mirrored)
+  reading: (zs9 = xs9 @ map int ys9 \<and> 0 = sqrt z9) \<and> okp xs9 \<and> okp ys9   [zs9 :: int list, xs9 :: int list, ys9 :: nat list, z9 :: real]
+  plain E(C): same
+bsel (fdup2 x9) \<and> bsel (fhn y9) \<and> x9 = y9
+  reading: bsel (on_real x9 \<and> okp x9) \<and> bsel True \<and> x9 = real y9   [x9 :: real, y9 :: nat]
+  plain E(C): same
+bsel (fdup2 x9) \<and> bsel (fhn y9) \<and> x9 = y9 (mirrored)
+  reading: (real y9 = x9 \<and> bsel True) \<and> bsel (on_real x9 \<and> okp x9)   [y9 :: nat, x9 :: real]
+  plain E(C): same
+pxa (xs9::int list) \<and> pxb (ys9::nat list) \<and> xs9 @ ys9 = zs9
+  reading: True \<and> True \<and> xs9 @ map int ys9 = zs9   [xs9 :: int list, ys9 :: nat list, zs9 :: int list]
+  plain E(C): same
+pxa (xs9::int list) \<and> pxb (ys9::nat list) \<and> xs9 @ ys9 = zs9 (mirrored)
+  reading: (zs9 = xs9 @ ys9 \<and> True) \<and> True   [zs9 :: nat list, xs9 :: nat list, ys9 :: nat list]
+  plain E(C): same
+bsel (fdup2 (x9::real)) \<and> bsel (fhn (y9::nat)) \<and> x9 = y9
+  reading: bsel (on_real x9 \<and> okp x9) \<and> bsel True \<and> x9 = real y9   [x9 :: real, y9 :: nat]
+  plain E(C): same
+bsel (fdup2 (x9::real)) \<and> bsel (fhn (y9::nat)) \<and> x9 = y9 (mirrored)
+  reading: (real y9 = x9 \<and> bsel True) \<and> bsel (on_real x9 \<and> okp x9)   [y9 :: nat, x9 :: real]
+  plain E(C): same

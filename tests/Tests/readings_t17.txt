@@ -58,11 +58,9 @@ a nested check: dot_px p = n
     field: dot_px \<mapsto> px
 an ambiguous parse: dot_px p = n \<and> AMBX
   px p = n \<and> amb_ok   [p :: pt, n :: nat]
-  calls: 2
-    field: dot_px \<mapsto> px
+  calls: those of one check, in each check with reports on
     field: dot_px \<mapsto> px
 an ambiguous parse, coercions off: dot_px p = n \<and> AMBX
   px p = n \<and> amb_ok   [p :: pt, n :: nat]
-  calls: 2
-    field: dot_px \<mapsto> px
+  calls: those of one check, in each check with reports on
     field: dot_px \<mapsto> px

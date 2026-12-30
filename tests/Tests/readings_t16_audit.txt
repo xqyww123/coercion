@@ -1,0 +1,21 @@
+on_real (k1kid (f x)) \<and> k1w2 (f x) k1n \<and> on_real x \<and> x \<le> k1z
+  reading: on_real (real (k1kid (f x))) \<and> k1w2 (f x) k1n \<and> on_real x \<and> x \<le> real k1n   [f :: real \<Rightarrow> nat, x :: real]
+  plain E(C): same
+on_real (k1kid (f x)) \<and> k1w2 (f x) k1n \<and> on_real x \<and> x \<le> k1z (mirrored)
+  reading: ((x \<le> real k1n \<and> on_real x) \<and> k1w2 (f x) k1n) \<and> on_real (real (k1kid (f x)))   [x :: real, f :: real \<Rightarrow> nat]
+  plain E(C): reads ((x \<le> k1n \<and> on_real (real x)) \<and> k1w2 (f x) k1n) \<and> on_real (real (k1kid (f x)))   [x :: nat, f :: nat \<Rightarrow> nat]
+  case: 6.4: C0 takes the first use of x, at on_real x, before the last decision (k1z in a final round); in plain E(C) the first use of x is x \<le> k1n, which gives nat
+on_real (k1kid (f x)) \<and> k1w2 (f x) k1n \<and> sqrt x = 2 \<and> x \<le> k1z
+  reading: on_real (real (k1kid (f x))) \<and> k1w2 (f x) k1n \<and> sqrt x = 2 \<and> x \<le> real k1n   [f :: real \<Rightarrow> nat, x :: real]
+  plain E(C): same
+on_real (k1kid (f x)) \<and> k1w2 (f x) k1n \<and> sqrt x = 2 \<and> x \<le> k1z (mirrored)
+  reading: ((x \<le> real k1n \<and> 2 = sqrt x) \<and> k1w2 (f x) k1n) \<and> on_real (real (k1kid (f x)))   [x :: real, f :: real \<Rightarrow> nat]
+  plain E(C): reads ((x \<le> k1n \<and> 2 = sqrt (real x)) \<and> k1w2 (f x) k1n) \<and> on_real (real (k1kid (f x)))   [x :: nat, f :: nat \<Rightarrow> nat]
+  case: 6.4: C0 takes the first use of x, at on_real x, before the last decision (k1z in a final round); in plain E(C) the first use of x is x \<le> k1n, which gives nat
+on_real (k1kid (f x)) \<and> on_real x \<and> x \<le> k1z
+  reading: on_real (k1kid (f x)) \<and> on_real x \<and> x \<le> real k1n   [f :: real \<Rightarrow> real, x :: real]
+  plain E(C): same
+on_real (k1kid (f x)) \<and> on_real x \<and> x \<le> k1z (mirrored)
+  reading: (x \<le> real k1n \<and> on_real x) \<and> on_real (k1kid (f x))   [x :: real, f :: real \<Rightarrow> real]
+  plain E(C): reads (x \<le> k1n \<and> on_real (real x)) \<and> on_real (k1kid (f x))   [x :: nat, f :: nat \<Rightarrow> real]
+  case: 6.4: C0 takes the first use of x, at on_real x, before the last decision (k1z in a final round); in plain E(C) the first use of x is x \<le> k1n, which gives nat

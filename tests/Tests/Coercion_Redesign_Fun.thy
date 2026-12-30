@@ -29,7 +29,8 @@ Prototype_Readings.compare_all \<^context> "readings_redesign_fun_1.txt"
   \<open>B \<in> msets M \<Longrightarrow> M B = 0\<close>,
   \<open>sqrt (f i) = 2 \<and> f i \<le> card A\<close>,
   \<open>c = 2 * pi * \<i>\<close>,
-  \<open>x \<le> card A \<and> sqrt x = 2\<close>]
+  \<open>x \<le> card A \<and> sqrt x = 2\<close>,
+  \<open>Qf9 f9 \<and> f9 x9 (x9 = n0)\<close>]
 \<close>
 
 end

@@ -14,6 +14,11 @@ begin
 
 A session selects it for all its theories with `options [coercion_legacy = false]` in its ROOT.
 
+The switch is also an attribute: `context notes [[coercion_legacy = false]] begin … end` selects the
+new inference for part of a theory. A top-level `declare [[coercion_legacy = false]]` selects it for
+the rest of the theory and for the theories that import it, where it takes precedence over their
+header and ROOT options; an importing theory sets it back with `declare [[coercion_legacy = true]]`.
+
 ## Why
 
 Isabelle2026's inference (`Tools/subtyping.ML`) decides at the first type clash it meets while it

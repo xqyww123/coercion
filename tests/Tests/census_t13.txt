@@ -27,6 +27,42 @@ only in the engine: Groups.one_class.one :: int
 changed: Coercion_Tests.Coercion_Census
 position: this command
 original:
+  (2::real) * pi * real_of_int (k::int) = (r::real) \<and> k \<in> {- int (m0::nat)..int m0}
+engine:
+  (2::real) * pi * (k::real) = (r::real) \<and> k \<in> {real_of_int (- int (m0::nat))..real_of_int (int m0)}
+free k: int (original), real (engine)
+only in the original: Set.member :: int \<Rightarrow> int set \<Rightarrow> bool
+only in the original: Set_Interval.ord_class.atLeastAtMost :: int \<Rightarrow> int \<Rightarrow> int set
+only in the engine: Set.member :: real \<Rightarrow> real set \<Rightarrow> bool
+only in the engine: Set_Interval.ord_class.atLeastAtMost :: real \<Rightarrow> real \<Rightarrow> real set
+
+changed: Coercion_Tests.Coercion_Census
+position: this command
+original:
+  \<And>n::'c. (2::real) * pi * real_of_int ((X::'c \<Rightarrow> int) n) = (r::real) \<and> X n \<in> {- int (m0::nat)..int m0}
+engine:
+  \<And>n::'c. (2::real) * pi * (X::'c \<Rightarrow> real) n = (r::real) \<and> X n \<in> {real_of_int (- int (m0::nat))..real_of_int (int m0)}
+free X: 'c \<Rightarrow> int (original), 'c \<Rightarrow> real (engine)
+only in the original: Set.member :: int \<Rightarrow> int set \<Rightarrow> bool
+only in the original: Set_Interval.ord_class.atLeastAtMost :: int \<Rightarrow> int \<Rightarrow> int set
+only in the engine: Set.member :: real \<Rightarrow> real set \<Rightarrow> bool
+only in the engine: Set_Interval.ord_class.atLeastAtMost :: real \<Rightarrow> real \<Rightarrow> real set
+
+changed: Coercion_Tests.Coercion_Census
+position: this command
+original:
+  (2::real) * pi * real_of_int (k::int) = (r::real) \<and> k \<in> {- int (m0::nat)..int m0} \<and> length (zs::'c list) < m0
+engine:
+  (2::real) * pi * (k::real) = (r::real) \<and> k \<in> {real_of_int (- int (m0::nat))..real_of_int (int m0)} \<and> length (zs::'c list) < m0
+free k: int (original), real (engine)
+only in the original: Set.member :: int \<Rightarrow> int set \<Rightarrow> bool
+only in the original: Set_Interval.ord_class.atLeastAtMost :: int \<Rightarrow> int \<Rightarrow> int set
+only in the engine: Set.member :: real \<Rightarrow> real set \<Rightarrow> bool
+only in the engine: Set_Interval.ord_class.atLeastAtMost :: real \<Rightarrow> real \<Rightarrow> real set
+
+changed: Coercion_Tests.Coercion_Census
+position: this command
+original:
   norm (v::'c::real_normed_vector) \<le> real_of_int (j::int) - 1 \<and> (P_int::int \<Rightarrow> bool) j
 engine:
   norm (v::'c::real_normed_vector) \<le> real_of_int ((j::int) - 1) \<and> (P_int::int \<Rightarrow> bool) j

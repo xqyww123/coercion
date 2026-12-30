@@ -76,4 +76,38 @@ definition f_stock :: "real \<Rightarrow> real" where "f_stock (x::real) = x + c
 
 ML_val \<open>\<^assert> (Config.get \<^context> Coercion_Inference.coercion_legacy)\<close>
 
+text \<open>The switch is also an attribute (plan, section 1 item 43).  In a context block and in a proof
+  it holds there only.  The reading of a text that the two inferences read differently follows
+  it: \<open>k :: int\<close> for the original, \<open>k :: real\<close> for the engine.  A declaration at the top of a
+  theory is not tested here: it holds in the theories that import this one, and its value, even
+  \<open>true\<close>, would take precedence over their header option (\<open>Coercion_Prototype_R4_Definition\<close>).\<close>
+
+ML \<open>
+fun t43_reads legacy ctxt =
+  let
+    val src = \<open>2 * pi * k = (r::real) \<and> k \<in> {- int (m0::nat)..int m0}\<close>;
+    fun reading ctxt' = Syntax.read_term ctxt' (Syntax.implode_input src);
+    fun under b = reading (Config.put Coercion_Inference.coercion_legacy b ctxt);
+  in
+    \<^assert> (Config.get ctxt Coercion_Inference.coercion_legacy = legacy);
+    \<^assert> (reading ctxt = under legacy andalso reading ctxt <> under (not legacy))
+  end;
+\<close>
+
+ML_val \<open>t43_reads true \<^context>\<close>
+
+context notes [[coercion_legacy = false]]
+begin
+ML_val \<open>t43_reads false \<^context>\<close>
+end
+
+ML_val \<open>t43_reads true \<^context>\<close>
+
+lemma True
+  using [[coercion_legacy = false]]
+  ML_val \<open>t43_reads false \<^context>\<close>
+  by simp
+
+ML_val \<open>t43_reads true \<^context>\<close>
+
 end

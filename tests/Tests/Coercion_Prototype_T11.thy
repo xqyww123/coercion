@@ -148,6 +148,9 @@ consts
   fwc :: "'a \<Rightarrow> bool"
   fws :: "'a \<Rightarrow> bool"
   fwd :: "'a \<Rightarrow> bool"
+  pxa :: "'a \<Rightarrow> bool"
+  pxb :: "'a \<Rightarrow> bool"
+  pfz :: "'a \<Rightarrow> bool"
 
 text \<open>Real abbreviations, to compare with heads decided to the same terms; for input only, so that
   the readings print without them.\<close>
@@ -168,6 +171,17 @@ declare [[coercion_args at_mon -]]
 text \<open>A node under \<open>bsel\<close> is in a position that forbids coercions.\<close>
 
 declare [[coercion_args bsel -]]
+
+text \<open>Nodes whose decisions type two variables that C0 typed with one first-use type: under an
+  earlier version these texts ended in the internal Fail of \<open>enter_first_use\<close>, because the
+  substitution that the first-use pass starts from shared a parameter that the state does not
+  (MLML \<open>stage3/legacy_followups/fail_probe\<close>).  \<open>pxa\<close> and \<open>pxb\<close> are decided to a slot at
+  \<open>int list\<close> and \<open>nat list\<close>; \<open>pfz\<close> to a term that writes types on the batch's \<open>xs9\<close> and
+  \<open>ys9\<close>.  The last two texts write the types on the first occurrences; mirrored, the written types
+  stand on later occurrences, where they are coercion targets (plan 7.2 step 2b), so in the first
+  of them \<open>xs9\<close> gets its first-use type \<open>nat list\<close>.\<close>
+
+declare [[coercion_args pxa -]] [[coercion_args pxb -]] [[coercion_args pfz -]]
 
 text \<open>A carrier of a field access forbids a coercion on its object (11.8).\<close>
 
@@ -356,6 +370,11 @@ val fixed_table =
       abs (HOLogic.mk_conj (const \<^const_name>\<open>on_real\<close> $ Bound 0,
         const \<^const_name>\<open>okp\<close> $ Bound 0))),
     (\<^const_name>\<open>hnum\<close>, abs \<^term>\<open>True\<close>),
+    (\<^const_name>\<open>pxa\<close>, Abs ("a", \<^typ>\<open>int list\<close>, \<^term>\<open>True\<close>)),
+    (\<^const_name>\<open>pxb\<close>, Abs ("a", \<^typ>\<open>nat list\<close>, \<^term>\<open>True\<close>)),
+    (\<^const_name>\<open>pfz\<close>,
+      abs (HOLogic.mk_conj (const \<^const_name>\<open>okp\<close> $ Free ("xs9", \<^typ>\<open>int list\<close>),
+        apart 1 (const \<^const_name>\<open>okp\<close>) $ Free ("ys9", \<^typ>\<open>nat list\<close>)))),
     (*a node found in the decided term, holding the argument, which its own decided term drops*)
     (\<^const_name>\<open>fhn\<close>, abs (const \<^const_name>\<open>hnt\<close> $ Bound 0)),
     (\<^const_name>\<open>hnt\<close>, abs \<^term>\<open>True\<close>),
@@ -985,7 +1004,13 @@ Prototype_Audit.audit (Config.put T11_Kinds.result_active true \<^context>)
   \<open>fws r\<close>,
   \<open>fwd r\<close>,
   \<open>fwd r \<and> n = k0\<close>,
-  \<open>G2 = pickr Kf \<and> ggrp G2\<close>]
+  \<open>G2 = pickr Kf \<and> ggrp G2\<close>,
+  \<open>pxa xs9 \<and> pxb ys9 \<and> xs9 @ ys9 = zs9\<close>,
+  \<open>pxa xs9 \<and> pxb ys9 \<and> xs9 = ys9\<close>,
+  \<open>pfz z9 \<and> sqrt z9 = 0 \<and> xs9 @ ys9 = zs9\<close>,
+  \<open>bsel (fdup2 x9) \<and> bsel (fhn y9) \<and> x9 = y9\<close>,
+  \<open>pxa (xs9::int list) \<and> pxb (ys9::nat list) \<and> xs9 @ ys9 = zs9\<close>,
+  \<open>bsel (fdup2 (x9::real)) \<and> bsel (fhn (y9::nat)) \<and> x9 = y9\<close>]
 end
 \<close>
 
@@ -1150,7 +1175,10 @@ text \<open>The reports of \<open>decided\<close> go out exactly when the typing
   that succeeds as a whole with reports on.  Every T11 kind notes its calls under
   \<open>t11_record_decided\<close> (\<open>T11_Kinds.recording\<close>).  \<open>ovl\<close> has no instance at \<open>bool\<close>, so adhoc
   overloading rejects it after stage 0; \<open>AMBX\<close> parses as \<open>amb_ok\<close> and as \<open>ovl\<close>; the check
-  \<open>t17_nested\<close> at stage 50 runs a check of its own on an unrelated term.\<close>
+  \<open>t17_nested\<close> at stage 50 runs a check of its own on an unrelated term.  Whether the checks that
+  disambiguate the parse trees report depends on the tree (they do not where concept is merged in):
+  for the ambiguous parse the calls are compared with the checks of \<open>amb_ok\<close> that reach the last
+  stage with reports on, which \<open>t17_last\<close> counts.\<close>
 
 consts amb_ok :: bool ovl :: 'a ovl_n :: nat ovl_i :: int
 
@@ -1170,6 +1198,17 @@ val _ =
       (if Config.get ctxt nested then
         ignore (Syntax.check_terms (Config.put nested false ctxt) [Free ("t17_unrelated", dummyT)])
        else ();
+       NONE))));
+
+(*the checks with reports on that reach the last stage on terms with amb_ok*)
+val last = Synchronized.var "t17_last" 0;
+
+val _ =
+  Theory.setup (Context.theory_map
+    (Syntax_Phases.term_check' 10000 "t17_last" (fn ts => fn ctxt =>
+      (if Context_Position.reports_enabled ctxt andalso
+          exists (Term.exists_Const (fn (c, _) => c = \<^const_name>\<open>amb_ok\<close>)) ts
+       then Synchronized.change last (Integer.add 1) else ();
        NONE))));
 
 fun string_of_term ctxt = Pretty.unformatted_string_of o Syntax.pretty_term ctxt;
@@ -1199,6 +1238,26 @@ fun case_lines label ctxt read =
 fun text_case label ctxt src =
   case_lines (label ^ ": " ^ Input.string_of src) ctxt
     (fn ctxt' => result ctxt (T11_Setup.read ctxt' src));
+
+(*a case whose checks are counted by t17_last: the calls of one check, which every such check makes
+  the same*)
+fun counted_case label ctxt src =
+  let
+    val _ = Synchronized.change last (K 0);
+    val label' = label ^ ": " ^ Input.string_of src;
+    val (head, calls) =
+      chop 2 (case_lines label' ctxt (fn ctxt' => result ctxt (T11_Setup.read ctxt' src)));
+    val k = Synchronized.value last;
+    val n = length calls - 1;
+    val distinct_calls = distinct (op =) (tl calls);
+    val _ =
+      if k > 0 andalso n = k * length distinct_calls andalso
+        forall (fn c => length (filter (fn c' => c' = c) (tl calls)) = k) distinct_calls
+      then ()
+      else
+        error (label' ^ ": " ^ string_of_int n ^ " calls in " ^ string_of_int k ^
+          " checks with reports on");
+  in head @ ["  calls: those of one check, in each check with reports on"] @ distinct_calls end;
 
 end
 \<close>
@@ -1241,8 +1300,8 @@ in
   direct "Deferred_Node.infer_types" Deferred_Node.infer_types off \<open>dot_px p = n\<close> @
   direct "Coercion_Inference.infer" Coercion_Inference.infer on \<open>on_real (dot_px p)\<close> @
   T17.text_case "a nested check" (Config.put T17.nested true on) \<open>dot_px p = n\<close> @
-  T17.text_case "an ambiguous parse" on \<open>dot_px p = n \<and> AMBX\<close> @
-  T17.text_case "an ambiguous parse, coercions off" off \<open>dot_px p = n \<and> AMBX\<close>
+  T17.counted_case "an ambiguous parse" on \<open>dot_px p = n \<and> AMBX\<close> @
+  T17.counted_case "an ambiguous parse, coercions off" off \<open>dot_px p = n \<and> AMBX\<close>
 end)
 \<close>
 
