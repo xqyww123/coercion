@@ -11,11 +11,15 @@
   - 之前各步的提交：引擎 `1cde1e4`、系统库的改写 `197b80f` 与 `9efc582`（第 1 节第 30 条）；报错 `fc5b1a4`；`coercion_trace` 等工具与手册 `d206fcb`；去掉「恰好用一次」`b416f0e`；报错说明的条件 `1ddb8bb`；node 接口第 6、5 点 `42289bb`、`d5f3024`；合并 base `global_form/5`：`21eadf7`（stock 树在 fc0338a）。
 - **没做完的**（细节在第 3 节与第 13 节）：
   - 发布：作者 2026-12-28「你都没做完为啥要想着发布？？？」，等全部做完、验证过、作者下令（第 1 节第 33 条）。下一个编号 4；发布时重新生成 `tools/patched_files.txt` 与 `tools/signature_additions.txt`（后者还列着 `first_use`）。
-  - 进 MLML 自己用的 daily（第 41 条）：在上面的提交之后，由维护 dev_patches 的会话照作者的命令做。
+  - 进 MLML 自己用的 daily（第 41 条）：做完。2026-12-30 concept E 照作者的命令移动 daily：共享树 `contrib/Isabelle2026` 在 `537cbca`，带着本包的 `64a451e`（经 concept 的 base）。
+    - 2026-12-30 concept E 转告作者的决定：两个包都改 `specification.ML`、`inductive.ML`、`syntax_phases.ML`，不能并装，所以 Isabelle2026/concept 以 Isabelle2026/coercion 为第七个 base，dev_patches 只以 concept 为 base；本包的 base 仍是 global_form，concept 的包依赖本包。本包以后的修正交给 concept E，经合并 base 进 concept。
   - 在 MLML 里登记本仓库（作者下令）。
   - 别的会话：dot_syntax（第 3 节第 8 条；11.1 的第 5、6 点）；concept 的几件确认（第 3 节第 19、26 条）。
   - 会话自己的：第 1 节第 43 到 47 条与第 2 节第 23、24 条的改动（attribute、census 带证明、C0 的起点、第一次用到那一遍里的 obligation、对照的 C0 数据、census 只删 `.census` 文件，连同 T3、T9、T12、T13、T16 的审计、T17 的测试与手册的 `coercion_census`）经过代码评审与验证，2026-12-30 照作者「提交并推送」提交：整个发行版的核对通过（MLML `stage3/legacy_followups/dist5/d5/RESULT.txt`），评审之后的补丁在 cslh19 上两个测试 session 与参考手册（不生成文档）都通过。
-  - 还没做的：设计稿第 10 节没跑的探针；13.4 两个只记录的比值与「n 个记号读同一个 placeholder」的计时；手册生成一次 PDF。
+  - 2026-12-30 做完：设计稿第 10 节没跑的探针（结果在设计稿第 10 节末条）；13.4 两个只记录的比值与标记 × node 两组的计数和时间（13.4）。手册不另生成 PDF（作者 2026-12-30「删掉」：关着文档生成的 build 已检查手册里的引用）。
+  - 决定应用时那几条等式出错的报错补上第 12 节要的位置（第 12 节 E0）：评审通过，作者 2026-12-31 令提交，私有树 `8c06667`。
+  - kind 起的参数名与 batch 的参数同名：引擎不改，kind 保证不撞名（Fable 已定，作者 2026-12-31「好」；已写入 11.2 与设计稿 4.1、4.2 规则 4、第 5 节）。
+  - 还没做的：node kind 的 `examine` 加 `fits`（concept D 2026-12-31 请求；评审与 Fable 的决定在 MLML `stage3/fits_review/`，待作者准许写入，之后再评审一轮才实现）。
 - 以下是 2026-12-28 之前的状态行，留作各步的凭据（数据、目录、提交）；与上面不一致处以上面为准。
 - 会话的错误（2026-12-27/28）：把发布当成了剩下的最后一步，按 10.5 的 TR1 发布做了：feature 仓库加了 `LICENSE`、`tools/license.txt`（BSD-3-Clause，作者定）、`tools/patched_files.txt`、`tools/signature_additions.txt`、`tools/release_build.sh`；tag `Isabelle2026/coercion/1`、`/2`、`/3`（私有树的空提交 `eace463`、`1e0b425` 换号）已推送到 isabelle-patched 与本仓库。conda 频道上什么都没发布（三次试跑都没走到 publish）。
   - 试跑查出的 Windows 问题：测试给 `coercion_census` 的目录用了 `File.platform_path`，已改成 `File.standard_path`（本仓库 `dc25860`）；census 在 Windows 上只留下最后一条记录（`census_append` 用 `File.append`，机制没查清），不修（census 只需在 Linux 上可用，第 1 节第 39 条），测 census 的测试改成只在 Linux 上跑。测试框架出错时多打印当前输出的前 200 行（`75dfadf`）。
@@ -351,7 +355,7 @@
 4. **条件 3**（7.6）保留，按需计算，不维护单独的数据。
 5. **fit trial 对每个 head 都做**。
 6. **同一轮里互相冲突的最小值报错**，不设修补规则。
-   - 例：`x = q ∧ x = r`（`q :: rat`，`r :: real`，`x` 没写类型）报错，要求给 `x` 写类型。
+   - 例：`x = q ∧ x = r`（`q :: rat`，`r :: real`，`x` 没写类型）报错，要求给 `x` 写类型。有了 C0，这个例子读成 `x :: rat`（7.6 例 9，`readings_2.txt`）；这条只在变量不经 C0 定类型时起作用。
 7. **算术里 coercion 包在整个子项外面**，不采用 Lean 把 coercion 放到叶子上的规则。
    - 例：`∀n::nat. sqrt n ≤ n - 1` 读成 `sqrt (real n) ≤ real (n - 1)`；要实数减法就写 `real n - 1`。
 8. **node 的 R1 靠论证加审计**，不为它多做一次推断；last check 仍按构造成立（11.6、11.8）。
@@ -500,6 +504,7 @@
       - 这三条在出路一下以放宽后的（相对的）形式论证过：设计稿 6.2、6.3，第 11 轮评审通过（11.1、11.8）。C0 那一步（`stage3/rule_debate/DECISION.md` 1.4 要求的）2026-12-29 补进设计稿 6.3 第 3 点，待评审。
 19. **`#` 与 `[]` 对引擎不再特殊**（已定：作者去掉了 `Cons` 规则，第 1 节第 13 条）。引擎这边不需要 concept 拒绝顶替它们，11.2 里关于 `Cons`、`Nil` 的保证也去掉了。
     - 仍有一条对所有符号都成立的限制：被 concept 顶替的符号，几个候选对类型的要求结构不同时，运算数之间需要 coercion 的文本会报错（11.8「候选之间共享结构不同的 kind」）。`#` 被顶替后也是如此。
+      - 运算数要 coercion 到某个类型上、而各候选在那个类型上不同时，也报错（「没有候选合得上」）：concept 的 kind 开不开 coercion 都只用合一挑候选，只经 coercion 才合得上的候选不算（concept D 2026-12-30 转告，作者接受此代价，设计 D 5.7、5.8；第 8 轮 `≼` 那段的实跑，设计稿第 10 节末条）。
     - concept 要不要为了导入者的方便而不许顶替 `#` 与 `[]`，是 concept 那边的问题，由 concept D 与作者定；已告知 concept D。
 20. **所选的 term 里带 `coercion_args` 条目的常量由谁管**（第 8 轮评审）。**已定**（Fable agent，2026-12-10，随第 26 条去掉「恰好用一次」）：什么也不比较。所选的 term 里常量的 `coercion_args` 条目只管参数落到的那个位置，从不管参数内部；参数内部的许可由参数写下处定（E(C) 的 (a)，11.1）。这同 11.4 对 node 的 head 的规则，也同 Isabelle 的先后：coercion 在展开 abbreviation 之前推断，abbreviation 主体里常量的条目从不伸进操作数。
     - 原来的「许可比较」（设计稿 4.2 规则 5）去掉：它唯一的前提「每个参数恰好用一次」没有了，留着只是对可信的 kind 做运行时检查，并且拒绝读得出的文本（`cbs n` 现在读成 `bsel n`）。
@@ -1728,7 +1733,8 @@ val add_node_kind: string -> node_kind -> Context.generic -> Context.generic;
 - `Decide t`：node `h $ a1 $ … $ an` 变成 `Term.betapplys (t, [a1, …, an])`。引擎把 `t` 当作正文来读（规则在设计稿 4.2，规则 2 到 4）：
   - `t` 里的 free、schematic 变量就是 batch 里同名的变量；
   - `t` 不含 loose bound 变量；决定要提到的外层 bound 变量是 node 的参数，`t` 用自己的 abstraction 接它（`?p M x y` 配 `λM. group.mult M`）（第 1 节第 38 条；MLML `stage3/d7c_point6/DECISION.md` Q1）；
-  - `t` 里的类型 parameter 是 written parameter（kind 或它之前的检查写的），经 prepare 那张表换成同一个 parameter，表里没有的当场登记；
+  - `t` 里的类型 parameter 是 written parameter，经 prepare 那张表换成同一个 parameter，表里没有的当场登记；
+    - written parameter 只按名字认，同 Isabelle 对一个 batch 里 parameter 的认法：表里有 batch 交来时的全部 parameter，不问是谁写的（放 placeholder 的检查、别的检查、检查的调用方如 `[of]` 与 locale 实例，以及 `Type_Infer_Context.prepare_positions` 给报告位置配的 `("?'a", 0)`、`("?'a", 1)`……）；所有 kind 共用这一张表。所以 kind 写下 batch 里已有的名字，就是那个 parameter；两个 kind 写同一个名字，就是同一个 parameter。E(C) 也这样认（检查 3 写回 batch 的已决定项保留它的 written parameter，`prepare` 按名字认）。不撞名是 kind 的保证（见下面「kind 保证什么」），引擎不检查（Fable agent 2026-12-30，作者 2026-12-31「好」；MLML `stage3/legacy_followups/FABLE_DECISIONS_4.md`）。
   - 常量取声明类型的新实例，写在常量上的类型与它 unify；
     - `t` 里同名的类型变量在整个 `t` 里是同一个（整个 `t` 取一个新实例，11.4）。kind 从几个常量的声明抄类型时，互不相干的位置要用不同的名字（原型的 stand-in 曾因此把两个不同的类型 unify 到一起）。
   - `t` 里有活动 kind 认得的 head 时，那里是又一个 node。
@@ -1771,7 +1777,10 @@ val add_node_kind: string -> node_kind -> Context.generic -> Context.generic;
   - abstraction 的 slot 保留它的类型，`dummyT` 是新 parameter；最外层的 slot 还与 head 的 operand 类型 unify（11.4 的 `Decide t`）。
 - schematic-变量 head 自己的类型各处相同，其中的类型变量只有 written parameter 与 `TFree`。
 - `t` 里的 parameter 与 `inst` 的参数里的 parameter 都是 written parameter；从 node 视图读到的类型（`typ`、`inst` 的回答、`args ()`）不写进 `t`、不交给 `inst`。
-- `t` 里 `_type_constraint_` 上的 parameter 按 7.3 读（第 1 节第 23 条）：在 prepare 那张表里已有的（batch 交来时就有，例如之前的检查写的），是 coercion 的目标；kind 在 `t` 里第一次写出、当场登记的，当作来自 dummy type 的 parameter，是等式（设计稿 4.2 的规则 4）。
+- kind 只在指的就是 batch 里那个 parameter 时（它的检查写在 batch 的项上，或在那里读到的），才写 batch 里已有的名字。不打算进 batch 的 written parameter（只记在 batch 之外、或 kind 第一次写在回答里、交给 `inst` 的）用一个 batch 预处理时没有的名字；两个 kind 只在指同一个 parameter 时才写同一个名字。
+  - 怎么守是 kind 自己的事。写进 batch 的，取比 batch 的 `Type_Infer.param_maxidx_of` 更大的编号，同 `prepare_positions` 与 `prepare` 取编号的办法；它在 batch 里，之后的检查都会数到它。不在 batch 里的，没人数到它，就用一个只有这个 kind 会给的基本名（`Type_Infer.param i (x, S)`），以下划线开头：文本写不出，`Type_Infer.finish` 也不生成，同 Isabelle 自己的 `'_dummy_`；引擎给检查 3 写 E(C) 时起的 parameter 名就是这样（`Deferred_Node.explicit`）。
+  - 违反的后果：引擎不报错，kind 的类型被悄悄当成文本里另一个类型。实跑（2026-12-30，第 8 轮的 X2.4，`fka x ∧ on_real wpa`）：两个替身 kind 写了 `("?'a", 0)`，正是 `∧` 那个位置约束的 parameter，读法成了 "does not fit"；换成检查写在 batch 项上的 `("?'k", 0)` 就读得对（设计稿第 5 节）。
+- `t` 里 `_type_constraint_` 上的 parameter 按 7.3 读（第 1 节第 23 条）：在 prepare 那张表里已有的（batch 交来时就有，例如之前的检查写的），除了位置约束的 parameter，是 coercion 的目标；不陈述类型的是等式：kind 在 `t` 里第一次写出、当场登记的（当作来自 dummy type 的 parameter），以及 batch 里位置约束的 parameter（设计稿 4.2 的规则 4；引擎的 `is_open_param` 本来就这样读）。
 - `t` 里没有 loose bound 变量。
 - 没有「每个 node 都在前一个的所选的 term 里找到」的无穷链。
 - 两种答案都不依赖 `coercion_enabled`。
@@ -1972,6 +1981,9 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 - **E1** 没有 coercion：`No coercion from "int" to "nat"`；对 operator：`No coercion from "nat" to "_ ⇒ _"`。
   - 外层 type constructor 相同、不变的参数处两个不同的 type constructor 冲突时，第一行一律是失败的那个要求 `No coercion from L to R`；两个参数之间有从左到右的 coercion、外层又没有 map function 时，下一行加 `(no map function is declared for "set")`（如 `No coercion from "nat set" to "real set"`）。同一个 type constructor 的冲突照旧印 unify 的文字。两种书写次序因此第一行相同（Fable agent 2026-12-22，作者批准）。
 - **E0** 等式冲突：原版的文字（`Clash of types …`、`Occurs check!`），加上位置。开关 `first_use` 关着时步骤 2b 的文字不变。
+  - 定下的项被读时的等式（设计稿 4.2 第 2 条：常量、变量、term binding 上写的类型；11.4：最外层 abstraction 上写的类型）冲突时，印 `Failed to meet type constraint:`。`Term:` 是读法里的那个项；在 abstraction 上的，是 node 的那个参数（照用户写的），类型取 head 那个操作数的类型。`Type:` 是写下的类型。例：`wtag on_real n ∧ cwk (THE z. on_real z)` 印 `on_real :: real ⇒ bool` 与 `nat ⇒ bool`；`cws r` 印 `r :: real` 与 `nat`（T11 的 `readings_t11_engine_errors`、`readings_t11_errors`）。
+  - 等式按 Isabelle 对写明类型的次序 unify：项的类型在前，写下的类型在后；abstraction 上的也是 head 操作数的类型在前，同普通类型推断对 E(C) 里未约简的应用。
+  - 引擎与 stage 0 共用 `Deferred_Node.constraint_place`；它也给下面 E7「定下的读法的类型与 node 在那里的类型不合」定位。作者 2026-12-30「交给你自决了」；这一处原先在两边都没有位置（第 9 轮 B.3 那段的实跑查出），2026-12-30 改，评审通过（MLML `stage3/legacy_followups/written_place/`）。
 - **E5** sort：类型已经定了时用原版的 `No type arity real :: modulo`，加上位置；F8 在两个求解器里都取界中 marker 最小的那一处。一轮里选不出时见下。
 - **一轮选不出类型**（E2、E3，以及原来单列的「选择互相冲突」）：从到达这个 parameter（及同一 part 里的 parameter）的 typed bound 找第一个原因：
   1. 下界之间没有公共的上层类型，取第一对：`No common supertype of "rat" and "enat"`；上界对偶：`No common subtype of "pa" and "pb"`；
@@ -1986,7 +1998,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
 - **E7** deferred node：
   - kind 的 `report`；它不报错时：`Cannot determine the meaning of "x.f"`（几个：`the meanings of "x.f" and "y.g"`）；
   - final round 的答案合不到一起：`These readings do not fit together:`，逐行 `"x.f" read as "field_f x"`；只有一个答案时 `The reading of "x.f" as "field_f x" does not fit`；
-  - 定下的读法的类型与 node 在那里的类型不合：后接 `Failed to meet type constraint:`，`Term:` 是用户写的 node 及读法的类型，`Type:` 是那里要的类型（`dot_px p = b` 印 `dot_px p :: nat` 与 `bool`）；引擎与 stage 0 共用 `Deferred_Node.decided_place`（Fable agent 2026-12-22，作者批准）；
+  - 定下的读法的类型与 node 在那里的类型不合：后接 `Failed to meet type constraint:`，`Term:` 是用户写的 node 及读法的类型，`Type:` 是那里要的类型（`dot_px p = b` 印 `dot_px p :: nat` 与 `bool`）；引擎与 stage 0 共用 `Deferred_Node.constraint_place`（Fable agent 2026-12-22，作者批准；2026-12-30 由原来的 `decided_place` 并入它，见 E0）；
   - last check（11.6）：`The meaning of "vmul a b" is not clear` / `It was read as "a * b", but with the types inferred for the whole text it would be read differently.` / `Writing types in it may resolve this error.`。
   - 原来的「许可不同」一句（draft 4.2 第 5 条）随许可比较去掉（第 3 节第 20 条，2026-12-23 实现）。
 
@@ -2330,16 +2342,33 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
     - 其余的族（3、4、5、6、10、12a、13、14、15）在 N = 10 时是 2.3 到 9.8 倍，随 N 下降，N = 1000 时是 0.04 到 1.0：普通类型推断在 T* 上本身随 N 平方增长（族 3：N = 1000 时引擎 99 ms，普通类型推断 1586 ms）。
     - 缓存之前，N = 10 时各族是 8 到 27 倍：每次调用重算 coercion graph 的闭包（测试的 context 里有 110 多个 stand-in 的 head），族 1 是 1.85 ms；缓存之后是 0.18 ms，对普通类型推断的 0.05 ms。
     - 族 11 没有读法，不在其中。
+  - **在补丁上重量（2026-12-30 08:28 到 08:43 UTC，cslh19，负载 1.3 到 2.4；已提交的引擎 `64a451e`、默认求解器；MLML `stage3/legacy_followups/timing/`，结果 `results/timing_gates.txt`）**：族与量法同上，另加 node 族与第一次用到的族。
+    - 倍数不随 N 下降的族（N = 10 到 1000）：族 1 是 2.2 到 5.4；族 2 是 4.4 到 11.1；族 7a、7b 是 1.6 到 6.9；族 9 是 4.8 到 10.4；族 12b 是 16 到 21；族 20 是 7.9 到 10.2。
+      - 与 12-02 不同：族 1、族 2 的倍数随 N 变大（族 1：N = 1000 时引擎 25 ms，普通类型推断 4.7 ms）。
+    - node 族 8b 到 8j：N = 10 到 300 时 12 到 40 倍，N = 1000 时 21 到 78 倍（族 8j：1228 ms 对 15.7 ms）。
+    - 其余的族在 N = 10 时是 1.2 到 12 倍，随 N 下降，N = 1000 时是 0.03 到 0.26（普通类型推断在 T* 上随 N 平方增长）。
+    - 族 17、26 增长得快，原因已知：族 17 每个变量让第一次用到那一遍重跑一次（作者签收）；族 26 的求解器创建约 N × N 个 parameter。
+    - 时间普遍略快于线性：N 从 300 到 1000（3.3 倍）时多数族的引擎时间是 3.8 到 4.9 倍；带学习的 D14 形族（8c、8e、8f、8h、8i、8j）是 5.8 到 7.3 倍，而它们的计数是线性的（T14 (a)）。
+      - 原因（作者 2026-12-30 令查；Opus agent 在 cslh19 上用 profile 与计数查明，MLML `stage3/legacy_followups/d14_growth/`）：不在引擎，在 stand-in kind `learn` 的 learning run 所调的 `Syntax.check_terms` 末尾的 `Term_Sharing.terms`（Isabelle 自己的代码）。
+      - 族的文本是 N 个同形合取项的右嵌套合取；`Term_Sharing` 的表按 `Term_Ord.struct_ord` 比较各个后缀，每次比较走到较短后缀的末尾，共约 N² log N 步（N = 1000 时 3400 万步；平衡的合取 93 万步）。
+      - 引擎自己那部分近乎线性（与 8a、8d 相同）；内存回收只占几个百分点；kind 自己的代码里有一处平方（`head_of` 的 `vs @ [v]`），不到 learning run 的 3%。增长一直到量过的最大 N（8e 到 N = 10000）。
+      - 同一个原因也出现在引擎之外：右嵌套的族上 T* 的整个检查从 N = 300 到 1000 也涨得快（族 1：9.6 ms 到 86 ms）。
+      - 不改代码：作者 2026-12-30「可以到此为止」。
 - **闸门 2（整个检查对原版）**：带原型的整个检查对带原版的整个检查，在族 1、族 4、以及带 stand-in 的 view 的族 1 上（原版第一算法读得出的形状）。在每个 N ≥ 30 上，最多 2 倍。
   - **实测（同上）：通过。** 族 1 是 0.84 到 0.93 倍；带 view 的族 1 是 0.74 到 1.00 倍。
     - 族 4（list 字面量）上原版慢得多：N = 30 时 72 ms，N = 100 时 3.7 秒，N ≥ 300 时一次检查超过 10 秒（不再计时）；原型是 2 ms、11 ms、99 ms、1.5 秒。
     - 上面族 4 的数是去掉 `Cons` 规则之前量的；之后还没有重测。
+  - **在补丁上重量（2026-12-30，同上）：通过。** 族 1 是 0.55 到 1.00 倍；带 view 的族 1 是 0.55 到 1.00 倍；族 4 在 N = 30 时 0.04 倍，N = 100 时引擎 4.3 ms 对原版 2.2 s，N ≥ 300 时原版一次检查超过 10 秒。
       - 那时原型的时间随 N 平方增长而计数是线性的，原因是 `Cons` 规则把各元素类型的 parameter 一个接一个地合并，在 substitution 里连成一条长链（profile：88% 在表查找）。规则去掉之后这个原因不再有。
       - 普通类型推断有同样的长链（T* 上 N = 1000 时 1.3 秒）。
 - **只记录、不设上限的一项：整个检查，文本 T 对 T\***（同一次测量；两边都带原型，T* 由普通类型推断读出，引擎不运行）。它量的是「把 coercion 留给引擎」比「把 coercion 写出来」在整个检查上多花多少。
   - T* 的检查随 N 线性增长的族：族 1 是 1.2 到 1.7 倍；族 2 是 1.5 到 2.9 倍；族 9 是 1.5 到 2.8 倍；族 12b 是 3.2 到 6.6 倍。
   - 其余的族在 N = 10 时是 1.4 到 3.9 倍，N = 1000 时是 0.1 到 1.0 倍（T* 的检查本身随 N 平方增长）。
   - 绝对值：N = 10 时 T 的整个检查是 0.4 到 3.2 ms（T* 是 0.2 到 1.6 ms）；N = 1000 时是 0.17 到 1.3 秒（T* 是 0.14 到 2.8 秒）。
+  - **在补丁上重量（2026-12-30，同上）**：与 12-02 几乎相同。
+    - T* 的检查随 N 线性增长的族：族 1 是 1.16 到 1.70；族 2 是 1.6 到 2.7；族 9 是 1.6 到 2.8；族 12b 是 2.6 到 6.8。
+    - 其余没有 node 的族在 N = 10 时是 0.8 到 7.3 倍（族 26 最高），N = 1000 时是 0.05 到 0.46 倍；node 族 8b 到 8j 在 N = 10 时 3.7 到 11.2 倍，N = 1000 时 0.6 到 5.0 倍。
+    - 绝对值：N = 10 时 T 的整个检查是 0.2 到 4.8 ms；N = 1000 时没有 node 的族是 0.09 到 0.42 秒，node 族至多 1.9 秒。
 - **闸门 1（按语料加权，census 之后判定）**：在典型语料上（AFP 里开着 coercion 的 theory），全部类型检查的总耗时，新引擎不超过「coercion 都已写明、只用普通类型推断」的 1.2 倍。命题的大小与需要 coercion 的比例都取语料里的实际频率；不需要 coercion 的命题计为 1 倍。
   - 语料里命题的大小（AFP 2026-10-26，221 万个双引号字符串，静态统计；脚本与直方图在 `afp_sizes/`，第 16 节）：一半不超过 5 个词，90% 不超过 17 个，99% 不超过 47 个，平均 8.6 个；2000 个词以上的只有 13 个，在 6 个文件里。
     - 一个 w 个词的字符串最多容得下约 w/2 个 coercion，所以典型的命题在 N = 1 到 5 这一档；N = 1000 几乎不出现。
@@ -2378,6 +2407,12 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
     - run 4 里成平方的族 11、16、19、20、22 回到 run 3 的水平（C0 每一步之后的检查与 fit trial 已删去）；族 23、29、30、31 比 run 3 快 5% 到 37%；族 24：92 对 90；族 26 在 N = 100：266 对 685（`DECISION_FAMILY26.md` 的改动）；族 33（部分应用的嵌套）：97 对 102。
     - 新加的族：23 到 31（集合、元组、函数类型、按位置交换的写法、标记的参数）与 32 到 35（各种嵌套，验「按大小合并」线性；族 33 量出读取顺序曾是平方，已改成线性）。
     - 这些数待作者验收（第 1 节第 29 条），全表在 `stage3/redesign/DECISION.md` 第 6 节。
+- **m 个标记 × n 个记号 node**（设计稿第 8 节与第 10 节的 P10；2026-12-30，cslh19，MLML `stage3/legacy_followups/timing/`：`Timing_Gates.thy` 的 `Timing_Markers`，`wakes/Timing_Wakes.thy`）。
+  - stand-in：m 个合取项 `on_real (a_j + n_j)`，`a_j` 写在所写类型参数 `?'m.j` 上；n 个 node `on_real mpick`，它的 kind 用 `inst` 读 m 个参数，都没有 parameter 时定成 `mval :: nat`。m = 1 即 n 个记号读同一个所写类型。
+  - m 个类型一次定下时（m = 1 到 30，n = 10 到 300，`results/timing_markers.txt`）：每个 node 看两次，与 m 无关；occurrence index 的更新约 n·m + 6n，读的类型节点每多一份 n·m 多一个常数；没有更快的增长。
+    - 时间：m = 1、n = 300 时引擎 10 ms，对普通类型推断在 T* 上 1.1 ms；整个检查 14 ms 对 4.3 ms。m = 30、n = 300 时引擎 33 ms 对 2.1 ms；整个检查 35 ms 对 6.0 ms。
+  - 各轮依次定下 m 个类型时（标记是族 3 那个和的各级部分和，轮数 2m − 1；计数在 `wakes/counts_wakes.txt`）：每轮把 n 个 node 都叫醒，每个 node 看 m + 1 次；occurrence index 的更新与读的类型节点都随 n·m² 增长（m = n = 100 时约 102 万次更新、311 万个类型节点）。这是设计稿第 8 节写明的非线性情形。
+    - 时间（2026-12-30 11:53 UTC，负载 1.9 到 2.1，`results/timing_wakes.txt`）：m = 3 时 n = 10 到 100 引擎 0.5 到 3.6 ms，对普通类型推断在 T* 上 0.06 到 0.35 ms；m = 30、n = 100 时引擎 59 ms 对 0.8 ms，整个检查 60 ms 对 2.0 ms；m = n = 100 时引擎 680 ms 对 5.0 ms，整个检查 686 ms 对 7.5 ms。
 - 开销不随 N 增长这一点由 T14 (a)（操作计数）检验，不靠计时：计时在各次运行之间相差可达 1.73 倍，而且整个检查的时间会因为类型推断之外的原因增长（实测）。
 - 原版第二算法的实测：N = 100 时 3 到 4 秒；族 2 在 N = 300 时约为第一算法的 200 多倍。
 
@@ -2433,7 +2468,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
     - `coercion_legacy` 为真时读法与原版记录的相同；
     - `coercion_delete` 删掉环上的一个之后，另一个方向的文本读得出；
     - 在有环的数据上再声明 coercion：原版抛原始异常的那种次序得到第 12 节的报错，另一种次序照旧成功。
-- **T9 报错的第一行** E0 到 E7。包括：`f x ∧ g y ∧ x = y`；`x = q ∧ x = r`；`fc x ∧ fe y ∧ x = (y :: _::cls)`；`real` 与 `rat` 的歧义（`z < 1 ∧ f z`）；「只选中一个 parameter、它唯一的候选不 fit」报 E2 而不是 E4。
+- **T9 报错的第一行** E0 到 E7。包括：`f x ∧ g y ∧ x = y`；`fc x ∧ fe y ∧ x = (y :: _::cls)`；`real` 与 `rat` 的歧义（`z < 1 ∧ f z`）；「只选中一个 parameter、它唯一的候选不 fit」报 E2 而不是 E4。
   - 各记录文件只记报错的第一行。报错的全文（第 12 节）记在：
     - `Coercion_Errors` 的 `readings_errors_1` 到 `_3`：作者审过的例子，在 `Complex_Main`、`Extended_Real` 与代用的类型上；另有集合例子的两种次序、不变参数共用一个参数、不许 coercion 处写明的约束、复数的「类型是推断出来的」一句（`fpa x ∧ fpb y ∧ x = z ∧ y = z`）。
     - `Coercion_Prototype_Test2` 的 `readings_errors_fun`：有到 `fun` 的 coercion 时，operator 不能当函数用（写明的，与 F7 的 `f (n::nat) ∧ f`），被 coercion 的 operator 处的报错。

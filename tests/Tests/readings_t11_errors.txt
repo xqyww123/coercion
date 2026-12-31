@@ -54,3 +54,27 @@ dot_px x = b \<and> x = p
   Term:  dot_px x :: nat
   Type:  bool
   
+wtag pint i \<and> cwk b
+  Type unification failed: Clash of types "real" and "int"
+  
+  Failed to meet type constraint:
+  
+  Term:  on_real :: real \<Rightarrow> bool
+  Type:  int \<Rightarrow> bool
+  
+cws r
+  Type unification failed: Clash of types "real" and "nat"
+  
+  Failed to meet type constraint:
+  
+  Term:  r :: real
+  Type:  nat
+  
+\<forall>x. on_real x \<and> cws x
+  Type unification failed: Clash of types "real" and "nat"
+  
+  Failed to meet type constraint:
+  
+  Term:  x :: real
+  Type:  nat
+  

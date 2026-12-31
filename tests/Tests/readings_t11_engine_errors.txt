@@ -66,3 +66,24 @@ fid (tsel0 s r) = r \<and> ?vone = Gn \<and> ?vone = (Gi :: int grp) \<and> sqrt
   
   Operator:  hnt :: nat \<Rightarrow> bool
   Operand:   u :: bool
+wtag on_real n \<and> cwk (THE z. on_real z)
+  Type unification failed: Clash of types "real" and "nat"
+  
+  Failed to meet type constraint:
+  
+  Term:  on_real :: real \<Rightarrow> bool
+  Type:  nat \<Rightarrow> bool
+cws r
+  Type unification failed: Clash of types "real" and "nat"
+  
+  Failed to meet type constraint:
+  
+  Term:  r :: real
+  Type:  nat
+\<forall>x. on_real x \<and> cws x
+  Type unification failed: Clash of types "real" and "nat"
+  
+  Failed to meet type constraint:
+  
+  Term:  x :: real
+  Type:  nat

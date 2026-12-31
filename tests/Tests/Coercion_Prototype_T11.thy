@@ -17,7 +17,8 @@ text \<open>T11 of the plan (13.5): deferred nodes, with stand-in kinds (\<^file
   \<^item> \<open>pdot pl x\<close> is decided as \<open>dot_px x\<close> is; the decided term does not use its first argument
     \<open>pl\<close> (kind \<open>payload\<close>, as dot_syntax's carrier with its payload).
   \<^item> \<open>lvl\<close>, \<open>cbs\<close>, \<open>fpx\<close>, \<open>fts\<close>, \<open>fts3\<close>, \<open>fts4\<close>, \<open>fid\<close>, \<open>fpxs\<close>, \<open>fmem\<close>, \<open>fsq\<close>,
-    \<open>fzero\<close>, \<open>fall\<close>, \<open>fred\<close>, \<open>fsl\<close>, \<open>fkn\<close>, \<open>cwa\<close>, \<open>cwn\<close>, \<open>capp2\<close>, \<open>fvr\<close>, \<open>ftb\<close>, \<open>fon\<close> are
+    \<open>fzero\<close>, \<open>fall\<close>, \<open>fred\<close>, \<open>fsl\<close>, \<open>fkn\<close>, \<open>cwa\<close>, \<open>cwn\<close>, \<open>cwk\<close>, \<open>cws\<close>, \<open>capp2\<close>, \<open>fvr\<close>,
+    \<open>ftb\<close>, \<open>fon\<close> are
     always decided to one term each (kind \<open>fixed\<close>, see \<open>fixed_table\<close> below).
   \<^item> \<open>wtag t\<close>: a check at stage -200 writes the written parameter \<open>?'k\<close> on \<open>t\<close>; \<open>wpick\<close> is
     decided by the type \<open>?'k\<close> reads as, which its kind reads with \<open>inst\<close> (kind \<open>tagged\<close>):
@@ -106,6 +107,8 @@ consts
   cin :: int
   cwa :: "'z \<Rightarrow> bool"
   cwn :: "'z \<Rightarrow> bool"
+  cwk :: "'z \<Rightarrow> bool"
+  cws :: "'z \<Rightarrow> bool"
   capp2 :: "('a \<Rightarrow> 'b) \<Rightarrow> ('b \<Rightarrow> bool) \<Rightarrow> bool"
   ap3 :: "'x \<Rightarrow> ('x \<Rightarrow> 'y) \<Rightarrow> ('y \<Rightarrow> bool) \<Rightarrow> bool"
   cia :: int
@@ -194,9 +197,11 @@ text \<open>The carrier of dot_syntax with its payload (11.8): the payload and t
 
 declare [[coercion_args pdot - -]]
 
-text \<open>Heads that forbid a coercion on their operand (round 10's probe 1).\<close>
+text \<open>Heads that forbid a coercion on their operand (round 10's probe 1, and the decided terms
+  that write types for the errors of section 12).\<close>
 
-declare [[coercion_args cwa -]] [[coercion_args cwn -]]
+declare [[coercion_args cwa -]] [[coercion_args cwn -]] [[coercion_args cwk -]]
+  [[coercion_args cws -]]
 
 text \<open>Heads whose operands are equations, so that their types do not wait on subtype constraints.\<close>
 
@@ -355,6 +360,11 @@ val fixed_table =
           const \<^const_name>\<open>on_real\<close> $ Bound 0))),
     (\<^const_name>\<open>cwa\<close>, cw (const \<^const_name>\<open>undefined\<close>)),
     (\<^const_name>\<open>cwn\<close>, cw (const \<^const_name>\<open>cin\<close>)),
+    (*on_real written at the written parameter that wtag writes; a type written on the slot*)
+    (\<^const_name>\<open>cwk\<close>,
+      abs (HOLogic.mk_conj (const \<^const_name>\<open>okp\<close> $ Bound 0,
+        Const (\<^const_name>\<open>on_real\<close>, T11_Kinds.tag_param) $ const \<^const_name>\<open>pkr\<close>))),
+    (\<^const_name>\<open>cws\<close>, Abs ("a", \<^typ>\<open>nat\<close>, const \<^const_name>\<open>okp\<close> $ Bound 0)),
     (\<^const_name>\<open>capp2\<close>, const \<^const_name>\<open>ap3\<close> $ const \<^const_name>\<open>cia\<close>),
     (*r: a variable that only the decided term brings in*)
     (\<^const_name>\<open>fvr\<close>,
@@ -679,7 +689,11 @@ text \<open>The whole text of a conflict at stage 0 (coercions off; section 12):
   a decided application (\<open>fts\<close>, decided to \<open>tsel1 (str3 (px a)) b\<close>, a node at whose second argument
   the argument of \<open>fts\<close> conflicts), there with a bound variable as that argument (\<open>B\<close>, a \<open>bool\<close> by
   the conjunct before it); without a node; and a decided term whose type is not the node's, the
-  node decided after its type is known (\<open>dot_px x\<close>, free and bound).\<close>
+  node decided after its type is known (\<open>dot_px x\<close>, free and bound); a type that a decided term
+  writes, which does not meet the type there: on a constant (\<open>cwk\<close>, decided to a term that writes
+  \<open>on_real\<close> at the written parameter that \<open>wtag\<close> writes on \<open>pint\<close>), on its slot (\<open>cws\<close>, whose
+  slot is a \<open>nat\<close>, free and bound; the bound one typed by the conjunct before it, since a type
+  written on a binder is met only after the binder's body).\<close>
 
 ML_val \<open>
 Prototype_Readings.check_lines \<^context> "readings_t11_errors.txt" (fn setting =>
@@ -694,7 +708,8 @@ let
 in
   maps (fn src => Input.string_of src :: text src)
    [\<open>dot_px p = b\<close>, \<open>vmul n b\<close>, \<open>fts p b\<close>, \<open>\<forall>B. B \<and> fts p B\<close>, \<open>n = b\<close>,
-    \<open>dot_px x = b \<and> x = p\<close>, \<open>\<forall>x. dot_px x = b \<and> x = p\<close>]
+    \<open>dot_px x = b \<and> x = p\<close>, \<open>\<forall>x. dot_px x = b \<and> x = p\<close>, \<open>wtag pint i \<and> cwk b\<close>, \<open>cws r\<close>,
+    \<open>\<forall>x. on_real x \<and> cws x\<close>]
 end)
 \<close>
 
@@ -707,7 +722,10 @@ text \<open>The whole text of an error of the engine (section 12) with nodes: a 
   its decided term drops); an error found when the copy of a final round is solved (11.5), with
   other nodes in the batch; the operand of a node found in a decided term, under a binder, failing
   when the decision generates it (\<open>fhn\<close>, decided to \<open>hnt\<close> applied to its argument, which \<open>hnt\<close>
-  drops: \<open>u\<close> written as the variable of its binder).\<close>
+  drops: \<open>u\<close> written as the variable of its binder); a type that a decided term writes, which does
+  not meet the type there when the decision is applied (the draft's 6.5): on a constant (\<open>cwk\<close>,
+  decided after a choice step chose \<open>nat\<close> for the domain of the written parameter that \<open>wtag\<close>
+  writes on \<open>on_real\<close>), on its slot (\<open>cws\<close>, free and bound).\<close>
 
 ML_val \<open>
 Prototype_Readings.compare_errors \<^context> "readings_t11_engine_errors.txt"
@@ -719,7 +737,10 @@ Prototype_Readings.compare_errors \<^context> "readings_t11_engine_errors.txt"
   \<open>y1 = ?vpick x1 \<and> y1 = G \<and> y1 = R\<close>,
   \<open>on_real (pdot (sqrt z) p) \<and> on_big z\<close>,
   \<open>fid (tsel0 s r) = r \<and> ?vone = Gn \<and> ?vone = (Gi :: int grp) \<and> sqrt k0 = 0\<close>,
-  \<open>\<forall>u. fhn u \<and> u = b\<close>]
+  \<open>\<forall>u. fhn u \<and> u = b\<close>,
+  \<open>wtag on_real n \<and> cwk (THE z. on_real z)\<close>,
+  \<open>cws r\<close>,
+  \<open>\<forall>x. on_real x \<and> cws x\<close>]
 \<close>
 
 text \<open>The texts of the inference itself where the kinds report nothing: nodes left undecided by a
