@@ -65,7 +65,9 @@ Coercion_Tools
   case_guard: - + -
   cref: -
   cwa: -
+  cwk: -
   cwn: -
+  cws: -
   dot_carrier: -
   dot_f: -
   dot_g: -
