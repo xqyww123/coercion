@@ -20,6 +20,7 @@ sig
   val record: bool Config.T
   val string_of_term: Proof.context -> term -> string
   val string_of_typ: Proof.context -> typ -> string
+  val string_of_result: ('a -> string) -> 'a Exn.result -> string
   val settings: (string * (Proof.context -> Proof.context)) list
   val show: Proof.context -> term -> string
   val show_terms: Proof.context -> term list -> string

@@ -1,0 +1,25 @@
+x \<le> card A \<and> sqrt x = 2
+  without the check: x \<le> card A \<and> sqrt (real x) = 2   [x :: nat, A :: 'b set]
+  with the check:    x \<le> card A \<and> sqrt (real x) = 2   [x :: nat, A :: 'b set]
+  counts without: 1 parameters created, 3198 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 1 parameters visited for condition 3, 1 first-use passes, 19 insertion points read by first-use passes, 2 first-use types tested, 2 first-use types taken
+  counts with:    1 parameters created, 3224 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 1 parameters visited for condition 3, 1 first-use passes, 19 insertion points read by first-use passes, 2 first-use types tested, 2 first-use types taken
+sqrt x = 2 \<and> x \<le> card A
+  without the check: sqrt x = 2 \<and> x \<le> real (card A)   [x :: real, A :: 'b set]
+  with the check:    sqrt x = 2 \<and> x \<le> real (card A)   [x :: real, A :: 'b set]
+  counts without: 1 parameters created, 3198 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 1 parameters visited for condition 3, 1 first-use passes, 19 insertion points read by first-use passes, 2 first-use types tested, 2 first-use types taken
+  counts with:    1 parameters created, 3224 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 1 parameters visited for condition 3, 1 first-use passes, 19 insertion points read by first-use passes, 2 first-use types tested, 2 first-use types taken
+card A = n \<and> (\<Sum>j<n. sqrt j) \<le> n
+  without the check: card A = n \<and> (\<Sum>j<n. sqrt (real j)) \<le> real n   [A :: 'b set, n :: nat, j :: nat]
+  with the check:    card A = n \<and> (\<Sum>j<n. sqrt (real j)) \<le> real n   [A :: 'b set, n :: nat, j :: nat]
+  counts without: 1 parameters created, 4238 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 0 parameters visited for condition 3, 1 first-use passes, 22 insertion points read by first-use passes, 2 first-use types tested, 2 first-use types taken
+  counts with:    1 parameters created, 4264 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 0 parameters visited for condition 3, 1 first-use passes, 22 insertion points read by first-use passes, 2 first-use types tested, 2 first-use types taken
+(\<Sum>j<n. sqrt j) \<le> n \<and> card A = n
+  without the check: (\<Sum>j<n. sqrt (real j)) \<le> real n \<and> card A = n   [n :: nat, A :: 'b set, j :: nat]
+  with the check:    (\<Sum>j<n. sqrt (real j)) \<le> real n \<and> card A = n   [n :: nat, A :: 'b set, j :: nat]
+  counts without: 1 parameters created, 4238 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 0 parameters visited for condition 3, 1 first-use passes, 22 insertion points read by first-use passes, 2 first-use types tested, 2 first-use types taken
+  counts with:    1 parameters created, 4264 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 2 fit trials, 0 parameters visited for condition 3, 1 first-use passes, 22 insertion points read by first-use passes, 2 first-use types tested, 2 first-use types taken
+x \<le> card A \<and> sqrt x = 2  ||  (\<Sum>j<n. sqrt j) \<le> n
+  without the check: x \<le> card A \<and> sqrt (real x) = 2   [x :: nat, A :: 'b set]  ||  (\<Sum>j<n. sqrt (real j)) \<le> real n   [n :: nat, j :: nat]
+  with the check:    x \<le> card A \<and> sqrt (real x) = 2   [x :: nat, A :: 'b set]  ||  (\<Sum>j<n. sqrt (real j)) \<le> real n   [n :: nat, j :: nat]
+  counts without: 1 parameters created, 5616 is the limit on created parameters, 3 rounds, 0 rounds among the operators' types, 3 fit trials, 1 parameters visited for condition 3, 1 first-use passes, 31 insertion points read by first-use passes, 3 first-use types tested, 3 first-use types taken
+  counts with:    1 parameters created, 5642 is the limit on created parameters, 3 rounds, 0 rounds among the operators' types, 3 fit trials, 1 parameters visited for condition 3, 1 first-use passes, 31 insertion points read by first-use passes, 3 first-use types tested, 3 first-use types taken

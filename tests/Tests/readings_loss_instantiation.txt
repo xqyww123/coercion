@@ -37,6 +37,18 @@ add.commute[of x p]
 ML batch [TYPE(?'a), C[?'a] p, C[?'a] c]
   stock: TYPE(real)   []  ||  real p   [p :: nat]  ||  c   [c :: real]
   new:   TYPE(real)   []  ||  real p   [p :: nat]  ||  c   [c :: real]
+ML batch [C[?'k] p, C[?'k] c, TYPE(?'k list)]
+  stock: real p   [p :: nat]  ||  c   [c :: real]  ||  TYPE(real list)   []
+  new:   real p   [p :: nat]  ||  c   [c :: real]  ||  TYPE(real list)   []
+ML batch [C[?'a] p, C[?'a] c, TYPE(?'a), TYPE(nat)]
+  stock: real p   [p :: nat]  ||  c   [c :: real]  ||  TYPE(real)   []  ||  TYPE(nat)   []
+  new:   ERROR Type unification failed: Clash of types "real" and "nat"
+ML batch [C[?'a] p, C[?'a] c, TYPE(?'a)]
+  stock: real p   [p :: nat]  ||  c   [c :: real]  ||  TYPE(real)   []
+  new:   ERROR Type unification failed: Clash of types "real" and "nat"
+loss_lp p, then fixes y :: 'b
+  stock: real p   [p :: nat]
+  new:   real p   [p :: nat]
 control: ML term Const (HOL.eq, anyT) $ p $ c
   stock: real p = c   [p :: nat, c :: real]
   new:   real p = c   [p :: nat, c :: real]

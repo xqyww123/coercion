@@ -533,7 +533,9 @@ fun stage_before ts ctxt =
     val (ts', changed) =
       fold (fn check => fn (us, changed) =>
           (case check us ctxt of SOME (us', _) => (us', true) | NONE => (us, changed)))
-        [T11_Kinds.placeholders placeholders, T11_Kinds.tags tag_params] (ts, false);
+        [T11_Kinds.placeholders placeholders, T11_Kinds.tags tag_params,
+         T11_Kinds.retype \<^const_name>\<open>card\<close>]
+        (ts, false);
   in if changed then SOME (ts', ctxt) else NONE end;
 
 (*every kind notes its calls of decided for T17*)
@@ -562,13 +564,16 @@ val _ =
     add_node_kind "e2" (T11_Kinds.e2_kind ["vle"] e2_candidates) #>
     Syntax_Phases.term_check' ~200 "t11_before" stage_before));
 
-(*the batch of a parsed text as the checks after stage -200 see it*)
-fun batch_term ctxt t =
+(*the batch of parsed texts as the checks after stage -200 see it (t11_retype, which needs the
+  TYPE terms of the positions, aside)*)
+fun batch_terms ctxt ts =
   let
-    val t' = (case stage_before [t] ctxt of SOME ([u], _) => u | _ => t);
-    val (_, raw) = Proof_Context.prepare_sorts ctxt [t'];
-    val (ts, ps) = Type_Infer_Context.prepare_positions ctxt raw;
-  in ts @ map (Logic.mk_type o snd) ps end;
+    val ts' = (case stage_before ts ctxt of SOME (us, _) => us | _ => ts);
+    val (_, raw) = Proof_Context.prepare_sorts ctxt ts';
+    val (us, ps) = Type_Infer_Context.prepare_positions ctxt raw;
+  in us @ map (Logic.mk_type o snd) ps end;
+
+fun batch_term ctxt t = batch_terms ctxt [t];
 
 fun batch ctxt src = batch_term ctxt (Syntax.parse_term ctxt (Syntax.implode_input src));
 
@@ -1060,6 +1065,53 @@ in
     \<open>\<forall>v. \<forall>m::nat. ?vfb m \<and> v = i\<close>,
     \<open>\<forall>v. \<forall>m::nat. v = i \<and> ?vfb m\<close>,
     \<open>\<forall>z::int. fbv z\<close>]
+end)) \<^context>
+\<close>
+
+text \<open>A check before the engine that gives a position's parameter a type (plan section 0,
+  section 1 item 50): under \<open>t11_retype\<close>, the first occurrence of \<open>card\<close> loses its position
+  constraint and the \<open>TYPE\<close> term of that position gets a function type.  The other positions
+  stay positions, so each text reads as without the check, and the solver's counts are the same but
+  for the limit on created parameters (7.4), which grows with the rewritten \<open>TYPE\<close> term.  Texts
+  that need the solver, with a variable typed by its first use and a binder typed by its context;
+  each in both orders, the occurrence before the other positions and after them (P4); and two
+  texts read together, the occurrence in the first (P5).\<close>
+
+ML_val \<open>
+T11_Setup.with_probe (fn ctxt0 =>
+Prototype_Readings.check_lines ctxt0 "readings_t11_positions.txt" (fn setting =>
+let
+  val plain = Config.put Coercion_Inference.coercion_legacy false setting;
+  val retyped = Config.put T11_Kinds.retype_active true plain;
+  fun result ctxt srcs =
+    Prototype_Readings.string_of_result (Prototype_Readings.show_terms ctxt)
+      (Exn.result (fn () => Syntax.read_terms ctxt (map Syntax.implode_input srcs)) ());
+  (*on the batch that Syntax.check_terms makes, the check applied to it as at stage -200*)
+  fun counts ctxt srcs =
+    let
+      val batch =
+        T11_Setup.batch_terms plain (map (Syntax.parse_term plain o Syntax.implode_input) srcs);
+      val batch' =
+        (case T11_Kinds.retype \<^const_name>\<open>card\<close> batch ctxt of
+          SOME (us, _) => us
+        | NONE => batch);
+    in
+      commas (map (fn (name, n) => string_of_int n ^ " " ^ name)
+        (Coercion_Inference.infer_counts plain batch'))
+    end;
+  fun lines srcs =
+   [space_implode "  ||  " (map Input.string_of srcs),
+    "  without the check: " ^ result plain srcs,
+    "  with the check:    " ^ result retyped srcs,
+    "  counts without: " ^ counts plain srcs,
+    "  counts with:    " ^ counts retyped srcs];
+in
+  maps lines
+   [[\<open>x \<le> card A \<and> sqrt x = 2\<close>],
+    [\<open>sqrt x = 2 \<and> x \<le> card A\<close>],
+    [\<open>card A = n \<and> (\<Sum>j<n. sqrt j) \<le> n\<close>],
+    [\<open>(\<Sum>j<n. sqrt j) \<le> n \<and> card A = n\<close>],
+    [\<open>x \<le> card A \<and> sqrt x = 2\<close>, \<open>(\<Sum>j<n. sqrt j) \<le> n\<close>]]
 end)) \<^context>
 \<close>
 

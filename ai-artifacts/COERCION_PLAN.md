@@ -20,7 +20,8 @@
   - 决定应用时那几条等式出错的报错补上第 12 节要的位置（第 12 节 E0）：评审通过，作者 2026-12-31 令提交，私有树 `8c06667`。
   - kind 起的参数名与 batch 的参数同名：引擎不改，kind 保证不撞名（Fable 已定，作者 2026-12-31「好」；已写入 11.2 与设计稿 4.1、4.2 规则 4、第 5 节）。
   - 还没做的：node kind 的 `examine` 加 `fits`（第 1 节第 48 条；作者 2026-12-31 准许写入，已写入 7.4、11.2 到 11.4、11.8、13.5 与设计稿）：复审（`stage3/fits_review/REREVIEW_JUDGE.md`）要求的措辞与测试已改；D-F1 作者 2027-01-01 接受选项 C，已写入（11.2 依据 `fits` 的条件）；11.2 第一条保证收窄到不经 coercion 的读法、D6 的理由改写（作者同日「好」）。已实现并测试（私有树与测试未提交；代码评审通过，MLML `stage3/fits_impl/`）；计时超出指引的两行作者 2027-01-02 接受（第 1 节第 48 条）。
-  - `report` 收到每个 node 处的 binder（第 1 节第 49 条，作者 2027-01-02 准许写入与实现）：已写入计划与设计稿，已实现并测试（13.5），代码评审通过、只改了计划与设计稿的文字（MLML `stage3/report_binders/JUDGE.md`）；照作者准许与 `fits` 一起提交并推送。
+  - `report` 收到每个 node 处的 binder（第 1 节第 49 条，作者 2027-01-02 准许写入与实现）：已写入计划与设计稿，已实现并测试（13.5），代码评审通过、只改了计划与设计稿的文字（MLML `stage3/report_binders/JUDGE.md`）；照作者准许与 `fits` 一起提交并推送：私有树 `65e5f86`，本仓库 `330beae`（2027-01-02）。
+  - 末尾那一串 `TYPE` term 的截断处（第 1 节第 50 条，作者 2027-01-02 准许写入、实现、测完与评审后提交）：已写入第 0 节与第 3 节第 27 条，已实现并测试（13.5，T15），代码评审通过（MLML `stage3/expected_params/JUDGE.md`），照评审改了替身检查、测试文本与计划的文字。
   - 记录文件漏拷（`bee3a53` 少了 `readings_tools_print.txt` 的两行，concept E 挪 daily 前查出）：作者 2027-01-01 准许，本仓库 `bf43aef`。
 - 以下是 2026-12-28 之前的状态行，留作各步的凭据（数据、目录、提交）；与上面不一致处以上面为准。
 - 会话的错误（2026-12-27/28）：把发布当成了剩下的最后一步，按 10.5 的 TR1 发布做了：feature 仓库加了 `LICENSE`、`tools/license.txt`（BSD-3-Clause，作者定）、`tools/patched_files.txt`、`tools/signature_additions.txt`、`tools/release_build.sh`；tag `Isabelle2026/coercion/1`、`/2`、`/3`（私有树的空提交 `eace463`、`1e0b425` 换号）已推送到 isabelle-patched 与本仓库。conda 频道上什么都没发布（三次试跑都没走到 publish）。
@@ -87,8 +88,9 @@
 - **subtype constraint** `T <: U`：一个类型为 `T` 的 term 站在期望 `U` 的位置；`T ≠ U` 时那里要插 coercion。
 - **position constraint**：parser 为了报告位置而放的 `_type_constraint_`。
   - `Syntax_Phases.check_terms` 先把每个被报告的位置换成一个新的 parameter（`Type_Infer_Context.prepare_positions`），再在 batch 末尾为每个位置附一个 `TYPE` term。
-  - 包在标识符外面时，它的类型是末尾那一串 `TYPE(?p)` 里的一个 parameter `?p`；包在 abstraction 外面时，是定义域为这样一个 parameter、值域为 dummy type 的函数类型。
-  - 「末尾那一串」只算 batch 最后那些连续的、参数是 parameter 的 `TYPE` term；调用者自己放在前面的 `TYPE` term（`Expression` 的实例化就这样做）不算。
+  - 包在标识符外面时，它的类型是末尾那一串 `TYPE` term 里作参数的一个 parameter `?p`；包在 abstraction 外面时，是定义域为这样一个 parameter、值域为 dummy type 的函数类型。
+  - 「末尾那一串」是 batch 最后那些连续的 `TYPE` term，不论参数是什么；其中参数恰是一个 parameter 的，那个 parameter 就是 position constraint 的。调用者自己放在前面的 `TYPE` term（`Expression` 的实例化就这样做）隔着别的 term，不算（第 1 节第 50 条）。
+    - 引擎之前的检查可以在某个位置的 `TYPE` term 里给它的 parameter 一个类型（它们是 batch 的普通成员），别的位置不受影响；这样的检查在那里写下的单个 parameter 也算 position constraint 的。
   - 分隔符的位置被报告时（在 theory 里是这样；读 ML 字符串时不是），它还包在「记号里带分隔符的 mixfix 常量」外面，类型是一个 parameter：在 theory 里 `x # xs` 是 `C[?p](Cons) $ x $ xs`。
   - 包在标识符外面的那个总是有，读 ML 字符串时也有。
 - **dummy type**：Isabelle 里写作 `_` 的类型，意思是「任意类型」：`dummyT`（`Type ("dummy", [])`），带 sort 的 `_::S` 是 `TFree ("'_dummy_", S)`（`Type_Infer.anyT S`）。
@@ -346,6 +348,11 @@
     - 复审（MLML `stage3/fits_review/REREVIEW_JUDGE.md`）查出 D-F1：stage 0 与尝试在 walk 中途检查，`fits` 读到 stamp 之外的东西时，读法可随文本次序变（P4），无关的项可改变另一个项的读法（P5）。Opus agent 定选项 C（`DECISION_DF1.md`）：只收窄 kind 的保证，引擎不改、不写例外（11.2「kind 保证什么」）。作者 2027-01-01：「接受选项 C，可写进计划和设计稿」。
     - 开销（11.8）：`fast` 下 E1 1.29 倍、E6 1.25 倍，超出 concept D 第 14 节的 1.2 倍指引。会话报了整张表、做过的补救（`without_first_use`）与 concept 迁移的库里的频率（72 个 theory 里没有一处问 `fits`，MLML `stage3/fits_impl/frequency/REPORT.md`）。作者 2027-01-02：「可以」。
 49. **`report` 收到每个 node 处的 binder**（2027-01-01）。concept D 请求：它的报错要印 node 的参数（`args ()` 带 loose bound 变量），还要知道那里哪些名字被 binder 遮住。照作者的吩咐由 Opus agent 按中性任务书定（MLML `stage3/report_binders/DECISION.md`）：只给 `report`，决定的入口（`examine`、`examine_final`）与 `decided` 不给；第 38 条的「接口不给 node 的深度」自此不含 `report`。作者 2027-01-02：「可以」，并准许实现、测完后与第 48 条一起提交、推送（私有树与本仓库各一个提交）。条文在 11.2、11.4 与第 3 节第 23 条。
+50. **末尾那一串 `TYPE` term 不因参数不是 parameter 而截断**（2027-01-02）。concept D 请求：它在 stage −200 把一个位置的类型写进那个位置的 `TYPE` term，原来的规则在那里截断，walk 次序里排在它后面的位置全被当作写明的类型（读法可随次序变，无关的项可改变别的项的读法）。Opus agent 按中性任务书定（MLML `stage3/expected_params/DECISION.md`）：末尾那一串是最后那些连续的 `TYPE` term，其中参数恰是一个 parameter 的算位置（第 0 节）。
+    - 理由（不提使用方）：这些 `TYPE` term 是 Isabelle 报告位置的通道，每个检查都把它们当 batch 的普通成员收到，可以给它们的 parameter 类型；`check_terms` 按位置取回、只要求它们仍是 `TYPE` term。所以「是 `TYPE` term」是通道的不变式，「参数是 parameter」只是在哪个 stage 读的性质。
+    - 对自带 `TYPE` term 的调用者（`Expression` 的实例化与 `fixes`、concept C 区、`typ` 命令）读法不变；唯一读法不同的是调用者自己放进末尾那一串、排在某个参数不是 parameter 的 `TYPE` term 前面的 `TYPE(?p)`：`?p` 由 coercion 的目标变成等式，没有找到这样写的调用者。
+    - 不取的做法：由 `check_terms` 经 context 把确切的位置交给引擎（Pure 里多一个 context 槽，审计已否）；禁止之前的检查碰这些 `TYPE` term（限制了 Isabelle 允许的事）。
+    - 作者 2027-01-02：「可以」，并准许测完、评审通过后提交、推送（私有树与本仓库各一个提交）。
 
 ## 2. 会话按授权所作的决定
 
@@ -683,6 +690,7 @@
       - 外层 bound 变量作 node 的参数、去掉层号（所选的 term 里没有 loose bound 变量；`read_decided` 的层号读法、层号的保证、−200 到 −100 之间检查的条件都去掉；node 记录的 `binders` 留着）：采用，与 concept D 一起，census 之后做，改之前告诉 concept D。
       - 这两件的细节由 Fable agent 定（2026-12-24，MLML 的 `stage3/d7c_point6/DECISION.md`），作者批准写入（第 1 节第 38 条），写在 11.1、11.2、11.4：先做第 6 点，第 5 点单独一个提交；`t` 不含 loose bound 变量是 kind 的保证，引擎不查；接口不给 node 的深度；第 5 点共用整个读法（`t` 里的全部实例），它的代码评审里含一次对 E(C) 定义改动的短复审。concept D 已获告知，同意（2026-12-24）。
       - stage 0 的 waiting index 换成走完之后的循环：可选，不下令；只在 `readings_t11.txt` 与 stage 0 的报错记录逐字节不变、计数显示有好处时才留。
+    - D14 的规则 2027-01-02 改了截断处（第 1 节第 50 条，第 0 节）：末尾那一串只在不是 `TYPE` term 的成员处截断。原来在参数不是 parameter 的 `TYPE` term 处截断，之前的检查改了一个位置的 `TYPE` term 就把别的位置读成写明的类型，与当初留着它的前提「读错只会读成等式」相反；改了之后这个前提成立。
     - D18 过时的话现在改（7.3 lemma 那句、11.4 的引用、11.8、§12 的「`report` 的三种情形」）。
 
 （原第 4 到 7、9、16 条，以及「别的会话托付的」第 12、13、17 条，是与会话 concept D 的往来，2026-12-05 原样移到 MLML 的 `ai-artifacts/coercion_feature_team_2026-11-30/concept_d_record.md`。其中对本 feature 有约束力的结论已写进第 11 节与第 3 节第 22、23 条。）
@@ -2569,6 +2577,13 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
     - 文本：两个 binder，一个是参数一个不是（`∀k::nat. ∀z::int. ?vfb k`：次序，`Bound i` 是第 `i` 个）；两个同名 binder（`∀x::int. ∀x::nat. ?vfb x`：照写的，不改成互不相同）；binder 的类型在 node 检查之后才由推断定下（`∀v. ∀m::nat. ?vfb m ∧ v = i` 与换序的一段：照 `typ` 那样读）；所选的 term 里、在那个 term 的 abstraction 之下的未决 node（`fixed` kind 的 `fbv`，定成 `λa. okp a ∧ (∀s::nat. ?vfb s)`：先是 kind 写的 `s`，再是文本的 binder）。
     - 每段在 T11 的六种设置下跑，也在 `t11_probe_fits` 下再跑一遍；已有的 T11、T17 记录与 T14 的计数逐字节不变。审计不加这些文本。
     - 已实现（2027-01-02，cslh19 副本：录制的 build 除新记录外没有改动任何记录文件，随后关着录制的 build 通过）：关着与开着 coercion 读出的都是 kind 的报错，binder 分别为 `[z :: int, k :: nat]`、`[x :: nat, x :: int]`、两种次序都是 `[m :: nat, v :: int]`、`[s :: nat, z :: int]`。
+  - 末尾那一串 `TYPE` term（第 0 节，第 1 节第 50 条；MLML `stage3/expected_params/DECISION.md`）：
+    - T11 的仅测试用的开关 `t11_retype`（默认关）下，stage −200 的替身检查 `T11_Kinds.retype c` 去掉常量 `c`（这里是 `card`）在 walk 次序里第一次出现处的 position constraint，把那个位置的 `TYPE` term（不论在末尾那一串的哪里）换成 `TYPE(U ⇒ U)`。
+    - 记录 `readings_t11_positions.txt`：`x ≤ card A ∧ sqrt x = 2`、`card A = n ∧ (∑j<n. sqrt j) ≤ n` 与各自换序的一段，`card` 在别的位置之前与之后（P4）；`x ≤ card A ∧ sqrt x = 2` 与 `(∑j<n. sqrt j) ≤ n` 一起读，`card` 在第一段（P5）。每段只有一个 `card`，每段记下有无这个检查时的读法与求解器的计数。
+      - 改之前（2027-01-02 在未改的引擎上录，MLML `stage3/expected_params/before/`）：读法相同，计数不同，且随次序变。`card` 在前时轮数 2 变 5，first-use 读到的 insertion point 19 变 24、22 变 58，求和那段 binder 的 first-use 类型少取一个（2 变 1）；`card` 在后时轮数不变，只多读一两个 insertion point（19 变 20、22 变 24）；两段一起读时轮数 3 变 7，第二段的 binder 也少取一个 first-use 类型（3 变 2）。
+      - 改之后：读法与计数都与没有检查时相同，只有「创建 parameter 的上限」随 batch 变大（`after/`）。
+    - 已实现（2027-01-02，cslh19 副本：录制的 build 除新记录与 `readings_loss_instantiation.txt` 新加的四段外没有改动任何记录文件，随后关着录制的 build 通过）。
+    - 调用者自带 `TYPE` term 的四段另见 T15（`readings_loss_instantiation.txt`）。
   - 标了「计数」的文本要在别处带一个需要 coercion 的地方，否则尝试就读完了，求解器不运行（0 次求解）。原型里的文本与读法在 `Coercion_Prototype_T11.thy` 与 `readings_t11*.txt`。
 - **T12 终止**：`f f`、`f (f, f)`、`x = [x]`（没声明）以 E6 告终；一个 `sets` 那样的 coercion 加循环约束以 E6 告终而不是死循环；`x = {x} ∧ g x` 的两种顺序（也进 T3）；在随机 coercion graph 上的小型随机测试。
   - 随机测试（`Coercion_Errors.thy` 末节，2026-12-29）：类型 `rt0` 到 `rt4`，30 个 graph，每条 `i < j` 的 coercion 在或不在；每个 graph 8 段文本，两到四个原子的合取（`rpi x`、`x = y`、`x = rai`、`rpi (if b then x else y)`、`{x, y} = {rai}`）；由固定的线性同余生成器选，每次读同样的文本。
@@ -2613,6 +2628,7 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
     - 这两项在族 11 上不受这个界限制：那是 P11 明说的例外（一轮冲突的各次单个试探经由一个没写类型的变量的 parameter 重复工作）。族 11 的其余计数照常断言。
 - **T15 census 的 `loss`**（`Coercion_Loss.thy`，记录文件 `readings_loss_*.txt`；第 1 节第 23 条，13.3 第 2 条）：每段文本记下原版与新引擎的结果（用测试框架的 `reading_case`、`readings`）；单纯的文本另查 P2、P4、P5、P6、P10、T14 (d)（`property_failures`、`compare_all`）。先在未改的引擎上记录（2026-12-09），改动之后记录的每处变化逐条核对；读得出变成另一种读法的要报告。
   - 工具加的期望类型（`readings_loss_instantiation.txt`）：`dvd_def[of p x]`、`add.assoc[of p "x * x"]`、`divide_self[of p]`、`LIMSEQ_iff[of "λn. n"]`（binder 规则）、`sum_mono` 与 `ext` 的 abstraction 实例、`[where …]`、没声明的实例 `y`、locale 实例 `loss_lp p`、`add.commute` 的两种顺序（P4）、`Expression` 形状的 ML batch `[TYPE(?'a), C[?'a] p, C[?'a] c]`；对照（不得变）：`zdvd_antisym_nonneg[of x p]`、ML 造的 `Const (HOL.eq, anyT) $ p $ c`、`(p :: _::field) = c`、`∀n::nat. sqrt n ≤ n - 1`；后三段读法不变，计数也与改动之前（`cd4fefc` 的引擎）相同，计数记在同一个文件里。`(p :: _::field) = c` 的计数一行是空的：引擎在生成时就报 sort 的错，在求解器之前；这一行空着本身就是检查（M2b 下求解器会跑，这一行就有内容）。
+    - 末尾那一串 `TYPE` term（第 1 节第 50 条）：`TYPE(?'k list)` 不算位置；调用者自己的 `[C[?'a] p, C[?'a] c, TYPE(?'a), TYPE(nat)]`（新规则下读法不同的那种写法：原来 `real p`，现在是类型冲突）；`[C[?'a] p, C[?'a] c, TYPE(?'a)]`（新旧规则都是等式）；`Expression` 的声明以 `fixes y :: 'b` 结尾（它自己的 `TYPE('b)` 紧挨位置，仍读成 `real p`）。
   - 等待中的 operator（`readings_loss_waiting.txt`）：`mrel M A ∧ M A = 0`（有 `pm2m`）、`{N. N (msp N) ≤ 1}`、两层的 `Pf2 f x ∧ f x A = 0`、带 typed lower bound 的 `∀M∈Ms. mrel M A ⟶ M A = 0`、L067（`measurable_PiF`）的替身；对照：没有 `pm2m` 的 `mrel2 M A ∧ M A = 0`、`h ∈ Hs ∧ h M ∧ M A = 0`。修好之前两种求解器在带 typed lower bound 的那段的报错里写的类型不同，这一组曾只用默认求解器记录；修好之后已改回在全部设置下跑（MLML 的 `stage2/build/b29.log`）。另有一段修法之后仍留下的 `loss`：`(λf. x ∈ msp N ⟶ fdom (f x) = I ∧ (f x) i ∈ S) g ∧ g ∈ meas N K`（见下面的 M3）。
   - 带 head 的界（`readings_loss_headed.txt`）：`r = unbox (id b)`（F8 后读得出）；`r = hd (id zs)`（covariant 的 `list`）；仍报错的（P7 写明的限度）：嵌套的 `r = unbox (id (id b))` 与 `r = unbox (bmul (bmul b b) (bmul b b))`、只有一侧有界的 `bi = sbox {n}`、标量写了类型的 `pick2 (csmult (4::nat) unit_cell) (id Cc)`。F8 在 fit trial 里不另测：两个版本的 fit trial 跑的就是含 F8 的那个 forced step 的函数，没有单独的代码路径。
   - `Main` 上（`Tests_Main/Coercion_Loss_Main.thy`，`readings_loss_main.txt`；`Main` 没有 map function）：`ext[of "λH. H" "λH. g2m H"]`（binder 规则把 coercion 放在 body 上），`y = unbox (id b)`（F8，stand-in `small`、`big`）。

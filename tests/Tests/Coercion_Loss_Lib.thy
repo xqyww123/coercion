@@ -31,14 +31,26 @@ fun inst_where th insts ctxt =
     (Rule_Insts.where_rule ctxt
       (map (fn (xi, src) => ((xi, Input.pos_of src), text src)) insts) [] th)];
 
+fun positional locale srcs =
+  ([((locale, Position.none),
+     (("", false), (Expression.Positional (map (Option.map text) srcs), [])))], []);
+
 (*the assumptions of a locale instance*)
 fun instance locale srcs ctxt =
-  let
-    val expr =
-      ([((locale, Position.none),
-         (("", false), (Expression.Positional (map (Option.map text) srcs), [])))], []);
-    val ((propss, _, _, _, _), _) = Expression.read_goal_expression expr ctxt;
+  let val ((propss, _, _, _, _), _) = Expression.read_goal_expression (positional locale srcs) ctxt
   in flat propss end;
+
+(*the instances of a locale's parameters in a declaration that imports the locale and ends with
+  the elements elems, which Expression reads in one batch with the instances*)
+fun declaration_instance locale srcs elems ctxt =
+  let
+    val ((_, deps, _, _), _) =
+      Expression.read_declaration (positional locale srcs) I elems ctxt;
+    val (name, phi) = hd deps;
+  in
+    map (fn ((x, T), _) => Morphism.term phi (Free (x, T)))
+      (Locale.params_of (Proof_Context.theory_of ctxt) name)
+  end;
 
 (*a command on a local theory of the theory of ctxt, under the switch coercion_legacy of ctxt*)
 fun on_theory f ctxt =

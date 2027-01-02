@@ -53,6 +53,32 @@ Prototype_Readings.recorded \<^context> "readings_loss_instantiation.txt" (fn ct
          [Logic.mk_type P, Type.constraint P (Free ("p", \<^typ>\<open>nat\<close>)),
           Type.constraint P (Free ("c", \<^typ>\<open>real\<close>))]
       end),
+    (*the trailing TYPE terms (section 0, section 1 item 50): a compound argument is no position;
+      a caller's TYPE(?'a) in the trailing run is one, the only shape the rule of item 50 reads
+      otherwise than the rule before it*)
+    ("ML batch [C[?'k] p, C[?'k] c, TYPE(?'k list)]", fn ctxt =>
+      let val P = TVar (("?'k", 0), \<^sort>\<open>type\<close>) in
+        Syntax.check_terms ctxt
+         [Type.constraint P (Free ("p", \<^typ>\<open>nat\<close>)),
+          Type.constraint P (Free ("c", \<^typ>\<open>real\<close>)), Logic.mk_type (HOLogic.listT P)]
+      end),
+    ("ML batch [C[?'a] p, C[?'a] c, TYPE(?'a), TYPE(nat)]", fn ctxt =>
+      let val P = TVar (("?'a", 0), \<^sort>\<open>type\<close>) in
+        Syntax.check_terms ctxt
+         [Type.constraint P (Free ("p", \<^typ>\<open>nat\<close>)),
+          Type.constraint P (Free ("c", \<^typ>\<open>real\<close>)), Logic.mk_type P,
+          Logic.mk_type \<^typ>\<open>nat\<close>]
+      end),
+    ("ML batch [C[?'a] p, C[?'a] c, TYPE(?'a)]", fn ctxt =>
+      let val P = TVar (("?'a", 0), \<^sort>\<open>type\<close>) in
+        Syntax.check_terms ctxt
+         [Type.constraint P (Free ("p", \<^typ>\<open>nat\<close>)),
+          Type.constraint P (Free ("c", \<^typ>\<open>real\<close>)), Logic.mk_type P]
+      end),
+    (*Expression's own TYPE term of a fixes element ends its batch, just before the positions*)
+    ("loss_lp p, then fixes y :: 'b",
+      Loss_Readings.declaration_instance "loss_lp" [SOME \<open>p\<close>]
+        [Element.Fixes [(\<^binding>\<open>y\<close>, SOME "'b", NoSyn)]]),
     ("control: ML term Const (HOL.eq, anyT) $ p $ c", fn ctxt =>
       [Syntax.check_term ctxt any_eq])] @
    Prototype_Readings.readings I Prototype_Readings.show ctxt texts @

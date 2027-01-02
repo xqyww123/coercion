@@ -427,6 +427,32 @@ fun tags pairs ts ctxt =
     val ts' = map tag ts;
   in if ! tagged then SOME (ts', ctxt) else NONE end;
 
+
+(* a check before the engine that types a position (plan section 0, section 1 item 50) *)
+
+val retype_active = Attrib.setup_config_bool \<^binding>\<open>t11_retype\<close> (K false);
+
+(*under t11_retype, a check at stage -200: the first occurrence in walk order of the constant c
+  loses its position constraint, and the TYPE term of that position, wherever it stands among the
+  trailing ones, gets the type U => U of its parameter U*)
+fun retype c ts ctxt =
+  if not (Config.get ctxt retype_active) then NONE
+  else
+    let
+      val found = Unsynchronized.ref NONE;
+      fun strip (t as Const ("_type_constraint_", Type ("fun", [U as TVar (xi, _), _])) $
+              (u as Const (c', _))) =
+            if is_none (! found) andalso c' = c andalso Type_Infer.is_param xi
+            then (found := SOME U; u) else t
+        | strip (t $ u) = let val t' = strip t in t' $ strip u end
+        | strip (Abs (x, T, b)) = Abs (x, T, strip b)
+        | strip t = t;
+      val ts' = map strip ts;
+    in
+      ! found |> Option.map (fn U =>
+        (map (fn t => if t = Logic.mk_type U then Logic.mk_type (U --> U) else t) ts', ctxt))
+    end;
+
 (*the head stands for the element of the tagged type: the kind reads that type with inst, and
   decides the element its table gives for the type's head, the constant written at ?'k; it waits
   while the tagged type has no head.  final_only: its examine always waits, so that it decides
