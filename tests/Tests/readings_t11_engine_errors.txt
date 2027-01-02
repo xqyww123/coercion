@@ -87,3 +87,5 @@ cws r
   
   Term:  x :: real
   Type:  nat
+fxl x
+  Type unification failed: Coercion inference stopped: the types needed here nest too deeply

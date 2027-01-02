@@ -18,6 +18,8 @@ position of its delimiter is reported, which it is not for an ML string.
 signature PROTOTYPE_READINGS =
 sig
   val record: bool Config.T
+  val string_of_term: Proof.context -> term -> string
+  val string_of_typ: Proof.context -> typ -> string
   val settings: (string * (Proof.context -> Proof.context)) list
   val show: Proof.context -> term -> string
   val show_terms: Proof.context -> term list -> string
@@ -32,6 +34,7 @@ sig
   val mirror: term -> term
   val mirror_at: (int -> bool) -> term -> term * int
   val same_types_in_all_orders: Proof.context -> string -> Input.source list -> unit
+  val auto_sweeps: int -> Proof.context -> Proof.context
   val takeovers: (string * (Proof.context -> Proof.context)) list
   val with_properties: Proof.context -> Input.source list -> string list ->
     string list * string list

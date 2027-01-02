@@ -10,17 +10,24 @@ text \<open>T11 of the plan (13.5): deferred nodes, with stand-in kinds (\<^file
   \<^item> \<open>vmul x y\<close> and \<open>vadd x y\<close>: a check at stage -200 makes each occurrence a schematic variable
     of its own, of type \<open>?t \<Rightarrow> ?t \<Rightarrow> ?t\<close> with \<open>?t\<close> a written parameter, the head of a node
     of a kind whose heads are schematic variables, each with candidates (kind \<open>var\<close>, with
-    \<open>Refine\<close>); \<open>?vpick\<close>, \<open>?vone\<close>, \<open>?vsq\<close>, \<open>?vl\<close>, \<open>?vz\<close>, \<open>?vf\<close>, \<open>?vsw\<close>, \<open>?vu\<close> and \<open>?vi\<close>,
-    written as schematic variables, are heads of that kind of type \<open>?a\<close>.
+    \<open>Refine\<close>; where no candidate unifies with the node's type, it asks \<open>fits\<close>); \<open>vrela x y\<close>
+    and \<open>vrelb x y\<close> the same, of type \<open>?t \<Rightarrow> ?t \<Rightarrow> bool\<close>; \<open>?vpick\<close>, \<open>?vone\<close>, \<open>?vsq\<close>, \<open>?vl\<close>,
+    \<open>?vz\<close>, \<open>?vf\<close>, \<open>?vsw\<close>, \<open>?vu\<close>, \<open>?vi\<close>, \<open>?vfa\<close>, \<open>?vfb\<close>, \<open>?vfs\<close>, \<open>?vfc\<close>, \<open>?vfd\<close>, \<open>?vfx\<close>,
+    \<open>?vpc\<close>, \<open>?vpn\<close> and \<open>?vc\<close>, written as schematic variables, are heads of that kind of
+    type \<open>?a\<close>.
+  \<^item> \<open>vle x y\<close>: the same placeholder, of kind \<open>e2\<close> (active only under \<open>t11_e2\<close>): round 8's
+    stand-in of concept's rule E2 for \<open>\<preceq>\<close>, whose candidates \<open>le1 O1\<close> and \<open>le2 O2\<close> hold variables
+    of the text, the types of which it reads with \<open>inst\<close>.
   \<^item> \<open>tsel s x\<close>, \<open>tsel0 s x\<close> and \<open>tsel1 s x\<close> are decided by the term of their first argument
     \<open>s\<close> (kind \<open>term\<close>).
   \<^item> \<open>pdot pl x\<close> is decided as \<open>dot_px x\<close> is; the decided term does not use its first argument
     \<open>pl\<close> (kind \<open>payload\<close>, as dot_syntax's carrier with its payload).
   \<^item> \<open>lvl\<close>, \<open>cbs\<close>, \<open>fpx\<close>, \<open>fts\<close>, \<open>fts3\<close>, \<open>fts4\<close>, \<open>fid\<close>, \<open>fpxs\<close>, \<open>fmem\<close>, \<open>fsq\<close>,
     \<open>fzero\<close>, \<open>fall\<close>, \<open>fred\<close>, \<open>fsl\<close>, \<open>fkn\<close>, \<open>cwa\<close>, \<open>cwn\<close>, \<open>cwk\<close>, \<open>cws\<close>, \<open>capp2\<close>, \<open>fvr\<close>,
-    \<open>ftb\<close>, \<open>fon\<close> are
+    \<open>ftb\<close>, \<open>fon\<close>, \<open>fxl\<close> are
     always decided to one term each (kind \<open>fixed\<close>, see \<open>fixed_table\<close> below).
-  \<^item> \<open>wtag t\<close>: a check at stage -200 writes the written parameter \<open>?'k\<close> on \<open>t\<close>; \<open>wpick\<close> is
+  \<^item> \<open>wtag t\<close>: a check at stage -200 writes the written parameter \<open>?'k\<close> on \<open>t\<close> (\<open>wtag1\<close> and
+    \<open>wtag2\<close> those of the kind \<open>e2\<close>, \<open>?'k1\<close> and \<open>?'k2\<close>); \<open>wpick\<close> is
     decided by the type \<open>?'k\<close> reads as, which its kind reads with \<open>inst\<close> (kind \<open>tagged\<close>):
     \<open>pkn\<close>, \<open>pki\<close> or \<open>pkr\<close> for \<open>nat\<close>, \<open>int\<close> or \<open>real\<close>, written at \<open>?'k\<close>;
     \<open>wpickf\<close> the same, but only in a final round (kind \<open>tagged_final\<close>).
@@ -129,8 +136,10 @@ consts
   cref :: "'a \<Rightarrow> bool"
   fon :: "'a \<Rightarrow> 'b"
 
-text \<open>Heads whose decided terms drop or copy an argument (plan section 3 item 26), and the forms
-  in which a decided term writes types (section 3 item 27, D7 (a)).\<close>
+text \<open>Heads whose decided terms drop or copy an argument (plan section 3 item 26), the forms in
+  which a decided term writes types (section 3 item 27, D7 (a)), and a decided term with a node
+  under an abstraction of its own (\<open>fbv\<close>: the binders that the node's report is given, section 1
+  item 49).\<close>
 
 typedecl 'a fam
 
@@ -151,9 +160,45 @@ consts
   fwc :: "'a \<Rightarrow> bool"
   fws :: "'a \<Rightarrow> bool"
   fwd :: "'a \<Rightarrow> bool"
+  fbv :: "'a \<Rightarrow> bool"
   pxa :: "'a \<Rightarrow> bool"
   pxb :: "'a \<Rightarrow> bool"
   pfz :: "'a \<Rightarrow> bool"
+
+text \<open>The candidates of the texts of \<open>fits\<close> (plan section 1 item 48): \<open>ppl\<close> and \<open>pmi\<close> permit
+  and forbid a coercion on their operand; \<open>vrela\<close> and \<open>vrelb\<close> are placeholders of the written
+  type \<open>?t \<Rightarrow> ?t \<Rightarrow> bool\<close>, as \<open>vmul\<close> is of \<open>?t \<Rightarrow> ?t \<Rightarrow> ?t\<close>; \<open>ff1\<close>, \<open>ff2\<close>, \<open>fg\<close>, \<open>fh\<close> and \<open>fP\<close> are
+  those of the re-review's G1, G2 and IMPL-3 (MLML \<open>stage3/fits_review/\<close>); \<open>fxl\<close> is decided to
+  \<open>\<lambda>a. a = [a]\<close>.  Round 8's text for \<open>\<preceq>\<close>: \<open>vle\<close>, a placeholder of the same written type, decided
+  by the stand-in of rule E2 to \<open>le1 O1\<close> or \<open>le2 O2\<close>, the types of \<open>O1\<close> and \<open>O2\<close> written by
+  \<open>wtag1\<close> and \<open>wtag2\<close>.\<close>
+
+typedecl 'a ord1
+typedecl 'a ord2
+
+consts
+  pnat :: "nat \<Rightarrow> bool"
+  ppl :: "int \<Rightarrow> bool"
+  pmi :: "int \<Rightarrow> bool"
+  pnr :: "nat \<Rightarrow> int \<Rightarrow> bool"
+  vrela :: "'a \<Rightarrow> 'a \<Rightarrow> bool"
+  vrelb :: "'a \<Rightarrow> 'a \<Rightarrow> bool"
+  ff1 :: "nat \<Rightarrow> 'a \<Rightarrow> bool"
+  ff2 :: "int \<Rightarrow> 'a \<Rightarrow> bool"
+  fg :: "'b \<Rightarrow> int \<Rightarrow> bool"
+  fh :: "'b \<Rightarrow> bool"
+  fP :: "bool \<Rightarrow> bool"
+  fxl :: "'a \<Rightarrow> bool"
+  le1 :: "'a ord1 \<Rightarrow> 'a \<Rightarrow> 'a \<Rightarrow> bool"
+  le2 :: "'a ord2 \<Rightarrow> 'a \<Rightarrow> 'a \<Rightarrow> bool"
+  car1 :: "'a ord1 \<Rightarrow> 'a set"
+  car2 :: "'a ord2 \<Rightarrow> 'a set"
+  on_complex :: "complex \<Rightarrow> bool"
+  wtag1 :: "'a \<Rightarrow> 'a"
+  wtag2 :: "'a \<Rightarrow> 'a"
+  vle :: "'a \<Rightarrow> 'a \<Rightarrow> bool"
+
+declare [[coercion_args ppl +]] [[coercion_args pmi -]] [[coercion_args fxl -]]
 
 text \<open>Real abbreviations, to compare with heads decided to the same terms; for input only, so that
   the readings print without them.\<close>
@@ -284,9 +329,52 @@ val var_table =
   ("vep",
     map (fn T => Abs ("G", Type (\<^type_name>\<open>grp\<close>, [T]),
         Const (\<^const_name>\<open>bot_class.bot\<close>, HOLogic.mk_setT T)))
-      [\<^typ>\<open>nat\<close>, \<^typ>\<open>int\<close>])];
+      [\<^typ>\<open>nat\<close>, \<^typ>\<open>int\<close>]),
+  (*the texts of fits, where no candidate unifies with the node's type: exactly one fits, several,
+    none; a slot with a written type, which the trial equates with the operand's type; heads with
+    the entries + and -; the nodes of one placeholder at nat and int; an untyped operand; the
+    example of 11.4*)
+  ("vfa", [const \<^const_name>\<open>pint\<close>, HOLogic.Not]),
+  ("vfb", [const \<^const_name>\<open>pint\<close>, const \<^const_name>\<open>on_real\<close>]),
+  ("vfs", [Abs ("a", \<^typ>\<open>int\<close>, const \<^const_name>\<open>pint\<close> $ Bound 0), const \<^const_name>\<open>on_real\<close>]),
+  ("vfc", [const \<^const_name>\<open>ppl\<close>, const \<^const_name>\<open>pmi\<close>]),
+  ("vfd", [const \<^const_name>\<open>pint\<close>, const \<^const_name>\<open>ppl\<close>]),
+  ("vfx", [const \<^const_name>\<open>pnat\<close>, const \<^const_name>\<open>on_real\<close>]),
+  ("vrela", [Const (\<^const_name>\<open>less_eq\<close>, \<^typ>\<open>real \<Rightarrow> real \<Rightarrow> bool\<close>), HOLogic.imp]),
+  ("vrelb",
+    [const \<^const_name>\<open>pnr\<close>, Const (\<^const_name>\<open>less_eq\<close>, \<^typ>\<open>real \<Rightarrow> real \<Rightarrow> bool\<close>)]),
+  (*the re-review's G1 (c untyped), G2 (the declared n for c) and IMPL-3, each candidate with a
+    variable of the text*)
+  ("vpc", map (fn c => const c $ Free ("c", dummyT)) [\<^const_name>\<open>ff1\<close>, \<^const_name>\<open>ff2\<close>]),
+  ("vpn", map (fn c => const c $ Free ("n", dummyT)) [\<^const_name>\<open>ff1\<close>, \<^const_name>\<open>ff2\<close>]),
+  ("vc",
+    let val u = TVar (("'u", 0), []) in
+     [Abs ("u", u, const \<^const_name>\<open>fg\<close> $ Bound 0 $ Free ("y3", dummyT)),
+      Abs ("u", u, const \<^const_name>\<open>fh\<close> $ Bound 0)]
+    end)];
 
-val var_names = [(\<^const_name>\<open>vmul\<close>, "vmul"), (\<^const_name>\<open>vadd\<close>, "vadd")];
+val placeholders =
+ [(\<^const_name>\<open>vmul\<close>, ("vmul", T11_Kinds.operation)),
+  (\<^const_name>\<open>vadd\<close>, ("vadd", T11_Kinds.operation)),
+  (\<^const_name>\<open>vrela\<close>, ("vrela", T11_Kinds.relation)),
+  (\<^const_name>\<open>vrelb\<close>, ("vrelb", T11_Kinds.relation)),
+  (\<^const_name>\<open>vle\<close>, ("vle", T11_Kinds.relation))];
+
+(*the written parameters on the terms of wtag, wtag1 and wtag2*)
+val wk1 = TVar (("?'k", 1), []);
+val wk2 = TVar (("?'k", 2), []);
+val tag_params =
+ [(\<^const_name>\<open>wtag\<close>, T11_Kinds.tag_param), (\<^const_name>\<open>wtag1\<close>, wk1),
+  (\<^const_name>\<open>wtag2\<close>, wk2)];
+
+(*the candidates of the e2 kind for vle*)
+val e2_candidates =
+  let val a = TVar (("'a", 0), []) in
+   [(const \<^const_name>\<open>le1\<close> $ Free ("O1", dummyT),
+      (wk1, Type (\<^type_name>\<open>ord1\<close>, [a]) --> a --> a --> HOLogic.boolT)),
+    (const \<^const_name>\<open>le2\<close> $ Free ("O2", dummyT),
+      (wk2, Type (\<^type_name>\<open>ord2\<close>, [a]) --> a --> a --> HOLogic.boolT))]
+  end;
 
 (*the keys of the term kind, compared without types*)
 val term_keys =
@@ -412,9 +500,19 @@ val fixed_table =
       abs (const \<^const_name>\<open>okp\<close> $
         (const \<^const_name>\<open>ladd\<close> $ Bound 0 $
           (Const ("_type_constraint_", \<^typ>\<open>real \<Rightarrow> real\<close>) $ Free ("n", dummyT))))),
+    (*a node of the var kind under the decided term's abstraction s, undecided (the argument's
+      type nat fits both candidates of ?vfb only through coercions)*)
+    (\<^const_name>\<open>fbv\<close>,
+      abs (HOLogic.mk_conj (const \<^const_name>\<open>okp\<close> $ Bound 0,
+        const \<^const_name>\<open>All\<close> $
+          Abs ("s", \<^typ>\<open>nat\<close>, Var (("vfb", 0), dummyT) $ Bound 0)))),
     (*a result type that the argument does not fix*)
     (\<^const_name>\<open>fon\<close>,
-      abs (const \<^const_name>\<open>of_nat\<close> $ (const \<^const_name>\<open>pn\<close> $ Bound 0)))]
+      abs (const \<^const_name>\<open>of_nat\<close> $ (const \<^const_name>\<open>pn\<close> $ Bound 0))),
+    (*a type that nests without end, as in x = [x]*)
+    (\<^const_name>\<open>fxl\<close>,
+      abs (Const (\<^const_name>\<open>HOL.eq\<close>, dummyT) $ Bound 0 $
+        (Const (\<^const_name>\<open>Cons\<close>, dummyT) $ Bound 0 $ Const (\<^const_name>\<open>Nil\<close>, dummyT))))]
   end;
 
 (*the result kind's term: the operand dropped, its type written on the abstraction, the type
@@ -435,7 +533,7 @@ fun stage_before ts ctxt =
     val (ts', changed) =
       fold (fn check => fn (us, changed) =>
           (case check us ctxt of SOME (us', _) => (us', true) | NONE => (us, changed)))
-        [T11_Kinds.placeholders var_names, T11_Kinds.tags \<^const_name>\<open>wtag\<close>] (ts, false);
+        [T11_Kinds.placeholders placeholders, T11_Kinds.tags tag_params] (ts, false);
   in if changed then SOME (ts', ctxt) else NONE end;
 
 (*every kind notes its calls of decided for T17*)
@@ -461,6 +559,7 @@ val _ =
       (T11_Kinds.refine_then_kind \<^const_name>\<open>cref\<close> \<^typ>\<open>nat \<Rightarrow> bool\<close>
         (const \<^const_name>\<open>on_real\<close>)) #>
     add_node_kind "result" (T11_Kinds.result_kind \<^const_name>\<open>pickr\<close> result_table) #>
+    add_node_kind "e2" (T11_Kinds.e2_kind ["vle"] e2_candidates) #>
     Syntax_Phases.term_check' ~200 "t11_before" stage_before));
 
 (*the batch of a parsed text as the checks after stage -200 see it*)
@@ -479,10 +578,19 @@ fun result ctxt (Exn.Res t) = Prototype_Readings.show ctxt t
 
 fun read ctxt src = Exn.result (fn () => Syntax.read_term ctxt (Syntax.implode_input src)) ();
 
+(*the switch t11_probe_fits on, the recorded files only compared (13.5)*)
+fun probed ctxt =
+  ctxt |> Config.put T11_Kinds.probe_fits true |> Config.put Prototype_Readings.record false;
+
+(*a test, then the same test under t11_probe_fits: a trial changes nothing*)
+fun with_probe test ctxt =
+  (test ctxt; test (probed ctxt) handle ERROR msg => error ("Under t11_probe_fits:\n" ^ msg));
+
 (*the solver's counts on the batch of a text (of the attempt when it reads the text), recorded for
   the reference version; the solver of the context counts the same, and so does the solver "auto"
   wherever its incremental solver takes over (T14 (d)), but for the parameters visited for
-  condition 3, which the two versions count differently (13.3)*)
+  condition 3, which the two versions count differently (13.3).  Under t11_probe_fits each of
+  them counts the same of what no trial does: solves, final rounds and examinations (13.5)*)
 fun counts ctxt name srcs = Prototype_Readings.recorded ctxt name (fn ctxt =>
   let
     val ctxt' = Config.put Coercion_Inference.coercion_legacy false ctxt;
@@ -490,22 +598,30 @@ fun counts ctxt name srcs = Prototype_Readings.recorded ctxt name (fn ctxt =>
     fun get ctxt'' src = Coercion_Inference.infer_counts ctxt'' (batch ctxt'' src);
     fun show cs = "  " ^ commas (map (fn (name, n) => string_of_int n ^ " " ^ name) cs);
     val shared = filter_out (equal "parameters visited for condition 3" o #1);
+    val untried = filter (member (op =) ["solves", "final rounds", "examinations"] o #1);
     val solvers =
       ("the solver of the context", ctxt') ::
         map (fn (name, auto) => ("the solver \"auto\" taking over " ^ name, auto ctxt'))
           Prototype_Readings.takeovers;
-    fun differs src =
-      let val cs = get reference src in
-        solvers |> get_first (fn (name, ctxt'') =>
-          let val cs' = get ctxt'' src in
-            if shared cs = shared cs' then NONE
-            else SOME (Input.string_of src ^ ": " ^ name ^ " counts" ^ show cs')
-          end)
-      end;
-  in
-    (maps (fn src => [Input.string_of src, show (get reference src)]) srcs,
-      map_filter differs srcs)
-  end);
+    (*each solver runs once unprobed; the runs are shared by the record, the check against the
+      reference and the probe's check*)
+    fun check src =
+      let
+        fun run (name, ctxt'') = (name, ctxt'', get ctxt'' src);
+        val reference_run as (_, _, cs) = run ("the reference solver", reference);
+        val runs = map run solvers;
+        fun failure what cs' = SOME (Input.string_of src ^ ": " ^ what ^ show cs');
+        val differs =
+          runs |> get_first (fn (name, _, cs') =>
+            if shared cs = shared cs' then NONE else failure (name ^ " counts") cs');
+        val probe_differs =
+          (reference_run :: runs) |> get_first (fn (name, ctxt'', cs') =>
+            let val cs'' = get (probed ctxt'') src in
+              if untried cs' = untried cs'' then NONE
+              else failure (name ^ " counts under t11_probe_fits") cs''
+            end);
+      in ([Input.string_of src, show cs], the_list differs @ the_list probe_differs) end;
+  in map check srcs |> split_list |> apply2 flat end);
 
 (*the learning runs of one reading, and the calls of the var kind inside them*)
 fun learning ctxt name srcs = Prototype_Readings.check_lines ctxt name (fn ctxt =>
@@ -535,10 +651,42 @@ begin
 
 text \<open>The readings, with stock's (a batch with a node is read by the engine under either setting,
   11.7) and the properties of the engine's tests (P2 among them: a text that needs no coercion is
-  read the same with the coercions off, at stage 0, as on).\<close>
+  read the same with the coercions off, at stage 0, as on).  Every T11 test runs a second time
+  under \<open>t11_probe_fits\<close>, where each kind asks \<open>fits\<close> for the term of each \<open>Decide\<close> it answers,
+  and the var kind also for each candidate, and answers as without it: the records are the same,
+  and so are the counts that no trial makes (13.5; \<open>T11_Setup.with_probe\<close>).  Two effects of a
+  trial are expected: one that meets the guard ends the inference in E6 (7.4), as \<open>fxl x\<close> shows
+  (below), whose record is the same with and without the switch; and under \<open>auto\<close> the reads of
+  the trials move the hand-over to the incremental solver, where T14 (d) keeps the readings, and the
+  counts are compared only in what no trial makes (solves, final rounds, examinations; learning
+  runs in their records), for each hand-over of \<^ML>\<open>Prototype_Readings.takeovers\<close>.
+
+  The texts of \<open>fits\<close> (plan section 1 item 48), where the var kind asks it because no candidate
+  unifies with the node's type (the last texts of the list): exactly one fits (\<open>?vfa n\<close>: \<open>pint\<close>,
+  not \<open>Not\<close>); several (\<open>?vfb n\<close>) and none (\<open>?vfa r\<close>), ending in the kind's report; an untyped
+  operand (\<open>vrela u n\<close>, whose candidate \<open>(\<le>)\<close> at \<open>real\<close> fits from \<open>nat\<close>); a candidate whose
+  outermost slot has a written type, which the trial equates with the operand's type
+  (\<open>?vfs n\<close>: \<open>\<lambda>a::int. pint a\<close> does not fit, \<open>on_real\<close> does); heads with the entries \<open>-\<close>
+  (\<open>?vfc n\<close>: \<open>pmi\<close> does not fit, \<open>ppl\<close> does) and \<open>+\<close> (\<open>bsel (?vfd n)\<close>: at \<open>bsel\<close>'s operand,
+  which forbids coercions, \<open>ppl\<close> fits and \<open>pint\<close> does not; \<open>?vfd n\<close> alone: both, the kind's
+  report); two nodes of one placeholder whose arguments are a \<open>nat\<close> and an \<open>int\<close>
+  (\<open>?vfx n \<and> ?vfx i\<close>: \<open>pnat\<close> fits neither node, as it fails at the \<open>int\<close> one, and \<open>on_real\<close>
+  fits both), and two whose arguments are a \<open>nat\<close> and a \<open>real\<close> (\<open>?vfa n \<and> ?vfa r\<close>: \<open>pint\<close>,
+  which fits \<open>?vfa n\<close> alone, fails at \<open>r\<close>, so nothing fits and the text ends in the kind's
+  report); the example of 11.4 (\<open>vrelb 0 i\<close>: at the examination both
+  candidates fit, and \<open>pnr\<close> stops fitting when a later choice step sets \<open>0 :: int\<close>; the node is not
+  examined for it again, and the text ends in the kind's report).  With the coercions off, and in
+  the attempt of 7.1, \<open>fits\<close> is unification (\<^verbatim>\<open>readings_t11_args.txt\<close>).  A candidate holding a
+  variable of the text whose type the state fixes, read with \<open>inst\<close>: round 8's text for \<open>\<preceq>\<close>, with
+  \<open>w\<close> a \<open>bool\<close> (only \<open>le2 O2\<close> fits) and, as in round 8, a \<open>complex\<close> (both fit, the kind's
+  report; MLML \<open>stage3/fits_review/REREVIEW_JUDGE.md\<close> G4).  The texts of the re-review's G1
+  (\<open>?vpc\<close>), IMPL-3 (\<open>?vc\<close>) and G2 (\<open>?vpn\<close>), each in both orders: the var kind keeps the condition
+  of 11.2 on when a decision may rest on \<open>fits\<close> (D-F1), and every one ends in its report, so that
+  neither the order (P4, T3) nor an unrelated term that needs a coercion (P5) changes it.\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all \<^context> "readings_t11.txt"
+T11_Setup.with_probe (fn ctxt =>
+Prototype_Readings.compare_all ctxt "readings_t11.txt"
  [\<open>on_real (dot_px p)\<close>,
   \<open>on_real (dot_px (dot_pq q))\<close>,
   \<open>(\<lambda>t. ldot_xpos t) (mk k) + r\<close>,
@@ -570,7 +718,26 @@ Prototype_Readings.compare_all \<^context> "readings_t11.txt"
   \<open>bsel (dot_mem xs r)\<close>,
   \<open>prd (dot_f (if b then G else M))\<close>,
   \<open>tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r \<and> at_mon H w \<and> sqrt k0 = 0\<close>,
-  \<open>on_real (pdot pl p)\<close>]
+  \<open>on_real (pdot pl p)\<close>,
+  \<open>?vfa n\<close>,
+  \<open>?vfb n\<close>,
+  \<open>?vfa r\<close>,
+  \<open>vrela u n\<close>,
+  \<open>?vfs n\<close>,
+  \<open>?vfc n\<close>,
+  \<open>bsel (?vfd n)\<close>,
+  \<open>?vfd n\<close>,
+  \<open>?vfx n \<and> ?vfx i\<close>,
+  \<open>?vfa n \<and> ?vfa r\<close>,
+  \<open>vrelb 0 i\<close>,
+  \<open>w \<in> car1 (wtag1 O1) \<and> w \<and> v \<in> car2 (wtag2 O2) \<and> on_real v \<and> vle n k0\<close>,
+  \<open>w \<in> car1 (wtag1 O1) \<and> on_complex w \<and> v \<in> car2 (wtag2 O2) \<and> on_real v \<and> vle n k0\<close>,
+  \<open>c = k0 \<and> ?vpc x\<close>,
+  \<open>?vpc x \<and> c = k0\<close>,
+  \<open>?vc n \<and> fP y3\<close>,
+  \<open>fP y3 \<and> ?vc n\<close>,
+  \<open>?vpn r\<close>,
+  \<open>?vpn r \<and> on_real k0\<close>]) (Config.put T11_Kinds.e2_active true \<^context>)
 \<close>
 
 text \<open>The interface of 11.2 to 11.4 as the draft \<^verbatim>\<open>lookup_design/DESIGN.md\<close> states it:
@@ -618,7 +785,8 @@ text \<open>The interface of 11.2 to 11.4 as the draft \<^verbatim>\<open>lookup
     the first copy reads \<open>?'k\<close> as a parameter).\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_all \<^context> "readings_t11_interface.txt"
+T11_Setup.with_probe (fn ctxt =>
+Prototype_Readings.compare_all ctxt "readings_t11_interface.txt"
  [\<open>\<forall>z::nat. pn (lvl k0 z) = z\<close>,
   \<open>\<forall>z::real. on_real (lvl n z)\<close>,
   \<open>\<forall>z::real. \<forall>w::nat. on_real (lvl w z)\<close>,
@@ -667,7 +835,7 @@ Prototype_Readings.compare_all \<^context> "readings_t11_interface.txt"
   \<open>cwn (THE z. on_real z) \<and> cwa k0\<close>,
   \<open>capp2 id on_real\<close>,
   \<open>capp2 id on_real \<and> sqrt k0 = 0\<close>,
-  \<open>fvr n\<close>]
+  \<open>fvr n\<close>]) \<^context>
 \<close>
 
 text \<open>Readings without the properties.  The kind's report names its undecided nodes by number
@@ -675,12 +843,13 @@ text \<open>Readings without the properties.  The kind's report names its undeci
   nodes follows walk order, and P4 does not cover it.\<close>
 
 ML_val \<open>
-Prototype_Readings.check_lines \<^context> "readings_t11_plain.txt" (fn setting =>
+T11_Setup.with_probe (fn ctxt0 =>
+Prototype_Readings.check_lines ctxt0 "readings_t11_plain.txt" (fn setting =>
 let val ctxt = Config.put Coercion_Inference.coercion_legacy false setting in
   [\<open>fmem xs2 \<and> (\<lambda>t. dot_ih t) ns\<close>, \<open>(\<lambda>t. dot_ih t) ns \<and> fmem xs2\<close>]
   |> maps (fn src =>
     [Input.string_of src, "  " ^ T11_Setup.result \<^context> (T11_Setup.read ctxt src)])
-end)
+end)) \<^context>
 \<close>
 
 text \<open>The whole text of a conflict at stage 0 (coercions off; section 12): plain type inference's,
@@ -696,7 +865,8 @@ text \<open>The whole text of a conflict at stage 0 (coercions off; section 12):
   written on a binder is met only after the binder's body).\<close>
 
 ML_val \<open>
-Prototype_Readings.check_lines \<^context> "readings_t11_errors.txt" (fn setting =>
+T11_Setup.with_probe (fn ctxt0 =>
+Prototype_Readings.check_lines ctxt0 "readings_t11_errors.txt" (fn setting =>
 let
   val ctxt =
     setting |> Config.put Coercion_Inference.coercion_legacy false
@@ -710,7 +880,7 @@ in
    [\<open>dot_px p = b\<close>, \<open>vmul n b\<close>, \<open>fts p b\<close>, \<open>\<forall>B. B \<and> fts p B\<close>, \<open>n = b\<close>,
     \<open>dot_px x = b \<and> x = p\<close>, \<open>\<forall>x. dot_px x = b \<and> x = p\<close>, \<open>wtag pint i \<and> cwk b\<close>, \<open>cws r\<close>,
     \<open>\<forall>x. on_real x \<and> cws x\<close>]
-end)
+end)) \<^context>
 \<close>
 
 text \<open>The whole text of an error of the engine (section 12) with nodes: a decided term whose type
@@ -725,10 +895,12 @@ text \<open>The whole text of an error of the engine (section 12) with nodes: a 
   drops: \<open>u\<close> written as the variable of its binder); a type that a decided term writes, which does
   not meet the type there when the decision is applied (the draft's 6.5): on a constant (\<open>cwk\<close>,
   decided after a choice step chose \<open>nat\<close> for the domain of the written parameter that \<open>wtag\<close>
-  writes on \<open>on_real\<close>), on its slot (\<open>cws\<close>, free and bound).\<close>
+  writes on \<open>on_real\<close>), on its slot (\<open>cws\<close>, free and bound); a decided term whose types nest
+  without end (\<open>fxl\<close>, decided to \<open>\<lambda>a. a = [a]\<close>: E6, T12).\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_errors \<^context> "readings_t11_engine_errors.txt"
+T11_Setup.with_probe (fn ctxt =>
+Prototype_Readings.compare_errors ctxt "readings_t11_engine_errors.txt"
  [\<open>dot_px p = b\<close>,
   \<open>tsel (str2 (vmul a1 b1)) a1 = r \<and> sqrt k0 = 0\<close>,
   \<open>bsel (dot_mem xs r)\<close>,
@@ -740,7 +912,8 @@ Prototype_Readings.compare_errors \<^context> "readings_t11_engine_errors.txt"
   \<open>\<forall>u. fhn u \<and> u = b\<close>,
   \<open>wtag on_real n \<and> cwk (THE z. on_real z)\<close>,
   \<open>cws r\<close>,
-  \<open>\<forall>x. on_real x \<and> cws x\<close>]
+  \<open>\<forall>x. on_real x \<and> cws x\<close>,
+  \<open>fxl x\<close>]) \<^context>
 \<close>
 
 text \<open>The texts of the inference itself where the kinds report nothing: nodes left undecided by a
@@ -748,13 +921,13 @@ text \<open>The texts of the inference itself where the kinds report nothing: no
   kind's default \<open>sop_d\<close>, of result \<open>real\<close>, where \<open>b\<close> makes the node's type \<open>bool\<close>).\<close>
 
 ML_val \<open>
-Prototype_Readings.compare_errors (Config.put T11_Kinds.silent_report true \<^context>)
-  "readings_t11_final_errors.txt"
+T11_Setup.with_probe (fn ctxt =>
+Prototype_Readings.compare_errors ctxt "readings_t11_final_errors.txt"
  [\<open>y1 = ?vpick x1 \<and> y1 = G \<and> y1 = R\<close>,
   \<open>y1 = ?vpick x1 \<and> y1 = G \<and> y1 = R \<and> y2 = ?vpick x2 \<and> y2 = G \<and> y2 = R\<close>,
   \<open>tsel (str2 (vmul a1 b1)) a1 = b\<close>,
   \<open>tsel (str2 (vmul a1 b1)) a1 = b \<and> tsel (str2 (vmul a2 b2)) a2 = b\<close>,
-  \<open>pn (tsel ?s a)\<close>]
+  \<open>pn (tsel ?s a)\<close>]) (Config.put T11_Kinds.silent_report true \<^context>)
 \<close>
 
 text \<open>Decided terms that drop or copy an argument (plan section 3 item 26), with the coercions off
@@ -777,18 +950,30 @@ text \<open>Decided terms that drop or copy an argument (plan section 3 item 26)
   compares each with ordinary type inference).  A type constraint that a decided term puts around a
   declared variable is a coercion target whether the text has the variable or not (\<open>fwd\<close>, around
   \<open>n :: nat\<close>).  The heads beside real abbreviations of the same terms: the abbreviation coerces an
-  operand at its own operand, the engine at each place it lands.\<close>
+  operand at its own operand, the engine at each place it lands.  Then the texts of \<open>fits\<close> (as in
+  \<^verbatim>\<open>readings_t11.txt\<close>): with the coercions off, and in the attempt of 7.1, \<open>fits\<close> is
+  unification, so that where no candidate unifies it answers no, and the text ends in the kind's
+  report.  Last, the negative control of the condition of 11.2 on when a decision may rest on
+  \<open>fits\<close> (D-F1; MLML \<open>stage3/fits_review/DECISION_DF1.md\<close> 6): under \<open>t11_fits_first\<close> the var
+  kind asks \<open>fits\<close> first and decides where exactly one candidate fits, and the readings depend on
+  the order of the text (G1, \<open>?vpc\<close>; IMPL-3, \<open>?vc\<close>; with the coercions off) and on an unrelated
+  conjunct that needs a coercion (G2, \<open>?vpn\<close>: P5).  The var kind itself reads each of these texts
+  as its report.\<close>
 
 ML_val \<open>
-Prototype_Readings.check_lines \<^context> "readings_t11_args.txt" (fn setting =>
+T11_Setup.with_probe (fn ctxt0 =>
+Prototype_Readings.check_lines ctxt0 "readings_t11_args.txt" (fn setting =>
 let
   val on =
     setting |> Config.put Coercion_Inference.coercion_legacy false
-    |> Config.put T11_Kinds.result_active true;
+    |> Config.put T11_Kinds.result_active true |> Config.put T11_Kinds.e2_active true;
   val off = Config.put Subtyping.coercion_enabled false on;
   fun line label ctxt src = "  " ^ label ^ T11_Setup.result ctxt (T11_Setup.read ctxt src);
   fun lines src = [Input.string_of src, line "off: " off src, line "on:  " on src];
   val refine = Config.put T11_Kinds.result_refine true on;
+  val first = Config.put T11_Kinds.fits_first true;
+  fun controls src =
+    lines src @ [line "off, fits first: " (first off) src, line "on, fits first:  " (first on) src];
 in
   maps lines
    [\<open>pn (pick2 n (x::int)) = n \<and> prd x\<close>,
@@ -824,8 +1009,58 @@ in
   [Input.string_of \<open>G2 = pickr Kf \<and> ggrp G2\<close>,
    line "off, Refine first: " (Config.put Subtyping.coercion_enabled false refine)
      \<open>G2 = pickr Kf \<and> ggrp G2\<close>,
-   line "on, Refine first:  " refine \<open>G2 = pickr Kf \<and> ggrp G2\<close>]
-end)
+   line "on, Refine first:  " refine \<open>G2 = pickr Kf \<and> ggrp G2\<close>] @
+  maps lines
+   [\<open>?vfa n\<close>,
+    \<open>?vfb n\<close>,
+    \<open>?vfa r\<close>,
+    \<open>vrela u n\<close>,
+    \<open>?vfs n\<close>,
+    \<open>?vfc n\<close>,
+    \<open>bsel (?vfd n)\<close>,
+    \<open>?vfd n\<close>,
+    \<open>?vfx n \<and> ?vfx i\<close>,
+    \<open>?vfa n \<and> ?vfa r\<close>,
+    \<open>vrelb 0 i\<close>,
+    \<open>w \<in> car1 (wtag1 O1) \<and> w \<and> v \<in> car2 (wtag2 O2) \<and> on_real v \<and> vle n k0\<close>,
+    \<open>w \<in> car1 (wtag1 O1) \<and> on_complex w \<and> v \<in> car2 (wtag2 O2) \<and> on_real v \<and> vle n k0\<close>] @
+  maps controls
+   [\<open>c = k0 \<and> ?vpc x\<close>,
+    \<open>?vpc x \<and> c = k0\<close>,
+    \<open>?vc n \<and> fP y3\<close>,
+    \<open>fP y3 \<and> ?vc n\<close>,
+    \<open>?vpn r\<close>,
+    \<open>?vpn r \<and> on_real k0\<close>]
+end)) \<^context>
+\<close>
+
+text \<open>The binders that a kind's report is given with each node (plan section 1 item 49; MLML
+  \<open>stage3/report_binders/DECISION.md\<close>), shown under \<open>t11_report_binders\<close>: the node with the
+  binders in place of its bound variables, then the binders, innermost first.  Two binders, one an
+  argument and one not (\<open>?vfb k\<close>: the order, and \<open>Bound i\<close> is binder \<open>i\<close>); two binders of one
+  name, given as written, not made unique; a binder whose type the inference binds after the node
+  is examined (\<open>v = i\<close>), read as the node's type is, in both orders; a node found in a decided
+  term under that term's abstraction (\<open>fbv\<close>: the name the kind wrote, then the binder of the
+  text).  With the coercions off the kind reports at stage 0, with them on in the solver's final
+  round, on its copy.\<close>
+
+ML_val \<open>
+T11_Setup.with_probe (fn ctxt0 =>
+Prototype_Readings.check_lines (Config.put T11_Kinds.report_binders true ctxt0)
+  "readings_t11_binders.txt" (fn setting =>
+let
+  val on = Config.put Coercion_Inference.coercion_legacy false setting;
+  val off = Config.put Subtyping.coercion_enabled false on;
+  fun line label ctxt src = "  " ^ label ^ T11_Setup.result ctxt (T11_Setup.read ctxt src);
+  fun lines src = [Input.string_of src, line "off: " off src, line "on:  " on src];
+in
+  maps lines
+   [\<open>\<forall>k::nat. \<forall>z::int. ?vfb k\<close>,
+    \<open>\<forall>x::int. \<forall>x::nat. ?vfb x\<close>,
+    \<open>\<forall>v. \<forall>m::nat. ?vfb m \<and> v = i\<close>,
+    \<open>\<forall>v. \<forall>m::nat. v = i \<and> ?vfb m\<close>,
+    \<open>\<forall>z::int. fbv z\<close>]
+end)) \<^context>
 \<close>
 
 text \<open>The audit of R1 (11.8; the draft's 4.5, by \<^file>\<open>prototype_audit.ML\<close>): every text above with
@@ -846,14 +1081,18 @@ text \<open>The audit of R1 (11.8; the draft's 4.5, by \<^file>\<open>prototype_
   (\<open>dot_ih\<close> on \<open>nat list\<close>, \<open>?vmul\<close> and \<open>?vpick\<close> on untyped arguments, \<open>dot_mem\<close> found in
   \<open>fmem xs2\<close>); where the kind would decide it (\<open>dot_parent\<close>, whose final round the error comes
   before), E(C) is written by hand.  The readings here are those of the check at -100, before
-  stage 0 (adhoc overloading leaves \<open>mk\<close> unresolved).\<close>
+  stage 0 (adhoc overloading leaves \<open>mk\<close> unresolved).  The texts of \<open>fits\<close>, where the var kind
+  or the e2 kind asks it, are here too; where plain E(C) differs, the case is first use or an
+  untyped operand (\<open>vrela u n\<close>: \<open>u\<close> is set under the node's operand type \<open>nat\<close> before the
+  decision, as in the probe of MLML \<open>concept_D_open_items_2026-12-15/fit_timing\<close>, row P).\<close>
 
 ML_val \<open>
 let
   val cwa = "(okp k0 \<longrightarrow> pw undefined on_real)";
   val cwn = "(okp (THE z. on_real z) \<longrightarrow> pw (real_of_int cin) on_real)";
 in
-Prototype_Audit.audit (Config.put T11_Kinds.result_active true \<^context>)
+T11_Setup.with_probe (fn ctxt =>
+Prototype_Audit.audit ctxt
  {batch = T11_Setup.batch_term,
   hand =
    [("filter (\<lambda>H. dot_parent H \<noteq> H) Hg = Hg \<and> (0::nat) = Gn",
@@ -871,7 +1110,13 @@ Prototype_Audit.audit (Config.put T11_Kinds.result_active true \<^context>)
     map (rpair ("6.4: a choice from above sets the instance of id before the decision, which " ^
         "adds the lower bound int through the domain of fun"))
       ["capp2 id on_real", "capp2 id on_real \<and> sqrt k0 = 0",
-       "capp2 id on_real \<and> sqrt k0 = 0 (mirrored)"],
+       "capp2 id on_real \<and> sqrt k0 = 0 (mirrored)"] @
+    [("vrela u n",
+      "6.4: the node's own constraint at its operand sets the untyped u under the operand " ^
+        "type nat before the decision; plain E(C) sets it under the candidate's real"),
+     ("w \<in> car1 (wtag1 O1) \<and> w \<and> v \<in> car2 (wtag2 O2) \<and> on_real v \<and> vle n k0 (mirrored)",
+      "6.4: C0 took v :: real from on_real v before the decision; in plain E(C) the decided " ^
+        "le2 O2 n k0 comes first, and C0 takes O2 :: nat ord2 from it")],
   expected =
    [("\<forall>z::real. on_real (lvl n z)", "\<forall>z::real. on_real (ladd (real n) z)"),
     ("\<forall>z::real. \<forall>w::nat. on_real (lvl w z)",
@@ -916,7 +1161,12 @@ Prototype_Audit.audit (Config.put T11_Kinds.result_active true \<^context>)
       "r = real (of_nat (pn n)) \<and> k0 = of_nat (pn n)"),
     ("fwd r", "okp (ladd r (real n))"),
     ("fwd r \<and> n = k0", "okp (ladd r (real n)) \<and> n = k0"),
-    ("fwd r \<and> n = k0 (mirrored)", "k0 = n \<and> okp (ladd r (real n))")]}
+    ("fwd r \<and> n = k0 (mirrored)", "k0 = n \<and> okp (ladd r (real n))"),
+    ("vrela u n", "real u \<le> real n"),
+    ("w \<in> car1 (wtag1 O1) \<and> w \<and> v \<in> car2 (wtag2 O2) \<and> on_real v \<and> vle n k0",
+      "w \<in> car1 O1 \<and> w \<and> v \<in> car2 O2 \<and> on_real v \<and> le2 O2 (real n) (real k0)"),
+    ("w \<in> car1 (wtag1 O1) \<and> w \<and> v \<in> car2 (wtag2 O2) \<and> on_real v \<and> vle n k0 (mirrored)",
+      "(((le2 O2 (real n) (real k0) \<and> on_real v) \<and> v \<in> car2 O2) \<and> w) \<and> w \<in> car1 O1")]}
   "readings_t11_audit.txt"
  [\<open>on_real (dot_px p)\<close>,
   \<open>on_real (dot_px (dot_pq q))\<close>,
@@ -1031,21 +1281,98 @@ Prototype_Audit.audit (Config.put T11_Kinds.result_active true \<^context>)
   \<open>pfz z9 \<and> sqrt z9 = 0 \<and> xs9 @ ys9 = zs9\<close>,
   \<open>bsel (fdup2 x9) \<and> bsel (fhn y9) \<and> x9 = y9\<close>,
   \<open>pxa (xs9::int list) \<and> pxb (ys9::nat list) \<and> xs9 @ ys9 = zs9\<close>,
-  \<open>bsel (fdup2 (x9::real)) \<and> bsel (fhn (y9::nat)) \<and> x9 = y9\<close>]
+  \<open>bsel (fdup2 (x9::real)) \<and> bsel (fhn (y9::nat)) \<and> x9 = y9\<close>,
+  \<open>?vfa n\<close>,
+  \<open>?vfb n\<close>,
+  \<open>?vfa r\<close>,
+  \<open>vrela u n\<close>,
+  \<open>?vfs n\<close>,
+  \<open>?vfc n\<close>,
+  \<open>bsel (?vfd n)\<close>,
+  \<open>?vfd n\<close>,
+  \<open>?vfx n \<and> ?vfx i\<close>,
+  \<open>?vfa n \<and> ?vfa r\<close>,
+  \<open>vrelb 0 i\<close>,
+  \<open>w \<in> car1 (wtag1 O1) \<and> w \<and> v \<in> car2 (wtag2 O2) \<and> on_real v \<and> vle n k0\<close>,
+  \<open>w \<in> car1 (wtag1 O1) \<and> on_complex w \<and> v \<in> car2 (wtag2 O2) \<and> on_real v \<and> vle n k0\<close>])
+  (\<^context> |> Config.put T11_Kinds.result_active true |> Config.put T11_Kinds.e2_active true)
 end
 \<close>
 
-text \<open>Negative control of check 3: \<open>cref x\<close> (kind \<open>refine_then\<close>) breaks the guarantee of 11.2 on the
+text \<open>Negative controls.  Of check 3: \<open>cref x\<close> (kind \<open>refine_then\<close>) breaks the guarantee of 11.2 on the
   typing of the decided application, and (X2) fails: its reading puts a coercion where ordinary
-  type inference reads E(C) without one (the draft's 6.3, point 5).\<close>
+  type inference reads E(C) without one (the draft's 6.3, point 5).  Of the condition of 11.2 on when
+  a decision may rest on \<open>fits\<close> (D-F1): under \<open>t11_fits_first\<close> the var kind asks \<open>fits\<close> first,
+  and the readings depend on the order: \<open>c = k0 \<and> ?vpc x\<close> is read by the attempt, its mirror ends
+  in the kind's report; \<open>?vc n \<and> fP y3\<close> is read by the solver, its mirror by the attempt, and with
+  the coercions off only the mirror reads.  \<open>?vpn r\<close> is read by the attempt, and
+  \<open>?vpn r \<and> on_real k0\<close> ends in the kind's report, where at \<open>-100\<close> both candidates fit (P5).
+  The readings with the coercions off are in \<^verbatim>\<open>readings_t11_args.txt\<close>.\<close>
 
 ML_val \<open>
-Prototype_Audit.controls (Config.put T11_Kinds.controls_active true \<^context>)
+T11_Setup.with_probe (fn ctxt =>
+Prototype_Audit.controls ctxt
  {batch = T11_Setup.batch_term, hand = [], expected = [],
   cases =
    [("cref x",
       "the stand-in breaks the guarantee of 11.2 on the typing of the decided application")]}
-  "readings_t11_audit_controls.txt" [\<open>cref x\<close>]
+  "readings_t11_audit_controls.txt"
+  [\<open>cref x\<close>, \<open>c = k0 \<and> ?vpc x\<close>, \<open>?vc n \<and> fP y3\<close>, \<open>?vpn r\<close>, \<open>?vpn r \<and> on_real k0\<close>])
+  (\<^context> |> Config.put T11_Kinds.controls_active true |> Config.put T11_Kinds.fits_first true)
+\<close>
+
+text \<open>Exceptions that leave \<open>fits\<close>, which every T11 kind notes by name and raises again
+  (\<open>T11_Kinds.recording\<close>; 13.5).  T12: E6 inside a trial of \<open>fits\<close> ends the inference in E6 (7.4).
+  Under \<open>t11_probe_fits\<close> the trial of the fixed kind's decision of \<open>fxl x\<close>, \<open>x = [x]\<close>, meets the
+  guard (its clash leaves \<open>fits\<close>) under every setting; its whole text is the same without the
+  switch, where the decision meets it (\<^verbatim>\<open>readings_t11_engine_errors.txt\<close>).  T14 (d): the solver
+  \<open>auto\<close> hands over to the incremental solver inside a trial of \<open>fits\<close> (\<open>?vfa n\<close>, where the var
+  kind asks it: \<open>OVER_BUDGET\<close> leaves \<open>fits\<close>) and reads the text as the reference solver does: its
+  sweeps stop after \<open>k\<close> reads, for every \<open>k\<close> up to the reads of the reference solver on it.\<close>
+
+ML_val \<open>
+let
+  val ctxt = Config.put Coercion_Inference.coercion_legacy false \<^context>;
+  (*the result of src, and the names of the exceptions that left fits*)
+  fun counted ctxt' src =
+    let
+      val counts as {fits_raised, ...} = T11_Kinds.new_counts ();
+      val r = T11_Setup.read (T11_Kinds.Counts.put (SOME counts) ctxt') src;
+    in (T11_Setup.result ctxt r, ! fits_raised) end;
+  fun raised names = "the exceptions that left fits: " ^ commas_quote (rev names);
+  (*the guard's clash*)
+  val e6 =
+    Prototype_Readings.settings |> map_filter (fn (setting, put) =>
+      let val (r, names) = counted (T11_Setup.probed (put ctxt)) \<open>fxl x\<close> in
+        if String.isSubstring "nest too deeply" r andalso member (op =) names "CLASH" then NONE
+        else SOME ("T12: fxl x under " ^ setting ^ ", " ^ raised names ^ ": " ^ r)
+      end);
+  val src = \<open>?vfa n\<close>;
+  val reference = Config.put Coercion_Inference.solver "reference" ctxt;
+  val expected = #1 (counted reference src);
+  val reads =
+    let
+      val cs =
+        Coercion_Inference.infer_operation_counts reference (T11_Setup.batch reference src);
+      fun get key = the_default 0 (AList.lookup (op =) cs key);
+    in
+      get "constraints and parameters read by a sweep of G" +
+        get "constraints read by passes of the forced steps"
+    end;
+  val runs = map (fn k => (k, counted (Prototype_Readings.auto_sweeps k ctxt) src)) (0 upto reads);
+  val differ =
+    runs |> map_filter (fn (k, (r, _)) =>
+      if r = expected then NONE
+      else SOME ("T14 (d): ?vfa n after " ^ string_of_int k ^ " reads: " ^ r));
+  val inside =
+    filter (fn (_, (_, names)) => member (op =) names "OVER_BUDGET") runs |> length;
+in
+  Prototype_Readings.conclude
+    (e6 @ differ @
+      (if inside > 0 then []
+       else ["T14 (d): no hand-over of ?vfa n, after 0 to " ^ string_of_int reads ^
+         " reads, lands inside a trial of fits"]))
+end
 \<close>
 
 text \<open>The solves: one, and a copy solved for each final round.  \<open>tsel0\<close> has a type without
@@ -1076,10 +1403,17 @@ text \<open>The solves: one, and a copy solved for each final round.  \<open>tse
   \<open>fkn x \<and> on_real wpickf\<close> the attempt has one final round, which decides \<open>wpickf\<close> at \<open>?'k = nat\<close>.
   The solver does not examine \<open>fkn\<close>, the type of its argument being in a subtype constraint: its
   first final round decides \<open>fkn\<close> only, its copy reading \<open>?'k\<close> as a parameter, so that the attempt's
-  answer is not taken from the memo; the second decides \<open>wpickf\<close>: three final rounds.\<close>
+  answer is not taken from the memo; the second decides \<open>wpickf\<close>: three final rounds.
+  In \<open>?vfa n\<close> the solver examines the node once: it asks \<open>fits\<close> of both candidates, two fit
+  trials, and decides \<open>pint\<close>.  The kinds report nothing here, so that \<open>vrelb 0 i\<close>, the example of
+  11.4, ends in the inference's own error: its counts include the failed attempt's one examination
+  and one final round; the solver examines the node once at -100, where both candidates fit (two
+  fit trials), does not examine it again when the choice step sets \<open>0 :: int\<close>, and leaves it
+  undecided after one final round.  A second examination would add one; none at -100 would remove
+  one.\<close>
 
 ML_val \<open>
-T11_Setup.counts \<^context> "readings_t11_counts.txt"
+T11_Setup.counts (Config.put T11_Kinds.silent_report true \<^context>) "readings_t11_counts.txt"
  [\<open>on_real (dot_px p)\<close>,
   \<open>on_real (dot_px (dot_pq q))\<close>,
   \<open>sqrt (?vpick b) = r\<close>,
@@ -1108,7 +1442,9 @@ T11_Setup.counts \<^context> "readings_t11_counts.txt"
   \<open>bsel (cbs n)\<close>,
   \<open>fkn x \<and> on_real wpickf\<close>,
   \<open>ftt (dot_px pz) \<and> pz = p\<close>,
-  \<open>ftt (dot_px pz) \<and> pz = p \<and> sqrt k0 = 0\<close>]
+  \<open>ftt (dot_px pz) \<and> pz = p \<and> sqrt k0 = 0\<close>,
+  \<open>?vfa n\<close>,
+  \<open>vrelb 0 i\<close>]
 \<close>
 
 text \<open>A \<open>Refine\<close> that the type of the node already satisfies leaves the type as it is
@@ -1117,7 +1453,8 @@ text \<open>A \<open>Refine\<close> that the type of the node already satisfies 
   the node without end.\<close>
 
 ML_val \<open>
-Prototype_Readings.check_lines \<^context> "readings_t11_refine.txt" (fn setting =>
+T11_Setup.with_probe (fn ctxt0 =>
+Prototype_Readings.check_lines ctxt0 "readings_t11_refine.txt" (fn setting =>
 let
   val ctxt =
     setting |> Config.put Coercion_Inference.coercion_legacy false
@@ -1129,7 +1466,7 @@ let
     [Input.string_of src,
      "  on:  " ^ T11_Setup.result ctxt (rd ctxt src),
      "  off: " ^ T11_Setup.result ctxt (rd (Config.put Subtyping.coercion_enabled false ctxt) src)];
-in maps lines [\<open>?vone = Gn\<close>, \<open>?vone = Gn \<and> sqrt k0 = 0\<close>] end)
+in maps lines [\<open>?vone = Gn\<close>, \<open>?vone = Gn \<and> sqrt k0 = 0\<close>] end)) \<^context>
 \<close>
 
 text \<open>Learning runs (D14): the attempt of 7.1 makes one, which the memo serves to the solver's
@@ -1138,13 +1475,14 @@ text \<open>Learning runs (D14): the attempt of 7.1 makes one, which the memo se
   variable", and the var kind is not asked there.\<close>
 
 ML_val \<open>
-T11_Setup.learning \<^context> "readings_t11_learning.txt"
+T11_Setup.with_probe (fn ctxt =>
+T11_Setup.learning ctxt "readings_t11_learning.txt"
  [\<open>(\<lambda>t. ldot_xpos t) (mk k) + r\<close>,
   \<open>(\<lambda>t. ldot_xpos t) (mk k) < sqrt 2\<close>,
   \<open>on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot_xpos t) (mk j) + r2)\<close>,
   \<open>vmul ((\<lambda>t. ldot_val t) (mk k)) y1\<close>,
   \<open>vmul ((\<lambda>t. ldot_val t) (mk k)) y1 = r \<and> sqrt n = 0\<close>,
-  \<open>(\<lambda>t. ldot_xpos t) (mk k) = i\<close>]
+  \<open>(\<lambda>t. ldot_xpos t) (mk k) = i\<close>]) \<^context>
 \<close>
 
 text \<open>The last check (11.6) asks each kind about its nodes decided in final rounds, and in its
@@ -1154,11 +1492,11 @@ text \<open>The last check (11.6) asks each kind about its nodes decided in fina
   by its type at a fixpoint is not asked (\<open>ldot_xpos (mkP i) + r\<close>: no learning run).\<close>
 
 ML_val \<open>
-T11_Setup.learning (Config.put T11_Kinds.learn_always true \<^context>)
-  "readings_t11_last_check.txt"
+T11_Setup.with_probe (fn ctxt =>
+T11_Setup.learning ctxt "readings_t11_last_check.txt"
  [\<open>(\<lambda>t. ldot_xpos t) (mk k) + r\<close>,
   \<open>on_real ((\<lambda>t. ldot_xpos t) (mk k) + r) \<and> on_real ((\<lambda>t. ldot_xpos t) (mk j) + r2)\<close>,
-  \<open>ldot_xpos (mkP i) + r\<close>]
+  \<open>ldot_xpos (mkP i) + r\<close>]) (Config.put T11_Kinds.learn_always true \<^context>)
 \<close>
 
 text \<open>A kind that is not active looks at no head (11.2): every kind off, a text with the
@@ -1166,7 +1504,8 @@ text \<open>A kind that is not active looks at no head (11.2): every kind off, a
   for a node: the generation looks up no head.\<close>
 
 ML_val \<open>
-Prototype_Readings.check_lines \<^context> "readings_t11_inactive.txt" (fn setting =>
+T11_Setup.with_probe (fn ctxt0 =>
+Prototype_Readings.check_lines ctxt0 "readings_t11_inactive.txt" (fn setting =>
 let
   val on = Config.put Coercion_Inference.coercion_legacy false setting;
   val off =
@@ -1184,7 +1523,7 @@ let
 in
   lines off "off" \<open>on_real (ldot_xpos (dot_px p)) \<and> tsel ?vpick r = r\<close> @
     lines on "on" \<open>on_real (pn n)\<close>
-end)
+end)) \<^context>
 \<close>
 
 end
@@ -1288,7 +1627,8 @@ context
 begin
 
 ML_val \<open>
-Prototype_Readings.check_lines \<^context> "readings_t17.txt" (fn setting =>
+T11_Setup.with_probe (fn ctxt0 =>
+Prototype_Readings.check_lines ctxt0 "readings_t17.txt" (fn setting =>
 let
   val on = Config.put Coercion_Inference.coercion_legacy false setting;
   val off = Config.put Subtyping.coercion_enabled false on;
@@ -1323,7 +1663,7 @@ in
   T17.text_case "a nested check" (Config.put T17.nested true on) \<open>dot_px p = n\<close> @
   T17.counted_case "an ambiguous parse" on \<open>dot_px p = n \<and> AMBX\<close> @
   T17.counted_case "an ambiguous parse, coercions off" off \<open>dot_px p = n \<and> AMBX\<close>
-end)
+end)) \<^context>
 \<close>
 
 end

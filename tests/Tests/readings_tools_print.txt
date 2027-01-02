@@ -79,10 +79,13 @@ Coercion_Tools
   dot_subs: -
   fid: -
   fts4: - -
+  fxl: -
   ldot_val: -
   ldot_xpos: -
   pdot: - -
   pfz: -
+  pmi: -
+  ppl: +
   pxa: -
   pxb: -
   three_args: + - 0

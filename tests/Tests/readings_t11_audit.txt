@@ -611,3 +611,59 @@ bsel (fdup2 (x9::real)) \<and> bsel (fhn (y9::nat)) \<and> x9 = y9
 bsel (fdup2 (x9::real)) \<and> bsel (fhn (y9::nat)) \<and> x9 = y9 (mirrored)
   reading: (real y9 = x9 \<and> bsel True) \<and> bsel (on_real x9 \<and> okp x9)   [y9 :: nat, x9 :: real]
   plain E(C): same
+?vfa n
+  reading: pint (int n)   [n :: nat]
+  plain E(C): same
+?vfb n
+  reading: ERROR T11 kind var: not decided: ?vfb
+  plain E(C): none: a node is undecided
+?vfa r
+  reading: ERROR T11 kind var: not decided: ?vfa
+  plain E(C): none: a node is undecided
+vrela u n
+  reading: real u \<le> real n   [u :: nat, n :: nat]
+  plain E(C): reads u \<le> real n   [u :: real, n :: nat]
+  case: 6.4: the node's own constraint at its operand sets the untyped u under the operand type nat before the decision; plain E(C) sets it under the candidate's real
+  by hand: real u \<le> real n
+?vfs n
+  reading: on_real (real n)   [n :: nat]
+  plain E(C): same
+?vfc n
+  reading: ppl (int n)   [n :: nat]
+  plain E(C): same
+bsel (?vfd n)
+  reading: bsel (ppl (int n))   [n :: nat]
+  plain E(C): same
+?vfd n
+  reading: ERROR T11 kind var: not decided: ?vfd
+  plain E(C): none: a node is undecided
+?vfx n \<and> ?vfx i
+  reading: on_real (real n) \<and> on_real (real_of_int i)   [n :: nat, i :: int]
+  plain E(C): same
+?vfx n \<and> ?vfx i (mirrored)
+  reading: on_real (real_of_int i) \<and> on_real (real n)   [i :: int, n :: nat]
+  plain E(C): same
+?vfa n \<and> ?vfa r
+  reading: ERROR T11 kind var: not decided: ?vfa, ?vfa
+  plain E(C): none: a node is undecided
+?vfa n \<and> ?vfa r (mirrored)
+  reading: ERROR T11 kind var: not decided: ?vfa, ?vfa
+  plain E(C): none: a node is undecided
+vrelb 0 i
+  reading: ERROR T11 kind var: not decided: ?vrelb
+  plain E(C): none: a node is undecided
+w \<in> car1 (wtag1 O1) \<and> w \<and> v \<in> car2 (wtag2 O2) \<and> on_real v \<and> vle n k0
+  reading: w \<in> car1 O1 \<and> w \<and> v \<in> car2 O2 \<and> on_real v \<and> le2 O2 (real n) (real k0)   [w :: bool, O1 :: bool ord1, v :: real, O2 :: real ord2, n :: nat, k0 :: nat]
+  plain E(C): same
+  by hand: w \<in> car1 O1 \<and> w \<and> v \<in> car2 O2 \<and> on_real v \<and> le2 O2 (real n) (real k0)
+w \<in> car1 (wtag1 O1) \<and> w \<and> v \<in> car2 (wtag2 O2) \<and> on_real v \<and> vle n k0 (mirrored)
+  reading: (((le2 O2 (real n) (real k0) \<and> on_real v) \<and> v \<in> car2 O2) \<and> w) \<and> w \<in> car1 O1   [O2 :: real ord2, n :: nat, k0 :: nat, v :: real, w :: bool, O1 :: bool ord1]
+  plain E(C): reads (((le2 O2 n k0 \<and> on_real (real v)) \<and> v \<in> car2 O2) \<and> w) \<and> w \<in> car1 O1   [O2 :: nat ord2, n :: nat, k0 :: nat, v :: nat, w :: bool, O1 :: bool ord1]
+  case: 6.4: C0 took v :: real from on_real v before the decision; in plain E(C) the decided le2 O2 n k0 comes first, and C0 takes O2 :: nat ord2 from it
+  by hand: (((le2 O2 (real n) (real k0) \<and> on_real v) \<and> v \<in> car2 O2) \<and> w) \<and> w \<in> car1 O1
+w \<in> car1 (wtag1 O1) \<and> on_complex w \<and> v \<in> car2 (wtag2 O2) \<and> on_real v \<and> vle n k0
+  reading: ERROR T11 kind e2: not decided: ?vle
+  plain E(C): none: a node is undecided
+w \<in> car1 (wtag1 O1) \<and> on_complex w \<and> v \<in> car2 (wtag2 O2) \<and> on_real v \<and> vle n k0 (mirrored)
+  reading: ERROR T11 kind e2: not decided: ?vle
+  plain E(C): none: a node is undecided

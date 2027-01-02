@@ -94,6 +94,63 @@ tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r \<and> at_mon H w \<and> sqrt
 on_real (pdot pl p)
   stock: on_real (real (px p))   [p :: pt]
   new:   on_real (real (px p))   [p :: pt]
+?vfa n
+  stock: pint (int n)   [n :: nat]
+  new:   pint (int n)   [n :: nat]
+?vfb n
+  stock: ERROR T11 kind var: not decided: ?vfb
+  new:   ERROR T11 kind var: not decided: ?vfb
+?vfa r
+  stock: ERROR T11 kind var: not decided: ?vfa
+  new:   ERROR T11 kind var: not decided: ?vfa
+vrela u n
+  stock: real u \<le> real n   [u :: nat, n :: nat]
+  new:   real u \<le> real n   [u :: nat, n :: nat]
+?vfs n
+  stock: on_real (real n)   [n :: nat]
+  new:   on_real (real n)   [n :: nat]
+?vfc n
+  stock: ppl (int n)   [n :: nat]
+  new:   ppl (int n)   [n :: nat]
+bsel (?vfd n)
+  stock: bsel (ppl (int n))   [n :: nat]
+  new:   bsel (ppl (int n))   [n :: nat]
+?vfd n
+  stock: ERROR T11 kind var: not decided: ?vfd
+  new:   ERROR T11 kind var: not decided: ?vfd
+?vfx n \<and> ?vfx i
+  stock: on_real (real n) \<and> on_real (real_of_int i)   [n :: nat, i :: int]
+  new:   on_real (real n) \<and> on_real (real_of_int i)   [n :: nat, i :: int]
+?vfa n \<and> ?vfa r
+  stock: ERROR T11 kind var: not decided: ?vfa, ?vfa
+  new:   ERROR T11 kind var: not decided: ?vfa, ?vfa
+vrelb 0 i
+  stock: ERROR T11 kind var: not decided: ?vrelb
+  new:   ERROR T11 kind var: not decided: ?vrelb
+w \<in> car1 (wtag1 O1) \<and> w \<and> v \<in> car2 (wtag2 O2) \<and> on_real v \<and> vle n k0
+  stock: w \<in> car1 O1 \<and> w \<and> v \<in> car2 O2 \<and> on_real v \<and> le2 O2 (real n) (real k0)   [w :: bool, O1 :: bool ord1, v :: real, O2 :: real ord2, n :: nat, k0 :: nat]
+  new:   w \<in> car1 O1 \<and> w \<and> v \<in> car2 O2 \<and> on_real v \<and> le2 O2 (real n) (real k0)   [w :: bool, O1 :: bool ord1, v :: real, O2 :: real ord2, n :: nat, k0 :: nat]
+w \<in> car1 (wtag1 O1) \<and> on_complex w \<and> v \<in> car2 (wtag2 O2) \<and> on_real v \<and> vle n k0
+  stock: ERROR T11 kind e2: not decided: ?vle
+  new:   ERROR T11 kind e2: not decided: ?vle
+c = k0 \<and> ?vpc x
+  stock: ERROR T11 kind var: not decided: ?vpc
+  new:   ERROR T11 kind var: not decided: ?vpc
+?vpc x \<and> c = k0
+  stock: ERROR T11 kind var: not decided: ?vpc
+  new:   ERROR T11 kind var: not decided: ?vpc
+?vc n \<and> fP y3
+  stock: ERROR T11 kind var: not decided: ?vc
+  new:   ERROR T11 kind var: not decided: ?vc
+fP y3 \<and> ?vc n
+  stock: ERROR T11 kind var: not decided: ?vc
+  new:   ERROR T11 kind var: not decided: ?vc
+?vpn r
+  stock: ERROR T11 kind var: not decided: ?vpn
+  new:   ERROR T11 kind var: not decided: ?vpn
+?vpn r \<and> on_real k0
+  stock: ERROR T11 kind var: not decided: ?vpn
+  new:   ERROR T11 kind var: not decided: ?vpn
 (\<lambda>t. ldot_xpos t) (mk k) + r, in the other order (P4 not asserted: first use took a type)
   new:   real_of_int (xpos (mk k)) + r   [k :: int, r :: real]
   first-use types taken: 2 as written, 2 in the other order
@@ -133,3 +190,9 @@ tsel0 (str2 (tsel1 (str3 (px p)) (dot_f H))) r = r \<and> at_mon H w \<and> sqrt
 on_real (pdot pl p), in the other order (P4 not asserted: first use took a type)
   new:   on_real (real (px p))   [p :: pt]
   first-use types taken: 1 as written, 1 in the other order
+vrela u n, in the other order (P4 not asserted: first use took a type)
+  new:   real u \<le> real n   [u :: nat, n :: nat]
+  first-use types taken: 1 as written, 1 in the other order
+w \<in> car1 (wtag1 O1) \<and> w \<and> v \<in> car2 (wtag2 O2) \<and> on_real v \<and> vle n k0, in the other order (P4 not asserted: first use took a type)
+  new:   (((le2 O2 (real n) (real k0) \<and> on_real v) \<and> v \<in> car2 O2) \<and> w) \<and> w \<in> car1 O1   [O2 :: real ord2, n :: nat, k0 :: nat, v :: real, w :: bool, O1 :: bool ord1]
+  first-use types taken: 4 as written, 4 in the other order

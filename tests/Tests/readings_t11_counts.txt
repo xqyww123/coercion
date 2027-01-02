@@ -56,3 +56,7 @@ ftt (dot_px pz) \<and> pz = p
   0 final rounds, 11 examinations, 22 deferred nodes looked at
 ftt (dot_px pz) \<and> pz = p \<and> sqrt k0 = 0
   0 parameters created, 4186 is the limit on created parameters, 3 rounds, 0 rounds among the operators' types, 3 fit trials, 1 parameters visited for condition 3, 1 first-use passes, 23 insertion points read by first-use passes, 1 first-use types tested, 1 first-use types taken, 1 solves, 0 final rounds, 15 examinations
+?vfa n
+  0 parameters created, 650 is the limit on created parameters, 1 rounds, 0 rounds among the operators' types, 3 fit trials, 0 parameters visited for condition 3, 0 first-use passes, 0 insertion points read by first-use passes, 0 first-use types tested, 0 first-use types taken, 1 solves, 1 final rounds, 2 examinations
+vrelb 0 i
+  1296 is the limit on created parameters, 2 rounds, 0 rounds among the operators' types, 4 fit trials, 1 parameters visited for condition 3, 0 first-use passes, 0 insertion points read by first-use passes, 0 first-use types tested, 0 first-use types taken, 2 solves, 2 final rounds, 2 examinations

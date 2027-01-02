@@ -91,3 +91,72 @@ cbsc (on_real n)
 G2 = pickr Kf \<and> ggrp G2
   off, Refine first: G2 = gpk \<and> ggrp G2   [G2 :: 'a grp]
   on, Refine first:  G2 = gpk \<and> ggrp G2   [G2 :: 'a grp]
+?vfa n
+  off: ERROR T11 kind var: not decided: ?vfa
+  on:  pint (int n)   [n :: nat]
+?vfb n
+  off: ERROR T11 kind var: not decided: ?vfb
+  on:  ERROR T11 kind var: not decided: ?vfb
+?vfa r
+  off: ERROR T11 kind var: not decided: ?vfa
+  on:  ERROR T11 kind var: not decided: ?vfa
+vrela u n
+  off: ERROR T11 kind var: not decided: ?vrela
+  on:  real u \<le> real n   [u :: nat, n :: nat]
+?vfs n
+  off: ERROR T11 kind var: not decided: ?vfs
+  on:  on_real (real n)   [n :: nat]
+?vfc n
+  off: ERROR T11 kind var: not decided: ?vfc
+  on:  ppl (int n)   [n :: nat]
+bsel (?vfd n)
+  off: ERROR T11 kind var: not decided: ?vfd
+  on:  bsel (ppl (int n))   [n :: nat]
+?vfd n
+  off: ERROR T11 kind var: not decided: ?vfd
+  on:  ERROR T11 kind var: not decided: ?vfd
+?vfx n \<and> ?vfx i
+  off: ERROR Type unification failed: Clash of types "int" and "nat"
+  on:  on_real (real n) \<and> on_real (real_of_int i)   [n :: nat, i :: int]
+?vfa n \<and> ?vfa r
+  off: ERROR Type unification failed: Clash of types "real" and "nat"
+  on:  ERROR T11 kind var: not decided: ?vfa, ?vfa
+vrelb 0 i
+  off: ERROR T11 kind var: not decided: ?vrelb
+  on:  ERROR T11 kind var: not decided: ?vrelb
+w \<in> car1 (wtag1 O1) \<and> w \<and> v \<in> car2 (wtag2 O2) \<and> on_real v \<and> vle n k0
+  off: ERROR T11 kind e2: not decided: ?vle
+  on:  w \<in> car1 O1 \<and> w \<and> v \<in> car2 O2 \<and> on_real v \<and> le2 O2 (real n) (real k0)   [w :: bool, O1 :: bool ord1, v :: real, O2 :: real ord2, n :: nat, k0 :: nat]
+w \<in> car1 (wtag1 O1) \<and> on_complex w \<and> v \<in> car2 (wtag2 O2) \<and> on_real v \<and> vle n k0
+  off: ERROR T11 kind e2: not decided: ?vle
+  on:  ERROR T11 kind e2: not decided: ?vle
+c = k0 \<and> ?vpc x
+  off: ERROR T11 kind var: not decided: ?vpc
+  on:  ERROR T11 kind var: not decided: ?vpc
+  off, fits first: c = k0 \<and> ff1 c x   [c :: nat, k0 :: nat, x :: 'b]
+  on, fits first:  c = k0 \<and> ff1 c x   [c :: nat, k0 :: nat, x :: 'b]
+?vpc x \<and> c = k0
+  off: ERROR T11 kind var: not decided: ?vpc
+  on:  ERROR T11 kind var: not decided: ?vpc
+  off, fits first: ERROR T11 kind var: not decided: ?vpc
+  on, fits first:  ERROR T11 kind var: not decided: ?vpc
+?vc n \<and> fP y3
+  off: ERROR T11 kind var: not decided: ?vc
+  on:  ERROR T11 kind var: not decided: ?vc
+  off, fits first: ERROR T11 kind var: not decided: ?vc
+  on, fits first:  fh n \<and> fP y3   [n :: nat, y3 :: bool]
+fP y3 \<and> ?vc n
+  off: ERROR T11 kind var: not decided: ?vc
+  on:  ERROR T11 kind var: not decided: ?vc
+  off, fits first: fP y3 \<and> fh n   [y3 :: bool, n :: nat]
+  on, fits first:  fP y3 \<and> fh n   [y3 :: bool, n :: nat]
+?vpn r
+  off: ERROR T11 kind var: not decided: ?vpn
+  on:  ERROR T11 kind var: not decided: ?vpn
+  off, fits first: ff1 n r   [n :: nat, r :: real]
+  on, fits first:  ff1 n r   [n :: nat, r :: real]
+?vpn r \<and> on_real k0
+  off: ERROR Type unification failed: Clash of types "nat" and "real"
+  on:  ERROR T11 kind var: not decided: ?vpn
+  off, fits first: ERROR Type unification failed: Clash of types "nat" and "real"
+  on, fits first:  ERROR T11 kind var: not decided: ?vpn

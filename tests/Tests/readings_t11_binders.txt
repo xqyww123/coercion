@@ -1,0 +1,15 @@
+\<forall>k::nat. \<forall>z::int. ?vfb k
+  off: ERROR T11 kind var: not decided: ?vfb k [z :: int, k :: nat]
+  on:  ERROR T11 kind var: not decided: ?vfb k [z :: int, k :: nat]
+\<forall>x::int. \<forall>x::nat. ?vfb x
+  off: ERROR T11 kind var: not decided: ?vfb x [x :: nat, x :: int]
+  on:  ERROR T11 kind var: not decided: ?vfb x [x :: nat, x :: int]
+\<forall>v. \<forall>m::nat. ?vfb m \<and> v = i
+  off: ERROR T11 kind var: not decided: ?vfb m [m :: nat, v :: int]
+  on:  ERROR T11 kind var: not decided: ?vfb m [m :: nat, v :: int]
+\<forall>v. \<forall>m::nat. v = i \<and> ?vfb m
+  off: ERROR T11 kind var: not decided: ?vfb m [m :: nat, v :: int]
+  on:  ERROR T11 kind var: not decided: ?vfb m [m :: nat, v :: int]
+\<forall>z::int. fbv z
+  off: ERROR T11 kind var: not decided: ?vfb s [s :: nat, z :: int]
+  on:  ERROR T11 kind var: not decided: ?vfb s [s :: nat, z :: int]
