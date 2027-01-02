@@ -19,9 +19,10 @@
   - 2026-12-30 做完：设计稿第 10 节没跑的探针（结果在设计稿第 10 节末条）；13.4 两个只记录的比值与标记 × node 两组的计数和时间（13.4）。手册不另生成 PDF（作者 2026-12-30「删掉」：关着文档生成的 build 已检查手册里的引用）。
   - 决定应用时那几条等式出错的报错补上第 12 节要的位置（第 12 节 E0）：评审通过，作者 2026-12-31 令提交，私有树 `8c06667`。
   - kind 起的参数名与 batch 的参数同名：引擎不改，kind 保证不撞名（Fable 已定，作者 2026-12-31「好」；已写入 11.2 与设计稿 4.1、4.2 规则 4、第 5 节）。
-  - 还没做的：node kind 的 `examine` 加 `fits`（第 1 节第 48 条；作者 2026-12-31 准许写入，已写入 7.4、11.2 到 11.4、11.8、13.5 与设计稿）：复审（`stage3/fits_review/REREVIEW_JUDGE.md`）要求的措辞与测试已改；D-F1 作者 2027-01-01 接受选项 C，已写入（11.2 依据 `fits` 的条件）；11.2 第一条保证收窄到不经 coercion 的读法、D6 的理由改写（作者同日「好」）。已实现并测试（私有树与测试未提交；代码评审通过，MLML `stage3/fits_impl/`）；计时超出指引的两行作者 2027-01-02 接受（第 1 节第 48 条）。
+  - node kind 的 `examine` 加 `fits`（第 1 节第 48 条；作者 2026-12-31 准许写入，已写入 7.4、11.2 到 11.4、11.8、13.5 与设计稿）：复审（`stage3/fits_review/REREVIEW_JUDGE.md`）要求的措辞与测试已改；D-F1 作者 2027-01-01 接受选项 C，已写入（11.2 依据 `fits` 的条件）；11.2 第一条保证收窄到不经 coercion 的读法、D6 的理由改写（作者同日「好」）。已实现并测试（代码评审通过，MLML `stage3/fits_impl/`）；计时超出指引的两行作者 2027-01-02 接受（第 1 节第 48 条）；与 binder 一起提交（下一条）。
   - `report` 收到每个 node 处的 binder（第 1 节第 49 条，作者 2027-01-02 准许写入与实现）：已写入计划与设计稿，已实现并测试（13.5），代码评审通过、只改了计划与设计稿的文字（MLML `stage3/report_binders/JUDGE.md`）；照作者准许与 `fits` 一起提交并推送：私有树 `65e5f86`，本仓库 `330beae`（2027-01-02）。
-  - 末尾那一串 `TYPE` term 的截断处（第 1 节第 50 条，作者 2027-01-02 准许写入、实现、测完与评审后提交）：已写入第 0 节与第 3 节第 27 条，已实现并测试（13.5，T15），代码评审通过（MLML `stage3/expected_params/JUDGE.md`），照评审改了替身检查、测试文本与计划的文字。
+  - 末尾那一串 `TYPE` term 的截断处（第 1 节第 50 条，作者 2027-01-02 准许写入、实现、测完与评审后提交）：已写入第 0 节与第 3 节第 27 条，已实现并测试（13.5，T15），代码评审通过（MLML `stage3/expected_params/JUDGE.md`），照评审改了替身检查、测试文本与计划的文字；照作者准许提交并推送：私有树 `8d1c90a`，本仓库 `e8884b2`（2027-01-02）。
+  - E6 在碰到防护时的状态上找位置（第 1 节第 51 条，作者 2027-01-02 准许写入、实现、测完与评审后提交）：已写入第 12 节 E6、7.3、11.4，已实现并测试（13.5），代码评审通过、引擎不改（MLML `stage3/e6_decided_place/JUDGE.md`），照评审加了测试 `fxw x x`、收窄了「原有位置不变」的说法。
   - 记录文件漏拷（`bee3a53` 少了 `readings_tools_print.txt` 的两行，concept E 挪 daily 前查出）：作者 2027-01-01 准许，本仓库 `bf43aef`。
 - 以下是 2026-12-28 之前的状态行，留作各步的凭据（数据、目录、提交）；与上面不一致处以上面为准。
 - 会话的错误（2026-12-27/28）：把发布当成了剩下的最后一步，按 10.5 的 TR1 发布做了：feature 仓库加了 `LICENSE`、`tools/license.txt`（BSD-3-Clause，作者定）、`tools/patched_files.txt`、`tools/signature_additions.txt`、`tools/release_build.sh`；tag `Isabelle2026/coercion/1`、`/2`、`/3`（私有树的空提交 `eace463`、`1e0b425` 换号）已推送到 isabelle-patched 与本仓库。conda 频道上什么都没发布（三次试跑都没走到 publish）。
@@ -352,6 +353,10 @@
     - 理由（不提使用方）：这些 `TYPE` term 是 Isabelle 报告位置的通道，每个检查都把它们当 batch 的普通成员收到，可以给它们的 parameter 类型；`check_terms` 按位置取回、只要求它们仍是 `TYPE` term。所以「是 `TYPE` term」是通道的不变式，「参数是 parameter」只是在哪个 stage 读的性质。
     - 对自带 `TYPE` term 的调用者（`Expression` 的实例化与 `fixes`、concept C 区、`typ` 命令）读法不变；唯一读法不同的是调用者自己放进末尾那一串、排在某个参数不是 parameter 的 `TYPE` term 前面的 `TYPE(?p)`：`?p` 由 coercion 的目标变成等式，没有找到这样写的调用者。
     - 不取的做法：由 `check_terms` 经 context 把确切的位置交给引擎（Pure 里多一个 context 槽，审计已否）；禁止之前的检查碰这些 `TYPE` term（限制了 Isabelle 允许的事）。
+    - 作者 2027-01-02：「可以」，并准许测完、评审通过后提交、推送（私有树与本仓库各一个提交）。
+51. **E6 在碰到防护时的状态上找位置**（2027-01-02）。第 12 节 E6 的【未解决】：E6 由一个已决定的应用引起时（`fxl x`，`fxl` 定成 `λa. a = [a]`）只印第一行，因为 E6 读的是生成阶段的状态，里面还没有那个应用。Opus agent 按中性任务书定（MLML `stage3/e6_decided_place/DECISION.md`）：像别的报错一样读当时的状态，写在第 12 节 E6 与 11.4 的 `fits t`。
+    - 理由：别的报错都读当时的状态；它在第一次用到那一遍出发的 substitution（7.3）里已有文本的等式与各个决定带来的等式，找的范围也与别的报错相同；防护之前没有决定、`Refine`，C0 也没取类型时这份 substitution 就是生成阶段的，原有记录里的 E6 位置不变。
+    - 不取的做法：照旧不印；在出错之后把各个决定重放到生成阶段的状态上（重算当时已有的东西，丢掉 `Refine` 的等式）；在当时的整个 substitution 上找（forced step 与各轮给的 head 把 occurs check 变成冲突，改变原有的位置）；另存一份不含 C0 所取类型的 substitution（成功路径上多维护一个字段；C0 取的类型在状态里本来成立，7.3）；`fits` 的试探带上 first-use 数据（丢掉成功路径上省下的时间）；`fits` 的试探里碰到防护时不印位置（报错随 kind 问不问 `fits` 而变）。
     - 作者 2027-01-02：「可以」，并准许测完、评审通过后提交、推送（私有树与本仓库各一个提交）。
 
 ## 2. 会话按授权所作的决定
@@ -939,7 +944,7 @@ stage −100 的检查收到 batch `ts`。`coercion_enabled` 为假时什么都�
 - 何时：C0 每次要第一次用到给的类型时跑这一遍（7.6 C0 的步骤 B）。在一份副本上做；不改生成，不改 Pure。
   - 读的是带 insertion point 的工作 batch，照写出函数不约化地写出：未决的 node 是 head 作用于参数（head 不透明，node 自己 operand 处的 insertion point 照读）；已决定的 node 是 `(λy⃗. body) a⃗`，每个参数在写下处一次，`body` 里参数落到的每一处有它的 insertion point；没用到的参数在 node 处给一条 constraint：它的类型对 head 的那个 operand 类型（node 自己那个 operand 处的 insertion point）。
     - 2026-12-23 起如此（随去掉「恰好用一次」，第 3 节第 26 条）。之前的过渡做法把 body 写成代入了参数的样子；换了之后 T14 (a) 开着 `first_use` 的族 8a、8d、8j 每个 node 多读一个 slot（族 8j 的「table entries examined」每个 node 多 1），读法不变。
-  - 出发的 substitution 只含等式：生成之后的 substitution；一个决定的生成或一个 `Refine` 造的等式也记进去；C0 取的类型也记进去。forced step 与各轮给的类型不进去。
+  - 出发的 substitution 只含等式：生成之后的 substitution；一个决定的生成或一个 `Refine` 造的等式也记进去；C0 取的类型也记进去。forced step 与各轮给的类型不进去。E6 找位置也从它出发（第 12 节）。
     - C0 取的类型记进去的是它强加的那些（7.6）：`F` 的每个 head 与每个固定的类型变量。`F` 里剩下的 parameter 什么也不记：不带 sort，各项之间、一项之内都不共用（第 2 节第 23 条；之前记了整个 `F`，带记号的文本因此会在这里抛出内部的 `Fail`）。
     - 所以这份 substitution 里的每个等式在状态的 substitution 里也成立：状态解得了的等式，记进去时也解得了。
     - 「forced step 与各轮给的类型不进去」对已决定的项不完全成立：一个决定的生成在当时的 substitution 下进行，有指向 `fun` 的 coercion 时，已决定的项里一个 operator 的类型若已被 forced step 或各轮定成函数类型，生成造的等式（operator 的类型 = 定义域 ⇒ 结果，上面的表）也记进去（C0 那一步的评审，旁及的发现第 4 条）。这些等式在状态里同样成立。
@@ -1881,7 +1886,7 @@ val add_node_kind: string -> node_kind -> Context.generic -> Context.generic;
     - stage 0 与 7.1 的尝试在 walk 中途检查，那时的状态随文本的次序变；这条规则在那里也照样。读法不因此随次序变：按 11.2 依据 `fits` 的条件，那里决定可依据的回答都是「不能」，`examine` 的输出仍只取决于 stamp 与参数，同加 `fits` 之前（D-F1）。
     - 不取的做法：之后每个不动点都再检查（在报错路径上多出检查与试探，歧义的 parse 会受影响）；把操作数类型放进 stamp（对这种含义不完整：开着的操作数的界会变而它的类型不变）；final round 之前多检查一次（会按后来的 choice step 碰巧选的类型决定）。
     - D-F1 不取的做法：stage 0 与尝试里每次 final round 之前，把上次检查得过「能」的 node 再看一遍（加机制，P5 仍要写例外）；不加机制，在 P4、P5、(X3)、T3 与 T11 开关的断言上写例外（只能按 kind 的行为陈述，用户看不出）。
-- **`fits t`**：在 `examine_nodes` 里对这次检查的不动点状态建一个闭包，在应用这次检查的任何回答之前：`in_trial` 里跑 `#decide ops i t`（不是 `audited_decide`），再跑 `#forced ops`；普通的 `CLASH` 答「不能」，E6（code 6）照常抛出。`forced_after` 改成以 forced 函数为参数，与 `round` 的 `attempt`、C0 的 `impose` 共用。不写新的生成代码。`node_ops` 只加一个字段 `without_first_use`：试探从去掉 C0 的 first-use 数据的副本开始，试探从不读它们；省下每次试探约 1.8 µs（约三成），读法、报错不变，只有 type node 的计数少了（计时补救，2027-01-01，MLML `stage3/fits_impl/TIMING_REPORT.md` 与 `timing/profile/`）。
+- **`fits t`**：在 `examine_nodes` 里对这次检查的不动点状态建一个闭包，在应用这次检查的任何回答之前：`in_trial` 里跑 `#decide ops i t`（不是 `audited_decide`），再跑 `#forced ops`；普通的 `CLASH` 答「不能」，E6（code 6）照常抛出，它的位置在不动点状态上应用同一个决定后找（第 12 节 E6）。`forced_after` 改成以 forced 函数为参数，与 `round` 的 `attempt`、C0 的 `impose` 共用。不写新的生成代码。`node_ops` 只加一个字段 `without_first_use`：试探从去掉 C0 的 first-use 数据的副本开始，试探从不读它们；省下每次试探约 1.8 µs（约三成），读法、报错不变，只有 type node 的计数少了（计时补救，2027-01-01，MLML `stage3/fits_impl/TIMING_REPORT.md` 与 `timing/profile/`）。
   - 增量求解器只推新约束唤醒的部分，试探只记日志；sweep 每次试探至少扫剩余约束两遍，计入 `auto` 的预算。
 - **`Decide t`**：node 换成 `Term.betapplys (t, args)`，参数不带这个 node 自己的 operand marker；引擎在它的位置上生成这个显式应用按 7.3 会生成的约束：`t` 取一个新实例（schematic-变量 head 的各 node 共用这一个实例），每个 operand 得到 `t` 的 head 的许可所允许的 constraint（带新 marker）；应用的类型与 node 的结果相等。
   - node 自己的 operand constraint 留着，只去掉它们的 insertion point，所以一个参数在它落到的每一处各转换一次，没用到的哪里也不转换。
@@ -2050,8 +2055,9 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
   - 列出的应用里没写类型的变量，若它的类型或其中一部分是某一步选出来的（求解器给每个被选中过的 parameter 记下选中它的那一步；类型里任何深度上被选中的 parameter 都算，与 `coercion_trace` 用同一个函数找；第 1 节第 38 条），末尾加：`No type is written for "x"; its type "tu" was inferred.`，下一行 `Writing another type for it may resolve this error.`。几个变量时用复数：`No types are written for "x" and "y"; their types "a" and "b" were inferred.` / `Writing other types for them may resolve this error.`。
   - 这取代原来「E2、E3 改报成 E4」的规则（第 3 节第 27 条 D9）。
 - **E4** 歧义：`Ambiguous type: "rat" and "real" both fit here`（三个以上：`all fit here`），列出给出界的应用，末尾 `Write a type to choose one of them.`，不加「类型是推断出来的」那一句。C0 没有自己的报错（7.6）。
-- **E6** 防护：`Coercion inference stopped: the types needed here nest too deeply`。位置：在只有文本的等式的 substitution 上，按 marker 的次序把各处的两个类型当作相等去 unify，第一处 occurs check 失败的应用，印那时的类型（`x = [x]` 印 `(=) x` 与 `[x] :: ??'a list`）。
-  - 【未解决，2027-01-01 测试时发现】E6 由一个已决定的应用引起时（T11 的 `fxl x`，`fxl` 定成 `λa. a = [a]`），只印第一行、不印位置：`guard_text` 读的是生成阶段的状态，里面还没有那个已决定的应用。与 `fits` 无关，开不开探测都一样。要补，得先定用哪个状态里的等式与 working batch 找那一处。
+- **E6** 防护：`Coercion inference stopped: the types needed here nest too deeply`。位置：在碰到防护时的状态上，从第一次用到那一遍出发的 substitution（7.3，只含等式）起，按 marker 的次序把各处的两个类型当作相等去 unify，第一处 occurs check 失败的应用，印那时的类型；找的范围与别的报错相同（当时的 working batch 与已定 node 的 spine）。`x = [x]` 印 `(=) x` 与 `[x] :: ??'a list`；`fxl` 定成 `λa. a = [a]` 时，`fxl x` 印的也是这两行（第 1 节第 51 条）。
+  - `fits` 的试探里碰到防护时，试探不带 first-use 数据（11.4）：位置在试探出发的不动点状态上应用同一个决定后找，与真的应用这个决定时印的相同。
+  - 防护之前没有决定、`Refine`，C0 也没取类型时，出发的 substitution 就是生成之后的（7.3），找的项也只有 working batch（没有已定 node 的 spine），位置与 2027-01-02 之前（读生成阶段的状态）相同；已记的 E6 全文（`readings_errors_1.txt`、`readings_errors_2.txt`）都是这样，记录不变（13.5）。
 - **E7** deferred node：
   - kind 的 `report`；它不报错时：`Cannot determine the meaning of "x.f"`（几个：`the meanings of "x.f" and "y.g"`）；
   - final round 的答案合不到一起：`These readings do not fit together:`，逐行 `"x.f" read as "field_f x"`；只有一个答案时 `The reading of "x.f" as "field_f x" does not fit`；
@@ -2584,6 +2590,8 @@ final round 开始于：−100 处再没有别的可走而还有未决的 node�
       - 改之后：读法与计数都与没有检查时相同，只有「创建 parameter 的上限」随 batch 变大（`after/`）。
     - 已实现（2027-01-02，cslh19 副本：录制的 build 除新记录与 `readings_loss_instantiation.txt` 新加的四段外没有改动任何记录文件，随后关着录制的 build 通过）。
     - 调用者自带 `TYPE` term 的四段另见 T15（`readings_loss_instantiation.txt`）。
+  - E6 的位置（第 1 节第 51 条；MLML `stage3/e6_decided_place/DECISION.md`）：`readings_t11_engine_errors.txt` 里 `fxl x` 的报错带位置，与直接写的 `x = [x]` 相同（`(=) x :: ??'a ⇒ bool` 与 `[x] :: ??'a list`），位置由决定生成的等式找到；`fxw x x`（`fxw` 定成 `λ(a::'c list) (b::'c). True`）的位置只在 node 的 spine 上，由所选的 term 在 abstraction 上写的类型与 head 的 operand 类型 unify 出的等式找到（11.4；`fxw x :: ??'a ⇒ bool` 与 `x :: ??'a list`）；开着探测时一样（探测时防护在 `fits` 的试探里碰到）。
+    - 已实现（2027-01-02，cslh19 副本：录制的 build 只改了这一个记录文件，其余 E6 全文的记录（`readings_errors_1.txt`、`readings_errors_2.txt`）不变，随后关着录制的 build 通过）。
   - 标了「计数」的文本要在别处带一个需要 coercion 的地方，否则尝试就读完了，求解器不运行（0 次求解）。原型里的文本与读法在 `Coercion_Prototype_T11.thy` 与 `readings_t11*.txt`。
 - **T12 终止**：`f f`、`f (f, f)`、`x = [x]`（没声明）以 E6 告终；一个 `sets` 那样的 coercion 加循环约束以 E6 告终而不是死循环；`x = {x} ∧ g x` 的两种顺序（也进 T3）；在随机 coercion graph 上的小型随机测试。
   - 随机测试（`Coercion_Errors.thy` 末节，2026-12-29）：类型 `rt0` 到 `rt4`，30 个 graph，每条 `i < j` 的 coercion 在或不在；每个 graph 8 段文本，两到四个原子的合取（`rpi x`、`x = y`、`x = rai`、`rpi (if b then x else y)`、`{x, y} = {rai}`）；由固定的线性同余生成器选，每次读同样的文本。

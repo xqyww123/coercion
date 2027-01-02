@@ -89,3 +89,11 @@ cws r
   Type:  nat
 fxl x
   Type unification failed: Coercion inference stopped: the types needed here nest too deeply
+  
+  Operator:  (=) x :: ??'a \<Rightarrow> bool
+  Operand:   [x] :: ??'a list
+fxw x x
+  Type unification failed: Coercion inference stopped: the types needed here nest too deeply
+  
+  Operator:  fxw x :: ??'a \<Rightarrow> bool
+  Operand:   x :: ??'a list

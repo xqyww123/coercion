@@ -24,7 +24,7 @@ text \<open>T11 of the plan (13.5): deferred nodes, with stand-in kinds (\<^file
     \<open>pl\<close> (kind \<open>payload\<close>, as dot_syntax's carrier with its payload).
   \<^item> \<open>lvl\<close>, \<open>cbs\<close>, \<open>fpx\<close>, \<open>fts\<close>, \<open>fts3\<close>, \<open>fts4\<close>, \<open>fid\<close>, \<open>fpxs\<close>, \<open>fmem\<close>, \<open>fsq\<close>,
     \<open>fzero\<close>, \<open>fall\<close>, \<open>fred\<close>, \<open>fsl\<close>, \<open>fkn\<close>, \<open>cwa\<close>, \<open>cwn\<close>, \<open>cwk\<close>, \<open>cws\<close>, \<open>capp2\<close>, \<open>fvr\<close>,
-    \<open>ftb\<close>, \<open>fon\<close>, \<open>fxl\<close> are
+    \<open>ftb\<close>, \<open>fon\<close>, \<open>fxl\<close>, \<open>fxw\<close> are
     always decided to one term each (kind \<open>fixed\<close>, see \<open>fixed_table\<close> below).
   \<^item> \<open>wtag t\<close>: a check at stage -200 writes the written parameter \<open>?'k\<close> on \<open>t\<close> (\<open>wtag1\<close> and
     \<open>wtag2\<close> those of the kind \<open>e2\<close>, \<open>?'k1\<close> and \<open>?'k2\<close>); \<open>wpick\<close> is
@@ -169,9 +169,9 @@ text \<open>The candidates of the texts of \<open>fits\<close> (plan section 1 i
   and forbid a coercion on their operand; \<open>vrela\<close> and \<open>vrelb\<close> are placeholders of the written
   type \<open>?t \<Rightarrow> ?t \<Rightarrow> bool\<close>, as \<open>vmul\<close> is of \<open>?t \<Rightarrow> ?t \<Rightarrow> ?t\<close>; \<open>ff1\<close>, \<open>ff2\<close>, \<open>fg\<close>, \<open>fh\<close> and \<open>fP\<close> are
   those of the re-review's G1, G2 and IMPL-3 (MLML \<open>stage3/fits_review/\<close>); \<open>fxl\<close> is decided to
-  \<open>\<lambda>a. a = [a]\<close>.  Round 8's text for \<open>\<preceq>\<close>: \<open>vle\<close>, a placeholder of the same written type, decided
-  by the stand-in of rule E2 to \<open>le1 O1\<close> or \<open>le2 O2\<close>, the types of \<open>O1\<close> and \<open>O2\<close> written by
-  \<open>wtag1\<close> and \<open>wtag2\<close>.\<close>
+  \<open>\<lambda>a. a = [a]\<close>, \<open>fxw\<close> to \<open>\<lambda>(a::'c list) (b::'c). True\<close>.  Round 8's text for \<open>\<preceq>\<close>: \<open>vle\<close>, a
+  placeholder of the same written type, decided by the stand-in of rule E2 to \<open>le1 O1\<close> or
+  \<open>le2 O2\<close>, the types of \<open>O1\<close> and \<open>O2\<close> written by \<open>wtag1\<close> and \<open>wtag2\<close>.\<close>
 
 typedecl 'a ord1
 typedecl 'a ord2
@@ -189,6 +189,7 @@ consts
   fh :: "'b \<Rightarrow> bool"
   fP :: "bool \<Rightarrow> bool"
   fxl :: "'a \<Rightarrow> bool"
+  fxw :: "'a \<Rightarrow> 'b \<Rightarrow> bool"
   le1 :: "'a ord1 \<Rightarrow> 'a \<Rightarrow> 'a \<Rightarrow> bool"
   le2 :: "'a ord2 \<Rightarrow> 'a \<Rightarrow> 'a \<Rightarrow> bool"
   car1 :: "'a ord1 \<Rightarrow> 'a set"
@@ -512,7 +513,12 @@ val fixed_table =
     (*a type that nests without end, as in x = [x]*)
     (\<^const_name>\<open>fxl\<close>,
       abs (Const (\<^const_name>\<open>HOL.eq\<close>, dummyT) $ Bound 0 $
-        (Const (\<^const_name>\<open>Cons\<close>, dummyT) $ Bound 0 $ Const (\<^const_name>\<open>Nil\<close>, dummyT))))]
+        (Const (\<^const_name>\<open>Cons\<close>, dummyT) $ Bound 0 $ Const (\<^const_name>\<open>Nil\<close>, dummyT)))),
+    (*the same, in types the term writes on its abstractions and arguments it drops*)
+    (\<^const_name>\<open>fxw\<close>,
+      let val c = TVar (("'c", 0), []) in
+        Abs ("a", HOLogic.listT c, Abs ("b", c, \<^Const>\<open>True\<close>))
+      end)]
   end;
 
 (*the result kind's term: the operand dropped, its type written on the abstraction, the type
@@ -901,7 +907,8 @@ text \<open>The whole text of an error of the engine (section 12) with nodes: a 
   not meet the type there when the decision is applied (the draft's 6.5): on a constant (\<open>cwk\<close>,
   decided after a choice step chose \<open>nat\<close> for the domain of the written parameter that \<open>wtag\<close>
   writes on \<open>on_real\<close>), on its slot (\<open>cws\<close>, free and bound); a decided term whose types nest
-  without end (\<open>fxl\<close>, decided to \<open>\<lambda>a. a = [a]\<close>: E6, T12).\<close>
+  without end (\<open>fxl\<close>, decided to \<open>\<lambda>a. a = [a]\<close>: E6, T12), and one where the place is only in the
+  node's application as generated, whose operands the decided term drops (\<open>fxw\<close>).\<close>
 
 ML_val \<open>
 T11_Setup.with_probe (fn ctxt =>
@@ -918,7 +925,8 @@ Prototype_Readings.compare_errors ctxt "readings_t11_engine_errors.txt"
   \<open>wtag on_real n \<and> cwk (THE z. on_real z)\<close>,
   \<open>cws r\<close>,
   \<open>\<forall>x. on_real x \<and> cws x\<close>,
-  \<open>fxl x\<close>]) \<^context>
+  \<open>fxl x\<close>,
+  \<open>fxw x x\<close>]) \<^context>
 \<close>
 
 text \<open>The texts of the inference itself where the kinds report nothing: nodes left undecided by a
